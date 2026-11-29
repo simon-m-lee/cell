@@ -23,7 +23,7 @@ dependencies:
   # (Pulse, Cell.ingress, Cell.asyncMap, Cell.observe, Cell.apply,
   # ApplyOutcome, Ledger, ReplayEngine) onto the wire; it never modifies
   # the framework.
-  cell: ^2.2.0
+  cell: ^3.0.0
   meta: ^1.15.0
 dev_dependencies:
   analyzer: ^8.0.0
