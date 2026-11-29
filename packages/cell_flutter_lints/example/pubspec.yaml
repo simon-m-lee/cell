@@ -15,3 +15,7 @@ dev_dependencies:
   cell_flutter_lints:
     path: ..
   custom_lint: ^0.8.0
+
+dependency_overrides:
+  cell:
+    path: ../../cell

@@ -8,7 +8,7 @@ documentation warns about. Powered by `custom_lint`; 0.1.0.
 ```yaml
 # pubspec.yaml
 dev_dependencies:
-  cell_flutter_lints: ^0.1.0
+  cell_flutter_lints: ^0.1.1
   custom_lint: ^0.8.0
 ```
 

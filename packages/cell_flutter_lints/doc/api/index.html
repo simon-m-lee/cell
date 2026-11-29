@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="cell_flutter_lints API docs, for the Dart programming language.">
+  <title>cell_flutter_lints - Dart API docs</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="static-assets/github.css?v1">
+  <link rel="stylesheet" href="static-assets/styles.css?v1">
+  <link rel="icon" href="static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="https://github.com/simon-m-lee/cell">cell_flutter_lints package</a></li>
+  </ol>
+  <div class="self-name">cell_flutter_lints</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div id="dartdoc-main-content" class="main-content">
+      
+<section class="desc markdown">
+  <h1 id="cell_flutter_lints">cell_flutter_lints</h1>
+<p>Custom lint rules that guard the anti-patterns the <code>cell_flutter</code>
+documentation warns about. Powered by <code>custom_lint</code>; 0.1.0.</p>
+<h2 id="usage">Usage</h2>
+<pre class="language-yaml"><code class="language-yaml"># pubspec.yaml
+dev_dependencies:
+  cell_flutter_lints: ^0.1.1
+  custom_lint: ^0.8.0
+</code></pre>
+<pre class="language-yaml"><code class="language-yaml"># analysis_options.yaml
+analyzer:
+  plugins:
+    - custom_lint
+</code></pre>
+<h2 id="the-four-rules">The four rules</h2>
+<h3 id="cell_avoid_creation_in_build"><code>cell_avoid_creation_in_build</code></h3>
+<p>Do not create a cell inside <code>build</code> — move it to <code>initState</code>, a <code>State</code>
+field, or a top-level <code>final</code>. Creating a cell in <code>build</code> resets its
+state on every rebuild and breaks hot reload.</p>
+<p><strong>Before:</strong></p>
+<pre class="language-dart"><code class="language-dart">Widget build(BuildContext context) {
+  final counter = Cell.state&lt;int&gt;(initial: 0); // lint
+  return CellBuilder&lt;int&gt;(
+    cell: counter.cell,
+    builder: (_, v) =&gt; Text('$v'),
+  );
+}
+</code></pre>
+<p><strong>After:</strong></p>
+<pre class="language-dart"><code class="language-dart">final counter = Cell.state&lt;int&gt;(initial: 0); // State field
+
+Widget build(BuildContext context) {
+  return CellBuilder&lt;int&gt;(
+    cell: counter.cell,
+    builder: (_, v) =&gt; Text('$v'),
+  );
+}
+</code></pre>
+<p>Covers <code>Cell.state</code>, <code>Cell.ingress</code>, <code>Cell.derive</code>, <code>Cell.governed</code>,
+<code>fromFuture</code>, <code>fromStream</code>, <code>asyncMap</code>, <code>switchMap</code> — in <code>build</code>
+methods and in <code>HookBuilder</code> / <code>CellBuilder</code> <code>builder:</code> closures.</p>
+<h3 id="cell_unkeyed_hook_builder"><code>cell_unkeyed_hook_builder</code></h3>
+<p>A <code>HookBuilder</code> that observes a swappable cell (a widget field) through
+a <code>useCell*</code> hook must be keyed on the cell, or hook state flashes the
+previous cell's value for one frame.</p>
+<p><strong>Before:</strong></p>
+<pre class="language-dart"><code class="language-dart">HookBuilder(
+  builder: (context) {          // lint
+    final value = useCell&lt;int, int&gt;(cell: widget.cell, select: (v) =&gt; v ?? 0);
+    ...
+  },
+)
+</code></pre>
+<p><strong>After:</strong></p>
+<pre class="language-dart"><code class="language-dart">HookBuilder(
+  key: ValueKey(widget.cell),
+  builder: (context) {
+    final value = useCell&lt;int, int&gt;(cell: widget.cell, select: (v) =&gt; v ?? 0);
+    ...
+  },
+)
+</code></pre>
+<p>Restricted by design to the widget-field case; locals are not flagged.</p>
+<h3 id="cell_forgotten_dispose"><code>cell_forgotten_dispose</code></h3>
+<p><code>asValueCell()</code> / <code>recordPulses()</code> return observation links that must be
+released. Fields holding them need a <code>dispose</code> / <code>stop</code> call in the
+enclosing class's <code>dispose</code> method.</p>
+<p><strong>Before:</strong></p>
+<pre class="language-dart"><code class="language-dart">late final mirror = source.asValueCell&lt;int&gt;(); // lint — never released
+</code></pre>
+<p><strong>After:</strong></p>
+<pre class="language-dart"><code class="language-dart">late final mirror = source.asValueCell&lt;int&gt;();
+
+@override
+void dispose() {
+  mirror.dispose();
+  super.dispose();
+}
+</code></pre>
+<p>Structural check: false negatives are acceptable, false positives are
+not. <code>HookWidget</code> <code>useEffect</code> cleanups are not analyzed (documented
+limitation).</p>
+<h3 id="cell_collection_selector_without_equals"><code>cell_collection_selector_without_equals</code></h3>
+<p><code>CellSelector&lt;T, S&gt;</code> / <code>useCell&lt;T, S&gt;</code> whose slice <code>S</code> is a collection
+and which has no <code>equals</code> rebuilds on every emission even when the
+content is equal.</p>
+<p><strong>Before:</strong></p>
+<pre class="language-dart"><code class="language-dart">CellSelector&lt;String, List&lt;String&gt;&gt;(        // lint
+  cell: source,
+  select: (v) =&gt; (v ?? '').split(' '),
+  builder: (context, parts) =&gt; Text('$parts'),
+)
+</code></pre>
+<p><strong>After:</strong></p>
+<pre class="language-dart"><code class="language-dart">CellSelector&lt;String, List&lt;String&gt;&gt;(
+  cell: source,
+  select: (v) =&gt; (v ?? '').split(' '),
+  equals: listEquals,
+  builder: (context, parts) =&gt; Text('$parts'),
+)
+</code></pre>
+<p>Covers <code>List</code>, <code>Set</code>, <code>Map</code>, <code>Iterable</code>, and <code>Collection</code> slices.</p>
+<h2 id="testing">Testing</h2>
+<p><code>dart test</code> runs the custom_lint CLI over <code>example/lib</code>; every
+<code>// expect_lint:</code> comment in the fixtures is verified by the client
+(an unmet expectation is an ERROR). The fixture matrix covers, per
+rule: fires on the anti-pattern, does not fire on the correct pattern,
+does not fire on unrelated code, honors <code>// ignore:</code>, generics, nested
+widgets, async closures, and null-safe types.</p>
+</section>
+
+
+      <section class="summary">
+          <h2>Libraries</h2>
+        <dl>
+          <dt id="cell_flutter_lints">
+  <span class="name"><a href="cell_flutter_lints/">cell_flutter_lints</a></span> 
+
+</dt>
+<dd>
+</dd>
+
+        </dl>
+      </section>
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="https://github.com/simon-m-lee/cell">cell_flutter_lints package</a></li>
+</ol>
+
+    <h5 class="hidden-xs"><span class="package-name">cell_flutter_lints</span> <span class="package-kind">package</span></h5>
+    <ol>
+      <li class="section-title">Libraries</li>
+      <li><a href="cell_flutter_lints/">cell_flutter_lints</a></li>
+</ol>
+
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div>
+</main>
+<footer>
+  <span class="no-break">
+    cell_flutter_lints
+      0.1.1
+  </span>
+  
+</footer>
+
+
+<script src="static-assets/highlight.pack.js?v1"></script>
+<script src="static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -1115,3 +1115,22 @@ at:
 [custom_lint] 2026-11-16T20:08:50.723027 #22     main (file:///C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/custom_lint-0.8.1/bin/custom_lint.dart:80:5)
 [custom_lint] 2026-11-16T20:08:50.723027 <asynchronous suspension>
 [custom_lint] 2026-11-16T20:08:50.723027
+[custom_lint] 2026-11-23T21:40:59.877910 
+[custom_lint] 2026-11-23T21:40:59.877910 ===== CRASH =====
+[custom_lint] 2026-11-23T21:40:59.877910 ExceptionCode=-1073741819, ExceptionFlags=0, ExceptionAddress=00007FF61D6883B2
+[custom_lint] 2026-11-23T21:40:59.877910
+[custom_lint] 2026-11-23T21:40:59.877910
+[custom_lint] 2026-11-23T21:40:59.879915 version=3.11.0 (stable) (Mon Feb 9 00:38:07 2026 -0800) on "windows_x64"
+[custom_lint] 2026-11-23T21:40:59.879915 pid=8372, thread=280, isolate_group=kernel-service(000001AAECBA4090), isolate=(nil)(0000000000000000)
+[custom_lint] 2026-11-23T21:40:59.879915 os=windows, arch=x64, comp=no, sim=no
+[custom_lint] 2026-11-23T21:40:59.879915 isolate_instructions=1aaef690000, vm_instructions=7ff61d308400
+[custom_lint] 2026-11-23T21:40:59.879915 fp=1aa96dd4421, sp=47af9fcef0, pc=7ff61d6883b2
+[custom_lint] 2026-11-23T21:40:59.879915 Stack dump aborted because GetAndValidateThreadStackBounds failed.
+[custom_lint] 2026-11-23T21:40:59.879915
+[custom_lint] 2026-11-23T21:40:59.879915
+[custom_lint] 2026-11-23T21:40:59.892464   pc 0x00007ff61d6883b2 fp 0x000001aa96dd4421 Dart_DetectNullSafety+0x3778d2
+[custom_lint] 2026-11-23T21:40:59.892464
+[custom_lint] 2026-11-23T21:40:59.892464
+[custom_lint] 2026-11-23T21:40:59.893478 === Crash occurred when compiling package:front_end/src/builder/function_type_builder.dart_FunctionTypeBuilderImpl_buildAliased in optimizing JIT mode in ApplyClassIds pass
+[custom_lint] 2026-11-23T21:40:59.893478
+[custom_lint] 2026-11-23T21:40:59.893478
