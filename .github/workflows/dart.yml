@@ -27,18 +27,13 @@ jobs:
         package: [cell, cell_flow, cell_tissue, cell_flutter_devtools]
     steps:
       - uses: actions/checkout@v5
-      - name: Setup Dart (pure-Dart packages)
-        if: matrix.package != 'cell_flutter_devtools'
-        uses: dart-lang/setup-dart@v1
-        with:
-          # Matches the Dart bundled with cell_flutter.yml's Flutter 3.41.9;
-          # the doc-chooser generator output is SDK-sensitive, so this pin
-          # keeps the freshness tests aligned with the checked-in files.
-          sdk: '3.11.5'
-      - name: Setup Flutter (cell_flutter_devtools — its example/ is a Flutter app)
-        if: matrix.package == 'cell_flutter_devtools'
+      - name: Setup Flutter + Dart (workspace resolution includes Flutter members)
         uses: subosito/flutter-action@v2
         with:
+          # Flutter 3.41.9 bundles Dart 3.11.5, the pin the doc-chooser
+          # generator output is recorded with; the workspace root resolves
+          # cell_memory_firebase / cell_memory_sqlite (flutter sdk deps),
+          # so every member job needs the Flutter SDK present.
           flutter-version: '3.41.9'
           channel: stable
           cache: true
@@ -58,16 +53,12 @@ jobs:
         package: [cell, cell_flow, cell_tissue, cell_flutter_devtools]
     steps:
       - uses: actions/checkout@v5
-      - name: Setup Dart (pure-Dart packages)
-        if: matrix.package != 'cell_flutter_devtools'
-        uses: dart-lang/setup-dart@v1
-        with:
-          # Matches the Dart bundled with cell_flutter.yml's Flutter 3.41.9.
-          sdk: '3.11.5'
-      - name: Setup Flutter (cell_flutter_devtools — its example/ is a Flutter app)
-        if: matrix.package == 'cell_flutter_devtools'
+      - name: Setup Flutter + Dart (workspace resolution includes Flutter members)
         uses: subosito/flutter-action@v2
         with:
+          # Flutter 3.41.9 bundles Dart 3.11.5; the workspace root resolves
+          # cell_memory_firebase / cell_memory_sqlite (flutter sdk deps),
+          # so every member job needs the Flutter SDK present.
           flutter-version: '3.41.9'
           channel: stable
           cache: true
@@ -77,3 +68,26 @@ jobs:
       - name: dart test
         working-directory: packages/${{ matrix.package }}
         run: dart test
+      - name: dart test with coverage (cell_tissue codec matrix)
+        if: matrix.package == 'cell_tissue'
+        working-directory: packages/${{ matrix.package }}
+        run: dart test --coverage=build/coverage --tags codec
+      - name: format coverage (cell_tissue)
+        if: matrix.package == 'cell_tissue'
+        working-directory: packages/${{ matrix.package }}
+        run: >-
+          dart run coverage:format_coverage --lcov
+          --in=build/coverage --out=build/coverage/lcov.info
+          --packages=.dart_tool/package_config.json --report-on=lib
+      - name: coverage gate (cell_tissue)
+        if: matrix.package == 'cell_tissue'
+        working-directory: packages/${{ matrix.package }}
+        run: dart run tool/coverage_gate.dart
+      - name: property and fuzz suite (cell_tissue, fixed seeds)
+        if: matrix.package == 'cell_tissue'
+        working-directory: packages/${{ matrix.package }}
+        run: dart test test/tissue/codec/property test/tissue/codec/fuzz
+      - name: codec benchmark tolerance check (cell_tissue)
+        if: matrix.package == 'cell_tissue'
+        working-directory: packages/${{ matrix.package }}
+        run: dart run tool/codec_benchmark.dart

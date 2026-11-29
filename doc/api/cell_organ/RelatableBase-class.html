@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the RelatableBase class from the cell_organ library, for the Dart programming language.">
+  <title>RelatableBase class - cell_organ library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_organ</a></li>
+    <li><a href="../cell_organ/">cell_organ.dart</a></li>
+    <li class="self-crumb">RelatableBase class</li>
+  </ol>
+  <div class="self-name">RelatableBase</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_organ&#47;cell_organ-library-sidebar.html"
+    data-below-sidebar="cell_organ&#47;RelatableBase-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">RelatableBase</span> class 
+    <a href="https://dart.dev/language/class-modifiers#abstract" class="feature feature-abstract" title="This type can not be directly constructed.">abstract</a>
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>The foundational <strong>Relational Runtime Base</strong> — the concrete
+implementation that pairs a <a href="../cell_organ/RelatableNucleus-class.html">RelatableNucleus</a> with the <a href="../cell_organ/Cell-class.html">Cell</a>
+reactive pipeline.</p>
+<p>In the biological metaphor of the <strong>Conactive Model</strong>, a
+<a href="../cell_organ/RelatableBase-class.html">RelatableBase</a> is the <strong>Living Mesh Body</strong> of a relational node: it
+holds the covariant nucleus accessor, inherits the full <a href="../cell_organ/Cell-class.html">Cell</a> surface
+from <a href="../cell_organ/CellBase-class.html">CellBase</a>, and exposes the three somatic surfaces (<a href="../cell_organ/RelatableBase/fields.html">fields</a>,
+<a href="../cell_organ/RelatableBase/relations.html">relations</a>, <a href="../cell_organ/RelatableBase/descendants.html">descendants</a>) as unmodifiable views.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>You never use this class directly. It is the base for every
+relational node — <a href="../cell_organ/StemBase-class.html">StemBase</a>, <a href="../cell_organ/RelationOne-class.html">RelationOne</a>, <a href="../cell_organ/RelationMany-class.html">RelationMany</a>, <a href="../cell_organ/ManyBase-class.html">ManyBase</a>
+— and supplies the shared surfaces those concrete types extend.</p>
+<h3 id="how-it-works">How it works</h3>
+<ul>
+<li>The nucleus is stored covariantly as <a href="../cell_organ/RelatableNucleus-class.html">RelatableNucleus</a>, so every
+relational node — stem, relation, or aggregate — shares the same
+accessor contract.</li>
+<li><a href="../cell_organ/RelatableBase/fields.html">fields</a>, <a href="../cell_organ/RelatableBase/relations.html">relations</a>, and <a href="../cell_organ/RelatableBase/descendants.html">descendants</a> delegate to the nucleus's
+live views and immediately project them through <code>.unmodifiable</code> —
+consumers can never mutate the mesh through these handles.</li>
+<li><a href="../cell_organ/RelatableBase/deputy.html">deputy</a> is left abstract so concrete subtypes decide the correct
+covariant deputy type.</li>
+</ul>
+<h3 id="non-obvious">Non-obvious</h3>
+<ul>
+<li><strong>Unmodifiable projection is recursive.</strong> Because the nucleus
+resolves its topology through <a href="../cell_organ/RelatableNucleusBase/createFields.html">RelatableNucleusBase.createFields</a> /
+<code>createRelations</code> / <code>createDescendants</code>, the views returned here
+are the same live tissue sets — projecting them as unmodifiable
+preserves reactivity while sealing writes.</li>
+<li><strong>Deputy covariants.</strong> Concrete subclasses typically override
+<a href="../cell_organ/RelatableBase/deputy.html">deputy</a> with a narrower return type (e.g., <code>FutureOr&lt;Blend&gt;</code>) via
+<code>covariant</code> on the <a href="../cell_organ/DeputyContext-class.html">DeputyContext</a> parameter.</li>
+</ul>
+<h3 id="see-also">See also</h3>
+<ul>
+<li><a href="../cell_organ/Relatable-class.html">Relatable</a> — the interface this class implements.</li>
+<li><a href="../cell_organ/StemBase-class.html">StemBase</a> — the primary concrete subclass.</li>
+<li><a href="../cell_organ/RelatableNucleusBase-class.html">RelatableNucleusBase</a> — the nucleus base this pairs with.</li>
+</ul>
+</section>
+
+
+    <section>
+      <dl class="dl-horizontal">
+        
+  <dt>Inheritance</dt>
+  <dd>
+    <ul class="gt-separated dark clazz-relationships">
+      <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
+        <li><a href="../cell_organ/CellBase-class.html">CellBase</a></li>
+      <li>RelatableBase</li>
+    </ul>
+  </dd>
+
+        
+  <dt>Implemented types</dt>
+  <dd>
+    <ul class="comma-separated clazz-relationships">
+        <li><a href="../cell_organ/Relatable-class.html">Relatable</a></li>
+    </ul>
+  </dd>
+        
+
+          <dt>Implementers</dt>
+          <dd><ul class="comma-separated clazz-relationships">
+              <li><a href="../cell_organ/CascadeBase-class.html">CascadeBase</a></li>
+              <li><a href="../cell_organ/ManyBase-class.html">ManyBase</a></li>
+              <li><a href="../cell_organ/RelationOne-class.html">RelationOne</a></li>
+              <li><a href="../cell_organ/StemBase-class.html">StemBase</a></li>
+              <li><a href="../cell_organ/UnmodifiableRelatableMixin-mixin.html">UnmodifiableRelatableMixin</a></li>
+          </ul></dd>
+
+        
+  <dt>Available extensions</dt>
+  <dd><ul class="comma-separated clazz-relationships">
+      <li><a href="../cell_organ/ApplyCommandDSL.html">ApplyCommandDSL</a></li>
+  </ul></dd>
+        
+
+
+      </dl>
+    </section>
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="RelatableBase.new" class="callable">
+          <span class="name"><a href="../cell_organ/RelatableBase/RelatableBase.html">RelatableBase</a></span><span class="signature">(<span class="parameter" id="-param-nucleus"><span class="type-annotation"><a href="../cell_organ/RelatableNucleus-class.html">RelatableNucleus</a></span> <span class="parameter-name">nucleus</span></span>)</span>
+        </dt>
+        <dd>
+          Creates a relational node from a <a href="../cell_organ/RelatableNucleus-class.html">RelatableNucleus</a>.
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="async" class="property inherited">
+  <span class="name"><a href="../cell_organ/CellBase/async.html">async</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/ModifiableAsync-class.html">ModifiableAsync</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Cell-class.html">Cell</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  Provides a high-level, asynchronous interface for interacting with this
+<code>Cell</code> node.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="context" class="property inherited">
+  <span class="name"><a href="../cell_organ/CellBase/context.html">context</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Context-class.html">Context</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The operational <a href="../cell_organ/Context-class.html">Context</a> defining the forensic identity, administrative
+authority, and causal lineage of this specific <a href="../cell_organ/Cell-class.html">Cell</a> handle.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="descendants" class="property">
+  <span class="name"><a href="../cell_organ/RelatableBase/descendants.html">descendants</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Stem-class.html">Stem</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The descendant surface of this node, unmodifiable.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="fields" class="property">
+  <span class="name"><a href="../cell_organ/RelatableBase/fields.html">fields</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Field-class.html">Field</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Stem-class.html">Stem</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The somatic field surface of this node, unmodifiable.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="../cell_organ/CellBase/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Returns a hash code for this <a href="../cell_organ/Cell-class.html">Cell</a> derived from its <strong>Root Genotypic Identity</strong>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="id" class="property inherited">
+  <span class="name"><a href="../cell_organ/CellBase/id.html">id</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Wire identity. Delegates to the nucleus so deputies and their principal
+share one id unless a graph registration overrides it.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isGoverned" class="property inherited">
+  <span class="name"><a href="../cell_organ/CellBase/isGoverned.html">isGoverned</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Indicates whether this node is subject to active <strong>Administrative Oversight</strong>
+or specialized <strong>Lifecycle Governance</strong>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isInvalidated" class="property inherited">
+  <span class="name"><a href="../cell_organ/CellBase/isInvalidated.html">isInvalidated</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Indicates whether this <a href="../cell_organ/Cell-class.html">Cell</a> has initiated its <strong>Automatic Termination</strong>
+sequence and is currently in the process of being neutralized.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isTerminal" class="property inherited">
+  <span class="name"><a href="../cell_organ/CellBase/isTerminal.html">isTerminal</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A boolean indicator identifying whether this <a href="../cell_organ/Cell-class.html">Cell</a> acts as a
+<strong>Processing Sink</strong> within the reactive topology.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="lock" class="property inherited">
+  <span class="name"><a href="../cell_organ/CellBase/lock.html">lock</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/synchronized/3.4.0+1/synchronized/Lock-class.html">Lock</a>?</span>
+  
+
+</dt>
+<dd class="inherited">
+  The synchronization <a href="https://pub.dev/documentation/synchronized/3.4.0+1/synchronized/Lock-class.html">Lock</a> owned by this cell's nucleus.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="modifiable" class="property inherited">
+  <span class="name"><a href="../cell_organ/CellBase/modifiable.html">modifiable</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  Defines the exhaustive whitelist of functions and commands authorized for
+execution on this node via the dynamic <a href="../cell_organ/CellBase/apply.html">apply</a> method.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="relations" class="property">
+  <span class="name"><a href="../cell_organ/RelatableBase/relations.html">relations</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Relation-class.html">Relation</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Stem-class.html">Stem</a></span>, <span class="type-parameter"><a href="../cell_organ/Stem-class.html">Stem</a></span>&gt;</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The relational surface of this node, unmodifiable.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="unmodifiable" class="property inherited">
+  <span class="name"><a href="../cell_organ/Relatable/unmodifiable.html">unmodifiable</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Relatable-class.html">Relatable</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Returns a read‑only projection of this relational node.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="validate" class="property inherited">
+  <span class="name"><a href="../cell_organ/Relatable/validate.html">validate</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/TestRelatable-class.html">TestRelatable</a><span class="signature">&lt;<wbr><span class="type-parameter">dynamic</span>, <span class="type-parameter"><a href="../cell_organ/Tissue-class.html">Tissue</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  The integrity gate governing mutations on this relational node.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="apply" class="callable inherited">
+  <span class="name"><a href="../cell_organ/CellBase/apply.html">apply</a></span><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="apply-param-command"><span class="type-annotation"><a href="../cell_organ/ApplyCommand.html">ApplyCommand</a></span> <span class="parameter-name">command</span>, {</span><span class="parameter" id="apply-param-tx"><span class="type-annotation"><a href="../cell_organ/ApplyTransactionScope-class.html">ApplyTransactionScope</a>?</span> <span class="parameter-name">tx</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/ApplyOutcome-class.html">ApplyOutcome</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Submits an <a href="../cell_organ/ApplyCommand.html">ApplyCommand</a> to trigger a state change or an action within this cell.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="command" class="callable">
+  <span class="name"><a href="../cell_organ/ApplyCommandDSL/command.html">command</a></span><span class="signature">(<wbr><span class="parameter" id="command-param-function"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a></span> <span class="parameter-name">function</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../cell_organ/ApplyCommandRunner-class.html">ApplyCommandRunner</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../cell_organ/Cell-class.html">Cell</a>,
+        provided by the <a href="../cell_organ/ApplyCommandDSL.html">ApplyCommandDSL</a> extension</span>
+      </p>
+  Begins assembling a command that invokes <code>function</code> on this cell.
+  
+
+</dd>
+
+        <dt id="deputy" class="callable">
+  <span class="name"><a href="../cell_organ/RelatableBase/deputy.html">deputy</a></span><span class="signature">(<wbr>{<span class="parameter" id="deputy-param-context"><span>covariant</span> <span class="type-annotation"><a href="../cell_organ/DeputyContext-class.html">DeputyContext</a></span> <span class="parameter-name">context</span> = <span class="default-value">DeputyContext.system</span>, </span><span class="parameter" id="deputy-param-testRule"><span>covariant</span> <span class="type-annotation"><a href="../cell_organ/TestRelatable-class.html">TestRelatable</a><span class="signature">&lt;<wbr><span class="type-parameter">dynamic</span>, <span class="type-parameter"><a href="../cell_organ/Tissue-class.html">Tissue</a></span>&gt;</span></span> <span class="parameter-name">testRule</span> = <span class="default-value">TestRelatable.allowAll</span>, </span><span class="parameter" id="deputy-param-ephemeralPolicy"><span class="type-annotation"><a href="../cell_organ/EphemeralPolicy-class.html">EphemeralPolicy</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Cell-class.html">Cell</a></span>&gt;</span>?</span> <span class="parameter-name">ephemeralPolicy</span>, </span><span class="parameter" id="deputy-param-synapses"><span class="type-annotation"><a href="../cell_organ/Synapses-class.html">Synapses</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Pulse-class.html">Pulse</a></span>, <span class="type-parameter"><a href="../cell_organ/Cell-class.html">Cell</a></span>&gt;</span></span> <span class="parameter-name">synapses</span> = <span class="default-value">Synapses.enabled</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Relatable-class.html">Relatable</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates an attenuated deputy of this relational node.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toJson" class="callable inherited">
+  <span class="name"><a href="../cell_organ/Relatable/toJson.html">toJson</a></span><span class="signature">(<wbr>{<span class="parameter" id="toJson-param-cascade"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">cascade</span> = <span class="default-value">0</span>, </span><span class="parameter" id="toJson-param-toEncodable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">toEncodable</span>(<span class="parameter" id="param-nonEncodable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">nonEncodable</span></span>)?</span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Serialises this relational node to a JSON string.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toMap" class="callable inherited">
+  <span class="name"><a href="../cell_organ/Relatable/toMap.html">toMap</a></span><span class="signature">(<wbr>{<span class="parameter" id="toMap-param-cascade"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">cascade</span> = <span class="default-value">0</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Serialises this relational node to a keyed map.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="../cell_organ/CellBase/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="../cell_organ/CellBase/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Determines logical identity between two <a href="../cell_organ/Cell-class.html">Cell</a> nodes within the reactive graph.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_organ</a></li>
+    <li><a href="../cell_organ/">cell_organ</a></li>
+    <li class="self-crumb">RelatableBase class</li>
+</ol>
+
+    <h5>cell_organ library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_organ
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

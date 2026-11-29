@@ -23,7 +23,7 @@ route state exposed as a reactive cell.
 
 ```yaml
 dependencies:
-  cell: ^2.2.0
+  cell: ^3.0.0
   cell_flutter: ^1.1.0
   cell_flutter_router: ^0.1.1
 ```

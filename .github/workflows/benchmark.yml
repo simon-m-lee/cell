@@ -38,6 +38,12 @@ jobs:
         working-directory: packages/cell
     steps:
       - uses: actions/checkout@v5
+      - name: Setup Flutter (workspace members resolve Flutter SDK packages)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
       - uses: dart-lang/setup-dart@v1
         with:
           # Baselines were recorded with this SDK; bump together with a rebaseline.
@@ -61,6 +67,12 @@ jobs:
         working-directory: packages/cell_tissue
     steps:
       - uses: actions/checkout@v5
+      - name: Setup Flutter (workspace members resolve Flutter SDK packages)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
       - uses: dart-lang/setup-dart@v1
         with:
           # Baselines were recorded with this SDK; bump together with a rebaseline.
@@ -92,6 +104,12 @@ jobs:
         working-directory: packages/cell_flow
     steps:
       - uses: actions/checkout@v5
+      - name: Setup Flutter (workspace members resolve Flutter SDK packages)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
       - uses: dart-lang/setup-dart@v1
         with:
           # Baselines were recorded with this SDK; bump together with a rebaseline.
@@ -116,6 +134,12 @@ jobs:
         working-directory: packages/cell
     steps:
       - uses: actions/checkout@v5
+      - name: Setup Flutter (workspace members resolve Flutter SDK packages)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
       - uses: dart-lang/setup-dart@v1
         with:
           # Baselines were recorded with this SDK; bump together with a rebaseline.

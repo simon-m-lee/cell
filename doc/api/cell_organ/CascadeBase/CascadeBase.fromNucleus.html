@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the CascadeBase.fromNucleus constructor from Class CascadeBase from the cell_organ library, for the Dart programming language.">
+  <title>CascadeBase.fromNucleus constructor - CascadeBase - cell_organ library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ.dart</a></li>
+    <li><a href="../../cell_organ/CascadeBase-class.html">CascadeBase</a></li>
+    <li class="self-crumb">CascadeBase.fromNucleus constructor</li>
+  </ol>
+  <div class="self-name">CascadeBase.fromNucleus</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="cell_organ&#47;CascadeBase-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">CascadeBase.fromNucleus</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">CascadeBase.fromNucleus</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="fromNucleus-param-properties"><span class="type-annotation"><a href="../../cell_organ/CascadeNucleus-class.html">CascadeNucleus</a></span> <span class="parameter-name">properties</span></span></li>
+</ol>)
+    </section>
+    
+<section class="desc markdown">
+  <p>Materialises a cascade from a pre-built nucleus.</p>
+<h3 id="parameters">Parameters</h3>
+<ul>
+<li><code>properties</code> — The pre-configured cascade blueprint.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<p>In addition to the standard cell/nucleus wiring performed by the
+superclass, the flattened fields/relations/descendants tissues are
+populated from the crawl, and the source organism
+(<code>properties.relatable</code>) is linked into this cascade's synapse
+graph — so mutations to the source flow through the cascade's own
+receptors. A rejected or failed link leaves the cascade in a
+snapshot-only state.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">CascadeBase.fromNucleus(CascadeNucleus properties) : super(properties) {
+  final cascadeNucleus = properties as CascadeNucleusBase;
+
+  &#47;&#47; Populate the flattened tissues at construction time. Projections
+  &#47;&#47; (evolved nuclei) resolve the topology through their principal and
+  &#47;&#47; skip the local seeding.
+  if (properties.principal == null) {
+    final attributes = cascadeNucleus._attributes(properties.relatable);
+    properties.record.relatable.fields.value = attributes.fields;
+    properties.record.relatable.relations.value = attributes.relations;
+    properties.record.relatable.descendants.value = attributes.descendants;
+  }
+
+  &#47;&#47; Link the source for reactivity. A failed link leaves the cascade
+  &#47;&#47; in a snapshot-only state — the tissues are populated but
+  &#47;&#47; subsequent source mutations will not be observed.
+  final linkResult = properties.relatable._nucleus.synapses
+      .link(properties.relatable, downstreamCell: this);
+  if (linkResult is Future&lt;bool&gt;) {
+    linkResult.catchError((Object e, StackTrace st) {
+      &#47;&#47; Construction-time link failure — surface as a diagnostic, do
+      &#47;&#47; not throw (the cascade is still useful as a snapshot).
+      assert(() {
+        &#47;&#47; ignore: avoid_print
+        print(&#39;Cascade construction: source link failed — &#39;
+            &#39;cascade will not observe subsequent source mutations. &#39;
+            &#39;Underlying error: $e&#39;);
+        return true;
+      }());
+      return false;
+    });
+  } else if (linkResult == false) {
+    assert(() {
+      &#47;&#47; ignore: avoid_print
+      print(&#39;Cascade construction: source link rejected — &#39;
+          &#39;cascade will not observe subsequent source mutations.&#39;);
+      return true;
+    }());
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ</a></li>
+    <li><a href="../../cell_organ/CascadeBase-class.html">CascadeBase</a></li>
+    <li class="self-crumb">CascadeBase.fromNucleus constructor</li>
+</ol>
+
+    <h5>CascadeBase class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_organ
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

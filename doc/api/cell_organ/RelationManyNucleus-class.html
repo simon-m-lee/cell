@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the RelationManyNucleus class from the cell_organ library, for the Dart programming language.">
+  <title>RelationManyNucleus class - cell_organ library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_organ</a></li>
+    <li><a href="../cell_organ/">cell_organ.dart</a></li>
+    <li class="self-crumb">RelationManyNucleus<span class="signature">&lt;<wbr><span class="type-parameter">H extends <a href="../cell_organ/Stem-class.html">Stem</a></span>, <span class="type-parameter">E extends <a href="../cell_organ/Stem-class.html">Stem</a></span>, <span class="type-parameter">R extends <a href="../cell_organ/RelationMany-class.html">RelationMany</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></span>&gt;</span> class</li>
+  </ol>
+  <div class="self-name">RelationManyNucleus</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_organ&#47;cell_organ-library-sidebar.html"
+    data-below-sidebar="cell_organ&#47;RelationManyNucleus-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">RelationManyNucleus&lt;<wbr><span class="type-parameter">H extends Stem</span>, <span class="type-parameter">E extends Stem</span>, <span class="type-parameter">R extends RelationMany&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span>&gt;</span> class 
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>The concrete <strong>Plural Relation Nucleus</strong> — the genomic blueprint that
+governs a <a href="../cell_organ/RelationMany-class.html">RelationMany</a> (and its subtypes <a href="../cell_organ/ManyToMany-class.html">ManyToMany</a> and
+<a href="../cell_organ/HasMany-class.html">HasMany</a>).</p>
+<p>In the biological metaphor of the <strong>Conactive Model</strong>, a
+<a href="../cell_organ/RelationManyNucleus-class.html">RelationManyNucleus</a> is the <strong>Synaptic Population DNA</strong> of a plural
+relation: it defines the receptor that intercepts membership
+signals, the test rule that validates them, the set container that
+holds the elements, and the field anchor that mounts the relation in
+the host's somatic surface.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>You rarely construct a <a href="../cell_organ/RelationManyNucleus-class.html">RelationManyNucleus</a> directly. It is created
+for you by the concrete relation factories (<a href="../cell_organ/ManyToMany-class.html">ManyToMany</a>, <a href="../cell_organ/HasMany-class.html">HasMany</a>)
+via <a href="../cell_organ/RelationManyNucleus/RelationManyNucleus.evolve.html">RelationManyNucleus.evolve</a>. Reference this class when you are
+debugging relation resolution, building a custom plural relation
+subtype, or tracing a deputy's prototype chain.</p>
+<h3 id="how-it-works">How it works</h3>
+<ul>
+<li>Extends <a href="../cell_organ/RelationNucleusBase-class.html">RelationNucleusBase</a> with the plural container strategy
+(<a href="../cell_organ/Container/set-constant.html">Container.set</a> or <a href="../cell_organ/Container/identitySet-constant.html">Container.identitySet</a>) and the plural
+receptor/test‑rule types.</li>
+<li>Mixes in <a href="../cell_organ/ManyNucleusBase-class.html">ManyNucleusBase</a> so that the nucleus participates in the
+<a href="../cell_organ/Many-class.html">Many</a> population infrastructure as well.</li>
+<li>Deputies are derived via <a href="../cell_organ/RelationManyNucleus/RelationManyNucleus.evolve.html">RelationManyNucleus.evolve</a>, producing a
+nucleus whose <code>principal</code> is the source; unresolved properties
+fall through the principal chain.</li>
+</ul>
+<h3 id="nonobvious">Non‑obvious</h3>
+<ul>
+<li><strong>Container strategy is inherited, not overridden.</strong> Unlike some
+other nuclei, the plural relation cannot switch between value and
+identity semantics through a deputy — it inherits the principal's
+<a href="../cell_organ/RelationManyNucleus/containerType.html">containerType</a> unless the derived nucleus explicitly re‑declares
+it. This preserves membership integrity across deputy boundaries.</li>
+<li><strong>Clone mints fresh relational bookkeeping.</strong> The <a href="../cell_organ/RelationManyNucleus/clone.html">clone</a> returns
+a nucleus with fresh <code>relatable</code> and <code>relation</code> boxes, but
+preserves the receptor, test rule, and context.</li>
+</ul>
+<h3 id="see-also">See also</h3>
+<ul>
+<li><a href="../cell_organ/RelationMany-class.html">RelationMany</a> — the runtime plural relation contract.</li>
+<li><a href="../cell_organ/RelationNucleusBase-class.html">RelationNucleusBase</a> — the singular/plural shared blueprint base.</li>
+<li><a href="../cell_organ/ManyNucleusBase-class.html">ManyNucleusBase</a> — the population blueprint mixin.</li>
+</ul>
+<h3 id="type-parameters">Type parameters</h3>
+<ul>
+<li><code>H</code> — The host <a href="../cell_organ/Stem-class.html">Stem</a> type.</li>
+<li><code>E</code> — The element <a href="../cell_organ/Stem-class.html">Stem</a> type.</li>
+<li><code>R</code> — The concrete <a href="../cell_organ/RelationMany-class.html">RelationMany</a> subtype.</li>
+</ul>
+</section>
+
+
+    <section>
+      <dl class="dl-horizontal">
+        
+  <dt>Inheritance</dt>
+  <dd>
+    <ul class="gt-separated dark clazz-relationships">
+      <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
+        <li><a href="../cell_organ/NucleusBase-class.html">NucleusBase</a></li>
+        <li><a href="../cell_organ/RelatableNucleusBase-class.html">RelatableNucleusBase</a></li>
+        <li><a href="../cell_organ/RelationNucleusBase-class.html">RelationNucleusBase</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></li>
+      <li>RelationManyNucleus</li>
+    </ul>
+  </dd>
+
+        
+  <dt>Implemented types</dt>
+  <dd>
+    <ul class="comma-separated clazz-relationships">
+        <li><a href="../cell_organ/ManyNucleusBase-class.html">ManyNucleusBase</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></li>
+    </ul>
+  </dd>
+        
+
+
+        
+        
+
+
+      </dl>
+    </section>
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="RelationManyNucleus.new" class="callable">
+          <span class="name"><a href="../cell_organ/RelationManyNucleus/RelationManyNucleus.html">RelationManyNucleus</a></span><span class="signature">({<span class="parameter" id="-param-ephemeralPolicy"><span class="type-annotation"><a href="../cell_organ/EphemeralPolicy-class.html">EphemeralPolicy</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Cell-class.html">Cell</a></span>&gt;</span>?</span> <span class="parameter-name">ephemeralPolicy</span>, </span><span class="parameter" id="-param-bind"><span class="type-annotation"><a href="../cell_organ/Cell-class.html">Cell</a>?</span> <span class="parameter-name">bind</span>, </span><span class="parameter" id="-param-context"><span class="type-annotation"><a href="../cell_organ/Context-class.html">Context</a></span> <span class="parameter-name">context</span> = <span class="default-value">Context.system</span>, </span><span class="parameter" id="-param-receptor"><span class="type-annotation"><a href="../cell_organ/RelatableReceptor-class.html">RelatableReceptor</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></span> <span class="parameter-name">receptor</span> = <span class="default-value">RelatableReceptor.passThrough</span>, </span><span class="parameter" id="-param-testRule"><span class="type-annotation"><a href="../cell_organ/TestRelation-class.html">TestRelation</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></span> <span class="parameter-name">testRule</span> = <span class="default-value">TestRelation.allowAll</span>, </span><span class="parameter" id="-param-synapses"><span class="type-annotation"><a href="../cell_organ/Synapses-class.html">Synapses</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Pulse-class.html">Pulse</a></span>, <span class="type-parameter"><a href="../cell_organ/Cell-class.html">Cell</a></span>&gt;</span></span> <span class="parameter-name">synapses</span> = <span class="default-value">Synapses.enabled</span>, </span><span class="parameter" id="-param-user"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Record-class.html">Record</a>?</span> <span class="parameter-name">user</span>, </span><span class="parameter" id="-param-field"><span class="type-annotation"><a href="../cell_organ/RelationField-class.html">RelationField</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span>?</span> <span class="parameter-name">field</span>, </span><span class="parameter" id="-param-containerInit"><span class="type-annotation">dynamic</span> <span class="parameter-name">containerInit</span></span>})</span>
+        </dt>
+        <dd>
+          Creates a root plural relation nucleus.
+        </dd>
+        <dt id="RelationManyNucleus.evolve" class="callable">
+          <span class="name"><a href="../cell_organ/RelationManyNucleus/RelationManyNucleus.evolve.html">RelationManyNucleus.evolve</a></span><span class="signature">({<span class="parameter" id="evolve-param-bind"><span class="type-annotation"><a href="../cell_organ/Cell-class.html">Cell</a>?</span> <span class="parameter-name">bind</span>, </span><span class="parameter" id="evolve-param-context"><span class="type-annotation"><a href="../cell_organ/Context-class.html">Context</a>?</span> <span class="parameter-name">context</span>, </span><span class="parameter" id="evolve-param-receptor"><span class="type-annotation"><a href="../cell_organ/RelatableReceptor-class.html">RelatableReceptor</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span>?</span> <span class="parameter-name">receptor</span>, </span><span class="parameter" id="evolve-param-testRule"><span class="type-annotation"><a href="../cell_organ/TestRelation-class.html">TestRelation</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span>?</span> <span class="parameter-name">testRule</span>, </span><span class="parameter" id="evolve-param-override"><span class="type-annotation"><a href="../cell_organ/RelatableNucleus-class.html">RelatableNucleus</a>?</span> <span class="parameter-name">override</span>, </span><span class="parameter" id="evolve-param-principal"><span>required</span> <span class="type-annotation"><a href="../cell_organ/RelationManyNucleus-class.html">RelationManyNucleus</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></span> <span class="parameter-name">principal</span></span>})</span>
+        </dt>
+        <dd>
+          Creates an evolved nucleus whose <code>principal</code> is <code>principal</code>.
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="bind" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/bind.html">bind</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Cell-class.html">Cell</a>?</span>
+  
+
+</dt>
+<dd class="inherited">
+  The upstream <a href="../cell_organ/Cell-class.html">Cell</a> dependency that serves as the primary <strong>Ingress Source</strong>
+for this node's reactive logic.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="cell" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/cell.html">cell</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Cell-class.html">Cell</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Returns the live <a href="../cell_organ/Cell-class.html">Cell</a> instance that this nucleus is bound to.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="clone" class="property">
+  <span class="name"><a href="../cell_organ/RelationManyNucleus/clone.html">clone</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/RelationManyNucleus-class.html">RelationManyNucleus</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Returns a decoupled clone of this nucleus.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="container" class="property">
+  <span class="name"><a href="../cell_organ/RelationManyNucleus/container.html">container</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/TissueContainer-class.html">TissueContainer</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The physical element container for this plural relation.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="containerType" class="property">
+  <span class="name"><a href="../cell_organ/RelationManyNucleus/containerType.html">containerType</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Container-class.html">Container</a></span>
+  
+
+</dt>
+<dd>
+  The <a href="../cell_organ/Container-class.html">Container</a> strategy for this plural relation's element storage.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="context" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/context.html">context</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Context-class.html">Context</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The operational <a href="../cell_organ/Context-class.html">Context</a> defining the forensic identity, administrative
+authority, and causal lineage of this specific <a href="../cell_organ/Cell-class.html">Cell</a> handle.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="descendants" class="property inherited">
+  <span class="name"><a href="../cell_organ/RelatableNucleusBase/descendants.html">descendants</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Stem-class.html">Stem</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  The descendant topology of this nucleus.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="field" class="property inherited">
+  <span class="name"><a href="../cell_organ/RelationNucleusBase/field.html">field</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/RelationField-class.html">RelationField</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  The host‑side anchor field for this relation.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="fieldOrNull" class="property inherited">
+  <span class="name"><a href="../cell_organ/RelationNucleusBase/fieldOrNull.html">fieldOrNull</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/RelationField-class.html">RelationField</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span>?</span>
+  
+
+</dt>
+<dd class="inherited">
+  The host‑side anchor field for this relation, if anchored.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="fields" class="property inherited">
+  <span class="name"><a href="../cell_organ/RelatableNucleusBase/fields.html">fields</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Field-class.html">Field</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Stem-class.html">Stem</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  The somatic field topology of this nucleus.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="id" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/id.html">id</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The persisted identity of the cell this nucleus powers. Resolved as
+follows:
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="inheritable" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/inheritable.html">inheritable</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/InheritableHandle.html">InheritableHandle</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Retrieves the optimized <strong>Logic Inheritance Handle</strong> containing the
+shared behavioral configuration for this <a href="../cell_organ/Nucleus-class.html">Nucleus</a>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isActivated" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/isActivated.html">isActivated</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Indicates whether this nucleus has been bound to a live <a href="../cell_organ/Cell-class.html">Cell</a>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isGoverned" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/isGoverned.html">isGoverned</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Indicates whether this node is subject to active <strong>Administrative Oversight</strong>
+or specialized <strong>Lifecycle Governance</strong>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isInvalidated" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/isInvalidated.html">isInvalidated</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Indicates whether this node has reached the end of its <strong>Functional Lifecycle</strong>
+and is no longer capable of processing pulses or maintaining state.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="lock" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/lock.html">lock</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/synchronized/3.4.0+1/synchronized/Lock-class.html">Lock</a>?</span>
+  
+
+</dt>
+<dd class="inherited">
+  The synchronization primitive used to ensure thread-safe and atomic
+operations across the reactive <a href="../cell_organ/Cell-class.html">Cell</a> associated with this <a href="../cell_organ/Nucleus-class.html">Nucleus</a>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="principal" class="property">
+  <span class="name"><a href="../cell_organ/RelationManyNucleus/principal.html">principal</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/RelationManyNucleus-class.html">RelationManyNucleus</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span>?</span>
+  
+
+</dt>
+<dd>
+  The immediate ancestor in this nucleus's prototype chain, if any.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="receptor" class="property inherited">
+  <span class="name"><a href="../cell_organ/RelationNucleusBase/receptor.html">receptor</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/RelatableReceptor-class.html">RelatableReceptor</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  The relational receptor that intercepts inbound signals for this
+relation.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="record" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/record.html">record</a></span>
+  <span class="signature">&#8594; dynamic</span>
+  
+
+</dt>
+<dd class="inherited">
+  
+  <div class="features"><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="relations" class="property inherited">
+  <span class="name"><a href="../cell_organ/RelatableNucleusBase/relations.html">relations</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Relation-class.html">Relation</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Stem-class.html">Stem</a></span>, <span class="type-parameter"><a href="../cell_organ/Stem-class.html">Stem</a></span>&gt;</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  The relational topology of this nucleus.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="synapses" class="property inherited">
+  <span class="name"><a href="../cell_organ/RelatableNucleusBase/synapses.html">synapses</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Synapses-class.html">Synapses</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Pulse-class.html">Pulse</a></span>, <span class="type-parameter"><a href="../cell_organ/Cell-class.html">Cell</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  The signal distribution registry for the associated node.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="testRule" class="property inherited">
+  <span class="name"><a href="../cell_organ/RelationNucleusBase/testRule.html">testRule</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/TestRelation-class.html">TestRelation</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  The integrity gate governing mutations on this relation.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="timestamp" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/timestamp.html">timestamp</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The <strong>Temporal Origin</strong> and synthesis record of this <a href="../cell_organ/Nucleus-class.html">Nucleus</a> instance.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="user" class="property inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/user.html">user</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Record-class.html">Record</a>?</span>
+  
+
+</dt>
+<dd class="inherited">
+  Retrieves the optional <a href="https://api.flutter.dev/flutter/dart-core/Record-class.html">Record</a> containing developer-defined metadata or
+custom property extensions for the associated <a href="../cell_organ/Cell-class.html">Cell</a>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="activate" class="callable inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/activate.html">activate</a></span><span class="signature">(<wbr><span class="parameter" id="activate-param-cell"><span>covariant</span> <span class="type-annotation"><a href="../cell_organ/Cell-class.html">Cell</a></span> <span class="parameter-name">cell</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Activates this nucleus by binding it to a live <a href="../cell_organ/Cell-class.html">Cell</a> instance.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="../cell_organ/NucleusBase/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_organ</a></li>
+    <li><a href="../cell_organ/">cell_organ</a></li>
+    <li class="self-crumb">RelationManyNucleus<span class="signature">&lt;<wbr><span class="type-parameter">H extends <a href="../cell_organ/Stem-class.html">Stem</a></span>, <span class="type-parameter">E extends <a href="../cell_organ/Stem-class.html">Stem</a></span>, <span class="type-parameter">R extends <a href="../cell_organ/RelationMany-class.html">RelationMany</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></span>&gt;</span> class</li>
+</ol>
+
+    <h5>cell_organ library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_organ
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

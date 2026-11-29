@@ -45,28 +45,30 @@
 <section class="desc markdown">
   <h1 id="mitosis">Mitosis</h1>
 <blockquote>
-<p><strong>Formerly the Cell Framework.</strong> One reactive graph. Three layers. Zero broken causal chains.</p>
+<p><strong>The Cell Framework.</strong> One reactive graph. Layered state, orchestration, application, network boundary, and durable state. Zero broken causal chains.</p>
 </blockquote>
 <p><a href="https://github.com/simon-m-lee/cell/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License"></a>
 <a href="https://dart.dev"><img src="https://img.shields.io/badge/dart-%3E%3D3.5.0%20%3C4.0.0-blue.svg" alt="Dart SDK"></a>
-<a href="#-project-status--cadence"><img src="https://img.shields.io/badge/status-3.1.0--stable-green.svg" alt="Status"></a>
+<a href="#-project-status--cadence"><img src="https://img.shields.io/badge/status-3.2.0--stable-green.svg" alt="Status"></a>
 <a href="https://github.com/invertase/melos"><img src="https://img.shields.io/badge/maintained%20with-melos-f700ff.svg" alt="Melos"></a>
 <a href="#-contributing"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs Welcome"></a></p>
-<p><strong>Mitosis</strong> is a reactive application framework for Dart that treats state, events, and their <strong>causal history</strong> as one coherent, observable graph. It is an umbrella monorepo built from three layers — <strong>Cell</strong>, <strong>Flow</strong>, and <strong>Tissue</strong> — with a growing ecosystem of companion packages (Flutter bindings and more) — that scale from a single reactive value to a fully governed application body without ever dropping the forensic trail.</p>
+<p><strong>Mitosis</strong> is a reactive application framework for Dart that treats state, events, and their <strong>causal history</strong> as one coherent, observable graph. It is an umbrella monorepo built from three core layers — <strong>cell</strong> (state and events), <strong>cell_flow</strong> (orchestration), and <strong>cell_tissue</strong> (application collections) — plus a <strong>network boundary</strong> (<code>cell_skin</code>), <strong>durable state</strong> (<code>cell_memory</code>), and a Flutter binding family. The packages scale from a single reactive value to a fully governed application without dropping the audit trail.</p>
 <p>Mitosis is designed for systems where <em>why something happened</em> matters as much as <em>what happened</em>: financial and transaction-heavy software, security-sensitive services, audit-bound enterprise applications, real-time coordination, and increasingly, autonomous and multi-agent systems.</p>
 <blockquote>
-<p><strong>New — the Mitose pipeline.</strong> The <a href="guide/HowTo-Mitose.md"><code>guide/</code></a> directory ships an AI-executable orchestration script that practices <strong>Precision Software Engineering</strong>: a stated design requirement is carried into running behavior, recorded, explicit, bounded, checkable, traceable, and verifiable. It runs <strong>step-by-step</strong> with one human decision at each gate, or in <strong>autonomous mode</strong> (“Mitose autonomous”) where the user opts in once after the BRD exists and the agent runs the rest of the pipeline unattended with every decision tagged and reported. See <a href="#-precision-software-engineering">Precision Software Engineering</a> and <a href="#-the-mitose-pipeline">The Mitose Pipeline</a>.</p>
+<p><strong>The Mitose pipeline.</strong> The <a href="guide/mitose/HowTo-Mitose.md"><code>guide/mitose/</code></a> directory ships an AI-executable orchestration script that practices <strong>Precision Software Engineering</strong>: a stated design requirement is carried into running behavior, recorded, explicit, bounded, checkable, traceable, and verifiable. It runs <strong>step-by-step</strong> with one human decision at each gate, or in <strong>autonomous mode</strong> ("Mitose autonomous") where the user opts in once after the BRD exists and the agent runs the rest of the pipeline unattended with every decision tagged and reported. See <a href="#-precision-software-engineering">Precision Software Engineering</a> and <a href="#-the-mitose-pipeline">The Mitose Pipeline</a>.</p>
 </blockquote>
 <hr>
 <h2 id="table-of-contents">Table of Contents</h2>
 <ul>
-<li><a href="#-why-the-name-mitosis">Why the name "Mitosis"?</a></li>
-<li><a href="#-the-three-pillars">The Three Pillars</a></li>
+<li><a href="#-about-the-name">About the name</a></li>
+<li><a href="#-the-three-core-layers">The three core layers</a></li>
+<li><a href="#-network-boundary-and-durable-state">Network boundary and durable state</a></li>
+<li><a href="#-flutter-bindings">Flutter bindings</a></li>
 <li><a href="#-precision-software-engineering">Precision Software Engineering</a></li>
 <li><a href="#-how-mitose-differs-from-other-ai-assisted-coding">AI-assisted coding</a></li>
 <li><a href="#-the-mitose-pipeline">The Mitose Pipeline</a></li>
 <li><a href="#-repository-layout">Repository Layout</a></li>
-<li><a href="#-architecture-philosophy">Architecture Philosophy</a></li>
+<li><a href="#-architecture">Architecture</a></li>
 <li><a href="#-design-principles">Design Principles</a></li>
 <li><a href="#-quick-start">Quick Start</a></li>
 <li><a href="#-development-commands">Development Commands</a></li>
@@ -80,26 +82,23 @@
 <li><a href="#-links">Links</a></li>
 </ul>
 <hr>
-<h2 id="-why-the-name-mitosis">🧬 Why the name "Mitosis"?</h2>
-<p>In biology, <strong>mitosis</strong> is the process by which a cell divides into two daughter cells, each carrying a <strong>complete, faithful copy of the parent's DNA</strong>. Nothing is lost; every new state inherits a lineage.</p>
-<p>That is exactly the contract this framework enforces for software state:</p>
+<h2 id="-about-the-name">📛 About the name</h2>
+<p>The project was previously known as the <strong>Cell Framework</strong>. The umbrella is named <strong>Mitosis</strong>; the API keeps its original, fixed type vocabulary (<code>Cell</code>, <code>Pulse</code>, <code>Receptor</code>, <code>Nucleus</code>, <code>Synapses</code>, <code>Deputy</code>, <code>Tissue</code>, <code>Skin</code>). Those are proper names in the API — each has a precise mechanical definition in its package — and the documentation on this page describes what every layer does in plain terms:</p>
 <ul>
-<li>every change is a <strong>Pulse</strong> — an immutable message carrying value, provenance, and context;</li>
+<li>every change is a <strong>Pulse</strong> — an immutable message that carries the value, its provenance, and its context;</li>
 <li>every propagation <strong>preserves the causal chain</strong> — you can always ask <em>who</em>, <em>why</em>, <em>under which authority</em>, and <em>what happened downstream</em>;</li>
-<li>every layer built on top — Flow, Tissue, and beyond — <strong>inherits the same DNA</strong> (validation, governance, traceability) rather than re-inventing it.</li>
+<li>every package built on the core — Flow, Tissue, Skin, Memory, and beyond — <strong>inherits the same validation, governance, and traceability</strong> rather than re-inventing it.</li>
 </ul>
-<p>The project was previously known as the <strong>Cell Framework</strong>. The rename to <strong>Mitosis</strong> reflects the move from "a reactive state library" to a broader ambition: a <strong>causally intelligible runtime</strong> for composing complex reactive systems.</p>
-<p>The name is also a promise about the project itself: <strong>mitosis keeps dividing</strong>. The ecosystem is still growing — three layers today, and more will come online as the framework matures.</p>
+<p>The rename from the Cell Framework reflects the move from "a reactive state library" to a broader ambition: a <strong>causally intelligible runtime</strong> for composing complex reactive systems.</p>
 <hr>
-<h2 id="-the-three-pillars">🧱 The Three Pillars</h2>
-<p>Mitosis is organized into three specialized layers. Each layer is a separate package with a single, well-scoped responsibility — and each depends on the layer below it.</p>
+<h2 id="-the-three-core-layers">🧱 The three core layers</h2>
+<p>Mitosis is organized into three layers. Each layer is a separate package with a single, well-scoped responsibility — and each depends on the layer below it.</p>
 <table>
 <thead>
 <tr>
 <th>Layer</th>
 <th>Package</th>
 <th>Version</th>
-<th>Biological Analogue</th>
 <th>Responsibility</th>
 </tr>
 </thead>
@@ -107,30 +106,54 @@
 <tr>
 <td><strong>Core</strong></td>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell"><strong>cell</strong></a></td>
-<td><code>2.1.0</code></td>
-<td>The <strong>cell</strong></td>
+<td><code>2.2.0</code></td>
 <td>Reactive primitives (<code>Cell</code>, <code>Pulse</code>, <code>Receptor</code>, <code>Nucleus</code>, <code>Synapses</code>), validation gates (<code>TestCell</code>), authority context (<code>Context</code>), deputies, transactions, the causal integrity engine, <strong>Causal Replay</strong> (effect journals, hash-chained ledgers, replay engine, what-if forks, governance replay, <code>cell-replay</code> CLI), and <strong>Pulse serialization</strong> (<code>encodePulse</code> / <code>decodePulse</code>, strict &amp; lenient modes).</td>
 </tr>
 <tr>
 <td><strong>Orchestration</strong></td>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flow"><strong>cell_flow</strong></a></td>
 <td><code>1.2.0</code></td>
-<td>The <strong>nervous system</strong></td>
 <td>100+ Rx-shaped operators (<code>map</code>, <code>filter</code>, <code>debounce</code>, <code>throttle</code>, <code>switchMap</code>, <code>mergeMap</code>, <code>zip</code>, <code>retry</code>, <code>bufferCount</code>, …) as <code>FlowInstruction</code>s compiled into the <em>same</em> Cell graph — no translation layer; ships an official <strong>Agent Skill</strong> (<code>skills/cell-flow-operators/</code>).</td>
 </tr>
 <tr>
 <td><strong>Application</strong></td>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_tissue"><strong>cell_tissue</strong></a></td>
 <td><code>1.2.0</code></td>
-<td>The <strong>body</strong></td>
 <td>Governed reactive collections (<code>TissueList</code>, <code>TissueSet</code>, <code>TissueMap</code>, <code>TissueQueue</code>, <code>TissueValue</code>) with validation, read-only views, deputies, capacity/backpressure, async mutations, and <strong>Tissue serialization</strong> (<code>encodeTissue</code> / <code>decodeTissue</code>, per-shape <code>fromJson</code> factories).</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Key insight:</strong> the graph, locks, validation, and provenance live in <strong>cell</strong>. Flow only decides <em>which</em> pulses leave and <em>when</em>. Tissue decides <em>where they are recorded and under which invariants</em>. The layers compose without duplicating governance.</p>
+<p><strong>Key point:</strong> the graph, locking, validation, and provenance live in <strong>cell</strong>. Flow only decides <em>which</em> events leave and <em>when</em>. Tissue decides <em>where they are recorded and under which invariants</em>. The layers compose without duplicating governance.</p>
 <p><strong>Transactions are foundation, not add-on.</strong> <code>Cell.transaction</code> (buffered multi-cell atomic commits) and <code>Cell.txApply</code> (staged commands with Saga compensation and rollback) ship in the core <code>cell</code> package. Flow pipelines and Tissue collections inherit them because they run on the same graph — a feature set most reactive frameworks do not offer.</p>
-<h3 id="beyond-the-pillars">Beyond the pillars</h3>
-<p>The umbrella ships additional packages alongside the three layers:</p>
+<hr>
+<h2 id="-network-boundary-and-durable-state">🌐 Network boundary and durable state</h2>
+<p>Two further packages are part of the Mitosis framework:</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Version</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_skin"><strong>cell_skin</strong></a></td>
+<td><code>1.1.0</code></td>
+<td>The <strong>network boundary</strong> between a Cell graph and remote consumers. The wire protocol is a <code>Pulse&lt;WireMessage&gt;</code> stream; the boundary itself is four Cells composed from framework primitives (ingress → router → target → egress/outbound). Ships a binding table (<code>(cellId, functionName)</code> → live Dart closure), exposure control, cursor and idempotency semantics, receipt-preserving routing, <code>RestAdapter</code> (REST + SSE) and <code>McpAdapter</code> (MCP tools), ledger/egress streams, and the cell-shaped client surface (<code>SkinClient</code>, <code>RemoteClient</code>, plus the <code>ManifestCell</code> / <code>LedgerCell</code> / <code>EgressCell</code> compositions).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_memory"><strong>cell_memory</strong></a></td>
+<td><code>1.1.0</code></td>
+<td><strong>Durable state</strong> for the Cell graph. <code>MemoryCell</code> is a <code>Cell</code> that keeps the latest accepted value under a stable id and writes it through to a <code>MemoryStore</code> backend (in-memory or file, with compare-and-swap revisions, generation guards, immediate/debounced/explicit write-through, and replay without write-back). Pure Dart and web-safe core; the <code>dart:io</code> file store lives in a separate <code>cell_memory_io.dart</code> library.</td>
+</tr>
+</tbody>
+</table>
+<p>Together with the core layers they cover the full application shape: state and events (<code>cell</code>), orchestration (<code>cell_flow</code>), collections (<code>cell_tissue</code>), the wire (<code>cell_skin</code>), and restart-safe values (<code>cell_memory</code>).</p>
+<p>Companion packages in the workspace: <code>cell_memory_firebase</code> (Firestore-backed store) extends the <code>MemoryStore</code> interface; <code>cell_memory_live_demo</code> is a repository-private Flutter demo that exercises cell, cell_flow, cell_tissue, cell_skin, and cell_memory together.</p>
+<hr>
+<h2 id="-flutter-bindings">📱 Flutter bindings</h2>
+<p>The umbrella ships Flutter packages alongside the framework layers:</p>
 <table>
 <thead>
 <tr>
@@ -172,12 +195,9 @@
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p>🌱 <strong>Still dividing.</strong> Like the biological process it is named after, Mitosis keeps growing. These layers are the foundation — more layers will come online as the ecosystem matures.</p>
-</blockquote>
 <hr>
 <h2 id="-precision-software-engineering">🎯 Precision Software Engineering</h2>
-<p><strong>Precision Software Engineering</strong> is to software what precision engineering is to a part. A stated design requirement is carried into running behavior. Every step is recorded, explicit, bounded, checkable, traceable, and verifiable. A later change, expansion, or update follows the same path, so the cycle is predictable.</p>
+<p><strong>Precision Software Engineering</strong> is to software what precision engineering is to a manufactured part. A stated design requirement is carried into running behavior. Every step is recorded, explicit, bounded, checkable, traceable, and verifiable. A later change, expansion, or update follows the same path, so the cycle is predictable.</p>
 <p><strong>Precision is not perfection.</strong> The word is borrowed from machining, where precision does not mean flawless; it means a tolerance is specified and then measured against. Mitosis does not promise bug-free software. No framework can, because defects also come from wrong requirements, ambiguous wording, and the environment. The aim is that defects are harder to introduce, easier to find, and never anonymous: when something goes wrong, you can say what was asked, where it was placed, under whose authority it changed, and what evidence says it works.</p>
 <p>The Mitose pipeline is the working expression of that idea. It has six components and no seventh; three properties follow from them:</p>
 <table>
@@ -251,7 +271,7 @@
 <tr>
 <td>Placement</td>
 <td>Chosen by the model, or by taste in the prompt</td>
-<td>Chosen by the Cell, Flow, and Tissue guides</td>
+<td>Chosen by the Cell, Flow, Tissue, Skin, and Memory guides</td>
 </tr>
 <tr>
 <td>Constraints</td>
@@ -287,20 +307,20 @@
 </table>
 <p>Vibe coding optimises for a fast first running version. Mitose 2 optimises for a small, measurable, attributable gap. A team may use the first to find the requirement, and the second once the requirement is worth keeping.</p>
 <hr>
-<h2 id="-the-mitose-pipeline">🧫 The Mitose Pipeline</h2>
+<h2 id="-the-mitose-pipeline">🧪 The Mitose Pipeline</h2>
 <p><strong>From a business requirement to a Mitosis solution, with an AI prompt agent as the operator.</strong></p>
-<p>The umbrella repository ships the <strong>Mitose pipeline 2.2</strong> in <a href="guide/HowTo-Mitose.md"><code>guide/</code></a>: a set of AI-executable scripts with two run modes — the interactive <strong>step-by-step</strong> mode, and the opt-in <strong>autonomous</strong> mode in which the agent runs the pipeline to the end without interruption. A user provides a business requirement, and an AI prompt agent follows <a href="guide/HowTo-Mitose.md"><code>guide/HowTo-Mitose.md</code></a> to build a solution on the three pillars — <strong>Cell</strong> (core), <strong>Flow</strong> (orchestration), and <strong>Tissue</strong> (application) — and to write the project documents that go with it, including a residual ledger of executed evidence.</p>
+<p>The umbrella repository ships the <strong>Mitose pipeline 2.2</strong> in <a href="guide/mitose/HowTo-Mitose.md"><code>guide/mitose/</code></a>: a set of AI-executable scripts with two run modes — the interactive <strong>step-by-step</strong> mode, and the opt-in <strong>autonomous</strong> mode in which the agent runs the pipeline to the end without interruption. A user provides a business requirement, and an AI prompt agent follows <a href="guide/mitose/HowTo-Mitose.md"><code>guide/mitose/HowTo-Mitose.md</code></a> to build a solution on the framework packages — <strong>cell</strong> (state and events), <strong>flow</strong> (orchestration), <strong>tissue</strong> (collections), plus <strong>skin</strong> (network boundary) and <strong>memory</strong> (durable state) where the requirement calls for them — and to write the project documents that go with it, including a residual ledger of executed evidence.</p>
 <blockquote>
-<p>⚠️ <strong>Honest scope.</strong> The AI-executable scripts in <a href="guide/HowTo-Mitose.md"><code>guide/</code></a> are <strong>agentic tooling, not a validated code-generation service</strong>. Output quality depends on the model (best to select a model which is built for agentic coding), the uploaded guide files, and the quality of the BRD. Treat every generated BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES as a first draft, and review it against the layer HowTos and live pub.dev APIs before relying on it.</p>
+<p>⚠️ <strong>Honest scope.</strong> The AI-executable scripts in <a href="guide/mitose/HowTo-Mitose.md"><code>guide/mitose/</code></a> are <strong>agentic tooling, not a validated code-generation service</strong>. Output quality depends on the model (best to select a model which is built for agentic coding), the uploaded guide files, and the quality of the BRD. Treat every generated BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES as a first draft, and review it against the layer HowTos and live pub.dev APIs before relying on it.</p>
 </blockquote>
 <h3 id="designed-for-ai-coding-agents">Designed for AI coding agents</h3>
 <p>The framework itself is designed to be operated by an AI coding agent, and the
 <strong>AI-facing API discovery</strong> surface is built in throughout <code>cell</code>, <code>cell_flow</code>,
-and <code>cell_tissue</code>. Every top public symbol carries a machine-readable
-<code>### AI Agent Guide</code> block — layer, when to use / when NOT to use, a pinned
-<code>Live signature:</code>, sibling disambiguation, a guide pointer, and a minimal
-compilable example — and each package ships a verification surface around
-those blocks:</p>
+<code>cell_tissue</code>, <code>cell_skin</code>, and <code>cell_memory</code>. Every top public symbol carries a
+machine-readable <code>### AI Agent Guide</code> block — layer, when to use / when NOT to
+use, a pinned <code>Live signature:</code>, sibling disambiguation, a guide pointer, and a
+minimal compilable example — and each package ships a verification surface
+around those blocks:</p>
 <table>
 <thead>
 <tr>
@@ -343,14 +363,14 @@ each package README opens with its own "AI agents start here" section.</p>
 <li><strong>WalkThrough</strong> — the agent follows <code>WalkThrough-AI-Generator.md</code>, consulting the layer HowTos, and writes <code>&lt;stem&gt;-WalkThrough.md</code>. A short comprehension check (C1) is offered before acceptance. Skipping is allowed.</li>
 <li><strong>Demo</strong> — only after acceptance, the agent generates <code>&lt;stem&gt;-Demo.dart</code> and <code>&lt;stem&gt;-test.dart</code> together. Decision logic stays importable. <code>Cell.txApply</code> on Tissue is the atomic commit; <code>Cell.transaction</code> is not used.</li>
 <li><strong>Assessment</strong> — the agent revisits the WalkThrough against the Dart file and fills Demo Assessment (§5.12) and Recommendations. It then offers three choices for any recommendation: as a Change (CHANGE path), in place, or skip.</li>
-<li><strong>Residual ledger</strong> — on request, the agent writes <code>&lt;stem&gt;-LEDGER.md</code> from the <code>LEDGER</code> lines printed by the test file’s BRD group. Verified requires an executed run. Blocked rows carry a mitigation plan.</li>
+<li><strong>Residual ledger</strong> — on request, the agent writes <code>&lt;stem&gt;-LEDGER.md</code> from the <code>LEDGER</code> lines printed by the test file's BRD group. Verified requires an executed run. Blocked rows carry a mitigation plan.</li>
 <li><strong>ARCHITECTURE &amp; FEATURES</strong> — offered last and generated only on request, from the running Demo and the filled WalkThrough. They must not treat a Blocked or Unverified row as handled.</li>
 </ol>
 <h3 id="autonomous-mode">Autonomous mode</h3>
-<p>After a filled BRD exists, the user can opt in <strong>once</strong> at gate A1 — say <strong>“Mitose autonomous”</strong> — and the agent runs the rest of the pipeline to the end without interruption or further input:</p>
+<p>After a filled BRD exists, the user can opt in <strong>once</strong> at gate A1 — say <strong>"Mitose autonomous"</strong> — and the agent runs the rest of the pipeline to the end without interruption or further input:</p>
 <ul>
-<li>Every later gate becomes a <strong>recorded automatic decision</strong>. Open questions, thresholds, and rule precedence are decided by the agent and tagged <code>[AI DECIDED — autonomous]</code>; residual acceptance is recorded as a delegation, never as the user’s own approval.</li>
-<li>The comprehension check is <strong>skipped</strong>. The agent ensures a Dart runtime, adds <code>package:cell</code>, <code>package:cell_flow</code>, and <code>package:cell_tissue</code>, implements the WalkThrough in full, and writes and tests a Demo that covers every testable BRD requirement ID.</li>
+<li>Every later gate becomes a <strong>recorded automatic decision</strong>. Open questions, thresholds, and rule precedence are decided by the agent and tagged <code>[AI DECIDED — autonomous]</code>; residual acceptance is recorded as a delegation, never as the user's own approval.</li>
+<li>The comprehension check is <strong>skipped</strong>. The agent ensures a Dart runtime, adds the framework packages it needs, implements the WalkThrough in full, and writes and tests a Demo that covers every testable BRD requirement ID.</li>
 <li>Guardrails stay in force: autonomy starts <strong>only after the BRD exists</strong>, never applies to change mode, never overwrites an existing file, never marks a row Verified without an executed run, and stops and reports instead of asking when a required script or HowTo cannot be read. The final report lists every autonomous decision.</li>
 </ul>
 <h3 id="what-the-pipeline-produces">What the pipeline produces</h3>
@@ -375,19 +395,19 @@ each package README opens with its own "AI agents start here" section.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="guide/HowTo-Mitose.md"><code>HowTo-Mitose.md</code></a></td>
+<td><a href="guide/mitose/HowTo-Mitose.md"><code>HowTo-Mitose.md</code></a></td>
 <td>Orchestration 2.2 — runs the whole pipeline, step-by-step or autonomous (§15).</td>
 </tr>
 <tr>
-<td><a href="guide/HowTo-Mitose-Cell.md"><code>HowTo-Mitose-Cell.md</code></a></td>
+<td><a href="guide/mitose/HowTo-Mitose-Cell.md"><code>HowTo-Mitose-Cell.md</code></a></td>
 <td>Where a requirement lands in the <strong>Cell</strong> layer.</td>
 </tr>
 <tr>
-<td><a href="guide/HowTo-Mitose-Flow.md"><code>HowTo-Mitose-Flow.md</code></a></td>
+<td><a href="guide/mitose/HowTo-Mitose-Flow.md"><code>HowTo-Mitose-Flow.md</code></a></td>
 <td>Where a requirement lands in the <strong>Flow</strong> layer.</td>
 </tr>
 <tr>
-<td><a href="guide/HowTo-Mitose-Tissue.md"><code>HowTo-Mitose-Tissue.md</code></a></td>
+<td><a href="guide/mitose/HowTo-Mitose-Tissue.md"><code>HowTo-Mitose-Tissue.md</code></a></td>
 <td>Where a requirement lands in the <strong>Tissue</strong> layer.</td>
 </tr>
 <tr>
@@ -424,36 +444,38 @@ each package README opens with its own "AI agents start here" section.</p>
 </tr>
 </tbody>
 </table>
-<p>Every document-generation step follows the individual generator named directly by <a href="guide/HowTo-Mitose.md"><code>HowTo-Mitose.md</code></a> (pipeline v2.2 removed the separate master generator). This applies in both step-by-step and autonomous mode — a document produced without following its named generator is invalid (Rule 25).</p>
-<p>Start the pipeline by opening <a href="guide/HowTo-Mitose.md"><code>guide/HowTo-Mitose.md</code></a> with an AI prompt agent, or by saying “Mitose” / “run Mitose” in chat. For an existing solution say “Mitose change”. Once a filled <code>&lt;stem&gt;-BRD.md</code> exists, say <strong>“Mitose autonomous”</strong> to opt in once and run the rest of the pipeline unattended.</p>
+<p>Every document-generation step follows the individual generator named directly by <a href="guide/mitose/HowTo-Mitose.md"><code>HowTo-Mitose.md</code></a> (pipeline v2.2 removed the separate master generator). This applies in both step-by-step and autonomous mode — a document produced without following its named generator is invalid (Rule 25).</p>
+<p>Start the pipeline by opening <a href="guide/mitose/HowTo-Mitose.md"><code>guide/mitose/HowTo-Mitose.md</code></a> with an AI prompt agent, or by saying "Mitose" / "run Mitose" in chat. For an existing solution say "Mitose change". Once a filled <code>&lt;stem&gt;-BRD.md</code> exists, say <strong>"Mitose autonomous"</strong> to opt in once and run the rest of the pipeline unattended.</p>
 <h3 id="start-in-one-paste">Start in one paste</h3>
 <p>If your AI chat tool does not auto-load the repository, paste this and replace the last line:</p>
-<pre class="language-text"><code class="language-text">Read guide/HowTo-Mitose.md and run the Mitose pipeline.
+<pre class="language-text"><code class="language-text">Read guide/mitose/HowTo-Mitose.md and run the Mitose pipeline.
 The repository is the cell workspace.
 My business requirement is: &lt;paste your requirement here&gt;
 </code></pre>
-<p>In an agentic IDE (Copilot, Codex, Cursor, …), just open the repository and say “Mitose” — <a href="AGENTS.md"><code>AGENTS.md</code></a> tells the agent what to do.</p>
+<p>In an agentic IDE (Copilot, Codex, Cursor, …), just open the repository and say "Mitose" — <a href="AGENTS.md"><code>AGENTS.md</code></a> tells the agent what to do.</p>
 <h3 id="try-a-sample-brd">Try a sample BRD</h3>
-<p><a href="example/BRD"><code>example/BRD/</code></a> ships ready-made BRDs from different industries. Read them to get familiar with the BRD format, or hand one to the agent to run the whole pipeline right away. Add “Mitose autonomous” to run the rest unattended once the sample BRD is in place.</p>
-<pre class="language-text"><code class="language-text">Read guide/HowTo-Mitose.md and run the Mitose pipeline.
+<p><a href="example/BRD"><code>example/BRD/</code></a> ships ready-made BRDs from different industries. Read them to get familiar with the BRD format, or hand one to the agent to run the whole pipeline right away. Add "Mitose autonomous" to run the rest unattended once the sample BRD is in place.</p>
+<pre class="language-text"><code class="language-text">Read guide/mitose/HowTo-Mitose.md and run the Mitose pipeline.
 Use example/BRD/airport_baggage_handling-BRD.md as the BRD.
 </code></pre>
 <hr>
 <h2 id="-repository-layout">📦 Repository Layout</h2>
 <pre class="language-text"><code class="language-text">cell/                          # Umbrella monorepo: "Mitosis"
-├── guide/                     # Mitose pipeline — AI-executable orchestration scripts
-│   ├── HowTo-Mitose.md        #   Pipeline orchestration: BRD → WalkThrough → Demo → ARCHITECTURE/FEATURES
-│   ├── HowTo-Mitose-Cell.md   #   Cell layer placement rules
-│   ├── HowTo-Mitose-Flow.md   #   Flow layer placement rules
-│   ├── HowTo-Mitose-Tissue.md #   Tissue layer placement rules
-│   ├── BRD-AI-Interview.md    #   Guided BRD interview
-│   ├── Business_Requirements_Document.md
-│   ├── WalkThrough-AI-Generator.md
-│   ├── LEDGER-AI-Generator.md
-│   ├── COMPREHENSION-AI-Generator.md
-│   ├── CHANGE-AI-Generator.md
-│   ├── ARCHITECTURE-AI-Generator.md
-│   └── FEATURES-AI-Generator.md
+├── guide/                     # AI-facing documentation and the Mitose pipeline
+│   ├── mitose/                # Mitose pipeline — AI-executable orchestration scripts
+│   │   ├── HowTo-Mitose.md        #   Pipeline orchestration: BRD → WalkThrough → Demo → ARCHITECTURE/FEATURES
+│   │   ├── HowTo-Mitose-Cell.md   #   Cell layer placement rules
+│   │   ├── HowTo-Mitose-Flow.md   #   Flow layer placement rules
+│   │   ├── HowTo-Mitose-Tissue.md #   Tissue layer placement rules
+│   │   ├── BRD-AI-Interview.md    #   Guided BRD interview
+│   │   ├── Business_Requirements_Document.md
+│   │   ├── WalkThrough-AI-Generator.md
+│   │   ├── LEDGER-AI-Generator.md
+│   │   ├── COMPREHENSION-AI-Generator.md
+│   │   ├── CHANGE-AI-Generator.md
+│   │   ├── ARCHITECTURE-AI-Generator.md
+│   │   └── FEATURES-AI-Generator.md
+│   └── WhatIS-*.md            #   AI-facing documentation concepts
 ├── packages/
 │   ├── cell/                  # Core layer — reactive primitives, causal integrity &amp; Causal Replay
 │   │   ├── lib/               #   cell.dart, pulse, receptor, nucleus, synapses, replay/…
@@ -473,6 +495,18 @@ Use example/BRD/airport_baggage_handling-BRD.md as the BRD.
 │   │   ├── guide/
 │   │   ├── benchmark/         #   Per-shape mutation/propagation suite, baseline.json, 15% regression gate
 │   │   └── test/
+│   ├── cell_skin/             # Network boundary — wire protocol, routing, MCP + REST adapters
+│   │   ├── lib/               #   cell_skin.dart, binding, router, idempotency, adapters, client
+│   │   ├── example/           #   Echo Home demo (scripted agent over a real membrane)
+│   │   ├── guide/             #   HowTo-Auth, HowTo-Cursors, HowTo-Egress, HowTo-Start, …
+│   │   ├── skills/cell-skin/  #   Agent Skill with the generated decision matrix
+│   │   └── test/
+│   ├── cell_memory/           # Durable state — MemoryCell + MemoryStore backends
+│   │   ├── lib/               #   cell_memory.dart (pure Dart), cell_memory_io.dart (file store)
+│   │   ├── guide/
+│   │   └── test/
+│   ├── cell_memory_firebase/  # Firestore-backed MemoryStore
+│   ├── cell_memory_live_demo/ # Repository-private Flutter demo (Kiosk Twins) — publish_to: none
 │   ├── cell_flutter/          # Flutter bindings — widgets, hooks, testing surface
 │   │   ├── lib/               #   cell_flutter.dart, hooks.dart, testing.dart
 │   │   ├── example/           #   Async search + production_app dogfooding app
@@ -484,10 +518,7 @@ Use example/BRD/airport_baggage_handling-BRD.md as the BRD.
 │   ├── cell_flutter_audit/        # Audit trail widgets over ApplyReceipts
 │   ├── cell_flutter_devtools/     # DevTools extension (ledger timeline)
 │   ├── cell_flutter_devtools_extension/  # Extension web app source (publish_to: none)
-│   ├── cell_flutter_lints/        # custom_lint rules for cell_flutter anti-patterns
-│   ├── mitose_flutter/         #   Repository-private (publish_to: none) — kept out of version control
-│   ├── cell_mind/             # Workspace member — repository-private (kept out of version control)
-│   └── cell_organ/            # Workspace-private (publish_to: none)
+│   └── cell_flutter_lints/        # custom_lint rules for cell_flutter anti-patterns
 ├── demo/                      # Standalone Flutter web demos
 │   └── audit_trail/          #   Live "Audit Trail" demo — apply receipts, TestCell gate, txApply undo
 ├── example/                   # Umbrella demos — (Cell) instruction-side editions
@@ -506,38 +537,43 @@ Use example/BRD/airport_baggage_handling-BRD.md as the BRD.
 </code></pre>
 <p>The repository is managed with <strong><a href="https://melos.invertase.dev/">Melos</a></strong> on top of Dart's native <strong>pub workspaces</strong>.</p>
 <hr>
-<h2 id="-architecture-philosophy">🏗️ Architecture Philosophy</h2>
-<p>Mitosis uses a biological metaphor to separate concerns while keeping a strict forensic trail:</p>
+<h2 id="-architecture">🏗️ Architecture</h2>
+<p>Three layers own the graph; two side packages own the boundary and the disk.</p>
 <pre class="language-text"><code class="language-text">┌──────────────────────────────────────────────────────────────────────┐
-│  APPLICATION LAYER  (Tissue)      The "Body"                         │
+│  APPLICATION LAYER  (cell_tissue)                                    │
 │  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐                  │
 │  │ TissueList   │ │ TissueSet    │ │ TissueMap    │                  │
-│  │ (Ordered)    │ │ (Unique)     │ │ (Key-Value)  │                  │
+│  │ (ordered)    │ │ (unique)     │ │ (key-value)  │                  │
 │  └──────────────┘ └──────────────┘ └──────────────┘                  │
 │  ┌──────────────┐ ┌──────────────┐                                   │
 │  │ TissueQueue  │ │ TissueValue  │   Governed collections:           │
-│  │ (FIFO/bound) │ │ (Scalar)     │   observable · validated ·        │
+│  │ (FIFO/bound) │ │ (scalar)     │   observable · validated ·        │
 │  └──────────────┘ └──────────────┘   deputy-able · thread-safe       │
 ├──────────────────────────────────────────────────────────────────────┤
-│  ORCHESTRATION LAYER  (Flow)       The "Nervous System"              │
+│  ORCHESTRATION LAYER  (cell_flow)                                    │
 │  ┌────────────────────────────────────────────────────────────────┐  │
-│  │  90+ operators: map, filter, debounce, throttle, asyncMap,     │  │
-│  │  switchMap, mergeMap, concatMap, exhaustMap, zip, combineLatestWith│
-│  │  groupBy, bufferCount, retry, timeout, sample, scan, …         │  │
+│  │  100+ operators: map, filter, debounce, throttle, asyncMap,    │  │
+│  │  switchMap, mergeMap, concatMap, exhaustMap, zip,              │  │
+│  │  combineLatestWith, groupBy, bufferCount, retry, sample, scan, │  │
 │  └────────────────────────────────────────────────────────────────┘  │
-│  Decides WHICH pulses leave and WHEN — nothing more.                 │
+│  Decides WHICH events leave and WHEN — nothing more.                 │
 ├──────────────────────────────────────────────────────────────────────┤
-│  CORE LAYER  (Cell)                The "Cell / DNA"                  │
+│  CORE LAYER  (cell)                                                  │
 │  ┌────────────────────────────────────────────────────────────────┐  │
-│  │  Cell, Pulse, Receptor, Synapses, Nucleus, TestCell, Context,  │  │
-│  │  Deputy, Modifiable, transactions, causal integrity engine     │  │
+│  │  Cell, Pulse, Receptor, Nucleus, Synapses, TestCell, Context,  │  │
+│  │  Deputy, transactions, causal integrity engine                 │  │
 │  └────────────────────────────────────────────────────────────────┘  │
 │  Owns the graph, the locks, the validation, and the provenance.      │
 └──────────────────────────────────────────────────────────────────────┘
         ▲                                                              ▲
-        └────────────  one graph · one causal trail · one DNA  ────────┘
+        └────────────  one graph · one causal trail · one rule set  ──┘
+
+  cell_skin   — network boundary: wire protocol, routing, MCP/REST adapters,
+                idempotency, cursor semantics, and the cell-shaped client.
+  cell_memory — durable state: MemoryCell + stores (in-memory, file,
+                Firestore, SQLite), revisions, replay without write-back.
 </code></pre>
-<p><strong>One DNA across all three layers.</strong> The same graph, locks, validation, and provenance are shared by Cell, Flow, and Tissue — every layer you build on top inherits the same causal guarantees instead of re-inventing them.</p>
+<p><strong>One rule set across every package.</strong> The same graph, locks, validation, and provenance are shared by cell, cell_flow, and cell_tissue — and are used, not duplicated, by cell_skin and cell_memory.</p>
 <hr>
 <h2 id="-design-principles">🧭 Design Principles</h2>
 <p>These are the non-negotiables that shape every package in the monorepo:</p>
@@ -547,7 +583,7 @@ Use example/BRD/airport_baggage_handling-BRD.md as the BRD.
 <li><strong>Governance as a gate, not a callback.</strong> Validation (<code>TestCell</code>, <code>TestTissue</code>) is enforced by the graph before a mutation commits — it cannot be forgotten.</li>
 <li><strong>Deputies narrow authority.</strong> Share restricted, read-only, or ephemeral views of the same data (<code>deputy</code>, <code>unmodifiable</code>) without copying it. A deputy can only <em>narrow</em> what the principal allows — never widen it.</li>
 <li><strong>Forensic traceability.</strong> Pulses, provenance, and context make systems auditable and reconstructable — a chain of computation you can inspect, not just a final value.</li>
-<li><strong>Biological scaling.</strong> Each layer is a <em>scale of composition</em>, not a feature silo. Higher layers inherit the DNA of lower layers instead of replacing it.</li>
+<li><strong>Layered scaling.</strong> Each package is a <em>scale of composition</em>, not a feature silo. Higher layers inherit the guarantees of lower layers instead of replacing them — and the boundary and persistence packages ride the same graph.</li>
 </ol>
 <hr>
 <h2 id="-quick-start">🚀 Quick Start</h2>
@@ -559,25 +595,28 @@ Use example/BRD/airport_baggage_handling-BRD.md as the BRD.
 <pre class="language-bash"><code class="language-bash">dart pub global activate melos
 </code></pre>
 <h3 id="using-from-pubdev">Using from pub.dev</h3>
-<p>The umbrella package re-exports all three layers in one import:</p>
+<p>The umbrella package re-exports the three core layers in one import:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
-  mitosis: ^3.1.0
+  mitosis: ^3.2.0
 </code></pre>
 <pre class="language-dart"><code class="language-dart">import 'package:mitosis/mitosis.dart';
 </code></pre>
-<p>Prefer the individual layers when you want fine-grained dependencies:</p>
+<p>Prefer the individual packages when you want fine-grained dependencies:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
-  cell: ^2.1.0
-  cell_flow: ^1.2.0
-  cell_tissue: ^1.2.0
-  cell_flutter: ^1.1.0          # Flutter apps
+  cell: ^3.0.0
+  cell_flow: ^1.3.0
+  cell_tissue: ^3.0.0
+  cell_skin: ^1.1.0          # network boundary: REST + MCP over the graph
+  cell_memory: ^1.1.0        # durable values across restarts
+  cell_flutter: ^1.1.0       # Flutter apps
 </code></pre>
 <blockquote>
-<p>ℹ️ These are the stable versions on pub.dev — <code>mitosis</code> <code>3.1.0</code> together with <code>cell</code> <code>2.1.0</code>, <code>cell_flow</code> <code>1.2.0</code>, <code>cell_tissue</code> <code>1.2.0</code>, and the <code>cell_flutter</code> family (<code>cell_flutter</code> <code>1.1.0</code>; <code>cell_flutter_persistence</code>, <code>cell_flutter_router</code>, <code>cell_flutter_lints</code>, <code>cell_flutter_audit</code>, <code>cell_flutter_devtools</code> <code>0.1.0</code>).</p>
+<p>ℹ️ These are the stable versions on pub.dev — <code>mitosis</code> <code>3.2.0</code> together with <code>cell</code> <code>2.2.0</code>, <code>cell_flow</code> <code>1.2.0</code>, <code>cell_tissue</code> <code>2.0.0</code>, and the <code>cell_flutter</code> family (<code>cell_flutter</code> <code>1.1.0</code>; <code>cell_flutter_persistence</code> <code>0.1.1</code>, <code>cell_flutter_router</code> <code>0.1.1</code>, <code>cell_flutter_lints</code> <code>0.1.1</code>, <code>cell_flutter_audit</code> <code>0.1.3</code>, <code>cell_flutter_devtools</code> <code>0.1.0</code>). <code>cell_skin</code> and <code>cell_memory</code> join the package set at <code>1.1.0</code>; check their pub.dev pages for the current published version.</p>
 </blockquote>
-<p>Each layer package ships an official <strong>Agent Skill</strong> for AI coding
+<p>Each framework package ships an official <strong>Agent Skill</strong> for AI coding
 agents — install them with <code>dart run skills@ get cell</code>,
-<code>dart run skills@ get cell_flow</code>, or <code>dart run skills@ get cell_tissue</code>.
+<code>dart run skills@ get cell_flow</code>, <code>dart run skills@ get cell_tissue</code>,
+<code>dart run skills@ get cell_skin</code>, or <code>dart run skills@ get cell_memory</code>.
 The skill carries the factory/operator/book-picking rules and the
 generated API-chooser matrix, versioned with the package.</p>
 <p>The workspace setup below is only needed for contributors working on the framework itself.</p>
@@ -593,7 +632,7 @@ melos bootstrap
 melos analyze
 melos test
 </code></pre>
-<h3 id="hello-mitosis--all-three-layers-in-one-flow">Hello Mitosis — all three layers in one flow</h3>
+<h3 id="hello-mitosis--the-core-layers-in-one-flow">Hello Mitosis — the core layers in one flow</h3>
 <p>The canonical pattern: <strong>Flow decides. Tissue records. The observer is the only glue.</strong></p>
 <pre class="language-dart"><code class="language-dart">import 'package:cell_flow/cell_flow.dart';     // Cell + Flow operators
 import 'package:cell_tissue/cell_tissue.dart'; // Tissue collections
@@ -629,6 +668,8 @@ Future&lt;void&gt; main() async {
 <li><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell/guide/HowTo-Start.md"><code>packages/cell/guide/HowTo-Start.md</code></a> — core concepts</li>
 <li><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/guide/HowTo-Start.md"><code>packages/cell_flow/guide/HowTo-Start.md</code></a> — 15-minute pipeline tutorial</li>
 <li><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_tissue/README.md"><code>packages/cell_tissue/README.md</code></a> — collections, deputies, and the Flow + Tissue seam</li>
+<li><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_skin/guide/HowTo-Start.md"><code>packages/cell_skin/guide/HowTo-Start.md</code></a> — expose a graph over REST/MCP</li>
+<li><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/README.md"><code>packages/cell_memory/README.md</code></a> — durable values and stores</li>
 </ul>
 <hr>
 <h2 id="-development-commands">🛠️ Development Commands</h2>
@@ -662,6 +703,11 @@ Future&lt;void&gt; main() async {
 <td><code>melos build</code></td>
 <td>Regenerate generated code (build_runner)</td>
 </tr>
+<tr>
+<td><strong>Release check</strong></td>
+<td><code>python tool/check_release_versions.py</code></td>
+<td>Cross-check every package version against every document; <code>--fix</code> repairs structured pins; see <code>guide/HowTo-Release.md</code></td>
+</tr>
 </tbody>
 </table>
 <p>Single-package workflows are also supported, e.g.:</p>
@@ -681,7 +727,7 @@ dart run example/stability_search_demo.dart
 <tbody>
 <tr>
 <td><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell/README.md">packages/cell/README.md</a></td>
-<td>Core layer: operators, governance, deputies, transactions, Causal Replay</td>
+<td>Core layer: primitives, governance, deputies, transactions, Causal Replay</td>
 </tr>
 <tr>
 <td><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/README.md">packages/cell_flow/README.md</a></td>
@@ -692,15 +738,27 @@ dart run example/stability_search_demo.dart
 <td>Application layer: collections, validation, Flow + Tissue seam</td>
 </tr>
 <tr>
+<td><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_skin/README.md">packages/cell_skin/README.md</a></td>
+<td>Network boundary: wire protocol, routing, REST/MCP adapters, idempotency, the cell-shaped client</td>
+</tr>
+<tr>
+<td><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/README.md">packages/cell_memory/README.md</a></td>
+<td>Durable state: <code>MemoryCell</code>, stores, revisions, replay without write-back</td>
+</tr>
+<tr>
 <td><a href="https://github.com/simon-m-lee/cell/blob/master/DEMO_GUIDE-Mitosis.md">DEMO_GUIDE-Mitosis.md</a></td>
 <td>Mitosis demo guide — the <code>(Cell)</code> instruction-side learning path</td>
 </tr>
 <tr>
-<td><a href="https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md">guide/HowTo-Mitose.md</a></td>
+<td><a href="https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Release.md">guide/HowTo-Release.md</a></td>
+<td>Official release-preparation sweep: package policy, the four-artifact set, version cross-check, gates, commit and publish</td>
+</tr>
+<tr>
+<td><a href="https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose.md">guide/mitose/HowTo-Mitose.md</a></td>
 <td>Mitose pipeline orchestration — AI-executable script: BRD → WalkThrough → Demo → ARCHITECTURE/FEATURES</td>
 </tr>
 <tr>
-<td><a href="https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Cell.md">guide/HowTo-Mitose-Cell.md</a> · <a href="https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Flow.md">Flow</a> · <a href="https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Tissue.md">Tissue</a></td>
+<td><a href="https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Cell.md">guide/mitose/HowTo-Mitose-Cell.md</a> · <a href="https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Flow.md">Flow</a> · <a href="https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Tissue.md">Tissue</a></td>
 <td>Layer placement guides the Mitose pipeline consults</td>
 </tr>
 <tr>
@@ -737,23 +795,38 @@ dart run example/stability_search_demo.dart
 <tbody>
 <tr>
 <td><code>mitosis</code></td>
-<td><code>3.1.0</code></td>
+<td><code>3.2.0</code></td>
 <td>Stable — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell</code></td>
-<td><code>2.1.0</code></td>
+<td><code>3.0.0</code></td>
 <td>Stable — on pub.dev (Causal Replay + Pulse serialization)</td>
 </tr>
 <tr>
 <td><code>cell_flow</code></td>
-<td><code>1.2.0</code></td>
+<td><code>1.3.0</code></td>
 <td>Stable — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_tissue</code></td>
-<td><code>1.2.0</code></td>
+<td><code>3.0.0</code></td>
 <td>Stable — on pub.dev (Tissue serialization)</td>
+</tr>
+<tr>
+<td><code>cell_skin</code></td>
+<td><code>1.1.0</code></td>
+<td>Stable — network boundary (REST + MCP adapters, cell-shaped client)</td>
+</tr>
+<tr>
+<td><code>cell_memory</code></td>
+<td><code>1.1.0</code></td>
+<td>Stable — durable state (<code>MemoryCell</code>, in-memory and file stores)</td>
+</tr>
+<tr>
+<td><code>cell_memory_firebase</code></td>
+<td><code>1.0.0</code></td>
+<td>Firestore-backed <code>MemoryStore</code></td>
 </tr>
 <tr>
 <td><code>cell_flutter</code></td>
@@ -762,22 +835,22 @@ dart run example/stability_search_demo.dart
 </tr>
 <tr>
 <td><code>cell_flutter_persistence</code></td>
-<td><code>0.1.0</code></td>
+<td><code>0.1.1</code></td>
 <td>New — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_flutter_router</code></td>
-<td><code>0.1.0</code></td>
+<td><code>0.1.1</code></td>
 <td>New — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_flutter_lints</code></td>
-<td><code>0.1.0</code></td>
+<td><code>0.1.1</code></td>
 <td>New — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_flutter_audit</code></td>
-<td><code>0.1.0</code></td>
+<td><code>0.1.3</code></td>
 <td>New — on pub.dev</td>
 </tr>
 <tr>
@@ -785,16 +858,22 @@ dart run example/stability_search_demo.dart
 <td><code>0.1.0</code></td>
 <td>New — on pub.dev</td>
 </tr>
+<tr>
+<td><code>cell_memory_live_demo</code></td>
+<td><code>0.1.0</code></td>
+<td>Repository-private Flutter demo (publish_to: none)</td>
+</tr>
 </tbody>
 </table>
-<p><strong>Mitosis</strong> is the umbrella codename for the release line. It is <em>not</em> part of any package's SemVer string. The <strong>stable release line</strong> is <code>cell</code> <code>2.1.0</code>, <code>cell_flow</code> <code>1.2.0</code>, <code>cell_tissue</code> <code>1.2.0</code>, the <code>cell_flutter</code> family (<code>1.1.0</code> / <code>0.1.0</code>), and <code>mitosis</code> <code>3.1.0</code> — these are the versions <code>dart pub add</code> resolves from pub.dev.</p>
-<p><strong>The umbrella version is independent of the Mitose pipeline version.</strong> The Mitose pipeline (<a href="guide/HowTo-Mitose.md"><code>guide/HowTo-Mitose.md</code></a>, currently v2.2) and the <code>mitosis</code> package each carry their own SemVer. The umbrella version changes when the umbrella's own contents change — packages added to or removed from the set, re-export changes, or umbrella-level documentation — and the pipeline version changes when the pipeline changes. The two do not track each other: pipeline releases can happen without an umbrella release, and umbrella releases can carry package additions (such as the <code>cell_flutter</code> family) that are unrelated to the pipeline.</p>
+<p><strong>Mitosis</strong> is the umbrella codename for the release line. It is <em>not</em> part of any package's SemVer string. The <strong>stable release line on pub.dev</strong> is <code>cell</code> <code>2.2.0</code>, <code>cell_flow</code> <code>1.2.0</code>, <code>cell_tissue</code> <code>2.0.0</code>, the <code>cell_flutter</code> family (<code>1.1.0</code> / <code>0.1.0</code>), and <code>mitosis</code> <code>3.2.0</code>. <code>cell_skin</code> and <code>cell_memory</code> join the framework package set at <code>1.1.0</code>; check their pub.dev pages for the current published version.</p>
+<p><strong>The umbrella version is independent of the Mitose pipeline version.</strong> The Mitose pipeline (<a href="guide/mitose/HowTo-Mitose.md"><code>guide/mitose/HowTo-Mitose.md</code></a>, currently v2.2) and the <code>mitosis</code> package each carry their own SemVer. The umbrella version changes when the umbrella's own contents change — packages added to or removed from the set, re-export changes, or umbrella-level documentation — and the pipeline version changes when the pipeline changes. The two do not track each other: pipeline releases can happen without an umbrella release, and umbrella releases can carry package additions (such as the <code>cell_flutter</code> family, <code>cell_skin</code>, or <code>cell_memory</code>) that are unrelated to the pipeline.</p>
 <p><strong>Umbrella <code>3.0.0</code> (MAJOR).</strong> This release bumps the umbrella's dependency floor to <code>cell</code> <code>2.0.0</code>. The umbrella's own source is unchanged, but the bump is MAJOR because <code>mitosis</code> re-exports <code>package:cell/cell.dart</code>: the breaking change in <code>cell</code> <code>2.0.0</code> — <code>Cell.asyncMap</code>, <code>Cell.fromFuture</code>, <code>Cell.fromStream</code>, <code>Cell.debounce</code>, and <code>Cell.throttle</code> now require an <code>EffectJournal</code> — is therefore a breaking change for <code>mitosis</code> consumers who use those re-exported symbols. Code that compiled against <code>mitosis</code> <code>2.2.1</code> (which resolved <code>cell</code> <code>1.1.x</code>) will not compile against <code>3.0.0</code>. A dependency-floor change that exposes breaking changes through the package's own public surface is a MAJOR bump even when the package itself carries no code changes. This bump is driven by the package set, <strong>not</strong> by the Mitose pipeline.</p>
 <p><strong>Umbrella <code>3.1.0</code> (MINOR).</strong> This release bumps the dependency floors to <code>cell</code> <code>2.1.0</code>, <code>cell_flow</code> <code>1.2.0</code>, and <code>cell_tissue</code> <code>1.2.0</code>, and publishes the umbrella against the new package set (including the <code>cell_flutter</code> <code>1.1.0</code> line and the new audit/devtools companions). The bump is MINOR because everything added since <code>3.0.0</code> — pulse serialization, tissue serialization, and the layer packages' Agent Skills — is additive through the umbrella's re-exported surface; no symbol that worked under <code>3.0.0</code> changes meaning or disappears. This bump is driven by the package set, <strong>not</strong> by the Mitose pipeline.</p>
+<p><strong>Umbrella <code>3.2.0</code> (MINOR).</strong> This release adds <code>cell_skin</code> <code>1.1.0</code> (the network boundary) and <code>cell_memory</code> <code>1.1.0</code> (durable state) to the framework package set, documents them across the umbrella README, and ships the release cross-check tooling (<code>tool/check_release_versions.py</code>) with the official sweep procedure (<code>guide/HowTo-Release.md</code>). The <code>mitosis</code> re-exported surface is unchanged, so the bump is MINOR — driven by the package set, <strong>not</strong> by the Mitose pipeline.</p>
 <hr>
 <h2 id="-vision--roadmap">🔭 Vision &amp; Roadmap</h2>
 <p>Mitosis is not aiming to be "another state-management library". The ambition is a <strong>layered platform for causally intelligible reactive systems</strong> — where application behavior is composable, traceable, governable, and explainable from the same graph.</p>
-<p>The <strong>Mitose pipeline</strong> in <a href="guide/HowTo-Mitose.md"><code>guide/</code></a> is the first agentic workflow shipped with the project — an AI prompt agent turns a business requirement into a Cell + Flow + Tissue solution and its full document set. It is how this umbrella repository is meant to be operated day to day.</p>
+<p>The <strong>Mitose pipeline</strong> in <a href="guide/mitose/HowTo-Mitose.md"><code>guide/mitose/</code></a> is the first agentic workflow shipped with the project — an AI prompt agent turns a business requirement into a Mitosis solution (Cell + Flow + Tissue, with Skin and Memory where the requirement needs them) and its full document set. It is how this umbrella repository is meant to be operated day to day.</p>
 <h3 id="target-domains">Target domains</h3>
 <p>Mitosis pays for itself first in systems where the causal trail is a requirement, not a nicety:</p>
 <ul>
@@ -807,11 +886,11 @@ dart run example/stability_search_demo.dart
 </ul>
 <hr>
 <h2 id="-honest-caveats">🧾 Honest Caveats</h2>
-<p>The stable release line on pub.dev is <code>mitosis</code> <code>3.1.0</code> with <code>cell</code> <code>2.1.0</code>, <code>cell_flow</code> <code>1.2.0</code>, and <code>cell_tissue</code> <code>1.2.0</code>, plus the Flutter family (<code>cell_flutter</code> <code>1.1.0</code>; <code>cell_flutter_persistence</code>, <code>cell_flutter_router</code>, <code>cell_flutter_lints</code>, <code>cell_flutter_audit</code>, and <code>cell_flutter_devtools</code> <code>0.1.0</code>). Some things to know before you bet production on it:</p>
+<p>The stable release line on pub.dev is <code>mitosis</code> <code>3.2.0</code> with <code>cell</code> <code>2.2.0</code>, <code>cell_flow</code> <code>1.2.0</code>, and <code>cell_tissue</code> <code>2.0.0</code>, plus the Flutter family (<code>cell_flutter</code> <code>1.1.0</code>; <code>cell_flutter_persistence</code>, <code>cell_flutter_router</code>, <code>cell_flutter_lints</code>, <code>cell_flutter_audit</code>, and <code>cell_flutter_devtools</code> <code>0.1.0</code>); <code>cell_skin</code> and <code>cell_memory</code> join the package set at <code>1.1.0</code>. Some things to know before you bet production on it:</p>
 <ul>
 <li><strong>The Mitose pipeline is agentic tooling, not a validated code-generation service</strong> — see <a href="#-the-mitose-pipeline">The Mitose Pipeline</a>. Output quality depends on the model (best to select a model which is built for agentic coding), the uploaded guide files, and the quality of the BRD. Treat every generated BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES as a first draft, and review it against the layer HowTos and live pub.dev APIs before relying on it.</li>
-<li><strong>New layers and packages may still appear.</strong> The umbrella keeps growing: the <code>cell_flutter</code> family shipped in the <code>2.0.0</code> line, and repository-private members (<code>cell_mind</code>, …) carry their own pre-release or unpublished status. The umbrella version moves with the package set, not with the Mitose pipeline.</li>
-<li><strong><code>Context</code> metadata is not a compliance certification.</strong> <code>Context.describe(...)</code> stores classification, actor, and purpose text; it does not implement or certify GDPR, HIPAA, PCI-DSS, or any other regulation.</li>
+<li><strong>New packages may still appear.</strong> The umbrella keeps growing: the <code>cell_flutter</code> family shipped in the <code>2.0.0</code> line, <code>cell_skin</code> and <code>cell_memory</code> join the framework package set, and repository-private members carry their own pre-release or unpublished status. The umbrella version moves with the package set, not with the Mitose pipeline.</li>
+<li><strong>The boundary is not the authority.</strong> <code>cell_skin</code> transports and enforces exposure; authentication, authorization policy, and the domain gates stay where they belong — your application and the framework's own validation. <code>cell_skin</code>'s <code>Context</code> metadata is not a compliance certification: <code>Context.describe(...)</code> stores classification, actor, and purpose text; it does not implement or certify GDPR, HIPAA, PCI-DSS, or any other regulation.</li>
 <li><strong>The framework is deliberately layered.</strong> For a couple of flags or a single form, plain Dart or a lightweight notifier may be the better tool. Mitosis earns its complexity at scale.</li>
 </ul>
 <hr>
@@ -840,10 +919,12 @@ dart run example/stability_search_demo.dart
 <ul>
 <li>🏠 <strong>Repository:</strong> <a href="https://github.com/simon-m-lee/cell">github.com/simon-m-lee/cell</a></li>
 <li>🐛 <strong>Issues:</strong> <a href="https://github.com/simon-m-lee/cell/issues">github.com/simon-m-lee/cell/issues</a></li>
-<li>📦 <strong>pub.dev:</strong> <a href="https://pub.dev/packages/cell">cell</a> · <a href="https://pub.dev/packages/cell_flow">cell_flow</a> · <a href="https://pub.dev/packages/cell_tissue">cell_tissue</a> · <a href="https://pub.dev/packages/cell_flutter">cell_flutter</a> · <a href="https://pub.dev/packages/cell_flutter_persistence">cell_flutter_persistence</a> · <a href="https://pub.dev/packages/cell_flutter_router">cell_flutter_router</a> · <a href="https://pub.dev/packages/cell_flutter_audit">cell_flutter_audit</a> · <a href="https://pub.dev/packages/cell_flutter_devtools">cell_flutter_devtools</a> · <a href="https://pub.dev/packages/cell_flutter_lints">cell_flutter_lints</a></li>
+<li>📦 <strong>pub.dev:</strong> <a href="https://pub.dev/packages/cell">cell</a> · <a href="https://pub.dev/packages/cell_flow">cell_flow</a> · <a href="https://pub.dev/packages/cell_tissue">cell_tissue</a> · <a href="https://pub.dev/packages/cell_skin">cell_skin</a> · <a href="https://pub.dev/packages/cell_memory">cell_memory</a> · <a href="https://pub.dev/packages/cell_flutter">cell_flutter</a> · <a href="https://pub.dev/packages/cell_flutter_persistence">cell_flutter_persistence</a> · <a href="https://pub.dev/packages/cell_flutter_router">cell_flutter_router</a> · <a href="https://pub.dev/packages/cell_flutter_audit">cell_flutter_audit</a> · <a href="https://pub.dev/packages/cell_flutter_devtools">cell_flutter_devtools</a> · <a href="https://pub.dev/packages/cell_flutter_lints">cell_flutter_lints</a></li>
 <li>📖 <strong>Core layer:</strong> <a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell">packages/cell</a></li>
 <li>🔀 <strong>Orchestration layer:</strong> <a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flow">packages/cell_flow</a></li>
 <li>🧩 <strong>Application layer:</strong> <a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_tissue">packages/cell_tissue</a></li>
+<li>🌐 <strong>Network boundary:</strong> <a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_skin">packages/cell_skin</a></li>
+<li>💾 <strong>Durable state:</strong> <a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_memory">packages/cell_memory</a></li>
 <li>📱 <strong>Flutter bindings:</strong> <a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter">packages/cell_flutter</a></li>
 <li>🛠 <strong>DevTools extension source:</strong> <a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_devtools_extension">packages/cell_flutter_devtools_extension</a></li>
 <li>🎬 <strong>Live audit demo:</strong> <a href="https://github.com/simon-m-lee/cell/tree/master/demo/audit_trail">demo/audit_trail</a> · deployed at <a href="https://simon-m-lee.github.io/cell/audit-trail/">simon-m-lee.github.io/cell/audit-trail</a></li>
@@ -896,7 +977,7 @@ dart run example/stability_search_demo.dart
 <footer>
   <span class="no-break">
     mitosis
-      3.1.0
+      3.2.0
   </span>
   
 </footer>

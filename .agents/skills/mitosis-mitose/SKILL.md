@@ -11,12 +11,12 @@ description: >-
 
 ## Rules
 
-1. Read `guide/HowTo-Mitose.md` and execute the Mitose pipeline exactly
+1. Read `guide/mitose/HowTo-Mitose.md` and execute the Mitose pipeline exactly
    as written.
 2. Honor the pipeline gates: no WalkThrough before a BRD exists, no Demo
    before the user accepts the WalkThrough.
-3. Place Cell / Flow / Tissue parts with `guide/HowTo-Mitose-Cell.md`,
-   `guide/HowTo-Mitose-Flow.md`, and `guide/HowTo-Mitose-Tissue.md`.
+3. Place Cell / Flow / Tissue parts with `guide/mitose/HowTo-Mitose-Cell.md`,
+   `guide/mitose/HowTo-Mitose-Flow.md`, and `guide/mitose/HowTo-Mitose-Tissue.md`.
 4. Never overwrite an existing file in the output set without asking.
 5. Spelling: "Mitose" is intentional (the German verb *to undergo
    mitosis*). Do not correct it to "Mitosis".

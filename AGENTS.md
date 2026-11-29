@@ -10,9 +10,9 @@ This is the **Mitosis** umbrella monorepo (Dart): `packages/cell` (core), `packa
 
 When the user says **"Mitose"**, **"run Mitose"**, or asks to build a solution from a business requirement:
 
-1. Read [`guide/HowTo-Mitose.md`](guide/HowTo-Mitose.md) and execute the Mitose pipeline exactly as written.
+1. Read [`guide/mitose/HowTo-Mitose.md`](guide/mitose/HowTo-Mitose.md) and execute the Mitose pipeline exactly as written.
 2. Honor the pipeline gates: no WalkThrough before a BRD exists, no Demo before the user accepts the WalkThrough.
-3. Use [`guide/HowTo-Mitose-Cell.md`](guide/HowTo-Mitose-Cell.md), [`guide/HowTo-Mitose-Flow.md`](guide/HowTo-Mitose-Flow.md), and [`guide/HowTo-Mitose-Tissue.md`](guide/HowTo-Mitose-Tissue.md) when placing Cell / Flow / Tissue parts.
+3. Use [`guide/mitose/HowTo-Mitose-Cell.md`](guide/mitose/HowTo-Mitose-Cell.md), [`guide/mitose/HowTo-Mitose-Flow.md`](guide/mitose/HowTo-Mitose-Flow.md), and [`guide/mitose/HowTo-Mitose-Tissue.md`](guide/mitose/HowTo-Mitose-Tissue.md) when placing Cell / Flow / Tissue parts.
 4. Never overwrite an existing file in the output set without asking.
 
 ## Spelling

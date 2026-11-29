@@ -8,7 +8,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cell: ^2.2.0
+  cell: ^3.0.0
   cell_flutter: ^1.1.0
   shared_preferences: ^2.3.0
 

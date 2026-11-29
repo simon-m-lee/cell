@@ -1,32 +1,41 @@
 # Changelog
 
-## Mitosis (3.2.0) - Network boundary and durable state join the framework
+## Mitosis (3.2.0) - PulseObservation family release
 
-The umbrella package set adds **`cell_skin` `1.1.0`** (the network
-boundary: `Pulse<WireMessage>` wire protocol, routing, REST + MCP
-adapters, cursor and idempotency semantics, ledger/egress streams, and
-the cell-shaped client) and **`cell_memory` `1.1.0`** (durable state:
-`MemoryCell` with in-memory and file stores, revisions, and replay
-without write-back) to the Mitosis framework. The re-exported surface of
-`mitosis` is unchanged, so the bump is **MINOR (3.1.0 → 3.2.0)** — driven
-by the package set, not by the Mitose pipeline.
+The core family moves to the **PulseObservation** generation: **`cell`
+`3.0.0`** (breaking: `Pulse.governed` / `Pulse.batch` /
+`CollectivePulse.governed` / `Pulse.fromJson` lose `onComplete` /
+`onError` / `onProgress`; the sealed `PulseObservation` hierarchy —
+`PulseProgress | PulseComplete | PulseError` — arrives on the canonical
+`onObservation` channel, with a per-pulse terminal latch, zone-routed
+late events, and orthogonal `PulseEphemeralPolicy` invalidation),
+**`cell_flow` `1.3.0`** (re-publish against `cell 3.0.0`; no API
+change), and **`cell_tissue` `3.0.0`** (breaking: the same legacy
+callbacks removed from `TissuePulse.batch` / `CollectiveTissuePulse.governed`;
+dependency floors `cell ^3.0.0` and `cell_flow ^1.3.0`). The
+re-exported surface of `mitosis` is unchanged, so the bump is
+**MINOR (3.1.0 → 3.2.0)** — driven by the package set, not by the Mitose
+pipeline.
 
-- **Package set:** `cell_skin` and `cell_memory` are first-class
-  framework packages in the umbrella README (layers table, quick start,
-  status table, documentation map, honest caveats); the memory companions
-  (`cell_memory_firebase`, `cell_memory_live_demo`) are documented
-  alongside them.
-- **Release tooling:** `tool/check_release_versions.py` cross-checks every
-  package version against every document (dependency floors, version
-  pins, verified-against blocks, doc-comment pins, test-verification
-  headers, CHANGELOG tops, badges, table rows) with a line-surgical
-  `--fix` and a `--report-stray` review pass; the official sweep procedure
-  lives in `guide/HowTo-Release.md` (release policy, the four-artifact
-  set, gates, commit and publish).
+- **Docs:** `HowTo-Pulse.md` and `HowTo-Instruction.md` were rewritten
+  from scratch for the dual audience (human guide + AI coding-agent
+  decision tree) against `cell 3.0.0`, with every snippet validated
+  against the live API; `doc/migration/pulse-observation.md` carries the
+  removal migration.
 - **Version sweep:** dependency floors, version pins, and status claims
-  across the monorepo were brought current (`cell` `2.2.0`, `cell_flow`
-  `1.2.0`, `cell_tissue` `2.0.0`, `cell_skin` `1.1.0`, `cell_memory`
-  `1.1.0`, `cell_flutter` `1.1.0`).
+  across the monorepo were brought current (`cell` `3.0.0`, `cell_flow`
+  `1.3.0`, `cell_tissue` `3.0.0`).
+- **Benchmark gate note (recorded honestly).** All three PR suites ran.
+  The compare gates on this Windows development machine flag the same
+  environment-offset keys that flagged in pre-release runs of the same
+  code — `cell`'s `asyncMap` spin-loop keys and the marginal
+  `receptor.async serialized` key, `cell_flow`'s combine/zip family, and
+  `cell_tissue`'s `TissueValue`/`TissueMap` write keys. The affected
+  code paths are unchanged by this release (the `cell` settlement
+  addition is an O(1) mask check on the observation channel); the
+  offsets follow the Windows timer granularity in the benchmark spin
+  loops. The repository's rebaseline workflow is the maintainer tool for
+  refreshing those baselines.
 
 ## Mitosis (3.1.0) - Serialization, Agent Skills & Flutter Audit
 

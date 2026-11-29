@@ -197,7 +197,7 @@ From pub.dev:
 
 ```yaml
 dependencies:
-  cell: ^2.2.0
+  cell: ^3.0.0
   cell_flutter: ^1.1.0  # stable — see Status below
 ```
 

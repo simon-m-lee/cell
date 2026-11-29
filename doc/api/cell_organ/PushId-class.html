@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the PushId class from the cell_organ library, for the Dart programming language.">
+  <title>PushId class - cell_organ library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_organ</a></li>
+    <li><a href="../cell_organ/">cell_organ.dart</a></li>
+    <li class="self-crumb">PushId class</li>
+  </ol>
+  <div class="self-name">PushId</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_organ&#47;cell_organ-library-sidebar.html"
+    data-below-sidebar="cell_organ&#47;PushId-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">PushId</span> class 
+    <a href="https://dart.dev/language/class-modifiers#final" class="feature feature-final" title="This class can neither be extended, implemented, nor mixed in.">final</a>
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>A <strong>Firebase Push‑ID Generator</strong> — a compact, time‑ordered,
+URL‑safe identifier generator used as the default identity source
+for stems and other addressable organisms.</p>
+<p>In the biological metaphor, <a href="../cell_organ/PushId-class.html">PushId</a> is the <strong>Genetic Imprint
+Authority</strong>: it mints the unique, lexicographically sortable
+identifiers that every new organism receives at birth. Two organisms
+created in the same millisecond receive distinct ids; ids created
+later always sort after ids created earlier.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Application code rarely calls <a href="../cell_organ/PushId-class.html">PushId</a> directly. It is invoked
+automatically by <a href="../cell_organ/StemNucleus/clone.html">StemNucleusBase.clone</a> and other factories that
+need to mint fresh identities. Reference this class when you need to
+generate a stem‑compatible id outside the nucleus pipeline.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>The generator produces a <strong>20‑character string</strong> in two segments:</p>
+<ol>
+<li><strong>Time segment (8 chars).</strong> The current UTC millisecond timestamp,
+encoded in Firebase's 64‑character push‑id alphabet.</li>
+<li><strong>Random suffix (12 chars).</strong> A cryptographically random sequence
+generated when the timestamp changes; <strong>incremented</strong> (base‑64) on
+subsequent calls within the same millisecond.</li>
+</ol>
+<p>The result is lexicographically sortable by creation time, with
+deterministic monotonicity within a millisecond.</p>
+<h3 id="nonobvious">Non‑obvious</h3>
+<ul>
+<li><strong>Sortability is millisecond‑granular.</strong> Ids created in
+<em>different</em> milliseconds always sort in time order. Ids created in
+the <em>same</em> millisecond are ordered by the counter increment, so
+they too sort in creation order — but only on a single generator
+instance.</li>
+<li><strong>Per‑process monotonicity.</strong> The counter is held in a closure
+inside <a href="../cell_organ/PushId/generate.html">generate</a>; it is <strong>not</strong> shared across isolates. Two
+isolates creating ids in the same millisecond may produce
+colliding suffixes.</li>
+<li><strong>Cryptographic randomness.</strong> The random suffix is generated with
+<a href="https://api.flutter.dev/flutter/dart-math/Random/Random.secure.html">math.Random.secure</a>, not <code>Random()</code>.</li>
+<li><strong>Alphabet.</strong> The 64‑character alphabet starts with <code>'-'</code>, which
+sorts <em>before</em> all digits and letters, giving the timestamp
+segment the correct ascending order under <code>String.compareTo</code>.</li>
+</ul>
+<h3 id="see-also">See also</h3>
+<ul>
+<li><a href="../cell_organ/StemNucleus/clone.html">StemNucleusBase.clone</a> — the primary in‑framework consumer.</li>
+</ul>
+</section>
+
+
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="PushId.new" class="callable">
+          <span class="name"><a href="../cell_organ/PushId/PushId.html">PushId</a></span><span class="signature">()</span>
+        </dt>
+        <dd>
+          
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section class="summary offset-anchor" id="static-properties">
+    <h2>Static Properties</h2>
+    <dl class="properties">
+        <dt id="generate" class="property">
+  <span class="name"><a href="../cell_organ/PushId/generate.html">generate</a></span>
+  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a> Function<span class="signature">()</span></span>
+  
+
+</dt>
+<dd>
+  The generator function. Assignable so callers (tests, custom
+factories) can replace the default generator with a deterministic
+stub.
+  <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_organ</a></li>
+    <li><a href="../cell_organ/">cell_organ</a></li>
+    <li class="self-crumb">PushId class</li>
+</ol>
+
+    <h5>cell_organ library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_organ
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

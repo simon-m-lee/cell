@@ -6,7 +6,7 @@ repository: https://github.com/simon-m-lee/cell
 environment:
   sdk: '>=3.5.0 <4.0.0'
 dependencies:
-  cell: ^2.2.0
+  cell: ^3.0.0
   meta: ^1.15.0
 
 dev_dependencies:

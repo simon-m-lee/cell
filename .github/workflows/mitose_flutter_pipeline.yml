@@ -1,0 +1,66 @@
+name: mitose_flutter_pipeline
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mitose_flutter_pipeline.yml'
+      - 'packages/mitose_flutter/**'
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/mitose_flutter_pipeline.yml'
+      - 'packages/mitose_flutter/**'
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: pub get
+        working-directory: packages/mitose_flutter
+        run: dart pub get
+
+      - name: format check
+        working-directory: packages/mitose_flutter
+        run: dart format --output=none --set-exit-if-changed lib test bin tool
+
+      - name: analyze
+        working-directory: packages/mitose_flutter
+        run: dart analyze
+
+      - name: test
+        working-directory: packages/mitose_flutter
+        run: dart test
+
+      - name: verify references
+        working-directory: packages/mitose_flutter
+        run: |
+          dart run bin/mitose_flutter.dart verify example/brds/form_heavy.bfd.md
+          dart run bin/mitose_flutter.dart verify example/brds/list_heavy.bfd.md
+          dart run bin/mitose_flutter.dart verify example/brds/async_heavy.bfd.md
+
+  compile_gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
+
+      - name: pub get
+        working-directory: packages/mitose_flutter
+        run: dart pub get
+
+      - name: generate + analyze + test the three apps
+        working-directory: packages/mitose_flutter
+        env:
+          PIPELINE_COMPILE: '1'
+        run: dart test test/generator/compile_gate_test.dart

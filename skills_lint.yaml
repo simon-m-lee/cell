@@ -29,6 +29,75 @@ skills_lint:
         check-relative-paths:
           severity: error
           within-skill: true
+    - path: "packages/cell_flutter/skills"
+      rules:
+        pub-archive-includes-skill: error
+        published-skill-name: error
+        check-relative-paths:
+          severity: error
+          within-skill: true
+    - path: "packages/cell_flutter_devtools/skills"
+      rules:
+        pub-archive-includes-skill: error
+        published-skill-name: error
+        check-relative-paths:
+          severity: error
+          within-skill: true
+    - path: "packages/cell_flutter_devtools_extension/skills"
+      rules:
+        published-skill-name: error
+        check-relative-paths:
+          severity: error
+          within-skill: true
+    - path: "packages/cell_flutter_lints/skills"
+      rules:
+        pub-archive-includes-skill: error
+        published-skill-name: error
+        check-relative-paths:
+          severity: error
+          within-skill: true
+    - path: "packages/cell_flutter_persistence/skills"
+      rules:
+        pub-archive-includes-skill: error
+        published-skill-name: error
+        check-relative-paths:
+          severity: error
+          within-skill: true
+    - path: "packages/cell_flutter_router/skills"
+      rules:
+        pub-archive-includes-skill: error
+        published-skill-name: error
+        check-relative-paths:
+          severity: error
+          within-skill: true
+    - path: "packages/cell_memory/skills"
+      rules:
+        pub-archive-includes-skill: error
+        published-skill-name: error
+        check-relative-paths:
+          severity: error
+          within-skill: true
+    - path: "packages/cell_memory_firebase/skills"
+      rules:
+        pub-archive-includes-skill: error
+        published-skill-name: error
+        check-relative-paths:
+          severity: error
+          within-skill: true
+    - path: "packages/cell_memory_sqlite/skills"
+      rules:
+        pub-archive-includes-skill: error
+        published-skill-name: error
+        check-relative-paths:
+          severity: error
+          within-skill: true
+    - path: "packages/cell_skin/skills"
+      rules:
+        pub-archive-includes-skill: error
+        published-skill-name: error
+        check-relative-paths:
+          severity: error
+          within-skill: true
     - path: "packages/cell_tissue/skills"
       rules:
         pub-archive-includes-skill: error

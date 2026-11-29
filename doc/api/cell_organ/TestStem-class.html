@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the TestStem class from the cell_organ library, for the Dart programming language.">
+  <title>TestStem class - cell_organ library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_organ</a></li>
+    <li><a href="../cell_organ/">cell_organ.dart</a></li>
+    <li class="self-crumb">TestStem<span class="signature">&lt;<wbr><span class="type-parameter">H extends <a href="../cell_organ/Stem-class.html">Stem</a></span>&gt;</span> class</li>
+  </ol>
+  <div class="self-name">TestStem</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_organ&#47;cell_organ-library-sidebar.html"
+    data-below-sidebar="cell_organ&#47;TestStem-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">TestStem&lt;<wbr><span class="type-parameter">H extends Stem</span>&gt;</span> class 
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>The <strong>Stem Integrity Gate</strong> — a <a href="../cell_organ/TestRelatable-class.html">TestRelatable</a> specialised for
+validating mutations of a <a href="../cell_organ/Stem-class.html">Stem</a> and its per‑field rules.</p>
+<p>In the biological metaphor, a <a href="../cell_organ/TestStem-class.html">TestStem</a> is the <strong>Immune System</strong> of
+an organism: it decides whether a proposed field update, relation
+attachment, or structural change is authorised, and it carries
+per‑field rules that are consulted during per‑field mutations.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Use a <a href="../cell_organ/TestStem-class.html">TestStem</a> whenever you need to enforce business rules at the
+organism level, or when you need per‑field validation rules. You
+compose one by supplying a map of <code>Symbol → TestField</code>:</p>
+<pre class="language-dart"><code class="language-dart">final policy = TestStem&lt;MyStem&gt;({
+  #count: TestValue&lt;MyStem, int&gt;((value, {host, user}) =&gt; value is int &amp;&amp; value &gt;= 0),
+});
+</code></pre>
+<p>Start with <a href="../cell_organ/TestStem/allowAll-constant.html">TestStem.allowAll</a> (the default) or build a custom rule
+and compose with <code>+</code>.</p>
+<h3 id="how-it-works">How it works</h3>
+<ul>
+<li>Extends <a href="../cell_organ/TestRelatable-class.html">TestRelatable</a> — a <a href="../cell_organ/TestStem-class.html">TestStem</a> participates in the same
+compositional pipeline as every other relational test rule.</li>
+<li>The <strong>organism‑level</strong> rule (inherited from <a href="../cell_organ/TestRelatable-class.html">TestRelatable</a>) is
+consulted for whole‑stem mutations (structural changes, links).</li>
+<li>The <strong>per‑field</strong> rules in <code>_map</code> are consulted during per‑field
+mutations, dispatched by the field's <a href="https://api.flutter.dev/flutter/dart-core/Symbol-class.html">Symbol</a> name.</li>
+<li><a href="../cell_organ/TestStem/operator_plus.html">operator +</a> (intentionally currently a no‑op that returns an
+empty map) is the hook for composing two policies; subclasses may
+override.</li>
+</ul>
+<h3 id="nonobvious">Non‑obvious</h3>
+<ul>
+<li><strong>Empty by default.</strong> A <code>TestStem({})</code> and <a href="../cell_organ/TestStem/allowAll-constant.html">allowAll</a> both mean
+"no per‑field rules". The difference is that <a href="../cell_organ/TestStem/allowAll-constant.html">allowAll</a> is a
+singleton that also short‑circuits the organism‑level rule, while
+a constructed instance still delegates the organism‑level rule to
+its inherited <a href="../cell_organ/TestRelatable-class.html">TestRelatable</a> implementation.</li>
+<li><strong>Per‑field rules are retrieved by <a href="https://api.flutter.dev/flutter/dart-core/Symbol-class.html">Symbol</a>.</strong> The keys are
+symbols so that the rules survive across differently‑named classes
+that share the same field names.</li>
+</ul>
+<h3 id="see-also">See also</h3>
+<ul>
+<li><a href="../cell_organ/TestRelatable-class.html">TestRelatable</a> — the base relational test rule.</li>
+<li><a href="../cell_organ/TestField-class.html">TestField</a> — the per‑field integrity gate.</li>
+<li><a href="../cell_organ/TestStem/value.html">TestStem.value</a> — a convenience factory for building a
+<a href="../cell_organ/TestValue-class.html">TestValue</a> rule.</li>
+<li><a href="../cell_organ/TestStem/relation.html">TestStem.relation</a> — a convenience factory for building a
+<a href="../cell_organ/TestRelation-class.html">TestRelation</a> rule.</li>
+</ul>
+<h3 id="type-parameters">Type parameters</h3>
+<ul>
+<li><code>H</code> — The concrete <a href="../cell_organ/Stem-class.html">Stem</a> subtype this rule governs.</li>
+</ul>
+<h3 id="ai-agent-guide">AI Agent Guide</h3>
+<p><strong>Layer:</strong> Organ — the per-field stem integrity gate.
+<strong>When to use:</strong> a stem's fields each need their own rule.
+<strong>When NOT to use:</strong> whole-node rules (use <a href="../cell_organ/TestRelatable-class.html">TestRelatable</a>)..
+<strong>Live signature:</strong> <code>class TestStem&lt;H extends Stem&gt; extends TestRelatable</code> — pinned at <code>cell_organ: 1.0.0</code>
+<strong>Do NOT confuse with:</strong> <a href="../cell_organ/TestRelatable-class.html">TestRelatable</a> (adds per-field rule maps).
+<strong>Guide:</strong> <code>HowTo-Mitose-Organ.md</code>
+<strong>Example:</strong> <code>example/cell_organ_example.dart</code>
+<strong>Cross-layer:</strong> extends <a href="../cell_organ/TestRelatable-class.html">TestRelatable</a>; composes additively via <code>+</code>.
+<strong>Minimal compilable example</strong></p>
+<pre class="language-dart"><code class="language-dart">final stem = TestStem&lt;Blend&gt;({
+  #name: TestValue&lt;Blend, String&gt;(
+    (v, {host, arguments, user}) =&gt; v is String),
+});
+</code></pre>
+</section>
+
+
+    <section>
+      <dl class="dl-horizontal">
+        
+  <dt>Inheritance</dt>
+  <dd>
+    <ul class="gt-separated dark clazz-relationships">
+      <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
+        <li><a href="../cell_organ/TestRule-class.html">TestRule</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Tissue-class.html">Tissue</a></span>&gt;</span></li>
+        <li><a href="../cell_organ/TestCell-class.html">TestCell</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/Tissue-class.html">Tissue</a></span>&gt;</span></li>
+        <li><a href="../cell_organ/TestTissue-class.html">TestTissue</a><span class="signature">&lt;<wbr><span class="type-parameter">dynamic</span>, <span class="type-parameter"><a href="../cell_organ/Tissue-class.html">Tissue</a></span>&gt;</span></li>
+        <li><a href="../cell_organ/TestRelatable-class.html">TestRelatable</a><span class="signature">&lt;<wbr><span class="type-parameter">dynamic</span>, <span class="type-parameter"><a href="../cell_organ/Tissue-class.html">Tissue</a></span>&gt;</span></li>
+      <li>TestStem</li>
+    </ul>
+  </dd>
+
+        
+        
+
+
+        
+        
+
+
+      </dl>
+    </section>
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="TestStem.new" class="callable">
+          <span class="name"><a href="../cell_organ/TestStem/TestStem.html">TestStem</a></span><span class="signature">(<span class="parameter" id="-param-map"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Symbol-class.html">Symbol</a></span>, <span class="type-parameter"><a href="../cell_organ/TestField-class.html">TestField</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">dynamic</span>, <span class="type-parameter">dynamic</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">map</span>, {</span><span class="parameter" id="-param-parent"><span class="type-annotation"><a href="../cell_organ/TestStem-class.html">TestStem</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>&gt;</span>?</span> <span class="parameter-name">parent</span></span>})</span>
+        </dt>
+        <dd>
+          Creates a <a href="../cell_organ/TestStem-class.html">TestStem</a> from a per‑field rule map.
+            <div class="constructor-modifier features">const</div>
+        </dd>
+        <dt id="TestStem.fromRecord" class="callable">
+          <span class="name"><a href="../cell_organ/TestStem/TestStem.fromRecord.html">TestStem.fromRecord</a></span><span class="signature">(<span class="parameter" id="fromRecord-param-record"><span class="type-annotation">dynamic</span> <span class="parameter-name">record</span></span>)</span>
+        </dt>
+        <dd>
+          Adopts a pre‑built flyweight record.
+            <div class="constructor-modifier features">const</div>
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="entries" class="property">
+  <span class="name"><a href="../cell_organ/TestStem/entries.html">entries</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/MapEntry-class.html">MapEntry</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Symbol-class.html">Symbol</a></span>, <span class="type-parameter"><a href="../cell_organ/TestField-class.html">TestField</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">dynamic</span>, <span class="type-parameter">dynamic</span>&gt;</span></span>&gt;</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The per‑field rule entries, in map iteration order.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="../cell_organ/TestRule/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isEmpty" class="property">
+  <span class="name"><a href="../cell_organ/TestStem/isEmpty.html">isEmpty</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether this policy holds no per‑field rules.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="isNotEmpty" class="property">
+  <span class="name"><a href="../cell_organ/TestStem/isNotEmpty.html">isNotEmpty</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether this policy holds at least one per‑field rule.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="length" class="property">
+  <span class="name"><a href="../cell_organ/TestStem/length.html">length</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  The number of per‑field rules registered.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="names" class="property">
+  <span class="name"><a href="../cell_organ/TestStem/names.html">names</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Symbol-class.html">Symbol</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The names of all fields with per‑field rules.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="purity" class="property inherited">
+  <span class="name"><a href="../cell_organ/TestRule/purity.html">purity</a></span>
+  <span class="signature">&#8594; <a href="../cell_organ/Purity.html">Purity</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A rule's purity. Defaults to <a href="../cell_organ/Purity.html">Purity.pure</a>; rules that perform
+external I/O must override — a rule that reads external state (a
+clock, an environment variable, a read-only database) to
+<a href="../cell_organ/Purity.html">Purity.readOnlyExternal</a>, a rule that mutates external state (rare;
+mostly misuse) to <a href="../cell_organ/Purity.html">Purity.effectful</a> and be journalled.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="values" class="property">
+  <span class="name"><a href="../cell_organ/TestStem/values.html">values</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/TestField-class.html">TestField</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">dynamic</span>, <span class="type-parameter">dynamic</span>&gt;</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The per‑field rules, in map iteration order.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="version" class="property inherited">
+  <span class="name"><a href="../cell_organ/TestRule/version.html">version</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A rule's version. Defaults to <code>'0.0.0'</code>; subclasses should override
+with a stable string. See <a href="../cell_organ/Receptor/version.html">Receptor.version</a>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="action" class="callable inherited">
+  <span class="name"><a href="../cell_organ/TestCell/action.html">action</a></span><span class="signature">(<wbr><span class="parameter" id="action-param-action"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a></span> <span class="parameter-name">action</span>, {</span><span class="parameter" id="action-param-host"><span>required</span> <span class="type-annotation"><a href="../cell_organ/Tissue-class.html">Tissue</a></span> <span class="parameter-name">host</span>, </span><span class="parameter" id="action-param-arguments"><span class="type-annotation"><a href="../cell_organ/Arguments.html">Arguments</a>?</span> <span class="parameter-name">arguments</span>, </span><span class="parameter" id="action-param-command"><span class="type-annotation"><a href="../cell_organ/ApplyCommand.html">ApplyCommand</a>?</span> <span class="parameter-name">command</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Validates the execution of a functional <code>action</code> and its associated <code>arguments</code>
+on the <code>host</code> cell, supporting <strong>Hybrid Convergence</strong> (Sync/Async).
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="call" class="callable inherited">
+  <span class="name"><a href="../cell_organ/TestRelatable/call.html">call</a></span><span class="signature">(<wbr><span class="parameter" id="call-param-object"><span class="type-annotation">dynamic</span> <span class="parameter-name">object</span>, {</span><span class="parameter" id="call-param-host"><span>covariant</span> <span class="type-annotation"><a href="../cell_organ/Cell-class.html">Cell</a>?</span> <span class="parameter-name">host</span>, </span><span class="parameter" id="call-param-arguments"><span class="type-annotation">dynamic</span> <span class="parameter-name">arguments</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Validates an inbound signal against this gate.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="containName" class="callable">
+  <span class="name"><a href="../cell_organ/TestStem/containName.html">containName</a></span><span class="signature">(<wbr><span class="parameter" id="containName-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Symbol-class.html">Symbol</a></span> <span class="parameter-name">name</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Whether a per‑field rule is registered under <code>name</code>.
+  
+
+</dd>
+
+        <dt id="element" class="callable inherited">
+  <span class="name"><a href="../cell_organ/TestTissue/element.html">element</a></span><span class="signature">(<wbr><span class="parameter" id="element-param-element"><span>covariant</span> <span class="type-annotation">dynamic</span> <span class="parameter-name">element</span>, {</span><span class="parameter" id="element-param-host"><span>required</span> <span class="type-annotation"><a href="../cell_organ/Tissue-class.html">Tissue</a></span> <span class="parameter-name">host</span>, </span><span class="parameter" id="element-param-action"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">action</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Specialised entry point for <strong>Element‑Level Governance</strong>, determining if a
+specific member <code>E</code> is authorised to be part of the <a href="../cell_organ/Tissue-class.html">Tissue</a> <code>host</code>.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="link" class="callable inherited">
+  <span class="name"><a href="../cell_organ/TestCell/link.html">link</a></span><span class="signature">(<wbr><span class="parameter" id="link-param-link"><span>covariant</span> <span class="type-annotation"><a href="../cell_organ/Cell-class.html">Cell</a></span> <span class="parameter-name">link</span>, {</span><span class="parameter" id="link-param-host"><span>required</span> <span class="type-annotation"><a href="../cell_organ/Tissue-class.html">Tissue</a></span> <span class="parameter-name">host</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Validates the establishment of a reactive <code>link</code> from a candidate <a href="../cell_organ/Cell-class.html">Cell</a>
+to the <code>host</code> cell, supporting <strong>Hybrid Convergence</strong> (Sync/Async).
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="pulse" class="callable inherited">
+  <span class="name"><a href="../cell_organ/TestCell/pulse.html">pulse</a></span><span class="signature">(<wbr><span class="parameter" id="pulse-param-pulse"><span>covariant</span> <span class="type-annotation"><a href="../cell_organ/Pulse-class.html">Pulse</a></span> <span class="parameter-name">pulse</span>, {</span><span class="parameter" id="pulse-param-host"><span>required</span> <span class="type-annotation"><a href="../cell_organ/Tissue-class.html">Tissue</a></span> <span class="parameter-name">host</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Validates an incoming <code>pulse</code> intended for processing by the <code>host</code> cell,
+supporting <strong>Hybrid Convergence</strong> (Sync/Async).
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator +" class="callable">
+  <span class="name"><a href="../cell_organ/TestStem/operator_plus.html">operator +</a></span><span class="signature">(<wbr><span class="parameter" id="+-param-other"><span>covariant</span> <span class="type-annotation"><a href="../cell_organ/TestStem-class.html">TestStem</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>&gt;</span></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../cell_organ/TestStem-class.html">TestStem</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Composes two stem policies additively.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="../cell_organ/TestRule/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="operator []" class="callable">
+  <span class="name"><a href="../cell_organ/TestStem/operator_get.html">operator []</a></span><span class="signature">(<wbr><span class="parameter" id="[]-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Symbol-class.html">Symbol</a></span> <span class="parameter-name">name</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../cell_organ/TestField-class.html">TestField</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">dynamic</span>, <span class="type-parameter">dynamic</span>&gt;</span>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Returns the per‑field rule registered under <code>name</code>, or <code>null</code> if
+none.
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+  <section class="summary offset-anchor" id="static-methods">
+    <h2>Static Methods</h2>
+    <dl class="callables">
+        <dt id="relation" class="callable">
+  <span class="name"><a href="../cell_organ/TestStem/relation.html">relation</a></span><span class="signature">&lt;<wbr><span class="type-parameter">H extends <a href="../cell_organ/Stem-class.html">Stem</a></span>, <span class="type-parameter">E extends <a href="../cell_organ/Stem-class.html">Stem</a></span>, <span class="type-parameter">R extends <a href="../cell_organ/Relation-class.html">Relation</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>&gt;</span></span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="relation-param-rules"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/TestRule-class.html">TestRule</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">rules</span>, {</span><span class="parameter" id="relation-param-parent"><span class="type-annotation"><a href="../cell_organ/TestRelation-class.html">TestRelation</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span>?</span> <span class="parameter-name">parent</span>, </span><span class="parameter" id="relation-param-user"><span class="type-annotation">dynamic</span> <span class="parameter-name">user</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_organ/TestRelation-class.html">TestRelation</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">E</span>, <span class="type-parameter">R</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  A convenience factory for building a <a href="../cell_organ/TestRelation-class.html">TestRelation</a> rule from an
+iterable of sub‑rules.
+  
+
+</dd>
+
+        <dt id="value" class="callable">
+  <span class="name"><a href="../cell_organ/TestStem/value.html">value</a></span><span class="signature">&lt;<wbr><span class="type-parameter">H extends <a href="../cell_organ/Stem-class.html">Stem</a></span>, <span class="type-parameter">V</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="value-param-rules"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/TestRule-class.html">TestRule</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_organ/ValueField-class.html">ValueField</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">V</span>&gt;</span></span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">rules</span>, {</span><span class="parameter" id="value-param-parent"><span class="type-annotation"><a href="../cell_organ/TestValue-class.html">TestValue</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">V</span>&gt;</span>?</span> <span class="parameter-name">parent</span>, </span><span class="parameter" id="value-param-user"><span class="type-annotation">dynamic</span> <span class="parameter-name">user</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_organ/TestValue-class.html">TestValue</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">V</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  A convenience factory for building a <a href="../cell_organ/TestValue-class.html">TestValue</a> rule from an
+iterable of sub‑rules.
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+
+  <section class="summary offset-anchor" id="constants">
+    <h2>Constants</h2>
+    <dl class="properties">
+        <dt id="allowAll" class="constant">
+    <span class="name "><a href="../cell_organ/TestStem/allowAll-constant.html">allowAll</a></span>
+  <span class="signature">&#8594; const _TestStemNever</span>
+  
+
+</dt>
+<dd>
+  A policy that unconditionally authorises every stem mutation.
+  
+
+</dd>
+
+    </dl>
+  </section>
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_organ</a></li>
+    <li><a href="../cell_organ/">cell_organ</a></li>
+    <li class="self-crumb">TestStem<span class="signature">&lt;<wbr><span class="type-parameter">H extends <a href="../cell_organ/Stem-class.html">Stem</a></span>&gt;</span> class</li>
+</ol>
+
+    <h5>cell_organ library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_organ
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

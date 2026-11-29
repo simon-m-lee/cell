@@ -7,12 +7,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // This file is the pub.dev example entry point for the `mitosis` umbrella
 // package, but the primary way to operate this repository is the **Mitose
-// pipeline** described in `guide/HowTo-Mitose.md`.
+// pipeline** described in `guide/mitose/HowTo-Mitose.md`.
 //
 // Mitose pipeline in one sentence:
 //
 //   You provide a business requirement; an AI prompt agent follows
-//   `guide/HowTo-Mitose.md` and produces a working Cell + Flow + Tissue
+//   `guide/mitose/HowTo-Mitose.md` and produces a working Cell + Flow + Tissue
 //   solution together with its project documents:
 //
 //     <stem>-BRD.md
@@ -29,20 +29,20 @@
 //
 //   2. In a plain AI chat, paste:
 //
-//        Read guide/HowTo-Mitose.md and run the Mitose pipeline.
+//        Read guide/mitose/HowTo-Mitose.md and run the Mitose pipeline.
 //        The repository is the cell workspace.
 //        My business requirement is: <paste your requirement here>
 //
 //   3. Or try a ready-made BRD from `example/BRD/` to watch the pipeline run:
 //
-//        Read guide/HowTo-Mitose.md and run the Mitose pipeline.
+//        Read guide/mitose/HowTo-Mitose.md and run the Mitose pipeline.
 //        Use example/BRD/airport_baggage_handling-BRD.md as the BRD.
 //
 // Layer rules the pipeline consults while placing every part:
 //
-//   guide/HowTo-Mitose-Cell.md   — where a requirement lands in Cell
-//   guide/HowTo-Mitose-Flow.md   — where a requirement lands in Flow
-//   guide/HowTo-Mitose-Tissue.md — where a requirement lands in Tissue
+//   guide/mitose/HowTo-Mitose-Cell.md   — where a requirement lands in Cell
+//   guide/mitose/HowTo-Mitose-Flow.md   — where a requirement lands in Flow
+//   guide/mitose/HowTo-Mitose-Tissue.md — where a requirement lands in Tissue
 //
 // The runnable `main()` below only prints the pointer above. The canonical
 // three-layer code sample is kept as a reference comment at the bottom of
@@ -56,15 +56,15 @@ MITOSIS — start with the Mitose pipeline.
   In an agentic IDE (Copilot, Codex, Cursor, ...): just say "Mitose".
 
   In a plain AI chat, paste:
-    Read guide/HowTo-Mitose.md and run the Mitose pipeline.
+    Read guide/mitose/HowTo-Mitose.md and run the Mitose pipeline.
     The repository is the cell workspace.
     My business requirement is: <paste your requirement here>
 
   Try a sample BRD immediately:
-    Read guide/HowTo-Mitose.md and run the Mitose pipeline.
+    Read guide/mitose/HowTo-Mitose.md and run the Mitose pipeline.
     Use example/BRD/airport_baggage_handling-BRD.md as the BRD.
 
-Docs: guide/HowTo-Mitose.md  ·  AGENTS.md  ·  example/BRD/
+Docs: guide/mitose/HowTo-Mitose.md  ·  AGENTS.md  ·  example/BRD/
 ''');
 }
 

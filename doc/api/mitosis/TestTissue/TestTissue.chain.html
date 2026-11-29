@@ -76,6 +76,10 @@ list of rules.</p>
 <h3 id="how-it-works">How it works</h3>
 <p>The rules are executed in the order given; if any rule returns <code>false</code>,
 the chain short‑circuits and the whole validation fails.</p>
+<p><code>parent</code> and <code>user</code> are preserved in <strong>all</strong> forwarding paths, including
+the <code>strategy == null</code> path. They participate in validation and
+metadata respectively, exactly as they do on <a href="../../mitosis/TestTissue-class.html">TestTissue</a> and
+<a href="../../mitosis/TestTissue/TestTissue.fromRecord.html">TestTissue.fromRecord</a>.</p>
 <h3 id="example">Example</h3>
 <pre class="language-dart"><code class="language-dart">final policy = TestTissue.chain([
   isPositive,
@@ -93,6 +97,12 @@ the chain short‑circuits and the whole validation fails.</p>
 the validation logic; if provided, the default sequential evaluation
 is bypassed.</li>
 </ul>
+<p><code>parent</code> is preserved in all forwarding paths (see the constructor's
+branches). Note that composing the resulting chain via <code>+</code> produces a
+new chain; the composed chain's parent is <code>null</code>, while the original
+chain (with its parent) is preserved as a rule within it. To compose
+rules <em>and</em> share a parent, use <code>chain([a, b], parent: p)</code> directly
+.</p>
 </section>
 
 
@@ -113,7 +123,13 @@ is bypassed.</li>
               : user != null
                   ? (rules: rules, rule: strategy, user: user)
                   : (rules: rules, rule: strategy)
-          : (rules: rules));</code></pre>
+          : parent != null
+              ? user != null
+                  ? (rules: rules, parent: parent, user: user)
+                  : (rules: rules, parent: parent)
+              : user != null
+                  ? (rules: rules, user: user)
+                  : (rules: rules));</code></pre>
 </section>
 
 
@@ -141,7 +157,7 @@ is bypassed.</li>
 <footer>
   <span class="no-break">
     mitosis
-      3.1.0
+      3.2.0
   </span>
   
 </footer>

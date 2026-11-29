@@ -7,7 +7,7 @@
 // Checks:
 //   1. Every guide file that carries an `*End of …*` marker has that marker on
 //      its last non-empty line (no content may trail the marker).
-//   2. Every generator named directly by HowTo-Mitose.md exists in guide/.
+//   2. Every generator named directly by HowTo-Mitose.md exists in guide/mitose/.
 //   3. Every *-AI-Generator.md named by HowTo-Mitose.md carries a versioned
 //      `*End of <name> vM.m.*` footer.
 //   4. HowTo-Mitose.md still defines Rules 24–26 (executed-evidence,
@@ -32,9 +32,10 @@ void main() {
     stdout.writeln('ok    $message');
   }
 
-  final guideDir = Directory('guide');
+  final guideDir = Directory('guide/mitose');
   if (!guideDir.existsSync()) {
-    fail('guide/ directory not found — run this script from the repo root.');
+    fail('guide/mitose/ directory not found — run this script from the repo '
+        'root.');
     exit(1);
   }
 
@@ -58,7 +59,7 @@ void main() {
       'verified at end of file');
 
   // --- Check 2: generators named by HowTo-Mitose.md exist --------------------
-  final mitoseText = File('guide/HowTo-Mitose.md').readAsStringSync();
+  final mitoseText = File('guide/mitose/HowTo-Mitose.md').readAsStringSync();
   final refs = RegExp(r'`([A-Za-z0-9_-]+\.md)`')
       .allMatches(mitoseText)
       .map((m) => m.group(1)!)
@@ -69,17 +70,17 @@ void main() {
     fail('HowTo-Mitose.md names no AI-Generator files.');
   }
   for (final gen in generators) {
-    if (!File('guide/$gen').existsSync()) {
-      fail('HowTo-Mitose.md references missing generator: guide/$gen');
+    if (!File('guide/mitose/$gen').existsSync()) {
+      fail('HowTo-Mitose.md references missing generator: guide/mitose/$gen');
     }
   }
   ok('check 2: ${generators.length} generators named by HowTo-Mitose.md exist '
-      'in guide/');
+      'in guide/mitose/');
 
   // --- Check 3: generator versioned footers ----------------------------------
   var versioned = 0;
   for (final gen in generators) {
-    final file = File('guide/$gen');
+    final file = File('guide/mitose/$gen');
     if (!file.existsSync()) continue;
     final lastNonEmpty = file
         .readAsLinesSync()
@@ -97,7 +98,7 @@ void main() {
   ok('check 3: $versioned generators carry versioned end markers');
 
   // --- Check 4: Rules 24–26 still exist --------------------------------------
-  final mitoseLines = File('guide/HowTo-Mitose.md').readAsLinesSync();
+  final mitoseLines = File('guide/mitose/HowTo-Mitose.md').readAsLinesSync();
   for (final rule in ['24', '25', '26']) {
     final present = mitoseLines.any((l) => l.startsWith('$rule. **'));
     if (!present) {

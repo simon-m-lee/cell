@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the FieldNucleusBase.new constructor from Class FieldNucleusBase from the cell_organ library, for the Dart programming language.">
+  <title>FieldNucleusBase.new constructor - FieldNucleusBase - cell_organ library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ.dart</a></li>
+    <li><a href="../../cell_organ/FieldNucleusBase-class.html">FieldNucleusBase<span class="signature">&lt;<wbr><span class="type-parameter">H extends Stem</span>, <span class="type-parameter">V</span>&gt;</span></a></li>
+    <li class="self-crumb">FieldNucleusBase.new constructor</li>
+  </ol>
+  <div class="self-name">FieldNucleusBase.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="cell_organ&#47;FieldNucleusBase-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">FieldNucleusBase&lt;<wbr><span class="type-parameter">H extends Stem</span>, <span class="type-parameter">V</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">FieldNucleusBase&lt;<wbr><span class="type-parameter">H extends Stem</span>, <span class="type-parameter">V</span>&gt;</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Symbol-class.html">Symbol</a>?</span> <span class="parameter-name">name</span>, </span></li>
+<li><span class="parameter" id="-param-baseNucleus"><span>required</span> <span class="type-annotation"><a href="../../cell_organ/TissueNucleusBase-class.html">TissueNucleusBase</a><span class="signature">&lt;<wbr><span class="type-parameter">V</span>, <span class="type-parameter"><a href="../../cell_organ/ValueContainer-class.html">ValueContainer</a><span class="signature">&lt;<wbr><span class="type-parameter">V</span>&gt;</span></span>, <span class="type-parameter"><a href="../../cell_organ/Field-class.html">Field</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">V</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">baseNucleus</span>, </span></li>
+<li><span class="parameter" id="-param-has"><span class="type-annotation">H?</span> <span class="parameter-name">has</span>, </span></li>
+<li><span class="parameter" id="-param-value"><span class="type-annotation">V?</span> <span class="parameter-name">value</span>, </span></li>
+<li><span class="parameter" id="-param-principal"><span class="type-annotation"><a href="../../cell_organ/FieldNucleusBase-class.html">FieldNucleusBase</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">V</span>&gt;</span>?</span> <span class="parameter-name">principal</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a field nucleus base.</p>
+<h3 id="parameters">Parameters</h3>
+<ul>
+<li><code>name</code> — The field's symbolic identity.</li>
+<li><code>baseNucleus</code> — The value container and receptor carrier.
+Required.</li>
+<li><code>has</code> — The host stem that owns this field.</li>
+<li><code>value</code> — Optional initial scalar value.</li>
+<li><code>principal</code> — The field-level parent nucleus (deputy chain).</li>
+</ul>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">FieldNucleusBase({
+  Symbol? name,
+  required TissueNucleusBase&lt;V, ValueContainer&lt;V&gt;, Field&lt;H, V&gt;&gt; baseNucleus,
+  H? has,
+  V? value,
+  FieldNucleusBase&lt;H, V&gt;? principal,
+})  : _base = baseNucleus,
+      _hasBox = Box&lt;H&gt;(has),
+      _nameBox = name != null
+          ? (FinalBox&lt;Symbol&gt;()..value = name)
+          : FinalBox&lt;Symbol&gt;(),
+      _principal = principal,
+      super.fromRecord(baseNucleus.record) {
+  &#47;&#47; Materialise the physical value store immediately, so `value`
+  &#47;&#47; reads never observe an uninitialised container. A write-once
+  &#47;&#47; container without an initial value is a caller error and
+  &#47;&#47; surfaces as a clear ArgumentError.
+  if (value != null) {
+    _base.container.init(value);
+  } else {
+    try {
+      _base.container.init();
+    } on TypeError {
+      throw ArgumentError(
+          &#39;ValueField &quot;$name&quot; uses a write-once container but was &#39;
+          &#39;constructed without an initial value. Pass `value:` or use &#39;
+          &#39;`finalValue: false`.&#39;);
+    }
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ</a></li>
+    <li><a href="../../cell_organ/FieldNucleusBase-class.html">FieldNucleusBase<span class="signature">&lt;<wbr><span class="type-parameter">H extends Stem</span>, <span class="type-parameter">V</span>&gt;</span></a></li>
+    <li class="self-crumb">FieldNucleusBase.new constructor</li>
+</ol>
+
+    <h5>FieldNucleusBase class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_organ
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

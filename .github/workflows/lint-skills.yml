@@ -21,6 +21,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Setup Flutter (pub-archive-includes-skill resolves workspace members)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+          channel: stable
+          cache: true
       - uses: dart-lang/setup-dart@v1
         with:
           # skills_lint requires Dart >=3.12; keep in step with the

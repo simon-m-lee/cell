@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the valueAs method from the Field class, for the Dart programming language.">
+  <title>valueAs method - Field class - cell_organ library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ.dart</a></li>
+    <li><a href="../../cell_organ/Field-class.html">Field<span class="signature">&lt;<wbr><span class="type-parameter">H extends Stem</span>, <span class="type-parameter">V</span>&gt;</span></a></li>
+    <li class="self-crumb">valueAs&lt;<wbr><span class="type-parameter">T</span>&gt; static method</li>
+  </ol>
+  <div class="self-name">valueAs</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_organ&#47;Field-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">valueAs&lt;<wbr><span class="type-parameter">T</span>&gt;</span> static method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype">T?</span>
+<span class="name ">valueAs</span>&lt;<wbr><span class="type-parameter">T</span>&gt;(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="valueAs-param-value"><span class="type-annotation">dynamic</span> <span class="parameter-name">value</span></span></li>
+</ol>)
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Attempts to coerce <code>value</code> into the target type <code>T</code>.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Use this during <strong>re‑hydration</strong> (reconstruction from a serialised
+form) or any time you need a best‑effort conversion between wire
+formats and in‑memory types. It is the framework's canonical
+string‑to‑primitive and int‑to‑date conversion utility.</p>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li>If <code>value</code> is the literal string <code>'_\$Null\$_'</code>, it is treated
+as a serialised <code>null</code> and <code>null</code> is returned.</li>
+<li>If <code>value</code>'s runtime type already matches <code>T</code>, it is returned
+unchanged.</li>
+<li>Otherwise, the method dispatches on the target type <code>T</code>:
+<ul>
+<li><strong><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></strong>: <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a> and <a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a> become ISO‑8601 /
+millisecond strings; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a> and <a href="https://api.flutter.dev/flutter/dart-core/Symbol-class.html">Symbol</a> become their string
+representations; <code>null</code> becomes the sentinel <code>'_\$Null\$_'</code>.</li>
+<li><strong><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></strong>, <strong><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></strong>, <strong><a href="https://api.flutter.dev/flutter/dart-core/num-class.html">num</a></strong>: parse numeric strings.</li>
+<li><strong><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a></strong>: parses ISO‑8601 strings; treats integers as
+<strong>seconds</strong> since the Unix epoch and multiplies by 1000.</li>
+<li><strong><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></strong>: coerces numbers and numeric strings (<code>0</code> → <code>false</code>,
+non‑zero → <code>true</code>).</li>
+<li><strong><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></strong>: parses millisecond strings or integers.</li>
+</ul>
+</li>
+<li>If no safe conversion exists, <code>null</code> is returned.</li>
+</ol>
+<h3 id="nonobvious">Non‑obvious</h3>
+<ul>
+<li><strong>Silent failure.</strong> An unrecognised pair returns <code>null</code>, not an
+exception. Callers must check for <code>null</code> when the target type is
+non‑nullable.</li>
+<li><strong>Sentinel string.</strong> The literal <code>'_\$Null\$_'</code> is the framework's
+wire representation of <code>null</code>. It is handled before the type
+switch to keep the round‑trip symmetric.</li>
+<li><strong>DateTime seconds, not milliseconds.</strong> The <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a> case
+treats a bare integer as <strong>seconds</strong> since the epoch (multiplying
+by 1000 internally). This matches the wire format produced by
+<a href="https://api.flutter.dev/flutter/dart-core/DateTime/millisecondsSinceEpoch.html">DateTime.millisecondsSinceEpoch</a> divided by 1000; it is a
+deliberate compatibility choice, not a bug.</li>
+<li><strong>Bool from num.</strong> Any non‑zero numeric value coerces to <code>true</code>.</li>
+</ul>
+<h3 id="type-parameters">Type parameters</h3>
+<ul>
+<li><code>T</code> — The target type to coerce into.</li>
+</ul>
+<h3 id="parameters">Parameters</h3>
+<ul>
+<li><code>value</code> — The value to coerce.</li>
+</ul>
+<h3 id="returns">Returns</h3>
+<p>The coerced value, or <code>null</code> if no safe conversion exists.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">static T? valueAs&lt;T&gt;(dynamic value) {
+  if (value is String &amp;&amp; value == &#39;_\$Null\$_&#39;) return null;
+  if (value.runtimeType == T) return value as T;
+  if (value != null) {
+    String symbolAsString(Symbol symbol) =&gt; symbol.toString().split(&#39;&quot;&#39;)[1];
+
+    &#47;&#47; ignore_for_file: type_literal_in_constant_pattern
+    switch (T) {
+      case String:
+        if (value is DateTime) return value.toIso8601String() as T;
+        if (value is Duration) return value.inMilliseconds.toString() as T;
+        if (value is Type) return value.toString() as T;
+        if (value is Symbol) return symbolAsString(value) as T;
+        if (value == Null) return &#39;_\$Null\$_&#39; as T;
+        break;
+      case int:
+        if (value is String) return int.parse(value) as T;
+        break;
+      case double:
+        if (value is String) return double.parse(value) as T;
+        break;
+      case num:
+        if (value is String) return num.parse(value) as T;
+        break;
+      case DateTime:
+        if (value is String) return DateTime.parse(value) as T;
+        if (value is int) {
+          return DateTime.fromMillisecondsSinceEpoch(value * 1000) as T;
+        }
+        break;
+      case bool:
+        if (value is num) return (value == 0 ? false : true) as T;
+        if (value is String) {
+          return (num.parse(value) == 0 ? false : true) as T;
+        }
+        break;
+      case Duration:
+        if (value is String) {
+          return Duration(milliseconds: int.parse(value)) as T;
+        }
+        if (value is int) return Duration(milliseconds: value) as T;
+
+        if (value is num) return (value == 0 ? false : true) as T;
+        if (value is String) {
+          return (num.parse(value) == 0 ? false : true) as T;
+        }
+        break;
+    }
+  }
+  return null;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ</a></li>
+    <li><a href="../../cell_organ/Field-class.html">Field<span class="signature">&lt;<wbr><span class="type-parameter">H extends Stem</span>, <span class="type-parameter">V</span>&gt;</span></a></li>
+    <li class="self-crumb">valueAs&lt;<wbr><span class="type-parameter">T</span>&gt; static method</li>
+</ol>
+
+    <h5>Field class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_organ
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

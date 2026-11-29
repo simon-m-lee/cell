@@ -420,9 +420,9 @@ Prefer the individual packages when you want fine-grained dependencies:
 
 ```yaml
 dependencies:
-  cell: ^2.2.0
-  cell_flow: ^1.2.0
-  cell_tissue: ^2.0.0
+  cell: ^3.0.0
+  cell_flow: ^1.3.0
+  cell_tissue: ^3.0.0
   cell_skin: ^1.1.0          # network boundary: REST + MCP over the graph
   cell_memory: ^1.1.0        # durable values across restarts
   cell_flutter: ^1.1.0       # Flutter apps
@@ -548,9 +548,9 @@ dart run example/stability_search_demo.dart
 | Package | Version | Status |
 |---|---|---|
 | `mitosis` | `3.2.0` | Stable — on pub.dev |
-| `cell` | `2.2.0` | Stable — on pub.dev (Causal Replay + Pulse serialization) |
-| `cell_flow` | `1.2.0` | Stable — on pub.dev |
-| `cell_tissue` | `2.0.0` | Stable — on pub.dev (Tissue serialization) |
+| `cell` | `3.0.0` | Stable — on pub.dev (Causal Replay + Pulse serialization) |
+| `cell_flow` | `1.3.0` | Stable — on pub.dev |
+| `cell_tissue` | `3.0.0` | Stable — on pub.dev (Tissue serialization) |
 | `cell_skin` | `1.1.0` | Stable — network boundary (REST + MCP adapters, cell-shaped client) |
 | `cell_memory` | `1.1.0` | Stable — durable state (`MemoryCell`, in-memory and file stores) |
 | `cell_memory_firebase` | `1.0.0` | Firestore-backed `MemoryStore` |

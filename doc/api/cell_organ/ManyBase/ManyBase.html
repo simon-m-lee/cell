@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ManyBase.new constructor from Class ManyBase from the cell_organ library, for the Dart programming language.">
+  <title>ManyBase.new constructor - ManyBase - cell_organ library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ.dart</a></li>
+    <li><a href="../../cell_organ/ManyBase-class.html">ManyBase<span class="signature">&lt;<wbr><span class="type-parameter">E extends Relatable</span>, <span class="type-parameter">C extends Many&lt;<wbr><span class="type-parameter">E</span>&gt;</span>&gt;</span></a></li>
+    <li class="self-crumb">ManyBase.new constructor</li>
+  </ol>
+  <div class="self-name">ManyBase.new</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="cell_organ&#47;ManyBase-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ManyBase&lt;<wbr><span class="type-parameter">E extends Relatable</span>, <span class="type-parameter">C extends Many&lt;<wbr><span class="type-parameter">E</span>&gt;</span>&gt;</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ManyBase&lt;<wbr><span class="type-parameter">E extends Relatable</span>, <span class="type-parameter">C extends Many&lt;<wbr><span class="type-parameter">E</span>&gt;</span>&gt;</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="-param-nucleus"><span class="type-annotation"><a href="../../cell_organ/ManyNucleusBase-class.html">ManyNucleusBase</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>, <span class="type-parameter">C</span>&gt;</span></span> <span class="parameter-name">nucleus</span>, {</span></li>
+<li><span class="parameter" id="-param-relatables"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span>?</span> <span class="parameter-name">relatables</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a <a href="../../cell_organ/Many-class.html">Many</a> population from a nucleus and optional members.</p>
+<h3 id="parameters">Parameters</h3>
+<ul>
+<li><code>nucleus</code> — The pre-configured blueprint.</li>
+<li><code>relatables</code> — Optional initial members.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<p>On construction:</p>
+<ol>
+<li>The physical set store is materialised and seeded with
+<code>relatables</code>; any <a href="../../cell_organ/Cell-class.html">Cell</a> member is linked into the mesh.</li>
+<li>The nucleus's <code>relatable.fields</code> slot is initialised with a
+<strong>live aggregator</strong> — a <code>TissueSet&lt;Field&gt;</code> representing the
+union of every member's fields.</li>
+<li>The aggregator is bound to the population's <code>relations</code>
+surface via a relay <a href="../../cell_organ/Cell-class.html">Cell</a>, so member changes automatically
+update the population's fields surface.</li>
+</ol>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ManyBase(ManyNucleusBase&lt;E, C&gt; super.nucleus, {Iterable&lt;E&gt;? relatables})
+    : super() {
+  &#47;&#47; Access the field container from the relatable record. Projections
+  &#47;&#47; resolve their topology through the principal and skip the local
+  &#47;&#47; aggregation seeding.
+  final finalBox =
+      _nucleus.principal == null ? _nucleus.record.relatable.fields : null;
+
+  &#47;&#47; A root population always owns a physical set; materialise the
+  &#47;&#47; store and seed it before the aggregator reads it.
+  _nucleus.container.init(relatables);
+  if (relatables != null) {
+    for (final e in relatables.whereType&lt;Cell&gt;()) {
+      _nucleus.synapses.link(e, downstreamCell: this);
+    }
+  }
+
+  &#47;&#47; Aggregate all fields from all elements in the set into one
+  &#47;&#47; observable collection. A fold (rather than a reduce) keeps empty
+  &#47;&#47; populations well-defined.
+  final aggregated = &lt;Field&gt;[];
+  for (final r in _nucleus.container.store as Set&lt;E&gt;) {
+    aggregated.addAll(r.fields);
+  }
+
+  &#47;&#47; Initialize the fields collection as a signaling cell.
+  &#47;&#47; This aggregates all fields from all elements in the set into one observable collection.
+  if (finalBox != null) {
+    finalBox.value = TissueSet&lt;Field&gt;(
+      aggregated,
+      bind: Cell(
+          bind: relations,
+          receptor: Receptor.instruction(
+              Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+            if (pulse is RelatablePulse &amp;&amp; pulse.type is RelatableEvent) {
+              RelatableEvent type = RelatableEvent.none;
+              final map = &lt;RelatableEvent, Set&lt;RelatablePulse&gt;&gt;{};
+
+              final pulses = pulse.payload is CollectiveRelatablePulse
+                  ? pulse.payload
+                  : [pulse.payload];
+              for (final Pulse p in pulses) {
+                if (p is RelatablePulse) {
+                  switch (p.type) {
+                    case Relatable.oneAdded:
+                      type = type + Relatable.fieldAdded;
+                      (map[Relatable.fieldAdded] ??= &lt;RelatablePulse&gt;{})
+                          .add(p);
+                      break;
+                    case Relatable.oneRemoved:
+                      type = type + Relatable.fieldRemoved;
+                      (map[Relatable.fieldRemoved] ??= &lt;RelatablePulse&gt;{})
+                          .add(p);
+                      break;
+                  }
+                }
+              }
+
+              if (map.isNotEmpty) {
+                RelatablePulse create(
+                    RelatableEvent type, Iterable&lt;RelatablePulse&gt; pulses) {
+                  final fieldPulses = &lt;RelatablePulse&lt;Field&gt;&gt;[];
+                  for (final p in pulses) {
+                    for (final m in p.payload as Iterable) {
+                      for (final f in m.fieldReferences) {
+                        fieldPulses.add(
+                          _RelatablePulse&lt;Field&gt;(payload: f, type: type),
+                        );
+                      }
+                    }
+                  }
+                  return _CollectiveRelatablePulse&lt;Field&gt;(fieldPulses,
+                      type: type);
+                }
+
+                if (map.keys.length == 1) {
+                  return create(map.keys.first, map.values.first);
+                }
+                final events = map.entries
+                    .map&lt;RelatablePulse&gt;((en) =&gt; create(en.key, en.value));
+                return _CollectiveRelatablePulse(events, type: type);
+              }
+            }
+
+            return null;
+          }))),
+    );
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ</a></li>
+    <li><a href="../../cell_organ/ManyBase-class.html">ManyBase<span class="signature">&lt;<wbr><span class="type-parameter">E extends Relatable</span>, <span class="type-parameter">C extends Many&lt;<wbr><span class="type-parameter">E</span>&gt;</span>&gt;</span></a></li>
+    <li class="self-crumb">ManyBase.new constructor</li>
+</ol>
+
+    <h5>ManyBase class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_organ
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

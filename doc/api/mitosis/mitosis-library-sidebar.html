@@ -23,6 +23,8 @@
         <li><a href="mitosis/CellGraphBuilder-class.html">CellGraphBuilder</a></li>
         <li><a href="mitosis/CellGraphRegistry-class.html">CellGraphRegistry</a></li>
         <li><a href="mitosis/CellGraphSnapshot-class.html">CellGraphSnapshot</a></li>
+        <li><a href="mitosis/CellNucleusGovernanceRegistry-class.html">CellNucleusGovernanceRegistry</a></li>
+        <li><a href="mitosis/CellResolver-class.html">CellResolver</a></li>
         <li><a href="mitosis/CellSnapshot-class.html">CellSnapshot</a></li>
         <li><a href="mitosis/ClockEffect-class.html">ClockEffect</a></li>
         <li><a href="mitosis/CollectivePulse-class.html">CollectivePulse</a></li>
@@ -57,6 +59,7 @@
         <li><a href="mitosis/ForkHandle-class.html">ForkHandle</a></li>
         <li><a href="mitosis/ForkLedgerStore-class.html">ForkLedgerStore</a></li>
         <li><a href="mitosis/ForkRecord-class.html">ForkRecord</a></li>
+        <li><a href="mitosis/FunctionCellResolver-class.html">FunctionCellResolver</a></li>
         <li><a href="mitosis/FunctionObject-class.html">FunctionObject</a></li>
         <li><a href="mitosis/FunctionTypeObject-class.html">FunctionTypeObject</a></li>
         <li><a href="mitosis/Governance-class.html">Governance</a></li>
@@ -101,9 +104,13 @@
         <li><a href="mitosis/Pulse-class.html">Pulse</a></li>
         <li><a href="mitosis/PulseBase-class.html">PulseBase</a></li>
         <li><a href="mitosis/PulseCodec-class.html">PulseCodec</a></li>
+        <li><a href="mitosis/PulseComplete-class.html">PulseComplete</a></li>
         <li><a href="mitosis/PulseContext-class.html">PulseContext</a></li>
         <li><a href="mitosis/PulseContextCodec-class.html">PulseContextCodec</a></li>
         <li><a href="mitosis/PulseEphemeralPolicy-class.html">PulseEphemeralPolicy</a></li>
+        <li><a href="mitosis/PulseError-class.html">PulseError</a></li>
+        <li><a href="mitosis/PulseObservation-class.html">PulseObservation</a></li>
+        <li><a href="mitosis/PulseProgress-class.html">PulseProgress</a></li>
         <li><a href="mitosis/PulseReconstructor-class.html">PulseReconstructor</a></li>
         <li><a href="mitosis/PulseShell-class.html">PulseShell</a></li>
         <li><a href="mitosis/QueueList-class.html">QueueList</a></li>
@@ -144,7 +151,6 @@
         <li><a href="mitosis/TissueContainer-class.html">TissueContainer</a></li>
         <li><a href="mitosis/TissueEvent-class.html">TissueEvent</a></li>
         <li><a href="mitosis/TissueEventShell-class.html">TissueEventShell</a></li>
-        <li><a href="mitosis/TissueGovernanceRegistry-class.html">TissueGovernanceRegistry</a></li>
         <li><a href="mitosis/TissueList-class.html">TissueList</a></li>
         <li><a href="mitosis/TissueListBase-class.html">TissueListBase</a></li>
         <li><a href="mitosis/TissueListNucleus-class.html">TissueListNucleus</a></li>
@@ -157,6 +163,7 @@
         <li><a href="mitosis/TissueNever-class.html">TissueNever</a></li>
         <li><a href="mitosis/TissueNucleus-class.html">TissueNucleus</a></li>
         <li><a href="mitosis/TissueNucleusBase-class.html">TissueNucleusBase</a></li>
+        <li><a href="mitosis/TissueNucleusGovernanceRegistry-class.html">TissueNucleusGovernanceRegistry</a></li>
         <li><a href="mitosis/TissueNucleusNever-class.html">TissueNucleusNever</a></li>
         <li><a href="mitosis/TissuePulse-class.html">TissuePulse</a></li>
         <li><a href="mitosis/TissuePulseBase-class.html">TissuePulseBase</a></li>
@@ -166,6 +173,7 @@
         <li><a href="mitosis/TissueQueueNucleusBase-class.html">TissueQueueNucleusBase</a></li>
         <li><a href="mitosis/TissueReceptor-class.html">TissueReceptor</a></li>
         <li><a href="mitosis/TissueReceptorBase-class.html">TissueReceptorBase</a></li>
+        <li><a href="mitosis/TissueResolver-class.html">TissueResolver</a></li>
         <li><a href="mitosis/TissueSet-class.html">TissueSet</a></li>
         <li><a href="mitosis/TissueSetBase-class.html">TissueSetBase</a></li>
         <li><a href="mitosis/TissueSetNucleus-class.html">TissueSetNucleus</a></li>
@@ -263,28 +271,26 @@
 
 
       <li class="section-title"><a href="mitosis/#constants">Constants</a></li>
-        <li><a href="mitosis/pulseNullPayload-constant.html">pulseNullPayload</a></li>
+        <li><a href="mitosis/nucleusNullCapacity-constant.html">nucleusNullCapacity</a></li>
+        <li><a href="mitosis/nucleusNullContainer-constant.html">nucleusNullContainer</a></li>
+        <li><a href="mitosis/nucleusNullElements-constant.html">nucleusNullElements</a></li>
+        <li><a href="mitosis/nucleusNullTestRule-constant.html">nucleusNullTestRule</a></li>
+        <li><a href="mitosis/nucleusNullUser-constant.html">nucleusNullUser</a></li>
+        <li><a href="mitosis/nucleusNullValue-constant.html">nucleusNullValue</a></li>
         <li><a href="mitosis/pulseNullPolicy-constant.html">pulseNullPolicy</a></li>
         <li><a href="mitosis/pulseNullSource-constant.html">pulseNullSource</a></li>
-        <li><a href="mitosis/pulseNullStep-constant.html">pulseNullStep</a></li>
-        <li><a href="mitosis/pulseNullType-constant.html">pulseNullType</a></li>
-        <li><a href="mitosis/tissueNullBind-constant.html">tissueNullBind</a></li>
-        <li><a href="mitosis/tissueNullCapacity-constant.html">tissueNullCapacity</a></li>
-        <li><a href="mitosis/tissueNullContainer-constant.html">tissueNullContainer</a></li>
-        <li><a href="mitosis/tissueNullElements-constant.html">tissueNullElements</a></li>
-        <li><a href="mitosis/tissueNullTestRule-constant.html">tissueNullTestRule</a></li>
-        <li><a href="mitosis/tissueNullUser-constant.html">tissueNullUser</a></li>
-        <li><a href="mitosis/tissueNullValue-constant.html">tissueNullValue</a></li>
         <li><a href="mitosis/verbByName-constant.html">verbByName</a></li>
 
+      <li class="section-title"><a href="mitosis/#properties">Properties</a></li>
+        <li><a href="mitosis/nucleusNullBind.html">nucleusNullBind</a></li>
 
       <li class="section-title"><a href="mitosis/#functions">Functions</a></li>
         <li><a href="mitosis/canonicalJsonDecode.html">canonicalJsonDecode</a></li>
         <li><a href="mitosis/canonicalJsonEncode.html">canonicalJsonEncode</a></li>
         <li><a href="mitosis/decodePulse.html">decodePulse</a></li>
-        <li><a href="mitosis/decodeTissue.html">decodeTissue</a></li>
+        <li><a href="mitosis/decodeTissueNucleus.html">decodeTissueNucleus</a></li>
         <li><a href="mitosis/encodePulse.html">encodePulse</a></li>
-        <li><a href="mitosis/encodeTissue.html">encodeTissue</a></li>
+        <li><a href="mitosis/encodeTissueNucleus.html">encodeTissueNucleus</a></li>
         <li><a href="mitosis/fingerprint.html">fingerprint</a></li>
         <li><a href="mitosis/get.html">get</a></li>
         <li><a href="mitosis/groupBy.html">groupBy</a></li>
@@ -300,6 +306,7 @@
         <li><a href="mitosis/ApplyCompensation.html">ApplyCompensation</a></li>
         <li><a href="mitosis/ApplyReceipt.html">ApplyReceipt</a></li>
         <li><a href="mitosis/Arguments.html">Arguments</a></li>
+        <li><a href="mitosis/CellNucleusGovernanceResolver.html">CellNucleusGovernanceResolver</a></li>
         <li><a href="mitosis/EgressHandle.html">EgressHandle</a></li>
         <li><a href="mitosis/ElementUpdatedRecord.html">ElementUpdatedRecord</a></li>
         <li><a href="mitosis/EntryUpdatedRecord.html">EntryUpdatedRecord</a></li>
@@ -317,18 +324,18 @@
         <li><a href="mitosis/StateHandle.html">StateHandle</a></li>
         <li><a href="mitosis/SynthesisHandle.html">SynthesisHandle</a></li>
         <li><a href="mitosis/TestTissueBase.html">TestTissueBase</a></li>
-        <li><a href="mitosis/TissueCellResolver.html">TissueCellResolver</a></li>
-        <li><a href="mitosis/TissueGovernanceResolver.html">TissueGovernanceResolver</a></li>
+        <li><a href="mitosis/TissueNucleusGovernanceResolver.html">TissueNucleusGovernanceResolver</a></li>
         <li><a href="mitosis/TransactionScope.html">TransactionScope</a></li>
 
       <li class="section-title"><a href="mitosis/#exceptions">Exceptions</a></li>
+        <li><a href="mitosis/CellDecodeError-class.html">CellDecodeError</a></li>
         <li><a href="mitosis/ForkIntegrityException-class.html">ForkIntegrityException</a></li>
         <li><a href="mitosis/LedgerIntegrityException-class.html">LedgerIntegrityException</a></li>
         <li><a href="mitosis/PulseDecodeError-class.html">PulseDecodeError</a></li>
         <li><a href="mitosis/PulseNotSerializable-class.html">PulseNotSerializable</a></li>
         <li><a href="mitosis/ReplayDivergenceException-class.html">ReplayDivergenceException</a></li>
-        <li><a href="mitosis/TissueDecodeError-class.html">TissueDecodeError</a></li>
-        <li><a href="mitosis/TissueNotSerializable-class.html">TissueNotSerializable</a></li>
+        <li><a href="mitosis/TissueNucleusDecodeError-class.html">TissueNucleusDecodeError</a></li>
+        <li><a href="mitosis/TissueNucleusNotSerializable-class.html">TissueNucleusNotSerializable</a></li>
         <li><a href="mitosis/TransactionConflictException-class.html">TransactionConflictException</a></li>
         <li><a href="mitosis/TransactionTimeoutException-class.html">TransactionTimeoutException</a></li>
         <li><a href="mitosis/TransactionValidationException-class.html">TransactionValidationException</a></li>
@@ -351,10 +358,11 @@
         <li><a href="mitosis/PulseJson.html">PulseJson</a></li>
         <li><a href="mitosis/ReplayEngineFork.html">ReplayEngineFork</a></li>
         <li><a href="https://pub.dev/documentation/synchronized/3.4.0+1/synchronized/TekartikLockExtension.html">TekartikLockExtension</a></li>
+        <li><a href="mitosis/TissueJson.html">TissueJson</a></li>
         <li><a href="mitosis/TissueListJson.html">TissueListJson</a></li>
         <li><a href="mitosis/TissueMapJson.html">TissueMapJson</a></li>
+        <li><a href="mitosis/TissueNucleusSkippedReport.html">TissueNucleusSkippedReport</a></li>
         <li><a href="mitosis/TissueQueueJson.html">TissueQueueJson</a></li>
         <li><a href="mitosis/TissueSetJson.html">TissueSetJson</a></li>
-        <li><a href="mitosis/TissueSkippedReport.html">TissueSkippedReport</a></li>
         <li><a href="mitosis/TissueValueJson.html">TissueValueJson</a></li>
 </ol>

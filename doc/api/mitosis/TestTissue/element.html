@@ -97,6 +97,13 @@ action (e.g., <code>add</code>, <code>remove</code>).</li>
 <li><code>host</code>: The live collection instance.</li>
 <li><code>action</code>: The mutation vector triggering the request (e.g., <code>add</code>).</li>
 </ul>
+<h3 id="how-it-works-2">How it works</h3>
+<p>When the policy chain contains no <a href="../../mitosis/TestElementRule-class.html">TestElementRule</a>s and no single-rule
+fallback, <code>element</code> returns <code>true</code> — the <code>allowAll</code> semantics.
+This is the correct interpretation: an empty rule chain is the identity
+of the composition, exactly as <a href="../../mitosis/TestTissue/allowAll-constant.html">TestTissue.allowAll</a> is. If the
+emptiness is not intentional, the bug is upstream (in how the chain
+was constructed).</p>
 <h3 id="returns">Returns:</h3>
 <p><code>true</code> if the element is authorised; <code>false</code> otherwise.</p>
 </section>
@@ -171,7 +178,7 @@ FutureOr&lt;bool&gt; element(covariant E? element,
 <footer>
   <span class="no-break">
     mitosis
-      3.1.0
+      3.2.0
   </span>
   
 </footer>

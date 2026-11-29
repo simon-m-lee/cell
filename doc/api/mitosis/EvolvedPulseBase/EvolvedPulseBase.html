@@ -62,9 +62,7 @@
 <li><span class="parameter" id="-param-source"><span class="type-annotation"><a href="../../mitosis/Cell-class.html">Cell</a>?</span> <span class="parameter-name">source</span>, </span></li>
 <li><span class="parameter" id="-param-step"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">step</span>, </span></li>
 <li><span class="parameter" id="-param-priority"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">priority</span>, </span></li>
-<li><span class="parameter" id="-param-onComplete"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onComplete</span>, </span></li>
-<li><span class="parameter" id="-param-onError"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onError</span>, </span></li>
-<li><span class="parameter" id="-param-onProgress"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onProgress</span>, </span></li>
+<li><span class="parameter" id="-param-onObservation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onObservation</span>, </span></li>
 <li><span class="parameter" id="-param-pulse"><span>required</span> <span class="type-annotation"><a href="../../mitosis/PulseBase-class.html">PulseBase</a></span> <span class="parameter-name">pulse</span>, </span></li>
 <li><span class="parameter" id="-param-parent"><span>required</span> <span class="type-annotation"><a href="../../mitosis/PulseBase-class.html">PulseBase</a></span> <span class="parameter-name">parent</span>, </span></li>
 </ol>})
@@ -89,9 +87,8 @@ its <code>parent</code> via the superclass.</li>
 <li><code>source</code>: Optional originating cell.</li>
 <li><code>step</code>: Optional trace step (added to the chain).</li>
 <li><code>priority</code>: Optional urgency.</li>
-<li><code>onComplete</code>: Called when the pulse completes.</li>
-<li><code>onError</code>: Called if the pulse fails.</li>
-<li><code>onProgress</code>: Called during processing.</li>
+<li><code>onObservation</code>: Optional execution observer; receives each phase
+as a <a href="../../mitosis/PulseObservation-class.html">PulseObservation</a>.</li>
 <li><code>pulse</code>: Optional sub‑pulse to append.</li>
 <li><code>parent</code>: The parent pulse in the causal chain.</li>
 </ul>
@@ -102,7 +99,7 @@ its <code>parent</code> via the superclass.</li>
 final evolved = EvolvedPulseBase(
   step: 'validation',
   parent: rootPulse,
-  onComplete: (Pulse p) =&gt;. print('Chain complete'),
+  onObservation: (p, o) =&gt; print('Chain $o'),
 );
 </code></pre>
 </section>
@@ -120,9 +117,7 @@ final evolved = EvolvedPulseBase(
   super.source,
   super.step,
   super.priority,
-  super.onComplete,
-  super.onError,
-  super.onProgress,
+  super.onObservation,
   required PulseBase pulse,
   required PulseBase parent,
 })  : _pulses = pulse is EvolvedPulseBase
@@ -156,7 +151,7 @@ final evolved = EvolvedPulseBase(
 <footer>
   <span class="no-break">
     mitosis
-      3.1.0
+      3.2.0
   </span>
   
 </footer>

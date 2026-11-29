@@ -1,9 +1,9 @@
 # HowTo-Mitose-Cell.md
 
 **Verified against (version pin):**
-- `package:cell` — `2.2.0`
-- `package:cell_flow` — `1.2.0`
-- `package:cell_tissue` — `2.0.0`
+- `package:cell` — `3.0.0`
+- `package:cell_flow` — `1.3.0`
+- `package:cell_tissue` — `3.0.0`
 - Checked on: 2026-11-26
 - Next review: on any MAJOR/MINOR bump of the above.
 

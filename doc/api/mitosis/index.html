@@ -342,6 +342,23 @@ framework.
   A serialisable snapshot of an entire cell graph.
 </dd>
 
+          <dt id="CellNucleusGovernanceRegistry">
+  <span class="name "><a href="../mitosis/CellNucleusGovernanceRegistry-class.html">CellNucleusGovernanceRegistry</a></span> 
+
+</dt>
+<dd>
+  An in-process registry mapping governance tags (<code>registered:&lt;key&gt;</code>) to
+<a href="../mitosis/TestCell-class.html">TestCell</a> instances.
+</dd>
+
+          <dt id="CellResolver">
+  <span class="name "><a href="../mitosis/CellResolver-class.html">CellResolver</a></span> 
+
+</dt>
+<dd>
+  Resolves a <a href="../mitosis/Cell-class.html">Cell</a> id to a live <a href="../mitosis/Cell-class.html">Cell</a>.
+</dd>
+
           <dt id="CellSnapshot">
   <span class="name "><a href="../mitosis/CellSnapshot-class.html">CellSnapshot</a></span> 
 
@@ -636,6 +653,14 @@ at seq 0.
 </dt>
 <dd>
   The genesis record of a fork ledger.
+</dd>
+
+          <dt id="FunctionCellResolver">
+  <span class="name "><a href="../mitosis/FunctionCellResolver-class.html">FunctionCellResolver</a></span> 
+
+</dt>
+<dd>
+  Adapter that wraps a bare <code>Cell? Function(String)</code> as a <a href="../mitosis/CellResolver-class.html">CellResolver</a>.
 </dd>
 
           <dt id="FunctionObject">
@@ -1015,6 +1040,14 @@ serving as a specialized <strong>Ranked Execution Buffer</strong> for the reacti
   Canonical serialiser for <a href="../mitosis/Pulse-class.html">Pulse</a>.
 </dd>
 
+          <dt id="PulseComplete">
+  <span class="name "><a href="../mitosis/PulseComplete-class.html">PulseComplete</a></span> 
+
+</dt>
+<dd>
+  The terminal event for a governed <a href="../mitosis/Pulse-class.html">Pulse</a> that finished successfully.
+</dd>
+
           <dt id="PulseContext">
   <span class="name "><a href="../mitosis/PulseContext-class.html">PulseContext</a></span> 
 
@@ -1039,6 +1072,30 @@ chain.
 <dd>
   A governance policy that defines the <strong>Lifecycle Constraints</strong> and <strong>Termination Logic</strong>
 for a <a href="../mitosis/Pulse-class.html">Pulse</a> as it traverses the reactive graph.
+</dd>
+
+          <dt id="PulseError">
+  <span class="name "><a href="../mitosis/PulseError-class.html">PulseError</a></span> 
+
+</dt>
+<dd>
+  The terminal event for a governed <a href="../mitosis/Pulse-class.html">Pulse</a> that failed.
+</dd>
+
+          <dt id="PulseObservation">
+  <span class="name "><a href="../mitosis/PulseObservation-class.html">PulseObservation</a></span> 
+
+</dt>
+<dd>
+  A passive, one-way report about a governed <a href="../mitosis/Pulse-class.html">Pulse</a>'s execution.
+</dd>
+
+          <dt id="PulseProgress">
+  <span class="name "><a href="../mitosis/PulseProgress-class.html">PulseProgress</a></span> 
+
+</dt>
+<dd>
+  A non-terminal progress report for a governed <a href="../mitosis/Pulse-class.html">Pulse</a>.
 </dd>
 
           <dt id="PulseReconstructor">
@@ -1391,15 +1448,6 @@ change events emitted by a <a href="../mitosis/Tissue-class.html">Tissue</a> col
 receiver to authenticate itself before the event's payload is revealed.
 </dd>
 
-          <dt id="TissueGovernanceRegistry">
-  <span class="name "><a href="../mitosis/TissueGovernanceRegistry-class.html">TissueGovernanceRegistry</a></span> 
-
-</dt>
-<dd>
-  An in-process registry mapping governance tags (<code>registered:&lt;key&gt;</code>) to
-<a href="../mitosis/TestTissue-class.html">TestTissue</a> instances.
-</dd>
-
           <dt id="TissueList">
   <span class="name "><a href="../mitosis/TissueList-class.html">TissueList</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span></span> 
 
@@ -1506,6 +1554,15 @@ for <a href="../mitosis/Tissue-class.html">Tissue</a> instances.
 and governance of a reactive collection.
 </dd>
 
+          <dt id="TissueNucleusGovernanceRegistry">
+  <span class="name "><a href="../mitosis/TissueNucleusGovernanceRegistry-class.html">TissueNucleusGovernanceRegistry</a></span> 
+
+</dt>
+<dd>
+  An in-process registry mapping governance tags (<code>registered:&lt;key&gt;</code>) to
+<a href="../mitosis/TestTissue-class.html">TestTissue</a> instances.
+</dd>
+
           <dt id="TissueNucleusNever">
   <span class="name "><a href="../mitosis/TissueNucleusNever-class.html">TissueNucleusNever</a></span> 
 
@@ -1581,6 +1638,14 @@ pulse evolution and state synchronisation within a <a href="../mitosis/Tissue-cl
 </dt>
 <dd>
   The foundational pulse‑processing engine for all reactive collections.
+</dd>
+
+          <dt id="TissueResolver">
+  <span class="name "><a href="../mitosis/TissueResolver-class.html">TissueResolver</a></span> 
+
+</dt>
+<dd>
+  Resolves a <code>Cell.id</code> to a live <a href="../mitosis/Cell-class.html">Cell</a> for the tissue codec.
 </dd>
 
           <dt id="TissueSet">
@@ -2525,6 +2590,16 @@ applying a <a href="../mitosis/Mutation.html">Mutation</a> to each entry.
   Extension on <a href="https://pub.dev/documentation/synchronized/3.4.0+1/synchronized/Lock-class.html">Lock</a> to provide synchronous execution when possible
 </dd>
 
+          <dt id="TissueJson">
+  <span class="name "><a href="../mitosis/TissueJson.html">TissueJson</a></span>
+  on <a href="../mitosis/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  JSON serialisation surface for the generic <a href="../mitosis/Tissue-class.html">Tissue</a> interface.
+</dd>
+
           <dt id="TissueListJson">
   <span class="name "><a href="../mitosis/TissueListJson.html">TissueListJson</a></span>
   on <a href="../mitosis/TissueList-class.html">TissueList</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span>
@@ -2543,6 +2618,16 @@ applying a <a href="../mitosis/Mutation.html">Mutation</a> to each entry.
 </dt>
 <dd>
   JSON serialisation surface for <a href="../mitosis/TissueMap-class.html">TissueMap</a>.
+</dd>
+
+          <dt id="TissueNucleusSkippedReport">
+  <span class="name "><a href="../mitosis/TissueNucleusSkippedReport.html">TissueNucleusSkippedReport</a></span>
+  on <a href="../mitosis/TissueNucleus-class.html">TissueNucleus</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  The skip metadata recorded on a decoded nucleus.
 </dd>
 
           <dt id="TissueQueueJson">
@@ -2565,16 +2650,6 @@ applying a <a href="../mitosis/Mutation.html">Mutation</a> to each entry.
   JSON serialisation surface for <a href="../mitosis/TissueSet-class.html">TissueSet</a>.
 </dd>
 
-          <dt id="TissueSkippedReport">
-  <span class="name "><a href="../mitosis/TissueSkippedReport.html">TissueSkippedReport</a></span>
-  on <a href="../mitosis/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span>
-  
-
-</dt>
-<dd>
-  The skip metadata recorded on a decoded tissue.
-</dd>
-
           <dt id="TissueValueJson">
   <span class="name "><a href="../mitosis/TissueValueJson.html">TissueValueJson</a></span>
   on <a href="../mitosis/TissueValue-class.html">TissueValue</a><span class="signature">&lt;<wbr><span class="type-parameter">V</span>&gt;</span>
@@ -2591,14 +2666,82 @@ applying a <a href="../mitosis/Mutation.html">Mutation</a> to each entry.
     <section class="summary offset-anchor" id="constants">
       <h2>Constants</h2>
       <dl class="properties">
-          <dt id="pulseNullPayload" class="constant">
-    <span class="name "><a href="../mitosis/pulseNullPayload-constant.html">pulseNullPayload</a></span>
+          <dt id="nucleusNullCapacity" class="constant">
+    <span class="name "><a href="../mitosis/nucleusNullCapacity-constant.html">nucleusNullCapacity</a></span>
   <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
   
 
 </dt>
 <dd>
-  Explicitly override <code>payload</code> to <code>null</code> in <a href="../mitosis/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
+  The <strong>Explicit Null Capacity Sentinel</strong> for <code>TissueNucleusQueue.fromJson</code>.
+Passing it reconstructs an unlimited queue (<code>capacity: -1</code>).
+  
+
+</dd>
+
+          <dt id="nucleusNullContainer" class="constant">
+    <span class="name "><a href="../mitosis/nucleusNullContainer-constant.html">nucleusNullContainer</a></span>
+  <span class="signature">&#8594; const <a href="../mitosis/Container-class.html">Container</a></span>
+  
+
+</dt>
+<dd>
+  The <strong>Explicit Null Container Sentinel</strong> for the <code>TissueNucleusXxx.fromJson</code>
+override surface. Passing it selects the framework default container for
+the collection kind (e.g. <a href="../mitosis/Container/growableTrue-constant.html">Container.growableTrue</a> for a list).
+  
+
+</dd>
+
+          <dt id="nucleusNullElements" class="constant">
+    <span class="name "><a href="../mitosis/nucleusNullElements-constant.html">nucleusNullElements</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">Never</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The <strong>Explicit Null Elements Sentinel</strong> for the <code>TissueNucleusXxx.fromJson</code>
+override surface. Passing it reconstructs an empty collection
+(<code>[]</code> for List/Set/Queue, <code>{}</code> for Map).
+  
+
+</dd>
+
+          <dt id="nucleusNullTestRule" class="constant">
+    <span class="name "><a href="../mitosis/nucleusNullTestRule-constant.html">nucleusNullTestRule</a></span>
+  <span class="signature">&#8594; const <a href="../mitosis/TestTissue-class.html">TestTissue</a><span class="signature">&lt;<wbr><span class="type-parameter">Never</span>, <span class="type-parameter">Never</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The <strong>Explicit Null Test‑Rule Sentinel</strong> for the <code>TissueNucleusXxx.fromJson</code>
+override surface.
+  
+
+</dd>
+
+          <dt id="nucleusNullUser" class="constant">
+    <span class="name "><a href="../mitosis/nucleusNullUser-constant.html">nucleusNullUser</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
+  
+
+</dt>
+<dd>
+  The <strong>Explicit Null User Sentinel</strong> for the <code>TissueNucleusXxx.fromJson</code> override
+surface. Passing it strips custom metadata (<code>user: null</code>).
+  
+
+</dd>
+
+          <dt id="nucleusNullValue" class="constant">
+    <span class="name "><a href="../mitosis/nucleusNullValue-constant.html">nucleusNullValue</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
+  
+
+</dt>
+<dd>
+  The <strong>Explicit Null Value Sentinel</strong> for <code>TissueValue.fromJson</code>.
+Passing it reconstructs a <a href="../mitosis/TissueValue-class.html">TissueValue</a> whose value is <code>null</code>.
   
 
 </dd>
@@ -2617,129 +2760,12 @@ applying a <a href="../mitosis/Mutation.html">Mutation</a> to each entry.
 
           <dt id="pulseNullSource" class="constant">
     <span class="name "><a href="../mitosis/pulseNullSource-constant.html">pulseNullSource</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
+  <span class="signature">&#8594; const <a href="../mitosis/Cell-class.html">Cell</a></span>
   
 
 </dt>
 <dd>
   Explicitly override <code>source</code> to <code>null</code> in <a href="../mitosis/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
-  
-
-</dd>
-
-          <dt id="pulseNullStep" class="constant">
-    <span class="name "><a href="../mitosis/pulseNullStep-constant.html">pulseNullStep</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  Explicitly override <code>step</code> to <code>null</code> in <a href="../mitosis/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
-  
-
-</dd>
-
-          <dt id="pulseNullType" class="constant">
-    <span class="name "><a href="../mitosis/pulseNullType-constant.html">pulseNullType</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  Explicitly override <code>type</code> to <code>null</code> in <a href="../mitosis/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
-  
-
-</dd>
-
-          <dt id="tissueNullBind" class="constant">
-    <span class="name "><a href="../mitosis/tissueNullBind-constant.html">tissueNullBind</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  The <strong>Explicit Null Bind Sentinel</strong> for the <code>TissueXxx.fromJson</code> override
-surface. Passing it strips the upstream bind (<code>bind: null</code>).
-  
-
-</dd>
-
-          <dt id="tissueNullCapacity" class="constant">
-    <span class="name "><a href="../mitosis/tissueNullCapacity-constant.html">tissueNullCapacity</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  The <strong>Explicit Null Capacity Sentinel</strong> for <code>TissueQueue.fromJson</code>.
-Passing it reconstructs an unlimited queue (<code>capacity: -1</code>).
-  
-
-</dd>
-
-          <dt id="tissueNullContainer" class="constant">
-    <span class="name "><a href="../mitosis/tissueNullContainer-constant.html">tissueNullContainer</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  The <strong>Explicit Null Container Sentinel</strong> for the <code>TissueXxx.fromJson</code>
-override surface. Passing it selects the framework default container for
-the collection kind (e.g. <a href="../mitosis/Container/growableTrue-constant.html">Container.growableTrue</a> for a list).
-  
-
-</dd>
-
-          <dt id="tissueNullElements" class="constant">
-    <span class="name "><a href="../mitosis/tissueNullElements-constant.html">tissueNullElements</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  The <strong>Explicit Null Elements Sentinel</strong> for the <code>TissueXxx.fromJson</code>
-override surface. Passing it reconstructs an empty collection
-(<code>[]</code> for List/Set/Queue, <code>{}</code> for Map).
-  
-
-</dd>
-
-          <dt id="tissueNullTestRule" class="constant">
-    <span class="name "><a href="../mitosis/tissueNullTestRule-constant.html">tissueNullTestRule</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  The <strong>Explicit Null Test‑Rule Sentinel</strong> for the <code>TissueXxx.fromJson</code>
-override surface.
-  
-
-</dd>
-
-          <dt id="tissueNullUser" class="constant">
-    <span class="name "><a href="../mitosis/tissueNullUser-constant.html">tissueNullUser</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  The <strong>Explicit Null User Sentinel</strong> for the <code>TissueXxx.fromJson</code> override
-surface. Passing it strips custom metadata (<code>user: null</code>).
-  
-
-</dd>
-
-          <dt id="tissueNullValue" class="constant">
-    <span class="name "><a href="../mitosis/tissueNullValue-constant.html">tissueNullValue</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  The <strong>Explicit Null Value Sentinel</strong> for <code>TissueValue.fromJson</code>.
-Passing it reconstructs a <a href="../mitosis/TissueValue-class.html">TissueValue</a> whose value is <code>null</code>.
   
 
 </dd>
@@ -2759,6 +2785,24 @@ Passing it reconstructs a <a href="../mitosis/TissueValue-class.html">TissueValu
       </dl>
     </section>
 
+    <section class="summary offset-anchor" id="properties">
+      <h2>Properties</h2>
+      <dl class="properties">
+          <dt id="nucleusNullBind" class="property">
+  <span class="name"><a href="../mitosis/nucleusNullBind.html">nucleusNullBind</a></span>
+  <span class="signature">&#8594; <a href="../mitosis/Cell-class.html">Cell</a></span>
+  
+
+</dt>
+<dd>
+  The <strong>Explicit Null Bind Sentinel</strong> for the <code>TissueNucleusXxx.fromJson</code> override
+surface. Passing it strips the upstream bind (<code>bind: null</code>).
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+      </dl>
+    </section>
 
     <section class="summary offset-anchor" id="functions">
       <h2>Functions</h2>
@@ -2802,15 +2846,15 @@ Passing it reconstructs a <a href="../mitosis/TissueValue-class.html">TissueValu
 
 </dd>
 
-          <dt id="decodeTissue" class="callable">
-  <span class="name"><a href="../mitosis/decodeTissue.html">decodeTissue</a></span><span class="signature">(<wbr><span class="parameter" id="decodeTissue-param-json"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span> <span class="parameter-name">json</span>, {</span><span class="parameter" id="decodeTissue-param-cellResolver"><span class="type-annotation"><a href="../mitosis/TissueCellResolver.html">TissueCellResolver</a>?</span> <span class="parameter-name">cellResolver</span>, </span><span class="parameter" id="decodeTissue-param-governanceResolver"><span class="type-annotation"><a href="../mitosis/TissueGovernanceResolver.html">TissueGovernanceResolver</a>?</span> <span class="parameter-name">governanceResolver</span>, </span><span class="parameter" id="decodeTissue-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span>, </span><span class="parameter" id="decodeTissue-param-lenientFallbackTestRule"><span class="type-annotation"><a href="../mitosis/TestTissue-class.html">TestTissue</a><span class="signature">&lt;<wbr><span class="type-parameter">dynamic</span>, <span class="type-parameter"><a href="../mitosis/Tissue-class.html">Tissue</a></span>&gt;</span></span> <span class="parameter-name">lenientFallbackTestRule</span> = <span class="default-value">TestTissue.readOnly</span>, </span><span class="parameter" id="decodeTissue-param-onSkipped"><span class="type-annotation">void</span> <span class="parameter-name">onSkipped</span>(<span class="parameter" id="param-skipped"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">skipped</span></span>)?</span>})
-    <span class="returntype parameter">&#8594; <a href="../mitosis/TissueBase-class.html">TissueBase</a></span>
+          <dt id="decodeTissueNucleus" class="callable">
+  <span class="name"><a href="../mitosis/decodeTissueNucleus.html">decodeTissueNucleus</a></span><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="decodeTissueNucleus-param-json"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span> <span class="parameter-name">json</span>, {</span><span class="parameter" id="decodeTissueNucleus-param-cellResolver"><span class="type-annotation"><a href="../mitosis/CellResolver-class.html">CellResolver</a>?</span> <span class="parameter-name">cellResolver</span>, </span><span class="parameter" id="decodeTissueNucleus-param-governanceResolver"><span class="type-annotation"><a href="../mitosis/TissueNucleusGovernanceResolver.html">TissueNucleusGovernanceResolver</a>?</span> <span class="parameter-name">governanceResolver</span>, </span><span class="parameter" id="decodeTissueNucleus-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span>, </span><span class="parameter" id="decodeTissueNucleus-param-lenientFallbackTestRule"><span class="type-annotation"><a href="../mitosis/TestTissue-class.html">TestTissue</a><span class="signature">&lt;<wbr><span class="type-parameter">dynamic</span>, <span class="type-parameter"><a href="../mitosis/Tissue-class.html">Tissue</a></span>&gt;</span></span> <span class="parameter-name">lenientFallbackTestRule</span> = <span class="default-value">TestTissue.readOnly</span>, </span><span class="parameter" id="decodeTissueNucleus-param-onSkipped"><span class="type-annotation">void</span> <span class="parameter-name">onSkipped</span>(<span class="parameter" id="param-skipped"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">skipped</span></span>)?, </span><span class="parameter" id="decodeTissueNucleus-param-maxDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxDepth</span> = <span class="default-value">_kDefaultMaxDepth</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../mitosis/TissueNucleusBase-class.html">TissueNucleusBase</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span></span>, <span class="type-parameter"><a href="../mitosis/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span></span>&gt;</span></span>
   </span>
   
 
 </dt>
 <dd>
-  Decodes a tissue from canonical JSON produced by <a href="../mitosis/encodeTissue.html">encodeTissue</a>.
+  Decodes a nucleus from canonical JSON produced by <a href="../mitosis/encodeTissueNucleus.html">encodeTissueNucleus</a>.
   
 
 </dd>
@@ -2828,15 +2872,15 @@ Passing it reconstructs a <a href="../mitosis/TissueValue-class.html">TissueValu
 
 </dd>
 
-          <dt id="encodeTissue" class="callable">
-  <span class="name"><a href="../mitosis/encodeTissue.html">encodeTissue</a></span><span class="signature">(<wbr><span class="parameter" id="encodeTissue-param-tissue"><span class="type-annotation"><a href="../mitosis/Tissue-class.html">Tissue</a></span> <span class="parameter-name">tissue</span>, {</span><span class="parameter" id="encodeTissue-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span>, </span><span class="parameter" id="encodeTissue-param-lenientFallbackTestRule"><span class="type-annotation"><a href="../mitosis/TestTissue-class.html">TestTissue</a><span class="signature">&lt;<wbr><span class="type-parameter">dynamic</span>, <span class="type-parameter"><a href="../mitosis/Tissue-class.html">Tissue</a></span>&gt;</span></span> <span class="parameter-name">lenientFallbackTestRule</span> = <span class="default-value">TestTissue.readOnly</span></span>})
+          <dt id="encodeTissueNucleus" class="callable">
+  <span class="name"><a href="../mitosis/encodeTissueNucleus.html">encodeTissueNucleus</a></span><span class="signature">(<wbr><span class="parameter" id="encodeTissueNucleus-param-nucleus"><span class="type-annotation"><a href="../mitosis/TissueNucleus-class.html">TissueNucleus</a></span> <span class="parameter-name">nucleus</span>, {</span><span class="parameter" id="encodeTissueNucleus-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span>, </span><span class="parameter" id="encodeTissueNucleus-param-lenientFallbackTestRule"><span class="type-annotation"><a href="../mitosis/TestTissue-class.html">TestTissue</a><span class="signature">&lt;<wbr><span class="type-parameter">dynamic</span>, <span class="type-parameter"><a href="../mitosis/Tissue-class.html">Tissue</a></span>&gt;</span></span> <span class="parameter-name">lenientFallbackTestRule</span> = <span class="default-value">TestTissue.readOnly</span>, </span><span class="parameter" id="encodeTissueNucleus-param-maxDepth"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">maxDepth</span> = <span class="default-value">_kDefaultMaxDepth</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>
   </span>
   
 
 </dt>
 <dd>
-  Encodes <code>tissue</code> to its canonical JSON wire form.
+  Encodes <code>nucleus</code> to its canonical JSON wire form.
   
 
 </dd>
@@ -3030,6 +3074,20 @@ Used when validating or processing function applications in cells.
 
 </dd>
 
+
+          
+  <dt id="CellNucleusGovernanceResolver" class="callable">
+    <span class="name"><a href="../mitosis/CellNucleusGovernanceResolver.html">CellNucleusGovernanceResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../mitosis/TestCell-class.html">TestCell</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../mitosis/Cell-class.html">Cell</a></span>&gt;</span>? Function<span class="signature">(<span class="parameter" id="param-tag"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">tag</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Resolves a governance tag (<code>registered:&lt;key&gt;</code>) to a <a href="../mitosis/TestCell-class.html">TestCell</a>.
+    
+
+  </dd>
 
           
   <dt id="EgressHandle" class="">
@@ -3295,22 +3353,8 @@ functions — the standard way to create and interact with a state atom.
 
 
           
-  <dt id="TissueCellResolver" class="callable">
-    <span class="name"><a href="../mitosis/TissueCellResolver.html">TissueCellResolver</a></span><span class="signature">
-      <span class="returntype parameter">= <a href="../mitosis/Cell-class.html">Cell</a>? Function<span class="signature">(<span class="parameter" id="param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)</span></span>
-    </span>
-    
-
-  </dt>
-  <dd>
-    Resolves a <code>Cell.id</code> to a live <a href="../mitosis/Cell-class.html">Cell</a>.
-    
-
-  </dd>
-
-          
-  <dt id="TissueGovernanceResolver" class="callable">
-    <span class="name"><a href="../mitosis/TissueGovernanceResolver.html">TissueGovernanceResolver</a></span><span class="signature">
+  <dt id="TissueNucleusGovernanceResolver" class="callable">
+    <span class="name"><a href="../mitosis/TissueNucleusGovernanceResolver.html">TissueNucleusGovernanceResolver</a></span><span class="signature">
       <span class="returntype parameter">= <a href="../mitosis/TestTissue-class.html">TestTissue</a><span class="signature">&lt;<wbr><span class="type-parameter">dynamic</span>, <span class="type-parameter"><a href="../mitosis/Tissue-class.html">Tissue</a></span>&gt;</span>? Function<span class="signature">(<span class="parameter" id="param-tag"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">tag</span></span>)</span></span>
     </span>
     
@@ -3343,6 +3387,14 @@ functions — the standard way to create and interact with a state atom.
     <section class="summary offset-anchor" id="exceptions">
       <h2>Exceptions / Errors</h2>
       <dl>
+          <dt id="CellDecodeError">
+  <span class="name "><a href="../mitosis/CellDecodeError-class.html">CellDecodeError</a></span> 
+
+</dt>
+<dd>
+  A <a href="../mitosis/Cell-class.html">Cell</a> JSON record cannot be decoded.
+</dd>
+
           <dt id="ForkIntegrityException">
   <span class="name "><a href="../mitosis/ForkIntegrityException-class.html">ForkIntegrityException</a></span> 
 
@@ -3386,20 +3438,20 @@ honest wire representation.
   Thrown when a replay diverges from the recording.
 </dd>
 
-          <dt id="TissueDecodeError">
-  <span class="name "><a href="../mitosis/TissueDecodeError-class.html">TissueDecodeError</a></span> 
+          <dt id="TissueNucleusDecodeError">
+  <span class="name "><a href="../mitosis/TissueNucleusDecodeError-class.html">TissueNucleusDecodeError</a></span> 
 
 </dt>
 <dd>
-  A tissue JSON record cannot be decoded.
+  A nucleus JSON record cannot be decoded.
 </dd>
 
-          <dt id="TissueNotSerializable">
-  <span class="name "><a href="../mitosis/TissueNotSerializable-class.html">TissueNotSerializable</a></span> 
+          <dt id="TissueNucleusNotSerializable">
+  <span class="name "><a href="../mitosis/TissueNucleusNotSerializable-class.html">TissueNucleusNotSerializable</a></span> 
 
 </dt>
 <dd>
-  A tissue cannot be serialised because it carries a field with no honest
+  A nucleus cannot be serialised because it carries a field with no honest
 wire representation.
 </dd>
 
@@ -3479,7 +3531,7 @@ participant cell, or a rejected command at commit time.
 <footer>
   <span class="no-break">
     mitosis
-      3.1.0
+      3.2.0
   </span>
   
 </footer>

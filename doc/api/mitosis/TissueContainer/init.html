@@ -97,6 +97,12 @@ construction or when the collection is first used.</p>
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
 init([initialization]) {
+  &#47;&#47; `store` is `late final`. Accessing it before assignment throws
+  &#47;&#47; `LateInitializationError`; after assignment it returns the value.
+  &#47;&#47; This try&#47;catch is the idiomatic way to detect &quot;has init been called?&quot;
+  &#47;&#47; for a `late final` field. Do not replace with a nullable `I?` field:
+  &#47;&#47; `store` is read on every `iterator` access, and the null-check would
+  &#47;&#47; add a branch to the hot path.
   try {
     return store;
   } catch (_) {
@@ -130,7 +136,7 @@ init([initialization]) {
 <footer>
   <span class="no-break">
     mitosis
-      3.1.0
+      3.2.0
   </span>
   
 </footer>

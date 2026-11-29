@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Repository** | [github.com/simon-m-lee/cell](https://github.com/simon-m-lee/cell) |
-| **Applies to** | `cell` 2.2.0, `cell_flow` 1.2.0, `cell_tissue` 2.0.0, umbrella `mitosis` 3.2.x |
+| **Applies to** | `cell` 3.0.0, `cell_flow` 1.2.0, `cell_tissue` 2.0.0, umbrella `mitosis` 3.2.x |
 | **Normative spec** | [`packages/cell/CONTRIBUTING-AI-DOC.md`](https://github.com/simon-m-lee/cell/blob/master/packages/cell/CONTRIBUTING-AI-DOC.md) |
 | **Introduced in** | Stable 2.2.0 line (10 November 2026) |
 | **Audience** | Contributors, maintainers, and developers integrating Mitosis into an AI-assisted workflow |

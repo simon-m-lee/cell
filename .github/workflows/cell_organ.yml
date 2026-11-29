@@ -1,0 +1,96 @@
+name: cell_organ
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/cell_organ/**'
+      - 'packages/cell/**'
+      - 'packages/cell_tissue/**'
+  pull_request:
+    paths:
+      - 'packages/cell_organ/**'
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+        working-directory: packages/cell_organ
+      - name: Format check
+        run: dart format --set-exit-if-changed lib/ test/ example/
+        working-directory: packages/cell_organ
+      - name: Analyze
+        run: dart analyze --fatal-infos --fatal-warnings
+        working-directory: packages/cell_organ
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+        working-directory: packages/cell_organ
+      - name: Run tests with coverage
+        run: |
+          dart test \
+            --coverage=coverage \
+            --reporter=expanded \
+            test/organ/
+        working-directory: packages/cell_organ
+      - name: Format coverage
+        run: |
+          dart pub global activate coverage
+          dart pub global run coverage:format_coverage \
+            --lcov --in=coverage --out=coverage/lcov.info \
+            --report-on=lib
+        working-directory: packages/cell_organ
+      - name: Enforce coverage thresholds
+        run: |
+          lines=$(awk -F: '/^LH:/ {lh+=$2} /^LF:/ {lf+=$2} END {print lh/lf*100}' coverage/lcov.info)
+          branches=$(awk -F: '/^BRH:/ {brh+=$2} /^BRF:/ {brf+=$2} END {print (brf ? brh/brf*100 : 100)}' coverage/lcov.info)
+          echo "Line coverage: $lines%"
+          echo "Branch coverage: $branches%"
+          # Floor: the measured baseline at Phase 10 (47.0% line /
+          # 100% branch). The plan's growth target is >= 85% line /
+          # >= 75% branch - raise these thresholds as the suite grows.
+          awk -v l="$lines" -v b="$branches" \
+            'BEGIN { exit !(l >= 45 && b >= 75) }'
+        working-directory: packages/cell_organ
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+        working-directory: packages/cell_organ
+      - name: Build docs
+        run: dart doc --validate-links
+        working-directory: packages/cell_organ
+
+  example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+        working-directory: packages/cell_organ
+      - name: Run example
+        run: dart run example/cell_organ_example.dart
+        working-directory: packages/cell_organ
+
+  cross-library:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: |
+          dart pub get --directory=packages/cell
+          dart pub get --directory=packages/cell_tissue
+          dart pub get --directory=packages/cell_organ
+      - name: Cross-library integration
+        run: dart test test/organ/cross_library_test.dart
+        working-directory: packages/cell_organ

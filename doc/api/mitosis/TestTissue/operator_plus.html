@@ -87,6 +87,12 @@ If <code>this</code> returns <code>false</code>, <code>other</code> is never cal
 <h3 id="returns">Returns:</h3>
 <p>A new <a href="../../mitosis/TestTissue-class.html">TestTissue</a> representing the unified, layered logic of both
 contributing policies.</p>
+<p><code>+</code> composes the <em>rules</em> of <code>this</code> and <code>other</code>. When <code>this</code> was built
+via <code>TestTissue.chain(..., parent: p)</code>, the resulting chain preserves
+<code>this</code> (with its parent) as one rule and appends <code>other</code> as the second
+rule — <code>p</code> is not re-flattened into the outer chain. If you need a
+single chain with both rules and a shared parent, construct it
+directly: <code>TestTissue.chain([a, b], parent: p)</code>.</p>
 </section>
 
 
@@ -124,7 +130,7 @@ TestTissue&lt;E, C&gt; operator +(covariant TestRule&lt;C&gt; other) {
 <footer>
   <span class="no-break">
     mitosis
-      3.1.0
+      3.2.0
   </span>
   
 </footer>

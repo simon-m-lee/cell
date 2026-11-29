@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the ValueFieldNucleus.evolve constructor from Class ValueFieldNucleus from the cell_organ library, for the Dart programming language.">
+  <title>ValueFieldNucleus.evolve constructor - ValueFieldNucleus - cell_organ library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ.dart</a></li>
+    <li><a href="../../cell_organ/ValueFieldNucleus-class.html">ValueFieldNucleus<span class="signature">&lt;<wbr><span class="type-parameter">H extends Stem</span>, <span class="type-parameter">V</span>&gt;</span></a></li>
+    <li class="self-crumb">ValueFieldNucleus.evolve constructor</li>
+  </ol>
+  <div class="self-name">ValueFieldNucleus.evolve</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="cell_organ&#47;ValueFieldNucleus-class-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-constructor">ValueFieldNucleus&lt;<wbr><span class="type-parameter">H extends Stem</span>, <span class="type-parameter">V</span>&gt;.evolve</span> constructor 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+      <span class="name ">ValueFieldNucleus&lt;<wbr><span class="type-parameter">H extends Stem</span>, <span class="type-parameter">V</span>&gt;.evolve</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="evolve-param-principal"><span class="type-annotation"><a href="../../cell_organ/ValueFieldNucleus-class.html">ValueFieldNucleus</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">V</span>&gt;</span></span> <span class="parameter-name">principal</span>, {</span></li>
+<li><span class="parameter" id="evolve-param-bind"><span class="type-annotation"><a href="../../cell_organ/Cell-class.html">Cell</a>?</span> <span class="parameter-name">bind</span>, </span></li>
+<li><span class="parameter" id="evolve-param-context"><span class="type-annotation"><a href="../../cell_organ/Context-class.html">Context</a>?</span> <span class="parameter-name">context</span>, </span></li>
+<li><span class="parameter" id="evolve-param-receptor"><span class="type-annotation"><a href="../../cell_organ/RelatableReceptor-class.html">RelatableReceptor</a><span class="signature">&lt;<wbr><span class="type-parameter">V</span>, <span class="type-parameter"><a href="../../cell_organ/ValueField-class.html">ValueField</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">V</span>&gt;</span></span>&gt;</span>?</span> <span class="parameter-name">receptor</span>, </span></li>
+<li><span class="parameter" id="evolve-param-testRule"><span class="type-annotation"><a href="../../cell_organ/TestValue-class.html">TestValue</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">V</span>&gt;</span>?</span> <span class="parameter-name">testRule</span>, </span></li>
+<li><span class="parameter" id="evolve-param-ephemeralPolicy"><span class="type-annotation"><a href="../../cell_organ/EphemeralPolicy-class.html">EphemeralPolicy</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_organ/Cell-class.html">Cell</a></span>&gt;</span>?</span> <span class="parameter-name">ephemeralPolicy</span>, </span></li>
+<li><span class="parameter" id="evolve-param-synapses"><span class="type-annotation"><a href="../../cell_organ/Synapses-class.html">Synapses</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_organ/Pulse-class.html">Pulse</a></span>, <span class="type-parameter"><a href="../../cell_organ/Cell-class.html">Cell</a></span>&gt;</span></span> <span class="parameter-name">synapses</span> = <span class="default-value">Synapses.enabled</span>, </span></li>
+<li><span class="parameter" id="evolve-param-forceLock"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">forceLock</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="evolve-param-finalValue"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">finalValue</span>, </span></li>
+<li><span class="parameter" id="evolve-param-user"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Record-class.html">Record</a>?</span> <span class="parameter-name">user</span>, </span></li>
+</ol>})
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates an evolved scalar field nucleus whose <code>principal</code> is
+<code>principal</code>.</p>
+<h3 id="parameters">Parameters</h3>
+<ul>
+<li><code>principal</code> — The base nucleus to extend. Required (positional).</li>
+<li><code>bind</code> — Optional upstream <a href="../../cell_organ/Cell-class.html">Cell</a>.</li>
+<li><code>context</code> — Optional authority context override.</li>
+<li><code>receptor</code> — Optional relational receptor override.</li>
+<li><code>testRule</code> — Optional integrity gate override.</li>
+<li><code>ephemeralPolicy</code> — Optional lifecycle policy.</li>
+<li><code>synapses</code> — Optional signal distribution override.</li>
+<li><code>forceLock</code> — Whether the deputy owns a private lock.</li>
+<li><code>finalValue</code> — Optional write-once override. When omitted, the
+principal's flag is inherited.</li>
+<li><code>user</code> — Optional caller metadata.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<p>Composes the tissue-value base from the principal's own base
+(<code>principal._base</code>) so the deputy <strong>shares the physical container,
+lock, and synapse chain</strong> while narrowing governance. The field's
+identity (<code>has</code> / <code>name</code>) is inherited explicitly — a deputy is the
+same field.</p>
+<h3 id="non-obvious">Non-obvious</h3>
+<ul>
+<li><strong>Two principals.</strong> The base nucleus chains through
+<code>principal._base</code> (structural state), while the field-level
+<code>principal</code> slot records the previous field nucleus (semantic
+identity). They are distinct chains by design.</li>
+</ul>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ValueFieldNucleus.evolve(
+  ValueFieldNucleus&lt;H, V&gt; principal, {
+  Cell? bind,
+  Context? context,
+  RelatableReceptor&lt;V, ValueField&lt;H, V&gt;&gt;? receptor,
+  TestValue&lt;H, V&gt;? testRule,
+  EphemeralPolicy? ephemeralPolicy,
+  Synapses synapses = Synapses.enabled,
+  bool forceLock = false,
+  bool? finalValue,
+  Record? user,
+})  : _finalValue = finalValue ?? principal._finalValue,
+      super(
+        baseNucleus: TissueValueNucleus.create&lt;V, ValueField&lt;H, V&gt;&gt;(
+          ephemeralPolicy: ephemeralPolicy,
+          bind: bind,
+          context: context,
+          testRule: testRule,
+          receptor: receptor,
+          synapses: synapses,
+          user: user,
+          forceLock: forceLock,
+          principal:
+              principal._base as TissueValueNucleusBase&lt;V, ValueField&lt;H, V&gt;&gt;,
+        ),
+        has: principal._hasBox.value,
+        name: principal._nameBox.value,
+        principal: principal,
+      );</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ</a></li>
+    <li><a href="../../cell_organ/ValueFieldNucleus-class.html">ValueFieldNucleus<span class="signature">&lt;<wbr><span class="type-parameter">H extends Stem</span>, <span class="type-parameter">V</span>&gt;</span></a></li>
+    <li class="self-crumb">ValueFieldNucleus.evolve constructor</li>
+</ol>
+
+    <h5>ValueFieldNucleus class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_organ
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

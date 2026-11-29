@@ -20,7 +20,6 @@ local.properties
 .aiexclude
 
 # Legacy / work-in-progress packages excluded from the release set
-packages/cell_g/
 packages/cell_organ/
 packages/cell_mind/
 packages/mitose_flutter/
@@ -35,8 +34,5 @@ packages/cell_ontogeny/
 # Private notes kept outside version control (root-level only)
 /research/
 node_modules/
-packages/cell_memory/doc/api/
-packages/cell_memory_live_demo/kiosk_state/
-packages/cell_flutter/example/kiosk_twins/kiosk_state/
 firestore-debug.log
 __pycache__/

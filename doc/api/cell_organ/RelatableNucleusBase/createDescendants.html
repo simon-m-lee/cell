@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the createDescendants method from the RelatableNucleusBase class, for the Dart programming language.">
+  <title>createDescendants method - RelatableNucleusBase class - cell_organ library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ.dart</a></li>
+    <li><a href="../../cell_organ/RelatableNucleusBase-class.html">RelatableNucleusBase</a></li>
+    <li class="self-crumb">createDescendants&lt;<wbr><span class="type-parameter">H extends Stem</span>&gt; static method</li>
+  </ol>
+  <div class="self-name">createDescendants</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_organ&#47;RelatableNucleusBase-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">createDescendants&lt;<wbr><span class="type-parameter">H extends Stem</span>&gt;</span> static method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="../../cell_organ/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_organ/Stem-class.html">Stem</a></span>&gt;</span></span>
+<span class="name ">createDescendants</span>&lt;<wbr><span class="type-parameter">H extends Stem</span>&gt;(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="createDescendants-param-relationTissue"><span class="type-annotation"><a href="../../cell_organ/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_organ/Relation-class.html">Relation</a><span class="signature">&lt;<wbr><span class="type-parameter">H</span>, <span class="type-parameter">dynamic</span>&gt;</span></span>&gt;</span></span> <span class="parameter-name">relationTissue</span></span></li>
+</ol>)
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Synthesises the descendant topology for a relational node from its
+relations tissue.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>This is an internal helper invoked automatically when a nucleus is
+constructed with initial fields or relations, and called by
+<a href="../../cell_organ/StemNucleusBase-class.html">StemNucleusBase</a> and <a href="../../cell_organ/BlendBase-class.html">BlendBase</a> to seed their descendant
+topology.</p>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li>The initial descendant set is drawn from every non-inverse,
+non-empty relation in <code>relationTissue</code>. <a href="../../cell_organ/BelongsTo-class.html">BelongsTo</a> is
+<strong>excluded</strong> so the framework does not crawl upward through the
+graph.</li>
+<li>A <strong>relay <a href="../../cell_organ/Cell-class.html">Cell</a></strong> is created bound to <code>relationTissue</code> with an
+<a href="../../cell_organ/Instruction-class.html">Instruction</a>-based receptor.</li>
+<li>The relay translates inbound <a href="../../cell_organ/Relatable/relationAttached-constant.html">Relatable.relationAttached</a> /
+<a href="../../cell_organ/Relatable/relationDetached-constant.html">Relatable.relationDetached</a> pulses into <a href="../../cell_organ/Relatable/oneAdded-constant.html">Relatable.oneAdded</a> /
+<a href="../../cell_organ/Relatable/oneRemoved-constant.html">Relatable.oneRemoved</a> pulses, one per affected target element.</li>
+<li>The resulting tissue is a <a href="../../cell_organ/TissueSet-class.html">TissueSet</a> of stems, bound to the
+relay.</li>
+</ol>
+<h3 id="non-obvious">Non-obvious</h3>
+<ul>
+<li><strong>Inverse relations are skipped.</strong> <a href="../../cell_organ/BelongsTo-class.html">BelongsTo</a> relation targets
+are <em>owners</em>, not descendants, so they are excluded from the
+initial set. This prevents the descendant surface from becoming
+a bidirectional ancestor/descendant mesh.</li>
+<li><strong>Per-element pulses.</strong> Bulk relation changes are expanded into
+one pulse per element, so downstream observers receive
+per-element granularity.</li>
+</ul>
+<h3 id="type-parameters">Type parameters</h3>
+<ul>
+<li><code>H</code> — The host stem type.</li>
+</ul>
+<h3 id="parameters">Parameters</h3>
+<ul>
+<li><code>relationTissue</code> — The relations tissue whose mutations drive
+this descendant tissue.</li>
+</ul>
+<h3 id="returns">Returns</h3>
+<p>A <a href="../../cell_organ/TissueSet-class.html">TissueSet</a> of <a href="../../cell_organ/Stem-class.html">Stem</a> instances, bound to the relay.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">static Tissue&lt;Stem&gt; createDescendants&lt;H extends Stem&gt;(
+    Tissue&lt;Relation&lt;H, dynamic&gt;&gt; relationTissue) {
+  &#47;&#47; Empty-safe: a population of empty relations must produce an empty
+  &#47;&#47; descendant surface rather than throwing (fold semantics).
+  final initial = &lt;Stem&gt;{};
+  for (final rel in relationTissue) {
+    if (rel is! BelongsTo) {
+      for (final e in rel) {
+        if (e is Stem) initial.add(e);
+      }
+    }
+  }
+  final initialDescendants = initial;
+
+  final bind = Cell(
+      bind: relationTissue,
+      receptor: Receptor.instruction(
+          Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+        if (pulse is RelatablePulse &amp;&amp; pulse.type is RelatableEvent) {
+          RelatableEvent type = RelatableEvent.none;
+
+          final map = &lt;RelatableEvent, Set&lt;RelatablePulse&gt;&gt;{};
+
+          Relation rel;
+          final pulses = pulse.payload is CollectiveRelatablePulse
+              ? pulse.payload
+              : [pulse.payload];
+          for (final Pulse p in pulses) {
+            if (p is RelatablePulse) {
+              rel = p.payload;
+              switch (p.type) {
+                case Relatable.relationAttached:
+                  if (rel is RelationField) {
+                    type = type + Relatable.oneAdded;
+                    (map[Relatable.oneAdded] ??= &lt;RelatablePulse&gt;{}).add(p);
+                  }
+                  break;
+                case Relatable.relationDetached:
+                  if (rel is RelationField) {
+                    type = type + Relatable.oneRemoved;
+                    (map[Relatable.oneRemoved] ??= &lt;RelatablePulse&gt;{}).add(p);
+                  }
+                  break;
+              }
+            }
+          }
+
+          if (map.isNotEmpty) {
+            RelatablePulse create(
+                RelatableEvent type, Iterable&lt;RelatablePulse&gt; pulses) {
+              final elements = pulses
+                  .map&lt;List&lt;Stem&gt;&gt;((p) {
+                    if (p.payload is Relation) {
+                      if (p.payload.isNotEmpty) {
+                        return [p.payload.single];
+                      }
+                    }
+                    return p.payload.toList(growable: false);
+                  })
+                  .reduce((c, n) =&gt; c + n)
+                  .toList(growable: false);
+
+              final events = elements.map&lt;RelatablePulse&lt;Stem&gt;&gt;(
+                  (e) =&gt; _RelatablePulse&lt;Stem&gt;(payload: e, type: type));
+              return events.length == 1
+                  ? events.first
+                  : _CollectiveRelatablePulse&lt;Stem&gt;(events, type: type);
+            }
+
+            if (map.keys.length == 1) {
+              return create(map.keys.first, map.values.first);
+            }
+            final events = map.entries
+                .map&lt;RelatablePulse&gt;((en) =&gt; create(en.key, en.value));
+            return _CollectiveRelatablePulse(events, type: type);
+          }
+        }
+        return null;
+      })));
+
+  return initialDescendants.isEmpty
+      ? TissueSet&lt;Stem&gt;.empty(bind: bind)
+      : TissueSet&lt;Stem&gt;(initialDescendants, bind: bind);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_organ</a></li>
+    <li><a href="../../cell_organ/">cell_organ</a></li>
+    <li><a href="../../cell_organ/RelatableNucleusBase-class.html">RelatableNucleusBase</a></li>
+    <li class="self-crumb">createDescendants&lt;<wbr><span class="type-parameter">H extends Stem</span>&gt; static method</li>
+</ol>
+
+    <h5>RelatableNucleusBase class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_organ
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -12,9 +12,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cell: ^2.2.0
-  cell_flow: ^1.2.0
-  cell_tissue: ^2.0.0
+  cell: ^3.0.0
+  cell_flow: ^1.3.0
+  cell_tissue: ^3.0.0
   cell_skin: ^1.1.0
   cell_flutter: ^1.1.0
   cell_memory: ^1.1.0

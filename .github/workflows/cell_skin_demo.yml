@@ -1,0 +1,26 @@
+name: cell_skin demo
+
+on:
+  push:
+    paths:
+      - 'packages/cell_skin/**'
+      - 'packages/cell/**'
+  pull_request:
+    paths:
+      - 'packages/cell_skin/**'
+      - 'packages/cell/**'
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/cell_skin/example
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

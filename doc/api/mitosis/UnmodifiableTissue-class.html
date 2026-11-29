@@ -94,6 +94,15 @@ any element that is itself a <a href="../mitosis/Cell-class.html">Cell</a> is au
 mutations – you cannot get a mutable reference to a child cell through
 a read‑only collection.</li>
 </ul>
+<h3 id="serialization">Serialization</h3>
+<p>A <code>.unmodifiable</code> view inherits its source's test rule and encodes as
+<code>readOnly</code> — the view's semantic fact; the inherited rule is the
+documented flattening. A view built with a nucleus that <strong>owns</strong> a local
+test rule other than <code>readOnly</code> fails closed on encode: strict mode
+throws <code>TissueNucleusNotSerializable('testRule', ...)</code>, lenient mode
+records <code>'testRule'</code> in <code>__skipped__</code> and collapses to <code>readOnly</code>.
+Encode the source tissue if you need the rule preserved, and apply
+<code>.unmodifiable</code> on the decoded nucleus at the receiver.</p>
 <h3 id="example-readonly-ui-projection">Example: Read‑only UI projection</h3>
 <pre class="language-dart"><code class="language-dart">final source = TissueList&lt;String&gt;(['Apple', 'Banana']);
 final readOnly = source.unmodifiable;
@@ -129,7 +138,7 @@ implementations for each collection type.</li>
 <p><strong>Layer:</strong> Tissue — the read-only book surface. Not a Cell factory, not a Flow operator.
 <strong>When to use:</strong> COMPLY / council views — <code>book.unmodifiable</code> is a <strong>live</strong> zero-copy view, not a snapshot; use <code>.deputy(testRule: …)</code> for a narrowed write set.
 <strong>When NOT to use:</strong> a daily PDF roll-up (that is a harness <strong>read</strong>, not a view); never keep two books "for compliance".
-<strong>Live signature:</strong> <code>abstract interface class UnmodifiableTissue&lt;E&gt; implements Tissue&lt;E&gt;, Unmodifiable</code> — pinned at <code>cell_tissue: 1.2.0</code>
+<strong>Live signature:</strong> <code>abstract interface class UnmodifiableTissue&lt;E&gt; implements Tissue&lt;E&gt;, Unmodifiable</code> — pinned at <code>cell_tissue: 3.0.0</code>
 <strong>Do NOT confuse with:</strong> <code>Tissue</code> itself (the writable book; this is its read-only surface).
 <strong>Guide:</strong> <code>HowTo-Mitose-Tissue.md</code> §4 "Deputies and .unmodifiable" (#tissue-deputies)
 <strong>Example:</strong> <code>example/cell_tissue_example.dart</code>
@@ -167,7 +176,7 @@ print(ro.length); // 2
       <li><a href="https://api.flutter.dev/flutter/dart-core/IterableExtensions.html">IterableExtensions</a></li>
       <li><a href="https://api.flutter.dev/flutter/dart-core/NullableIterableExtensions.html">NullableIterableExtensions</a></li>
       <li><a href="../mitosis/PulseIterableExtension.html">PulseIterableExtension</a></li>
-      <li><a href="../mitosis/TissueSkippedReport.html">TissueSkippedReport</a></li>
+      <li><a href="../mitosis/TissueJson.html">TissueJson</a></li>
   </ul></dd>
         
 
@@ -480,23 +489,6 @@ downstream observers and does not broadcast pulses.
         provided by the <a href="https://api.flutter.dev/flutter/dart-core/IterableExtensions.html">IterableExtensions</a> extension</span>
       </p>
   The single element of this iterator, or <code>null</code>.
-  <div class="features"><span class="feature">no setter</span></div>
-
-</dd>
-
-        <dt id="skippedReport" class="property">
-  <span class="name"><a href="../mitosis/TissueSkippedReport/skippedReport.html">skippedReport</a></span>
-  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span>?</span>
-  
-
-</dt>
-<dd>
-      <p class="from-extension">
-        <span>Available on <a href="../mitosis/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span>,
-        provided by the <a href="../mitosis/TissueSkippedReport.html">TissueSkippedReport</a> extension</span>
-      </p>
-  The <code>{'wire': [...], 'decode': [...]}</code> skip report, or <code>null</code> when no
-skip occurred.
   <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
@@ -1136,6 +1128,23 @@ instruction designed to perform side-effects without altering pulse evolution.
 
 </dd>
 
+        <dt id="toJson" class="callable">
+  <span class="name"><a href="../mitosis/TissueJson/toJson.html">toJson</a></span><span class="signature">(<wbr>{<span class="parameter" id="toJson-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span>, </span><span class="parameter" id="toJson-param-lenientFallbackTestRule"><span class="type-annotation"><a href="../mitosis/TestTissue-class.html">TestTissue</a><span class="signature">&lt;<wbr><span class="type-parameter">dynamic</span>, <span class="type-parameter"><a href="../mitosis/Tissue-class.html">Tissue</a></span>&gt;</span></span> <span class="parameter-name">lenientFallbackTestRule</span> = <span class="default-value">TestTissue.readOnly</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="../mitosis/Tissue-class.html">Tissue</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span>,
+        provided by the <a href="../mitosis/TissueJson.html">TissueJson</a> extension</span>
+      </p>
+  Encodes this tissue to its canonical JSON wire form.
+  
+
+</dd>
+
         <dt id="toList" class="callable inherited">
   <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Iterable/toList.html">toList</a></span><span class="signature">(<wbr>{<span class="parameter" id="toList-param-growable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">growable</span> = <span class="default-value">true</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span></span>
@@ -1270,7 +1279,7 @@ collection.
 <footer>
   <span class="no-break">
     mitosis
-      3.1.0
+      3.2.0
   </span>
   
 </footer>
