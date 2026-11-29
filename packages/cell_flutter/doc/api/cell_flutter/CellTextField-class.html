@@ -71,9 +71,17 @@ through the standard <code>FormFieldState</code> mechanism.</li>
 keeps focus because the controller is replaced, not the element.</li>
 </ol>
 <h3 id="focus-and-cursor">Focus and cursor</h3>
-<p>Focus is preserved across cell updates (the controller is never
-disposed on update). The cursor's offset from the end is preserved on
-cell-driven updates; see <a href="../cell_flutter/CellEditingController-class.html">CellEditingController</a> for the exact rule.</p>
+<p>Focus is preserved across non-cell updates (the controller is only
+disposed when the <a href="../cell_flutter/CellTextField/cell.html">cell</a> identity changes). The cursor's offset from
+the end is preserved on cell-driven updates; see <a href="../cell_flutter/CellEditingController-class.html">CellEditingController</a>
+for the exact rule.</p>
+<h3 id="onchanged-semantics"><code>onChanged</code> semantics</h3>
+<p><a href="../cell_flutter/CellTextField/onChanged.html">CellTextField.onChanged</a> fires for <strong>every</strong> controller change,
+including writes that originated in the cell (for example another
+widget updating the bound cell) — the widget cannot distinguish them
+from user edits. <code>TextFormField.onChanged</code> only fires for user edits.
+Use <code>onFieldSubmitted</code> or the controller directly when you must react
+to keystrokes only.</p>
 <h3 id="example">Example</h3>
 <pre class="language-dart"><code class="language-dart">CellTextField(
   cell: email.cell,
@@ -447,7 +455,7 @@ tools and by <a href="https://api.flutter.dev/flutter/foundation/DiagnosticsNode
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

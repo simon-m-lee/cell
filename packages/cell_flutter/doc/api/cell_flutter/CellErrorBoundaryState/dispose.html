@@ -126,7 +126,10 @@ for suggestions on how to release resources more eagerly.</p>
   <pre class="language-dart"><code class="language-dart">@override
 void dispose() {
   if (identical(FlutterError.onError, _installedHandler)) {
-    FlutterError.onError = _previousOnError!;
+    &#47;&#47; `_previousOnError` is normally FlutterError.presentError, but a
+    &#47;&#47; caller may have set FlutterError.onError to null before mounting;
+    &#47;&#47; restoring presentError keeps dispose from throwing.
+    FlutterError.onError = _previousOnError ?? FlutterError.presentError;
   }
   super.dispose();
 }</code></pre>
@@ -157,7 +160,7 @@ void dispose() {
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

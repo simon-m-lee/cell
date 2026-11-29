@@ -113,4 +113,30 @@ class OrderPipeline {
 
   /// Emits one order line into the pipeline.
   bool order(OrderLine line) => ordersIn.emit(line);
+
+  /// The Skin membrane's direct settle path: the membrane's gate already
+  /// decided the verdict, so this bypasses the ingress emit — the
+  /// membrane's recording journal captures observer deliveries, and the
+  /// live UI must still see the pipeline feed. The gates' decisions are
+  /// mirrored here, then the single write path runs directly. A refusal
+  /// mutates nothing; the membrane's rejection is the surface (the UI
+  /// denial banner belongs to the ingress path).
+  bool settleNow(OrderLine line) {
+    if (line.drink.trim().isEmpty) return false;
+    if ((books.stock.value ?? 0) < 1) return false;
+    return books.settle(line);
+  }
+
+  /// Projects a settled order's four stages into the UI feed. Called
+  /// from outside the membrane dispatch: cell updates on cells outside
+  /// the registered graph throw inside the dispatch, so the adapter
+  /// projects the feed after the apply returns.
+  void recordFeed(OrderLine line) {
+    for (final stage in const ['validated', 'reserved', 'settled', 'receipted']) {
+      feed.update([
+        (stage: stage, drink: line.drink, price: line.price),
+        ...feed.cell.value ?? const [],
+      ]);
+    }
+  }
 }

@@ -80,12 +80,13 @@ when each item has its own cell:</p>
 <li>
 <p><strong><a href="../cell_flutter/CellListView/CellListView.keyed.html">CellListView.keyed</a></strong> — the diffed variant. <code>itemKey</code> extracts a
 stable key per item; the list keeps a widget cache and only calls
-<a href="../cell_flutter/CellListView/itemBuilder.html">itemBuilder</a> for items whose key is new. Items are wrapped in
-<code>KeyedSubtree(ValueKey(itemKey))</code> and the list supplies
-<code>findChildIndexCallback</code>, so unchanged items preserve their element
-state (focus, scroll offsets, animations) across mutations and
-reorders. Duplicate keys throw <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> — keys must be unique
-within the list.</p>
+<a href="../cell_flutter/CellListView/itemBuilder.html">itemBuilder</a> for items whose key is new <strong>or whose value changed</strong>
+(the item is compared with <code>==</code> against the value the row was last
+built with). Items are wrapped in <code>KeyedSubtree(ValueKey(itemKey))</code>
+and the list supplies <code>findChildIndexCallback</code>, so unchanged items
+preserve their element state (focus, scroll offsets, animations)
+across mutations and reorders. Duplicate keys throw <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> —
+keys must be unique within the list.</p>
 <p><strong>Index freshness note:</strong> a cached item widget keeps the index it was
 built with. A reorder does not re-run <a href="../cell_flutter/CellListView/itemBuilder.html">itemBuilder</a>, so widgets that
 render their own index show the index from their first build. Use
@@ -97,6 +98,13 @@ rebuild avoidance.</p>
 <p>The <code>ListView</code> element is preserved across list changes, so the scroll
 position survives mutations in both variants (subject to Flutter's
 usual <code>ScrollController</code> rules).</p>
+<h3 id="reverse-lists-live-feeds">Reverse lists (live feeds)</h3>
+<p><a href="../cell_flutter/CellListView/reverse.html">reverse</a> mirrors <code>ListView.builder</code>'s flag: with <code>true</code>, the list is
+pinned to the bottom and index 0 renders at the visual bottom. This is
+the live-feed orientation — a chat transcript, an audit log, or a
+telemetry stream where the newest item should always be visible.
+Callers typically keep their list ordered newest-first and let the
+reversed view surface the head of the list at the bottom edge.</p>
 <h3 id="known-limitation-keyed-variant">Known limitation (keyed variant)</h3>
 <p>The keyed variant builds a widget configuration per item up front
 (O(n) memory) and diffs in O(n) time per list change. This is the
@@ -148,14 +156,14 @@ CellListView&lt;String&gt;.builder(
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="CellListView.builder" class="callable">
-          <span class="name"><a href="../cell_flutter/CellListView/CellListView.builder.html">CellListView.builder</a></span><span class="signature">({<span class="parameter" id="builder-param-cell"><span>required</span> <span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a></span> <span class="parameter-name">cell</span>, </span><span class="parameter" id="builder-param-itemBuilder"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/Widget-class.html">Widget</a></span> <span class="parameter-name">itemBuilder</span>(<span class="parameter" id="param-context"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/BuildContext-class.html">BuildContext</a></span> <span class="parameter-name">context</span>, </span><span class="parameter" id="param-item"><span class="type-annotation">T</span> <span class="parameter-name">item</span>, </span><span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span></span>), </span><span class="parameter" id="builder-param-scrollDirection"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/painting/Axis.html">Axis</a></span> <span class="parameter-name">scrollDirection</span> = <span class="default-value">Axis.vertical</span>, </span><span class="parameter" id="builder-param-padding"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/painting/EdgeInsets-class.html">EdgeInsets</a>?</span> <span class="parameter-name">padding</span>, </span><span class="parameter" id="builder-param-controller"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/ScrollController-class.html">ScrollController</a>?</span> <span class="parameter-name">controller</span>, </span><span class="parameter" id="builder-param-itemCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">itemCount</span>, </span><span class="parameter" id="builder-param-key"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Key-class.html">Key</a>?</span> <span class="parameter-name">key</span></span>})</span>
+          <span class="name"><a href="../cell_flutter/CellListView/CellListView.builder.html">CellListView.builder</a></span><span class="signature">({<span class="parameter" id="builder-param-cell"><span>required</span> <span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a></span> <span class="parameter-name">cell</span>, </span><span class="parameter" id="builder-param-itemBuilder"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/Widget-class.html">Widget</a></span> <span class="parameter-name">itemBuilder</span>(<span class="parameter" id="param-context"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/BuildContext-class.html">BuildContext</a></span> <span class="parameter-name">context</span>, </span><span class="parameter" id="param-item"><span class="type-annotation">T</span> <span class="parameter-name">item</span>, </span><span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span></span>), </span><span class="parameter" id="builder-param-scrollDirection"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/painting/Axis.html">Axis</a></span> <span class="parameter-name">scrollDirection</span> = <span class="default-value">Axis.vertical</span>, </span><span class="parameter" id="builder-param-padding"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/painting/EdgeInsets-class.html">EdgeInsets</a>?</span> <span class="parameter-name">padding</span>, </span><span class="parameter" id="builder-param-controller"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/ScrollController-class.html">ScrollController</a>?</span> <span class="parameter-name">controller</span>, </span><span class="parameter" id="builder-param-reverse"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reverse</span> = <span class="default-value">false</span>, </span><span class="parameter" id="builder-param-itemCount"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">itemCount</span>, </span><span class="parameter" id="builder-param-key"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Key-class.html">Key</a>?</span> <span class="parameter-name">key</span></span>})</span>
         </dt>
         <dd>
           Creates the naive builder variant (see class docs).
             <div class="constructor-modifier features">const</div>
         </dd>
         <dt id="CellListView.keyed" class="callable">
-          <span class="name"><a href="../cell_flutter/CellListView/CellListView.keyed.html">CellListView.keyed</a></span><span class="signature">({<span class="parameter" id="keyed-param-cell"><span>required</span> <span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a></span> <span class="parameter-name">cell</span>, </span><span class="parameter" id="keyed-param-itemBuilder"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/Widget-class.html">Widget</a></span> <span class="parameter-name">itemBuilder</span>(<span class="parameter" id="param-context"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/BuildContext-class.html">BuildContext</a></span> <span class="parameter-name">context</span>, </span><span class="parameter" id="param-item"><span class="type-annotation">T</span> <span class="parameter-name">item</span>, </span><span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span></span>), </span><span class="parameter" id="keyed-param-itemKey"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">itemKey</span>(<span class="parameter" id="param-item"><span class="type-annotation">T</span> <span class="parameter-name">item</span></span>), </span><span class="parameter" id="keyed-param-scrollDirection"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/painting/Axis.html">Axis</a></span> <span class="parameter-name">scrollDirection</span> = <span class="default-value">Axis.vertical</span>, </span><span class="parameter" id="keyed-param-padding"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/painting/EdgeInsets-class.html">EdgeInsets</a>?</span> <span class="parameter-name">padding</span>, </span><span class="parameter" id="keyed-param-controller"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/ScrollController-class.html">ScrollController</a>?</span> <span class="parameter-name">controller</span>, </span><span class="parameter" id="keyed-param-key"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Key-class.html">Key</a>?</span> <span class="parameter-name">key</span></span>})</span>
+          <span class="name"><a href="../cell_flutter/CellListView/CellListView.keyed.html">CellListView.keyed</a></span><span class="signature">({<span class="parameter" id="keyed-param-cell"><span>required</span> <span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a></span> <span class="parameter-name">cell</span>, </span><span class="parameter" id="keyed-param-itemBuilder"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/Widget-class.html">Widget</a></span> <span class="parameter-name">itemBuilder</span>(<span class="parameter" id="param-context"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/BuildContext-class.html">BuildContext</a></span> <span class="parameter-name">context</span>, </span><span class="parameter" id="param-item"><span class="type-annotation">T</span> <span class="parameter-name">item</span>, </span><span class="parameter" id="param-index"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">index</span></span>), </span><span class="parameter" id="keyed-param-itemKey"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">itemKey</span>(<span class="parameter" id="param-item"><span class="type-annotation">T</span> <span class="parameter-name">item</span></span>), </span><span class="parameter" id="keyed-param-scrollDirection"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/painting/Axis.html">Axis</a></span> <span class="parameter-name">scrollDirection</span> = <span class="default-value">Axis.vertical</span>, </span><span class="parameter" id="keyed-param-padding"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/painting/EdgeInsets-class.html">EdgeInsets</a>?</span> <span class="parameter-name">padding</span>, </span><span class="parameter" id="keyed-param-controller"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/ScrollController-class.html">ScrollController</a>?</span> <span class="parameter-name">controller</span>, </span><span class="parameter" id="keyed-param-reverse"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reverse</span> = <span class="default-value">false</span>, </span><span class="parameter" id="keyed-param-key"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Key-class.html">Key</a>?</span> <span class="parameter-name">key</span></span>})</span>
         </dt>
         <dd>
           Creates the keyed diff variant (see class docs).
@@ -224,7 +232,9 @@ CellListView&lt;String&gt;.builder(
 
 </dt>
 <dd>
-  Overrides the item count; defaults to the list length.
+  Overrides the item count; defaults to the list length. A caller
+count larger than the current list is clamped to the list length —
+the builder never indexes past the list.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -249,6 +259,21 @@ CellListView&lt;String&gt;.builder(
 </dt>
 <dd>
   Forwarded to the underlying <a href="https://api.flutter.dev/flutter/widgets/ListView/ListView.builder.html">ListView.builder</a>.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="reverse" class="property">
+  <span class="name"><a href="../cell_flutter/CellListView/reverse.html">reverse</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Forwarded to the underlying <a href="https://api.flutter.dev/flutter/widgets/ListView/ListView.builder.html">ListView.builder</a>. With <code>true</code>, the
+list pins to the bottom — index 0 renders at the visual bottom.
+Use for live feeds (chat transcripts, audit logs) whose newest
+item should stay visible.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -468,7 +493,7 @@ tools and by <a href="https://api.flutter.dev/flutter/foundation/DiagnosticsNode
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

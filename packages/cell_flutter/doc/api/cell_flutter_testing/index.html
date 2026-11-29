@@ -416,6 +416,15 @@ framework.
 <strong>read-only</strong> bridge.
 </dd>
 
+          <dt id="CellNucleusGovernanceRegistry">
+  <span class="name "><a href="../cell_flutter/CellNucleusGovernanceRegistry-class.html">CellNucleusGovernanceRegistry</a></span> 
+
+</dt>
+<dd>
+  An in-process registry mapping governance tags (<code>registered:&lt;key&gt;</code>) to
+<a href="../cell_flutter/TestCell-class.html">TestCell</a> instances.
+</dd>
+
           <dt id="CellPulseRecord">
   <span class="name "><a href="../cell_flutter/CellPulseRecord-class.html">CellPulseRecord</a></span> 
 
@@ -438,6 +447,14 @@ framework.
 </dt>
 <dd>
   One registered cell and its journal.
+</dd>
+
+          <dt id="CellResolver">
+  <span class="name "><a href="../cell_flutter/CellResolver-class.html">CellResolver</a></span> 
+
+</dt>
+<dd>
+  Resolves a <a href="../cell_flutter/Cell-class.html">Cell</a> id to a live <a href="../cell_flutter/Cell-class.html">Cell</a>.
 </dd>
 
           <dt id="CellRestorationScope">
@@ -711,6 +728,14 @@ at seq 0.
 </dt>
 <dd>
   The genesis record of a fork ledger.
+</dd>
+
+          <dt id="FunctionCellResolver">
+  <span class="name "><a href="../cell_flutter/FunctionCellResolver-class.html">FunctionCellResolver</a></span> 
+
+</dt>
+<dd>
+  Adapter that wraps a bare <code>Cell? Function(String)</code> as a <a href="../cell_flutter/CellResolver-class.html">CellResolver</a>.
 </dd>
 
           <dt id="FunctionObject">
@@ -2034,6 +2059,16 @@ ledger's <code>verify()</code> to pass.
   Fluent extensions for collections of <a href="../cell_flutter/Pulse-class.html">Pulse</a> objects.
 </dd>
 
+          <dt id="PulseJson">
+  <span class="name "><a href="../cell_flutter/PulseJson.html">PulseJson</a></span>
+  on <a href="../cell_flutter/Pulse-class.html">Pulse</a><span class="signature">&lt;<wbr><span class="type-parameter">P</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  Encodes this pulse to its canonical JSON wire form via <a href="../cell_flutter/encodePulse.html">encodePulse</a>.
+</dd>
+
           <dt id="ReplayEngineFork">
   <span class="name "><a href="../cell_flutter/ReplayEngineFork.html">ReplayEngineFork</a></span>
   on <a href="../cell_flutter/ReplayEngine-class.html">ReplayEngine</a>
@@ -2068,6 +2103,35 @@ applying a <a href="../cell_flutter/Mutation.html">Mutation</a> to each entry.
       </dl>
     </section>
 
+    <section class="summary offset-anchor" id="constants">
+      <h2>Constants</h2>
+      <dl class="properties">
+          <dt id="pulseNullPolicy" class="constant">
+    <span class="name "><a href="../cell_flutter/pulseNullPolicy-constant.html">pulseNullPolicy</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
+  
+
+</dt>
+<dd>
+  Explicitly override <code>policy</code> to <code>null</code> in <a href="../cell_flutter/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
+  
+
+</dd>
+
+          <dt id="pulseNullSource" class="constant">
+    <span class="name "><a href="../cell_flutter/pulseNullSource-constant.html">pulseNullSource</a></span>
+  <span class="signature">&#8594; const <a href="../cell_flutter/Cell-class.html">Cell</a></span>
+  
+
+</dt>
+<dd>
+  Explicitly override <code>source</code> to <code>null</code> in <a href="../cell_flutter/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
+  
+
+</dd>
+
+      </dl>
+    </section>
 
 
     <section class="summary offset-anchor" id="functions">
@@ -2108,6 +2172,32 @@ applying a <a href="../cell_flutter/Mutation.html">Mutation</a> to each entry.
 </dt>
 <dd>
   Creates a <a href="../cell_flutter/CellEditingController-class.html">CellEditingController</a> bound to <code>cell</code>.
+  
+
+</dd>
+
+          <dt id="decodePulse" class="callable">
+  <span class="name"><a href="../cell_flutter/decodePulse.html">decodePulse</a></span><span class="signature">(<wbr><span class="parameter" id="decodePulse-param-json"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span> <span class="parameter-name">json</span>, {</span><span class="parameter" id="decodePulse-param-resolver"><span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a>?</span> <span class="parameter-name">resolver</span>(<span class="parameter" id="param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)?, </span><span class="parameter" id="decodePulse-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span>, </span><span class="parameter" id="decodePulse-param-onSkipped"><span class="type-annotation">void</span> <span class="parameter-name">onSkipped</span>(<span class="parameter" id="param-skipped"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">skipped</span></span>)?</span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_flutter/PulseBase-class.html">PulseBase</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Decodes a pulse from the canonical JSON produced by <a href="../cell_flutter/encodePulse.html">encodePulse</a>.
+  
+
+</dd>
+
+          <dt id="encodePulse" class="callable">
+  <span class="name"><a href="../cell_flutter/encodePulse.html">encodePulse</a></span><span class="signature">(<wbr><span class="parameter" id="encodePulse-param-pulse"><span class="type-annotation"><a href="../cell_flutter/PulseBase-class.html">PulseBase</a></span> <span class="parameter-name">pulse</span>, {</span><span class="parameter" id="encodePulse-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Encodes <code>pulse</code> to its canonical JSON wire form.
   
 
 </dd>
@@ -2302,6 +2392,20 @@ Used when validating or processing function applications in cells.
 
 
           
+  <dt id="CellNucleusGovernanceResolver" class="callable">
+    <span class="name"><a href="../cell_flutter/CellNucleusGovernanceResolver.html">CellNucleusGovernanceResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../cell_flutter/TestCell-class.html">TestCell</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter/Cell-class.html">Cell</a></span>&gt;</span>? Function<span class="signature">(<span class="parameter" id="param-tag"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">tag</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Resolves a governance tag (<code>registered:&lt;key&gt;</code>) to a <a href="../cell_flutter/TestCell-class.html">TestCell</a>.
+    
+
+  </dd>
+
+          
   <dt id="EgressHandle" class="">
   <span class="name"><a href="../cell_flutter/EgressHandle.html">EgressHandle</a></span>&lt;<wbr><span class="type-parameter">S extends <a href="../cell_flutter/Pulse-class.html">Pulse</a></span>&gt;
     = (<span class="field">{<span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a></span> <span class="field-name">cell</span>, </span><span class="field"><span class="type-annotation">void Function<span class="signature">()</span></span> <span class="field-name">start</span>, </span><span class="field"><span class="type-annotation">void Function<span class="signature">()</span></span> <span class="field-name">stop</span>}</span>)
@@ -2442,6 +2546,20 @@ and the terminal ancestor of all reactive blueprints.
 
 
           
+  <dt id="PulseResolver" class="callable">
+    <span class="name"><a href="../cell_flutter/PulseResolver.html">PulseResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../cell_flutter/Cell-class.html">Cell</a>? Function<span class="signature">(<span class="parameter" id="param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Resolves a <code>Cell.id</code> to a live <a href="../cell_flutter/Cell-class.html">Cell</a>.
+    
+
+  </dd>
+
+          
   <dt id="SpokeRegistration" class="">
   <span class="name"><a href="../cell_flutter/SpokeRegistration.html">SpokeRegistration</a></span>
     = (<span class="field">{<span class="type-annotation"><a href="../cell_flutter/DeputyContext-class.html">DeputyContext</a>?</span> <span class="field-name">context</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_flutter/Pulse-class.html">Pulse</a>? Function<span class="signature">(<span class="parameter" id="param-cell"><span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a></span> <span class="parameter-name">cell</span>, </span><span class="parameter" id="param-pulse"><span class="type-annotation"><a href="../cell_flutter/Pulse-class.html">Pulse</a></span> <span class="parameter-name">pulse</span>, {</span><span class="parameter" id="param-user"><span class="type-annotation">dynamic</span> <span class="parameter-name">user</span></span>})</span>?</span> <span class="field-name">handler</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="field-name">key</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a> Function<span class="signature">(<span class="parameter" id="param-type"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">type</span></span>)</span>?</span> <span class="field-name">match</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="field-name">priority</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_flutter/Receptor-class.html">Receptor</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter/Cell-class.html">Cell</a></span>&gt;</span>?</span> <span class="field-name">receptor</span>}</span>)
@@ -2510,6 +2628,14 @@ functions — the standard way to create and interact with a state atom.
     <section class="summary offset-anchor" id="exceptions">
       <h2>Exceptions / Errors</h2>
       <dl>
+          <dt id="CellDecodeError">
+  <span class="name "><a href="../cell_flutter/CellDecodeError-class.html">CellDecodeError</a></span> 
+
+</dt>
+<dd>
+  A <a href="../cell_flutter/Cell-class.html">Cell</a> JSON record cannot be decoded.
+</dd>
+
           <dt id="ForkIntegrityException">
   <span class="name "><a href="../cell_flutter/ForkIntegrityException-class.html">ForkIntegrityException</a></span> 
 
@@ -2526,6 +2652,23 @@ ledger, or genesis binding is invalid.
 <dd>
   Thrown by <a href="../cell_flutter/Ledger/verify.html">Ledger.verify</a> when an entry's hash, sequence, or
 predecessor chain does not match.
+</dd>
+
+          <dt id="PulseDecodeError">
+  <span class="name "><a href="../cell_flutter/PulseDecodeError-class.html">PulseDecodeError</a></span> 
+
+</dt>
+<dd>
+  A pulse JSON record cannot be decoded.
+</dd>
+
+          <dt id="PulseNotSerializable">
+  <span class="name "><a href="../cell_flutter/PulseNotSerializable-class.html">PulseNotSerializable</a></span> 
+
+</dt>
+<dd>
+  A pulse cannot be serialised because it carries a field that has no
+honest wire representation.
 </dd>
 
           <dt id="ReplayDivergenceException">
@@ -2599,6 +2742,7 @@ participant cell, or a rejected command at commit time.
     <ol>
       <li class="section-title">Libraries</li>
       <li><a href="../cell_flutter/">cell_flutter</a></li>
+      <li><a href="../devtools/">devtools</a></li>
       <li><a href="../cell_flutter_hooks/">hooks</a></li>
       <li><a href="../cell_flutter_testing/">testing</a></li>
 </ol>
@@ -2611,7 +2755,7 @@ participant cell, or a rejected command at commit time.
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

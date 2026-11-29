@@ -11,11 +11,6 @@
 
 ## 1.1.0
 
-Documentation and packaging accuracy pass (additive API — no breaking
-changes). Addresses the claims in
-`research/Flutter-Binding/_Pending/code-review(Claude).md` and
-`research/Flutter-Binding/_Pending/code-review(Grok).md`.
-
 - **Barrel doc rewritten** — the stale 0.7.0 "gate failed" status block
   (pre-1.0 content) is gone; the library doc now reflects the 1.x frozen
   API, carries no volatile release numbers or test counts, and links
@@ -42,7 +37,6 @@ changes). Addresses the claims in
   comment now says plainly that it is mandatory at resolution time and
   optional at import time, and the dependency-override comment explains
   why pub dependents are unaffected.
-- **Behavior and documentation fixes from the Grok review**:
   - `CellListView.keyed` no longer freezes item data — a stable key whose
     value changed (`==`) rebuilds that row while keeping its
     `KeyedSubtree` element state; `CellListView.builder` clamps a

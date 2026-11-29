@@ -71,6 +71,8 @@ unknown id is treated as an absence, not a bug; a <strong>type mismatch</strong>
 on a <code>ValueCell</code> registration still throws <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> — that is a
 caller bug, not an absence. Use this only when absence is a valid
 test outcome.</p>
+<p>Unlike <a href="../../cell_flutter/CellScope/of.html">of</a>, <code>maybeOf</code> does not emit the nested-shadow debug warning
+— it is the quiet probe for optional lookups.</p>
 <h3 id="parameters">Parameters:</h3>
 <ul>
 <li><code>context</code>: <strong>The Lookup Context.</strong></li>
@@ -132,7 +134,7 @@ test outcome.</p>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

@@ -33,7 +33,7 @@ imperfect, but honest and checkable. Read that row as "order of
 magnitude", not a census.
 
 **About "codegen" and the Mitose pipeline:** the umbrella's
-[agentic Mitose pipeline](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md)
+[agentic Mitose pipeline](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose.md)
 can *author* a working `Cell` class from a business requirement — but it
 is a one-shot, model-dependent authoring tool, not build-time code
 generation: it is not shipped by `cell_flutter`, it does not run during

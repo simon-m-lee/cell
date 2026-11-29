@@ -64,6 +64,11 @@
     
 <section class="desc markdown">
   <p>Returns the nearest enclosing <a href="../../cell_flutter/CellRestorationScopeState-class.html">CellRestorationScopeState</a>, or <code>null</code>.</p>
+<p>Registration is one-shot and state-based (<code>findAncestorStateOfType</code>):
+the lookup does not register an inherited-widget dependency, and a
+<strong>missing scope silently skips restoration</strong>. When no scope encloses
+<code>context</code>, <code>maybeOf(context)?.register(cell)</code> is a no-op — use
+<a href="../../cell_flutter/CellRestorationScope/of.html">of</a> (or an assert) when restoration is required.</p>
 </section>
 
 
@@ -99,7 +104,7 @@
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

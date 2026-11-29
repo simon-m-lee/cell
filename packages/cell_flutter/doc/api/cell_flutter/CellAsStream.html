@@ -103,6 +103,15 @@ creates and tears down its own single subscription.</li>
 the cell.</li>
 <li><strong>Cancellation stops the egress</strong>: after <code>onCancel</code>, no further pulses
 are forwarded.</li>
+<li><strong>The stream never completes.</strong> The controller is deliberately never
+closed (see <em>How it works</em>), so <code>await for</code>, <code>drain</code>, and <code>toList</code>
+hang forever on it. Use <code>listen</code> with a manual <code>cancel</code>, <code>take(...)</code>
+with a completing terminal, or <code>timeout</code> — do not await completion.</li>
+<li><strong>Synchronous error delivery</strong>: with <code>sync</code> <code>= true</code> (default), a
+seed that turns out to be an error pulse is delivered synchronously
+inside <code>listen</code>; a caller that has not registered <code>onError</code> before
+the first microtask will see an unhandled zone error. Register
+<code>onError</code>, or pass <code>sync: false</code>.</li>
 </ul>
 <h3 id="seed-semantics-please-read">Seed semantics (please read)</h3>
 <p>The lazy seed is sourced from <code>retainedPulseOf</code>, which reads the core
@@ -231,7 +240,7 @@ tests.</li>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

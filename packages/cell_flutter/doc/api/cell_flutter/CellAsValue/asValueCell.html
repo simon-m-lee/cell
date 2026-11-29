@@ -91,6 +91,11 @@ assigns <code>pulse.payload</code> to the mirror.</li>
 call it leaves the egress attached to this cell, receiving (and holding)
 every pulse for the mirror's remaining lifetime. <code>dispose</code> is safe to
 call more than once.</p>
+<h3 id="the-mirror-is-a-one-way-copy">The mirror is a one-way copy</h3>
+<p>The returned <a href="../../cell_flutter/ValueCell-class.html">ValueCell</a> is writable like any other, but writes to it
+do <strong>not</strong> reach the source and are overwritten by the next source
+pulse. Mutate the source cell when the value must change; treat the
+mirror as read-only in practice.</p>
 <h3 id="error-pulses">Error pulses</h3>
 <p>Error pulses are <strong>silently skipped</strong>; the mirror's value stays at its
 last data value. To observe errors, use <code>CellValueBuilder(emitErrors: true)</code>,
@@ -198,7 +203,7 @@ disposal).</li>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

@@ -62,7 +62,9 @@
       </section>
       
 <section class="desc markdown">
-  <p>Overrides the item count; defaults to the list length.</p>
+  <p>Overrides the item count; defaults to the list length. A caller
+count larger than the current list is clamped to the list length —
+the builder never indexes past the list.</p>
 </section>
 
       
@@ -97,7 +99,7 @@
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

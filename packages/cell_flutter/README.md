@@ -197,8 +197,8 @@ From pub.dev:
 
 ```yaml
 dependencies:
-  cell: ^2.0.0
-  cell_flutter: ^1.0.2  # stable — see Status below
+  cell: ^2.2.0
+  cell_flutter: ^1.1.0  # stable — see Status below
 ```
 
 From git:
@@ -456,7 +456,7 @@ forgotten observation-link disposal, collection selectors without
 
 ## Status
 
-**1.0.2 — stable.** The production-readiness work is complete
+**1.1.0 — stable.** The 1.0.2 production-readiness work is complete
 Completing it delivered: the `cell_flutter_router` (`0.1.1`) and
 `cell_flutter_persistence` (`0.1.1`) ecosystem packages, microbenchmark baselines
 with a 15% regression gate (`benchmark/`, `tool/benchmark.dart`), CI

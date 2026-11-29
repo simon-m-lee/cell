@@ -98,11 +98,13 @@ for omitting a <a href="../../cell_flutter/CellScope-class.html">CellScope</a>.<
   required ValueCell&lt;V&gt; cell,
   required Widget Function(BuildContext context, V? value) builder,
 }) {
-  return pumpWidget(MaterialApp(
-    home: Scaffold(
-      body: CellBuilder&lt;V&gt;(cell: cell, builder: builder),
+  return pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: CellBuilder&lt;V&gt;(cell: cell, builder: builder),
+      ),
     ),
-  ));
+  );
 }</code></pre>
 </section>
 
@@ -131,7 +133,7 @@ for omitting a <a href="../../cell_flutter/CellScope-class.html">CellScope</a>.<
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

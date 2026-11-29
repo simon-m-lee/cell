@@ -124,10 +124,37 @@ Firebase race lives in `integration_test/race_test.dart` because the
 Firebase plugins need a real device runner — the VM `flutter test`
 harness has no platform channels for them.
 
+## The architecture guide
+
+[ARCHITECTURE.md](ARCHITECTURE.md) is the comprehensive guide: the
+demo's design, how each layer is built from the Mitosis packages
+(cell, cell_tissue, cell_flow, cell_skin, cell_memory,
+cell_memory_firebase, cell_flutter), the boot assembly order, the
+end-to-end causal chains (accepted tool call, governance denial, and
+the two-kiosk race), the replay story, the engineering lessons, and the
+test map.
+
+## The skin panes (Phase E)
+
+- **Mock MCP** tab: "Run mock MCP script" drives three brews, a
+  restock, a settlement, and a below-zero restock denial through the
+  real `SkinClient` with `SkinPulseTypes.mcpToolsCall` pulses. The
+  Mock label is on screen at all times.
+- **Receipts** tab: the tool-level provenance (receipt id, ledger
+  sequence, memory revision + generation snapshot after each settled
+  call) beside the live forensic ledger rows.
+- **Replay** tab: "Verify & replay" verifies the hash chain, rebuilds
+  the same graph fresh, and runs the real `ReplayEngine` — a zero
+  divergence banner is the causal-integrity claim, live.
+
+`test/skin_mcp_test.dart` and `test/replay_test.dart` pin these
+behaviours without a device.
+
 ## Roadmap
 
-- **Phase E**: `SkinMembrane` + Mock MCP adapter + forensic receipts;
-  the replay overlay lands here with the apply/receipt path.
-- **Phase F**: deterministic `DEMO_MODE` so the scripted beats play
-  themselves for the recording, plus the remove button for the manual
-  race drill.
+- **Done**: phases A–F — books, memory boundary, Firestore race,
+  Skin membrane + Mock MCP + receipts, the replay overlay, `DEMO_MODE`,
+  and the remove button.
+- **Pending**: the recorded `live-demo.gif` in
+  `packages/cell_memory/doc/` (see the recording section above), and
+  the optional cross-process race beat in the recording.

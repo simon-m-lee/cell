@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:cell_memory/cell_memory_io.dart';
 import 'package:cell_memory_live_demo/boundary/memory.dart';
 import 'package:cell_memory_live_demo/domain/books.dart';
+import 'package:cell_memory_live_demo/domain/pipeline.dart';
 import 'package:cell_memory_live_demo/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,11 +29,13 @@ void main() {
 
     final store = FileMemoryStore.directory(dir);
     final books = KioskBooks();
+    final pipeline = OrderPipeline(books);
     final boundary =
         MemoryBoundary(books: books, store: store, ownsStore: false);
     await tester.runAsync(() => boundary.open());
 
-    await tester.pumpWidget(KioskTwinsApp(books: books, boundary: boundary));
+    await tester.pumpWidget(KioskTwinsApp(
+        books: books, pipeline: pipeline, boundary: boundary));
     await tester.pump();
 
     expect(find.text('24'), findsOneWidget);
@@ -45,7 +48,10 @@ void main() {
     expect(find.text('\$2.50'), findsWidgets,
         reason: 'the cash book and each pipeline line show the price');
     expect(find.text('validated — flat white'), findsOneWidget);
-    expect(find.text('receipted — flat white'), findsOneWidget);
+    // The tabbed viewport builds only the visible feed rows; the
+    // receipted stage is asserted on the domain feed cell directly.
+    expect(pipeline.feed.cell.value!.map((e) => e.stage).toList(),
+        contains('receipted'));
 
     await tester.tap(find.text('Drain −99 (governance)'));
     await tester.pumpAndSettle();

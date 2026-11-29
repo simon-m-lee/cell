@@ -375,6 +375,15 @@ framework.
 <strong>read-only</strong> bridge.
 </dd>
 
+          <dt id="CellNucleusGovernanceRegistry">
+  <span class="name "><a href="../cell_flutter/CellNucleusGovernanceRegistry-class.html">CellNucleusGovernanceRegistry</a></span> 
+
+</dt>
+<dd>
+  An in-process registry mapping governance tags (<code>registered:&lt;key&gt;</code>) to
+<a href="../cell_flutter/TestCell-class.html">TestCell</a> instances.
+</dd>
+
           <dt id="CellPulseRecord">
   <span class="name "><a href="../cell_flutter/CellPulseRecord-class.html">CellPulseRecord</a></span> 
 
@@ -397,6 +406,14 @@ framework.
 </dt>
 <dd>
   One registered cell and its journal.
+</dd>
+
+          <dt id="CellResolver">
+  <span class="name "><a href="../cell_flutter/CellResolver-class.html">CellResolver</a></span> 
+
+</dt>
+<dd>
+  Resolves a <a href="../cell_flutter/Cell-class.html">Cell</a> id to a live <a href="../cell_flutter/Cell-class.html">Cell</a>.
 </dd>
 
           <dt id="CellRestorationScope">
@@ -663,6 +680,14 @@ at seq 0.
   The genesis record of a fork ledger.
 </dd>
 
+          <dt id="FunctionCellResolver">
+  <span class="name "><a href="../cell_flutter/FunctionCellResolver-class.html">FunctionCellResolver</a></span> 
+
+</dt>
+<dd>
+  Adapter that wraps a bare <code>Cell? Function(String)</code> as a <a href="../cell_flutter/CellResolver-class.html">CellResolver</a>.
+</dd>
+
           <dt id="FunctionObject">
   <span class="name "><a href="../cell_flutter/FunctionObject-class.html">FunctionObject</a></span> 
 
@@ -708,36 +733,36 @@ governance within the framework's <strong>Scene-Driven Ontology</strong>.
 </dd>
 
           <dt id="Hook">
-  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Hook-class.html">Hook</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span> 
+  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Hook-class.html">Hook</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span> 
 
 </dt>
 <dd>
-  <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Hook-class.html">Hook</a> is similar to a <a href="https://api.flutter.dev/flutter/widgets/StatelessWidget-class.html">StatelessWidget</a>, but is not associated
+  <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Hook-class.html">Hook</a> is similar to a <a href="https://api.flutter.dev/flutter/widgets/StatelessWidget-class.html">StatelessWidget</a>, but is not associated
 to an <a href="https://api.flutter.dev/flutter/widgets/Element-class.html">Element</a>.
 </dd>
 
           <dt id="HookBuilder">
-  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/HookBuilder-class.html">HookBuilder</a></span> 
+  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/HookBuilder-class.html">HookBuilder</a></span> 
 
 </dt>
 <dd>
-  A <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/HookWidget-class.html">HookWidget</a> that delegates its <code>build</code> to a callback.
+  A <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/HookWidget-class.html">HookWidget</a> that delegates its <code>build</code> to a callback.
 </dd>
 
           <dt id="HookState">
-  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/HookState-class.html">HookState</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>, <span class="type-parameter">T extends <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Hook-class.html">Hook</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span>&gt;</span></span> 
+  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/HookState-class.html">HookState</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>, <span class="type-parameter">T extends <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Hook-class.html">Hook</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span>&gt;</span></span> 
 
 </dt>
 <dd>
-  The logic and internal state for a <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/HookWidget-class.html">HookWidget</a>
+  The logic and internal state for a <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/HookWidget-class.html">HookWidget</a>
 </dd>
 
           <dt id="HookWidget">
-  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/HookWidget-class.html">HookWidget</a></span> 
+  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/HookWidget-class.html">HookWidget</a></span> 
 
 </dt>
 <dd>
-  A <a href="https://api.flutter.dev/flutter/widgets/Widget-class.html">Widget</a> that can use a <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Hook-class.html">Hook</a>.
+  A <a href="https://api.flutter.dev/flutter/widgets/Widget-class.html">Widget</a> that can use a <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Hook-class.html">Hook</a>.
 </dd>
 
           <dt id="Identity">
@@ -931,7 +956,7 @@ loudly.
 </dd>
 
           <dt id="ObjectRef">
-  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/ObjectRef-class.html">ObjectRef</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/ObjectRef-class.html">ObjectRef</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
 
 </dt>
 <dd>
@@ -1175,15 +1200,15 @@ a formal contract for <strong>Bidirectional Mutual Authorization</strong>.
 </dd>
 
           <dt id="StatefulHookWidget">
-  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/StatefulHookWidget-class.html">StatefulHookWidget</a></span> 
+  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/StatefulHookWidget-class.html">StatefulHookWidget</a></span> 
 
 </dt>
 <dd>
-  A <a href="https://api.flutter.dev/flutter/widgets/StatefulWidget-class.html">StatefulWidget</a> that can use a <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Hook-class.html">Hook</a>.
+  A <a href="https://api.flutter.dev/flutter/widgets/StatefulWidget-class.html">StatefulWidget</a> that can use a <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Hook-class.html">Hook</a>.
 </dd>
 
           <dt id="Store">
-  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Store-class.html">Store</a><span class="signature">&lt;<wbr><span class="type-parameter">State</span>, <span class="type-parameter">Action</span>&gt;</span></span> 
+  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Store-class.html">Store</a><span class="signature">&lt;<wbr><span class="type-parameter">StateT</span>, <span class="type-parameter">ActionT</span>&gt;</span></span> 
 
 </dt>
 <dd>
@@ -1807,11 +1832,11 @@ database lookups). Reports <a href="../cell_flutter/Purity.html">Purity.readOnly
 </dd>
 
           <dt id="HookElement">
-  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/HookElement-mixin.html">HookElement</a></span> 
+  <span class="name "><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/HookElement-mixin.html">HookElement</a></span> 
 
 </dt>
 <dd>
-  An <a href="https://api.flutter.dev/flutter/widgets/Element-class.html">Element</a> that uses a <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/HookWidget-class.html">HookWidget</a> as its configuration.
+  An <a href="https://api.flutter.dev/flutter/widgets/Element-class.html">Element</a> that uses a <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/HookWidget-class.html">HookWidget</a> as its configuration.
 </dd>
 
           <dt id="InstructionChainMixin">
@@ -1976,6 +2001,16 @@ ledger's <code>verify()</code> to pass.
   Fluent extensions for collections of <a href="../cell_flutter/Pulse-class.html">Pulse</a> objects.
 </dd>
 
+          <dt id="PulseJson">
+  <span class="name "><a href="../cell_flutter/PulseJson.html">PulseJson</a></span>
+  on <a href="../cell_flutter/Pulse-class.html">Pulse</a><span class="signature">&lt;<wbr><span class="type-parameter">P</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  Encodes this pulse to its canonical JSON wire form via <a href="../cell_flutter/encodePulse.html">encodePulse</a>.
+</dd>
+
           <dt id="ReplayEngineFork">
   <span class="name "><a href="../cell_flutter/ReplayEngineFork.html">ReplayEngineFork</a></span>
   on <a href="../cell_flutter/ReplayEngine-class.html">ReplayEngine</a>
@@ -2013,6 +2048,30 @@ applying a <a href="../cell_flutter/Mutation.html">Mutation</a> to each entry.
     <section class="summary offset-anchor" id="constants">
       <h2>Constants</h2>
       <dl class="properties">
+          <dt id="pulseNullPolicy" class="constant">
+    <span class="name "><a href="../cell_flutter/pulseNullPolicy-constant.html">pulseNullPolicy</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
+  
+
+</dt>
+<dd>
+  Explicitly override <code>policy</code> to <code>null</code> in <a href="../cell_flutter/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
+  
+
+</dd>
+
+          <dt id="pulseNullSource" class="constant">
+    <span class="name "><a href="../cell_flutter/pulseNullSource-constant.html">pulseNullSource</a></span>
+  <span class="signature">&#8594; const <a href="../cell_flutter/Cell-class.html">Cell</a></span>
+  
+
+</dt>
+<dd>
+  Explicitly override <code>source</code> to <code>null</code> in <a href="../cell_flutter/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
+  
+
+</dd>
+
           <dt id="useTextEditingController" class="constant">
     <span class="name "><a href="../cell_flutter_hooks/useTextEditingController-constant.html">useTextEditingController</a></span>
   <span class="signature">&#8594; const _TextEditingControllerHookCreator</span>
@@ -2085,6 +2144,32 @@ applying a <a href="../cell_flutter/Mutation.html">Mutation</a> to each entry.
 </dt>
 <dd>
   Creates a <a href="../cell_flutter/CellEditingController-class.html">CellEditingController</a> bound to <code>cell</code>.
+  
+
+</dd>
+
+          <dt id="decodePulse" class="callable">
+  <span class="name"><a href="../cell_flutter/decodePulse.html">decodePulse</a></span><span class="signature">(<wbr><span class="parameter" id="decodePulse-param-json"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span> <span class="parameter-name">json</span>, {</span><span class="parameter" id="decodePulse-param-resolver"><span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a>?</span> <span class="parameter-name">resolver</span>(<span class="parameter" id="param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)?, </span><span class="parameter" id="decodePulse-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span>, </span><span class="parameter" id="decodePulse-param-onSkipped"><span class="type-annotation">void</span> <span class="parameter-name">onSkipped</span>(<span class="parameter" id="param-skipped"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">skipped</span></span>)?</span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_flutter/PulseBase-class.html">PulseBase</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Decodes a pulse from the canonical JSON produced by <a href="../cell_flutter/encodePulse.html">encodePulse</a>.
+  
+
+</dd>
+
+          <dt id="encodePulse" class="callable">
+  <span class="name"><a href="../cell_flutter/encodePulse.html">encodePulse</a></span><span class="signature">(<wbr><span class="parameter" id="encodePulse-param-pulse"><span class="type-annotation"><a href="../cell_flutter/PulseBase-class.html">PulseBase</a></span> <span class="parameter-name">pulse</span>, {</span><span class="parameter" id="encodePulse-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Encodes <code>pulse</code> to its canonical JSON wire form.
   
 
 </dd>
@@ -2171,20 +2256,20 @@ retained pulse, or <code>null</code> when nothing usable is retained.
 </dd>
 
           <dt id="use" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/use.html">use</a></span><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="use-param-hook"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Hook-class.html">Hook</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span> <span class="parameter-name">hook</span></span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/use.html">use</a></span><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="use-param-hook"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Hook-class.html">Hook</a><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span> <span class="parameter-name">hook</span></span>)
     <span class="returntype parameter">&#8594; R</span>
   </span>
   
 
 </dt>
 <dd>
-  Registers a <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Hook-class.html">Hook</a> and returns its value.
+  Registers a <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Hook-class.html">Hook</a> and returns its value.
   
 
 </dd>
 
           <dt id="useAnimation" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useAnimation.html">useAnimation</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useAnimation-param-animation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/animation/Animation-class.html">Animation</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">animation</span></span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useAnimation.html">useAnimation</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useAnimation-param-animation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/animation/Animation-class.html">Animation</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">animation</span></span>)
     <span class="returntype parameter">&#8594; T</span>
   </span>
   
@@ -2197,7 +2282,7 @@ retained pulse, or <code>null</code> when nothing usable is retained.
 </dd>
 
           <dt id="useAnimationController" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useAnimationController.html">useAnimationController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useAnimationController-param-duration"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">duration</span>, </span><span class="parameter" id="useAnimationController-param-reverseDuration"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">reverseDuration</span>, </span><span class="parameter" id="useAnimationController-param-debugLabel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">debugLabel</span>, </span><span class="parameter" id="useAnimationController-param-initialValue"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">initialValue</span> = <span class="default-value">0</span>, </span><span class="parameter" id="useAnimationController-param-lowerBound"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">lowerBound</span> = <span class="default-value">0</span>, </span><span class="parameter" id="useAnimationController-param-upperBound"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">upperBound</span> = <span class="default-value">1</span>, </span><span class="parameter" id="useAnimationController-param-vsync"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/scheduler/TickerProvider-class.html">TickerProvider</a>?</span> <span class="parameter-name">vsync</span>, </span><span class="parameter" id="useAnimationController-param-animationBehavior"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/animation/AnimationBehavior.html">AnimationBehavior</a></span> <span class="parameter-name">animationBehavior</span> = <span class="default-value">AnimationBehavior.normal</span>, </span><span class="parameter" id="useAnimationController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useAnimationController.html">useAnimationController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useAnimationController-param-duration"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">duration</span>, </span><span class="parameter" id="useAnimationController-param-reverseDuration"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">reverseDuration</span>, </span><span class="parameter" id="useAnimationController-param-debugLabel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">debugLabel</span>, </span><span class="parameter" id="useAnimationController-param-initialValue"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">initialValue</span> = <span class="default-value">0</span>, </span><span class="parameter" id="useAnimationController-param-lowerBound"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">lowerBound</span> = <span class="default-value">0</span>, </span><span class="parameter" id="useAnimationController-param-upperBound"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">upperBound</span> = <span class="default-value">1</span>, </span><span class="parameter" id="useAnimationController-param-vsync"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/scheduler/TickerProvider-class.html">TickerProvider</a>?</span> <span class="parameter-name">vsync</span>, </span><span class="parameter" id="useAnimationController-param-animationBehavior"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/animation/AnimationBehavior.html">AnimationBehavior</a></span> <span class="parameter-name">animationBehavior</span> = <span class="default-value">AnimationBehavior.normal</span>, </span><span class="parameter" id="useAnimationController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/animation/AnimationController-class.html">AnimationController</a></span>
   </span>
   
@@ -2210,7 +2295,7 @@ retained pulse, or <code>null</code> when nothing usable is retained.
 </dd>
 
           <dt id="useAppLifecycleState" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useAppLifecycleState.html">useAppLifecycleState</a></span><span class="signature">(<wbr>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useAppLifecycleState.html">useAppLifecycleState</a></span><span class="signature">(<wbr>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-ui/AppLifecycleState.html">AppLifecycleState</a>?</span>
   </span>
   
@@ -2223,7 +2308,7 @@ retained pulse, or <code>null</code> when nothing usable is retained.
 </dd>
 
           <dt id="useAutomaticKeepAlive" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useAutomaticKeepAlive.html">useAutomaticKeepAlive</a></span><span class="signature">(<wbr>{<span class="parameter" id="useAutomaticKeepAlive-param-wantKeepAlive"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">wantKeepAlive</span> = <span class="default-value">true</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useAutomaticKeepAlive.html">useAutomaticKeepAlive</a></span><span class="signature">(<wbr>{<span class="parameter" id="useAutomaticKeepAlive-param-wantKeepAlive"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">wantKeepAlive</span> = <span class="default-value">true</span></span>})
     <span class="returntype parameter">&#8594; void</span>
   </span>
   
@@ -2237,7 +2322,7 @@ lazy list that would otherwise remove it.
 </dd>
 
           <dt id="useCallback" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useCallback.html">useCallback</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a></span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useCallback-param-callback"><span class="type-annotation">T</span> <span class="parameter-name">callback</span>, [</span><span class="parameter" id="useCallback-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">keys</span> = <span class="default-value">const &lt;Object&gt;[]</span></span>])
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useCallback.html">useCallback</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a></span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useCallback-param-callback"><span class="type-annotation">T</span> <span class="parameter-name">callback</span>, [</span><span class="parameter" id="useCallback-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">keys</span> = <span class="default-value">const &lt;Object&gt;[]</span></span>])
     <span class="returntype parameter">&#8594; T</span>
   </span>
   
@@ -2245,6 +2330,19 @@ lazy list that would otherwise remove it.
 </dt>
 <dd>
   Cache a function across rebuilds based on a list of keys.
+  
+
+</dd>
+
+          <dt id="useCarouselController" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useCarouselController.html">useCarouselController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useCarouselController-param-initialItem"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialItem</span> = <span class="default-value">0</span>, </span><span class="parameter" id="useCarouselController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/material/CarouselController-class.html">CarouselController</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a <a href="https://api.flutter.dev/flutter/material/CarouselController-class.html">CarouselController</a> that will be disposed automatically.
   
 
 </dd>
@@ -2318,20 +2416,33 @@ rebuilding the widget.
 </dd>
 
           <dt id="useContext" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useContext.html">useContext</a></span><span class="signature">(<wbr>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useContext.html">useContext</a></span><span class="signature">(<wbr>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/BuildContext-class.html">BuildContext</a></span>
   </span>
   
 
 </dt>
 <dd>
-  Obtains the <a href="https://api.flutter.dev/flutter/widgets/BuildContext-class.html">BuildContext</a> of the building <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/HookWidget-class.html">HookWidget</a>.
+  Obtains the <a href="https://api.flutter.dev/flutter/widgets/BuildContext-class.html">BuildContext</a> of the building <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/HookWidget-class.html">HookWidget</a>.
+  
+
+</dd>
+
+          <dt id="useCupertinoTabController" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useCupertinoTabController.html">useCupertinoTabController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useCupertinoTabController-param-initialIndex"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialIndex</span> = <span class="default-value">0</span>, </span><span class="parameter" id="useCupertinoTabController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/cupertino/CupertinoTabController-class.html">CupertinoTabController</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a <a href="https://api.flutter.dev/flutter/cupertino/CupertinoTabController-class.html">CupertinoTabController</a> that will be disposed automatically.
   
 
 </dd>
 
           <dt id="useDebounced" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useDebounced.html">useDebounced</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useDebounced-param-toDebounce"><span class="type-annotation">T</span> <span class="parameter-name">toDebounce</span>, </span><span class="parameter" id="useDebounced-param-timeout"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">timeout</span></span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useDebounced.html">useDebounced</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useDebounced-param-toDebounce"><span class="type-annotation">T</span> <span class="parameter-name">toDebounce</span>, </span><span class="parameter" id="useDebounced-param-timeout"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">timeout</span></span>)
     <span class="returntype parameter">&#8594; T?</span>
   </span>
   
@@ -2344,8 +2455,21 @@ widget updates accordingly after a specified <code>timeout</code> duration.
 
 </dd>
 
+          <dt id="useDraggableScrollableController" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useDraggableScrollableController.html">useDraggableScrollableController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useDraggableScrollableController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/DraggableScrollableController-class.html">DraggableScrollableController</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a <a href="https://api.flutter.dev/flutter/widgets/DraggableScrollableController-class.html">DraggableScrollableController</a> that will be disposed automatically.
+  
+
+</dd>
+
           <dt id="useEffect" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useEffect.html">useEffect</a></span><span class="signature">(<wbr><span class="parameter" id="useEffect-param-effect"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Dispose.html">Dispose</a>?</span> <span class="parameter-name">effect</span>(), [</span><span class="parameter" id="useEffect-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>])
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useEffect.html">useEffect</a></span><span class="signature">(<wbr><span class="parameter" id="useEffect-param-effect"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Dispose.html">Dispose</a>?</span> <span class="parameter-name">effect</span>(), [</span><span class="parameter" id="useEffect-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>])
     <span class="returntype parameter">&#8594; void</span>
   </span>
   
@@ -2357,8 +2481,21 @@ widget updates accordingly after a specified <code>timeout</code> duration.
 
 </dd>
 
+          <dt id="useExpansibleController" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useExpansibleController.html">useExpansibleController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useExpansibleController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/ExpansibleController-class.html">ExpansibleController</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a <a href="https://api.flutter.dev/flutter/widgets/ExpansibleController-class.html">ExpansibleController</a> that will be disposed automatically.
+  
+
+</dd>
+
           <dt id="useExpansionTileController" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useExpansionTileController.html">useExpansionTileController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useExpansionTileController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+  <span class="name deprecated"><a class="deprecated" href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useExpansionTileController.html">useExpansionTileController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useExpansionTileController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
     <span class="returntype parameter">&#8594; <a class="deprecated" href="https://api.flutter.dev/flutter/material/ExpansionTileController.html">ExpansionTileController</a></span>
   </span>
   
@@ -2370,8 +2507,21 @@ widget updates accordingly after a specified <code>timeout</code> duration.
 
 </dd>
 
+          <dt id="useFixedExtentScrollController" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useFixedExtentScrollController.html">useFixedExtentScrollController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useFixedExtentScrollController-param-initialItem"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialItem</span> = <span class="default-value">0</span>, </span><span class="parameter" id="useFixedExtentScrollController-param-onAttach"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/ScrollControllerCallback.html">ScrollControllerCallback</a>?</span> <span class="parameter-name">onAttach</span>, </span><span class="parameter" id="useFixedExtentScrollController-param-onDetach"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/ScrollControllerCallback.html">ScrollControllerCallback</a>?</span> <span class="parameter-name">onDetach</span>, </span><span class="parameter" id="useFixedExtentScrollController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/FixedExtentScrollController-class.html">FixedExtentScrollController</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates <a href="https://api.flutter.dev/flutter/widgets/FixedExtentScrollController-class.html">FixedExtentScrollController</a> that will be disposed automatically.
+  
+
+</dd>
+
           <dt id="useFocusNode" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useFocusNode.html">useFocusNode</a></span><span class="signature">(<wbr>{<span class="parameter" id="useFocusNode-param-debugLabel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">debugLabel</span>, </span><span class="parameter" id="useFocusNode-param-onKey"><span class="type-annotation"><a class="deprecated" href="https://api.flutter.dev/flutter/widgets/FocusOnKeyCallback.html">FocusOnKeyCallback</a>?</span> <span class="parameter-name">onKey</span>, </span><span class="parameter" id="useFocusNode-param-onKeyEvent"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/FocusOnKeyEventCallback.html">FocusOnKeyEventCallback</a>?</span> <span class="parameter-name">onKeyEvent</span>, </span><span class="parameter" id="useFocusNode-param-skipTraversal"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">skipTraversal</span> = <span class="default-value">false</span>, </span><span class="parameter" id="useFocusNode-param-canRequestFocus"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">canRequestFocus</span> = <span class="default-value">true</span>, </span><span class="parameter" id="useFocusNode-param-descendantsAreFocusable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">descendantsAreFocusable</span> = <span class="default-value">true</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useFocusNode.html">useFocusNode</a></span><span class="signature">(<wbr>{<span class="parameter" id="useFocusNode-param-debugLabel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">debugLabel</span>, </span><span class="parameter" id="useFocusNode-param-onKeyEvent"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/FocusOnKeyEventCallback.html">FocusOnKeyEventCallback</a>?</span> <span class="parameter-name">onKeyEvent</span>, </span><span class="parameter" id="useFocusNode-param-skipTraversal"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">skipTraversal</span> = <span class="default-value">false</span>, </span><span class="parameter" id="useFocusNode-param-canRequestFocus"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">canRequestFocus</span> = <span class="default-value">true</span>, </span><span class="parameter" id="useFocusNode-param-descendantsAreFocusable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">descendantsAreFocusable</span> = <span class="default-value">true</span>, </span><span class="parameter" id="useFocusNode-param-descendantsAreTraversable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">descendantsAreTraversable</span> = <span class="default-value">true</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/FocusNode-class.html">FocusNode</a></span>
   </span>
   
@@ -2384,7 +2534,7 @@ widget updates accordingly after a specified <code>timeout</code> duration.
 </dd>
 
           <dt id="useFocusScopeNode" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useFocusScopeNode.html">useFocusScopeNode</a></span><span class="signature">(<wbr>{<span class="parameter" id="useFocusScopeNode-param-debugLabel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">debugLabel</span>, </span><span class="parameter" id="useFocusScopeNode-param-onKey"><span class="type-annotation"><a class="deprecated" href="https://api.flutter.dev/flutter/widgets/FocusOnKeyCallback.html">FocusOnKeyCallback</a>?</span> <span class="parameter-name">onKey</span>, </span><span class="parameter" id="useFocusScopeNode-param-onKeyEvent"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/FocusOnKeyEventCallback.html">FocusOnKeyEventCallback</a>?</span> <span class="parameter-name">onKeyEvent</span>, </span><span class="parameter" id="useFocusScopeNode-param-skipTraversal"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">skipTraversal</span> = <span class="default-value">false</span>, </span><span class="parameter" id="useFocusScopeNode-param-canRequestFocus"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">canRequestFocus</span> = <span class="default-value">true</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useFocusScopeNode.html">useFocusScopeNode</a></span><span class="signature">(<wbr>{<span class="parameter" id="useFocusScopeNode-param-debugLabel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">debugLabel</span>, </span><span class="parameter" id="useFocusScopeNode-param-onKeyEvent"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/FocusOnKeyEventCallback.html">FocusOnKeyEventCallback</a>?</span> <span class="parameter-name">onKeyEvent</span>, </span><span class="parameter" id="useFocusScopeNode-param-skipTraversal"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">skipTraversal</span> = <span class="default-value">false</span>, </span><span class="parameter" id="useFocusScopeNode-param-canRequestFocus"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">canRequestFocus</span> = <span class="default-value">true</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/FocusScopeNode-class.html">FocusScopeNode</a></span>
   </span>
   
@@ -2397,7 +2547,7 @@ widget updates accordingly after a specified <code>timeout</code> duration.
 </dd>
 
           <dt id="useFuture" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useFuture.html">useFuture</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useFuture-param-future"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">future</span>, {</span><span class="parameter" id="useFuture-param-initialData"><span class="type-annotation">T?</span> <span class="parameter-name">initialData</span>, </span><span class="parameter" id="useFuture-param-preserveState"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">preserveState</span> = <span class="default-value">true</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useFuture.html">useFuture</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useFuture-param-future"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">future</span>, {</span><span class="parameter" id="useFuture-param-initialData"><span class="type-annotation">T?</span> <span class="parameter-name">initialData</span>, </span><span class="parameter" id="useFuture-param-preserveState"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">preserveState</span> = <span class="default-value">true</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/AsyncSnapshot-class.html">AsyncSnapshot</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
   </span>
   
@@ -2410,21 +2560,21 @@ widget updates accordingly after a specified <code>timeout</code> duration.
 </dd>
 
           <dt id="useIsMounted" class="callable">
-  <span class="name deprecated"><a class="deprecated" href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useIsMounted.html">useIsMounted</a></span><span class="signature">(<wbr>)
-    <span class="returntype parameter">&#8594; <a class="deprecated" href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/IsMounted.html">IsMounted</a></span>
+  <span class="name deprecated"><a class="deprecated" href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useIsMounted.html">useIsMounted</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a class="deprecated" href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/IsMounted.html">IsMounted</a></span>
   </span>
   
 
 </dt>
 <dd>
-  Returns an <a class="deprecated" href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/IsMounted.html">IsMounted</a> object that you can use
+  Returns an <a class="deprecated" href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/IsMounted.html">IsMounted</a> object that you can use
 to check if the <a href="https://api.flutter.dev/flutter/widgets/State-class.html">State</a> is mounted.
   
 
 </dd>
 
           <dt id="useListenable" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useListenable.html">useListenable</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://api.flutter.dev/flutter/foundation/Listenable-class.html">Listenable</a>?</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useListenable-param-listenable"><span class="type-annotation">T</span> <span class="parameter-name">listenable</span></span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useListenable.html">useListenable</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T extends <a href="https://api.flutter.dev/flutter/foundation/Listenable-class.html">Listenable</a>?</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useListenable-param-listenable"><span class="type-annotation">T</span> <span class="parameter-name">listenable</span></span>)
     <span class="returntype parameter">&#8594; T</span>
   </span>
   
@@ -2438,7 +2588,7 @@ whenever the listener is called.
 </dd>
 
           <dt id="useListenableSelector" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useListenableSelector.html">useListenableSelector</a></span><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useListenableSelector-param-listenable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Listenable-class.html">Listenable</a>?</span> <span class="parameter-name">listenable</span>, </span><span class="parameter" id="useListenableSelector-param-selector"><span class="type-annotation">R</span> <span class="parameter-name">selector</span>()</span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useListenableSelector.html">useListenableSelector</a></span><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useListenableSelector-param-listenable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Listenable-class.html">Listenable</a>?</span> <span class="parameter-name">listenable</span>, </span><span class="parameter" id="useListenableSelector-param-selector"><span class="type-annotation">R</span> <span class="parameter-name">selector</span>()</span>)
     <span class="returntype parameter">&#8594; R</span>
   </span>
   
@@ -2450,21 +2600,8 @@ whenever the listener is called.
 
 </dd>
 
-          <dt id="useMaterialStatesController" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useMaterialStatesController.html">useMaterialStatesController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useMaterialStatesController-param-values"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a class="deprecated" href="https://api.flutter.dev/flutter/material/MaterialState.html">MaterialState</a></span>&gt;</span>?</span> <span class="parameter-name">values</span>, </span><span class="parameter" id="useMaterialStatesController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
-    <span class="returntype parameter">&#8594; <a class="deprecated" href="https://api.flutter.dev/flutter/material/MaterialStatesController.html">MaterialStatesController</a></span>
-  </span>
-  
-
-</dt>
-<dd>
-  Creates a <a class="deprecated" href="https://api.flutter.dev/flutter/material/MaterialStatesController.html">MaterialStatesController</a> that will be disposed automatically.
-  
-
-</dd>
-
           <dt id="useMemoized" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useMemoized.html">useMemoized</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useMemoized-param-valueBuilder"><span class="type-annotation">T</span> <span class="parameter-name">valueBuilder</span>(), [</span><span class="parameter" id="useMemoized-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">keys</span> = <span class="default-value">const &lt;Object&gt;[]</span></span>])
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useMemoized.html">useMemoized</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useMemoized-param-valueBuilder"><span class="type-annotation">T</span> <span class="parameter-name">valueBuilder</span>(), [</span><span class="parameter" id="useMemoized-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">keys</span> = <span class="default-value">const &lt;Object&gt;[]</span></span>])
     <span class="returntype parameter">&#8594; T</span>
   </span>
   
@@ -2477,7 +2614,7 @@ whenever the listener is called.
 </dd>
 
           <dt id="useOnAppLifecycleStateChange" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useOnAppLifecycleStateChange.html">useOnAppLifecycleStateChange</a></span><span class="signature">(<wbr><span class="parameter" id="useOnAppLifecycleStateChange-param-onStateChanged"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/LifecycleCallback.html">LifecycleCallback</a>?</span> <span class="parameter-name">onStateChanged</span></span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useOnAppLifecycleStateChange.html">useOnAppLifecycleStateChange</a></span><span class="signature">(<wbr><span class="parameter" id="useOnAppLifecycleStateChange-param-onStateChanged"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/LifecycleCallback.html">LifecycleCallback</a>?</span> <span class="parameter-name">onStateChanged</span></span>)
     <span class="returntype parameter">&#8594; void</span>
   </span>
   
@@ -2489,8 +2626,22 @@ whenever the listener is called.
 
 </dd>
 
+          <dt id="useOnListenableChange" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useOnListenableChange.html">useOnListenableChange</a></span><span class="signature">(<wbr><span class="parameter" id="useOnListenableChange-param-listenable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Listenable-class.html">Listenable</a>?</span> <span class="parameter-name">listenable</span>, </span><span class="parameter" id="useOnListenableChange-param-listener"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-ui/VoidCallback.html">VoidCallback</a></span> <span class="parameter-name">listener</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Adds a given <code>listener</code> to a <a href="https://api.flutter.dev/flutter/foundation/Listenable-class.html">Listenable</a> and removes it when the hook is
+disposed.
+  
+
+</dd>
+
           <dt id="useOnPlatformBrightnessChange" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useOnPlatformBrightnessChange.html">useOnPlatformBrightnessChange</a></span><span class="signature">(<wbr><span class="parameter" id="useOnPlatformBrightnessChange-param-onBrightnessChange"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/BrightnessCallback.html">BrightnessCallback</a></span> <span class="parameter-name">onBrightnessChange</span></span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useOnPlatformBrightnessChange.html">useOnPlatformBrightnessChange</a></span><span class="signature">(<wbr><span class="parameter" id="useOnPlatformBrightnessChange-param-onBrightnessChange"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/BrightnessCallback.html">BrightnessCallback</a></span> <span class="parameter-name">onBrightnessChange</span></span>)
     <span class="returntype parameter">&#8594; void</span>
   </span>
   
@@ -2503,7 +2654,7 @@ whenever the listener is called.
 </dd>
 
           <dt id="useOnStreamChange" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useOnStreamChange.html">useOnStreamChange</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useOnStreamChange-param-stream"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">stream</span>, {</span><span class="parameter" id="useOnStreamChange-param-onData"><span class="type-annotation">void</span> <span class="parameter-name">onData</span>(<span class="parameter" id="param-event"><span class="type-annotation">T</span> <span class="parameter-name">event</span></span>)?, </span><span class="parameter" id="useOnStreamChange-param-onError"><span class="type-annotation">void</span> <span class="parameter-name">onError</span>(<span class="parameter" id="param-error"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">error</span>, </span><span class="parameter" id="param-stackTrace"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/StackTrace-class.html">StackTrace</a></span> <span class="parameter-name">stackTrace</span></span>)?, </span><span class="parameter" id="useOnStreamChange-param-onDone"><span class="type-annotation">void</span> <span class="parameter-name">onDone</span>()?, </span><span class="parameter" id="useOnStreamChange-param-cancelOnError"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">cancelOnError</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useOnStreamChange.html">useOnStreamChange</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useOnStreamChange-param-stream"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">stream</span>, {</span><span class="parameter" id="useOnStreamChange-param-onData"><span class="type-annotation">void</span> <span class="parameter-name">onData</span>(<span class="parameter" id="param-event"><span class="type-annotation">T</span> <span class="parameter-name">event</span></span>)?, </span><span class="parameter" id="useOnStreamChange-param-onError"><span class="type-annotation">void</span> <span class="parameter-name">onError</span>(<span class="parameter" id="param-error"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">error</span>, </span><span class="parameter" id="param-stackTrace"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/StackTrace-class.html">StackTrace</a></span> <span class="parameter-name">stackTrace</span></span>)?, </span><span class="parameter" id="useOnStreamChange-param-onDone"><span class="type-annotation">void</span> <span class="parameter-name">onDone</span>()?, </span><span class="parameter" id="useOnStreamChange-param-cancelOnError"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">cancelOnError</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/StreamSubscription-class.html">StreamSubscription</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span>
   </span>
   
@@ -2516,8 +2667,21 @@ whenever the listener is called.
 
 </dd>
 
+          <dt id="useOverlayPortalController" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useOverlayPortalController.html">useOverlayPortalController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useOverlayPortalController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/OverlayPortalController-class.html">OverlayPortalController</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a <a href="https://api.flutter.dev/flutter/widgets/OverlayPortalController-class.html">OverlayPortalController</a> that will be disposed automatically.
+  
+
+</dd>
+
           <dt id="usePageController" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/usePageController.html">usePageController</a></span><span class="signature">(<wbr>{<span class="parameter" id="usePageController-param-initialPage"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialPage</span> = <span class="default-value">0</span>, </span><span class="parameter" id="usePageController-param-keepPage"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">keepPage</span> = <span class="default-value">true</span>, </span><span class="parameter" id="usePageController-param-viewportFraction"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">viewportFraction</span> = <span class="default-value">1.0</span>, </span><span class="parameter" id="usePageController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/usePageController.html">usePageController</a></span><span class="signature">(<wbr>{<span class="parameter" id="usePageController-param-initialPage"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialPage</span> = <span class="default-value">0</span>, </span><span class="parameter" id="usePageController-param-keepPage"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">keepPage</span> = <span class="default-value">true</span>, </span><span class="parameter" id="usePageController-param-viewportFraction"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">viewportFraction</span> = <span class="default-value">1.0</span>, </span><span class="parameter" id="usePageController-param-onAttach"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/ScrollControllerCallback.html">ScrollControllerCallback</a>?</span> <span class="parameter-name">onAttach</span>, </span><span class="parameter" id="usePageController-param-onDetach"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/ScrollControllerCallback.html">ScrollControllerCallback</a>?</span> <span class="parameter-name">onDetach</span>, </span><span class="parameter" id="usePageController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/PageController-class.html">PageController</a></span>
   </span>
   
@@ -2530,7 +2694,7 @@ whenever the listener is called.
 </dd>
 
           <dt id="usePlatformBrightness" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/usePlatformBrightness.html">usePlatformBrightness</a></span><span class="signature">(<wbr>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/usePlatformBrightness.html">usePlatformBrightness</a></span><span class="signature">(<wbr>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-ui/Brightness.html">Brightness</a></span>
   </span>
   
@@ -2543,20 +2707,20 @@ whenever the listener is called.
 </dd>
 
           <dt id="usePrevious" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/usePrevious.html">usePrevious</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="usePrevious-param-val"><span class="type-annotation">T</span> <span class="parameter-name">val</span></span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/usePrevious.html">usePrevious</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="usePrevious-param-val"><span class="type-annotation">T</span> <span class="parameter-name">val</span></span>)
     <span class="returntype parameter">&#8594; T?</span>
   </span>
   
 
 </dt>
 <dd>
-  Returns the previous value passed to <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/usePrevious.html">usePrevious</a> (from the previous widget <code>build</code>).
+  Returns the previous value passed to <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/usePrevious.html">usePrevious</a> (from the previous widget <code>build</code>).
   
 
 </dd>
 
           <dt id="useReassemble" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useReassemble.html">useReassemble</a></span><span class="signature">(<wbr><span class="parameter" id="useReassemble-param-callback"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-ui/VoidCallback.html">VoidCallback</a></span> <span class="parameter-name">callback</span></span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useReassemble.html">useReassemble</a></span><span class="signature">(<wbr><span class="parameter" id="useReassemble-param-callback"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-ui/VoidCallback.html">VoidCallback</a></span> <span class="parameter-name">callback</span></span>)
     <span class="returntype parameter">&#8594; void</span>
   </span>
   
@@ -2570,21 +2734,21 @@ similar to <code>reassemble</code> in the stateful widgets.
 </dd>
 
           <dt id="useReducer" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useReducer.html">useReducer</a></span><span class="signature">&lt;<wbr><span class="type-parameter">State</span>, <span class="type-parameter">Action</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useReducer-param-reducer"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Reducer.html">Reducer</a><span class="signature">&lt;<wbr><span class="type-parameter">State</span>, <span class="type-parameter">Action</span>&gt;</span></span> <span class="parameter-name">reducer</span>, {</span><span class="parameter" id="useReducer-param-initialState"><span>required</span> <span class="type-annotation">State</span> <span class="parameter-name">initialState</span>, </span><span class="parameter" id="useReducer-param-initialAction"><span>required</span> <span class="type-annotation">Action</span> <span class="parameter-name">initialAction</span></span>})
-    <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Store-class.html">Store</a><span class="signature">&lt;<wbr><span class="type-parameter">State</span>, <span class="type-parameter">Action</span>&gt;</span></span>
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useReducer.html">useReducer</a></span><span class="signature">&lt;<wbr><span class="type-parameter">StateT</span>, <span class="type-parameter">ActionT</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useReducer-param-reducer"><span class="type-annotation"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Reducer.html">Reducer</a><span class="signature">&lt;<wbr><span class="type-parameter">StateT</span>, <span class="type-parameter">ActionT</span>&gt;</span></span> <span class="parameter-name">reducer</span>, {</span><span class="parameter" id="useReducer-param-initialState"><span>required</span> <span class="type-annotation">StateT</span> <span class="parameter-name">initialState</span>, </span><span class="parameter" id="useReducer-param-initialAction"><span>required</span> <span class="type-annotation">ActionT</span> <span class="parameter-name">initialAction</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Store-class.html">Store</a><span class="signature">&lt;<wbr><span class="type-parameter">StateT</span>, <span class="type-parameter">ActionT</span>&gt;</span></span>
   </span>
   
 
 </dt>
 <dd>
-  An alternative to <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useState.html">useState</a> for more complex states.
+  An alternative to <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useState.html">useState</a> for more complex states.
   
 
 </dd>
 
           <dt id="useRef" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useRef.html">useRef</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useRef-param-initialValue"><span class="type-annotation">T</span> <span class="parameter-name">initialValue</span></span>)
-    <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/ObjectRef-class.html">ObjectRef</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useRef.html">useRef</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useRef-param-initialValue"><span class="type-annotation">T</span> <span class="parameter-name">initialValue</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/ObjectRef-class.html">ObjectRef</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
   </span>
   
 
@@ -2596,7 +2760,7 @@ similar to <code>reassemble</code> in the stateful widgets.
 </dd>
 
           <dt id="useScrollController" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useScrollController.html">useScrollController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useScrollController-param-initialScrollOffset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">initialScrollOffset</span> = <span class="default-value">0.0</span>, </span><span class="parameter" id="useScrollController-param-keepScrollOffset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">keepScrollOffset</span> = <span class="default-value">true</span>, </span><span class="parameter" id="useScrollController-param-debugLabel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">debugLabel</span>, </span><span class="parameter" id="useScrollController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useScrollController.html">useScrollController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useScrollController-param-initialScrollOffset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/double-class.html">double</a></span> <span class="parameter-name">initialScrollOffset</span> = <span class="default-value">0.0</span>, </span><span class="parameter" id="useScrollController-param-keepScrollOffset"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">keepScrollOffset</span> = <span class="default-value">true</span>, </span><span class="parameter" id="useScrollController-param-debugLabel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">debugLabel</span>, </span><span class="parameter" id="useScrollController-param-onAttach"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/ScrollControllerCallback.html">ScrollControllerCallback</a>?</span> <span class="parameter-name">onAttach</span>, </span><span class="parameter" id="useScrollController-param-onDetach"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/ScrollControllerCallback.html">ScrollControllerCallback</a>?</span> <span class="parameter-name">onDetach</span>, </span><span class="parameter" id="useScrollController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/ScrollController-class.html">ScrollController</a></span>
   </span>
   
@@ -2609,7 +2773,7 @@ similar to <code>reassemble</code> in the stateful widgets.
 </dd>
 
           <dt id="useSearchController" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useSearchController.html">useSearchController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useSearchController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useSearchController.html">useSearchController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useSearchController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/material/SearchController-class.html">SearchController</a></span>
   </span>
   
@@ -2622,7 +2786,7 @@ similar to <code>reassemble</code> in the stateful widgets.
 </dd>
 
           <dt id="useSingleTickerProvider" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useSingleTickerProvider.html">useSingleTickerProvider</a></span><span class="signature">(<wbr>{<span class="parameter" id="useSingleTickerProvider-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useSingleTickerProvider.html">useSingleTickerProvider</a></span><span class="signature">(<wbr>{<span class="parameter" id="useSingleTickerProvider-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/scheduler/TickerProvider-class.html">TickerProvider</a></span>
   </span>
   
@@ -2634,8 +2798,21 @@ similar to <code>reassemble</code> in the stateful widgets.
 
 </dd>
 
+          <dt id="useSnapshotController" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useSnapshotController.html">useSnapshotController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useSnapshotController-param-allowSnapshotting"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">allowSnapshotting</span> = <span class="default-value">false</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/SnapshotController-class.html">SnapshotController</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates and disposes a <a href="https://api.flutter.dev/flutter/widgets/SnapshotController-class.html">SnapshotController</a>.
+  
+
+</dd>
+
           <dt id="useState" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useState.html">useState</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useState-param-initialData"><span class="type-annotation">T</span> <span class="parameter-name">initialData</span></span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useState.html">useState</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useState-param-initialData"><span class="type-annotation">T</span> <span class="parameter-name">initialData</span></span>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/foundation/ValueNotifier-class.html">ValueNotifier</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
   </span>
   
@@ -2648,7 +2825,7 @@ similar to <code>reassemble</code> in the stateful widgets.
 </dd>
 
           <dt id="useStream" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useStream.html">useStream</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useStream-param-stream"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">stream</span>, {</span><span class="parameter" id="useStream-param-initialData"><span class="type-annotation">T?</span> <span class="parameter-name">initialData</span>, </span><span class="parameter" id="useStream-param-preserveState"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">preserveState</span> = <span class="default-value">true</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useStream.html">useStream</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useStream-param-stream"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">stream</span>, {</span><span class="parameter" id="useStream-param-initialData"><span class="type-annotation">T?</span> <span class="parameter-name">initialData</span>, </span><span class="parameter" id="useStream-param-preserveState"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">preserveState</span> = <span class="default-value">true</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/AsyncSnapshot-class.html">AsyncSnapshot</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
   </span>
   
@@ -2661,7 +2838,7 @@ similar to <code>reassemble</code> in the stateful widgets.
 </dd>
 
           <dt id="useStreamController" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useStreamController.html">useStreamController</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="useStreamController-param-sync"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">sync</span> = <span class="default-value">false</span>, </span><span class="parameter" id="useStreamController-param-onListen"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-ui/VoidCallback.html">VoidCallback</a>?</span> <span class="parameter-name">onListen</span>, </span><span class="parameter" id="useStreamController-param-onCancel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-ui/VoidCallback.html">VoidCallback</a>?</span> <span class="parameter-name">onCancel</span>, </span><span class="parameter" id="useStreamController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useStreamController.html">useStreamController</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="useStreamController-param-sync"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">sync</span> = <span class="default-value">false</span>, </span><span class="parameter" id="useStreamController-param-onListen"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-ui/VoidCallback.html">VoidCallback</a>?</span> <span class="parameter-name">onListen</span>, </span><span class="parameter" id="useStreamController-param-onCancel"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-ui/VoidCallback.html">VoidCallback</a>?</span> <span class="parameter-name">onCancel</span>, </span><span class="parameter" id="useStreamController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/StreamController-class.html">StreamController</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
   </span>
   
@@ -2674,7 +2851,7 @@ similar to <code>reassemble</code> in the stateful widgets.
 </dd>
 
           <dt id="useTabController" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useTabController.html">useTabController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useTabController-param-initialLength"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialLength</span>, </span><span class="parameter" id="useTabController-param-vsync"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/scheduler/TickerProvider-class.html">TickerProvider</a>?</span> <span class="parameter-name">vsync</span>, </span><span class="parameter" id="useTabController-param-initialIndex"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialIndex</span> = <span class="default-value">0</span>, </span><span class="parameter" id="useTabController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useTabController.html">useTabController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useTabController-param-initialLength"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialLength</span>, </span><span class="parameter" id="useTabController-param-animationDuration"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">animationDuration</span> = <span class="default-value">kTabScrollDuration</span>, </span><span class="parameter" id="useTabController-param-vsync"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/scheduler/TickerProvider-class.html">TickerProvider</a>?</span> <span class="parameter-name">vsync</span>, </span><span class="parameter" id="useTabController-param-initialIndex"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">initialIndex</span> = <span class="default-value">0</span>, </span><span class="parameter" id="useTabController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/material/TabController-class.html">TabController</a></span>
   </span>
   
@@ -2687,7 +2864,7 @@ similar to <code>reassemble</code> in the stateful widgets.
 </dd>
 
           <dt id="useTransformationController" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useTransformationController.html">useTransformationController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useTransformationController-param-initialValue"><span class="type-annotation"><a href="https://pub.dev/documentation/vector_math/2.2.0/vector_math_64/Matrix4-class.html">Matrix4</a>?</span> <span class="parameter-name">initialValue</span>, </span><span class="parameter" id="useTransformationController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useTransformationController.html">useTransformationController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useTransformationController-param-initialValue"><span class="type-annotation"><a href="https://pub.dev/documentation/vector_math/2.2.0/vector_math_64/Matrix4-class.html">Matrix4</a>?</span> <span class="parameter-name">initialValue</span>, </span><span class="parameter" id="useTransformationController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/TransformationController-class.html">TransformationController</a></span>
   </span>
   
@@ -2699,8 +2876,21 @@ similar to <code>reassemble</code> in the stateful widgets.
 
 </dd>
 
+          <dt id="useTreeSliverController" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useTreeSliverController.html">useTreeSliverController</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/TreeSliverController-class.html">TreeSliverController</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a <a href="https://api.flutter.dev/flutter/widgets/TreeSliverController-class.html">TreeSliverController</a> that will be disposed automatically.
+  
+
+</dd>
+
           <dt id="useValueChanged" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useValueChanged.html">useValueChanged</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useValueChanged-param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span>, </span><span class="parameter" id="useValueChanged-param-valueChange"><span class="type-annotation">R?</span> <span class="parameter-name">valueChange</span>(<span class="parameter" id="param-oldValue"><span class="type-annotation">T</span> <span class="parameter-name">oldValue</span>, </span><span class="parameter" id="param-oldResult"><span class="type-annotation">R?</span> <span class="parameter-name">oldResult</span></span>)</span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useValueChanged.html">useValueChanged</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>, <span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useValueChanged-param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span>, </span><span class="parameter" id="useValueChanged-param-valueChange"><span class="type-annotation">R?</span> <span class="parameter-name">valueChange</span>(<span class="parameter" id="param-oldValue"><span class="type-annotation">T</span> <span class="parameter-name">oldValue</span>, </span><span class="parameter" id="param-oldResult"><span class="type-annotation">R?</span> <span class="parameter-name">oldResult</span></span>)</span>)
     <span class="returntype parameter">&#8594; R?</span>
   </span>
   
@@ -2713,7 +2903,7 @@ similar to <code>reassemble</code> in the stateful widgets.
 </dd>
 
           <dt id="useValueListenable" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useValueListenable.html">useValueListenable</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useValueListenable-param-valueListenable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/ValueListenable-class.html">ValueListenable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">valueListenable</span></span>)
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useValueListenable.html">useValueListenable</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useValueListenable-param-valueListenable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/ValueListenable-class.html">ValueListenable</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">valueListenable</span></span>)
     <span class="returntype parameter">&#8594; T</span>
   </span>
   
@@ -2726,7 +2916,7 @@ similar to <code>reassemble</code> in the stateful widgets.
 </dd>
 
           <dt id="useValueNotifier" class="callable">
-  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useValueNotifier.html">useValueNotifier</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useValueNotifier-param-initialData"><span class="type-annotation">T</span> <span class="parameter-name">initialData</span>, [</span><span class="parameter" id="useValueNotifier-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>])
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useValueNotifier.html">useValueNotifier</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="useValueNotifier-param-initialData"><span class="type-annotation">T</span> <span class="parameter-name">initialData</span>, [</span><span class="parameter" id="useValueNotifier-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>])
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/foundation/ValueNotifier-class.html">ValueNotifier</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
   </span>
   
@@ -2734,6 +2924,19 @@ similar to <code>reassemble</code> in the stateful widgets.
 </dt>
 <dd>
   Creates a <a href="https://api.flutter.dev/flutter/foundation/ValueNotifier-class.html">ValueNotifier</a> that is automatically disposed.
+  
+
+</dd>
+
+          <dt id="useWidgetStatesController" class="callable">
+  <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useWidgetStatesController.html">useWidgetStatesController</a></span><span class="signature">(<wbr>{<span class="parameter" id="useWidgetStatesController-param-values"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/widgets/WidgetState.html">WidgetState</a></span>&gt;</span>?</span> <span class="parameter-name">values</span>, </span><span class="parameter" id="useWidgetStatesController-param-keys"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">keys</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/widgets/WidgetStatesController-class.html">WidgetStatesController</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a <a href="https://api.flutter.dev/flutter/widgets/WidgetStatesController-class.html">WidgetStatesController</a> that will be disposed automatically.
   
 
 </dd>
@@ -2848,7 +3051,7 @@ Used when validating or processing function applications in cells.
 
           
   <dt id="BrightnessCallback" class="callable">
-    <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/BrightnessCallback.html">BrightnessCallback</a></span><span class="signature">
+    <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/BrightnessCallback.html">BrightnessCallback</a></span><span class="signature">
       <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-previous"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-ui/Brightness.html">Brightness</a></span> <span class="parameter-name">previous</span>, </span><span class="parameter" id="param-current"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-ui/Brightness.html">Brightness</a></span> <span class="parameter-name">current</span></span>)</span></span>
     </span>
     
@@ -2861,8 +3064,22 @@ Used when validating or processing function applications in cells.
   </dd>
 
           
+  <dt id="CellNucleusGovernanceResolver" class="callable">
+    <span class="name"><a href="../cell_flutter/CellNucleusGovernanceResolver.html">CellNucleusGovernanceResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../cell_flutter/TestCell-class.html">TestCell</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter/Cell-class.html">Cell</a></span>&gt;</span>? Function<span class="signature">(<span class="parameter" id="param-tag"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">tag</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Resolves a governance tag (<code>registered:&lt;key&gt;</code>) to a <a href="../cell_flutter/TestCell-class.html">TestCell</a>.
+    
+
+  </dd>
+
+          
   <dt id="Dispose" class="callable">
-    <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Dispose.html">Dispose</a></span><span class="signature">
+    <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Dispose.html">Dispose</a></span><span class="signature">
       <span class="returntype parameter">= void Function<span class="signature">()</span></span>
     </span>
     
@@ -2955,14 +3172,14 @@ a node's operational identity and can be cascaded through the inheritance chain.
 
           
   <dt id="IsMounted" class="callable">
-    <span class="name deprecated"><a class="deprecated" href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/IsMounted.html">IsMounted</a></span><span class="signature">
+    <span class="name deprecated"><a class="deprecated" href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/IsMounted.html">IsMounted</a></span><span class="signature">
       <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a> Function<span class="signature">()</span></span>
     </span>
     
 
   </dt>
   <dd>
-    Used by <a class="deprecated" href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/useIsMounted.html">useIsMounted</a> to allow widgets to determine if the <a href="https://api.flutter.dev/flutter/widgets/Widget-class.html">Widget</a> is still
+    Used by <a class="deprecated" href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/useIsMounted.html">useIsMounted</a> to allow widgets to determine if the <a href="https://api.flutter.dev/flutter/widgets/Widget-class.html">Widget</a> is still
 in the widget tree or not.
     
 
@@ -2970,7 +3187,7 @@ in the widget tree or not.
 
           
   <dt id="LifecycleCallback" class="callable">
-    <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/LifecycleCallback.html">LifecycleCallback</a></span><span class="signature">
+    <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/LifecycleCallback.html">LifecycleCallback</a></span><span class="signature">
       <span class="returntype parameter">= <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-previous"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-ui/AppLifecycleState.html">AppLifecycleState</a>?</span> <span class="parameter-name">previous</span>, </span><span class="parameter" id="param-current"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-ui/AppLifecycleState.html">AppLifecycleState</a></span> <span class="parameter-name">current</span></span>)</span></span>
     </span>
     
@@ -3044,8 +3261,22 @@ and the terminal ancestor of all reactive blueprints.
 
 
           
+  <dt id="PulseResolver" class="callable">
+    <span class="name"><a href="../cell_flutter/PulseResolver.html">PulseResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../cell_flutter/Cell-class.html">Cell</a>? Function<span class="signature">(<span class="parameter" id="param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Resolves a <code>Cell.id</code> to a live <a href="../cell_flutter/Cell-class.html">Cell</a>.
+    
+
+  </dd>
+
+          
   <dt id="Reducer" class="callable">
-    <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.20.5/flutter_hooks/Reducer.html">Reducer</a></span>&lt;<wbr><span class="type-parameter">State</span>, <span class="type-parameter">Action</span>&gt;<span class="signature">
+    <span class="name"><a href="https://pub.dev/documentation/flutter_hooks/0.21.3+1/flutter_hooks/Reducer.html">Reducer</a></span>&lt;<wbr><span class="type-parameter">State</span>, <span class="type-parameter">Action</span>&gt;<span class="signature">
       <span class="returntype parameter">= State Function<span class="signature">(<span class="parameter" id="param-state"><span class="type-annotation">State</span> <span class="parameter-name">state</span>, </span><span class="parameter" id="param-action"><span class="type-annotation">Action</span> <span class="parameter-name">action</span></span>)</span></span>
     </span>
     
@@ -3126,6 +3357,14 @@ functions — the standard way to create and interact with a state atom.
     <section class="summary offset-anchor" id="exceptions">
       <h2>Exceptions / Errors</h2>
       <dl>
+          <dt id="CellDecodeError">
+  <span class="name "><a href="../cell_flutter/CellDecodeError-class.html">CellDecodeError</a></span> 
+
+</dt>
+<dd>
+  A <a href="../cell_flutter/Cell-class.html">Cell</a> JSON record cannot be decoded.
+</dd>
+
           <dt id="ForkIntegrityException">
   <span class="name "><a href="../cell_flutter/ForkIntegrityException-class.html">ForkIntegrityException</a></span> 
 
@@ -3142,6 +3381,23 @@ ledger, or genesis binding is invalid.
 <dd>
   Thrown by <a href="../cell_flutter/Ledger/verify.html">Ledger.verify</a> when an entry's hash, sequence, or
 predecessor chain does not match.
+</dd>
+
+          <dt id="PulseDecodeError">
+  <span class="name "><a href="../cell_flutter/PulseDecodeError-class.html">PulseDecodeError</a></span> 
+
+</dt>
+<dd>
+  A pulse JSON record cannot be decoded.
+</dd>
+
+          <dt id="PulseNotSerializable">
+  <span class="name "><a href="../cell_flutter/PulseNotSerializable-class.html">PulseNotSerializable</a></span> 
+
+</dt>
+<dd>
+  A pulse cannot be serialised because it carries a field that has no
+honest wire representation.
 </dd>
 
           <dt id="ReplayDivergenceException">
@@ -3215,6 +3471,7 @@ participant cell, or a rejected command at commit time.
     <ol>
       <li class="section-title">Libraries</li>
       <li><a href="../cell_flutter/">cell_flutter</a></li>
+      <li><a href="../devtools/">devtools</a></li>
       <li><a href="../cell_flutter_hooks/">hooks</a></li>
       <li><a href="../cell_flutter_testing/">testing</a></li>
 </ol>
@@ -3227,7 +3484,7 @@ participant cell, or a rejected command at commit time.
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

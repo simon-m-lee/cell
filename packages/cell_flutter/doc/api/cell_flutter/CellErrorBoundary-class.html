@@ -80,11 +80,15 @@ replace <code>ErrorWidget.builder</code>.</p>
 boundary shows its fallback and the outer one never sees the error.
 Reports on the <code>cell_flutter</code> channel pass through every boundary
 unchanged.</p>
-<h3 id="known-limitation">Known limitation</h3>
-<p>The interception is global (<code>FlutterError.onError</code>) while the boundary
-is mounted: a non-cell error thrown elsewhere in the app is attributed
-to the boundary if it arrives first. Use the boundary as a <strong>root</strong>
-safety net, not as fine-grained per-screen instrumentation.</p>
+<h3 id="known-limitation-read-before-using">Known limitation (read before using)</h3>
+<p>The interception is process-global: while mounted, the boundary
+replaces <code>FlutterError.onError</code> and consumes <strong>every</strong> framework error
+reported under the <code>widgets library</code>, <code>scheduler library</code>, or
+<code>rendering library</code> banner — including errors thrown outside <a href="../cell_flutter/CellErrorBoundary/child.html">child</a>.
+Nested boundaries work by overwriting the same global handler, so the
+<strong>innermost</strong> boundary wins and the outer one never sees the error.
+Use the boundary as a <strong>root</strong> safety net, not as fine-grained
+per-screen instrumentation.</p>
 <h3 id="example">Example</h3>
 <pre class="language-dart"><code class="language-dart">CellErrorBoundary(
   onError: (error, stack) =&gt; ErrorCard(error: error),
@@ -410,7 +414,7 @@ tools and by <a href="https://api.flutter.dev/flutter/foundation/DiagnosticsNode
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

@@ -137,14 +137,9 @@ text-rendering limitation and golden-generation workflow.</li>
       child: widget,
     );
   } else {
-    await pumpWidget(
-      MaterialApp(home: Scaffold(body: widget)),
-    );
+    await pumpWidget(MaterialApp(home: Scaffold(body: widget)));
   }
-  await expectLater(
-    find.byType(MaterialApp),
-    matchesGoldenFile(path),
-  );
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile(path));
 }</code></pre>
 </section>
 
@@ -173,7 +168,7 @@ text-rendering limitation and golden-generation workflow.</li>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

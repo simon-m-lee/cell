@@ -69,6 +69,8 @@
 <code>emitErrors</code> is <code>true</code> (default). The internal egress is opened on
 <code>onListen</code> and stopped on <code>onCancel</code>. See the extension-level docs for
 sync/async delivery, lifecycle, seeding, and error semantics.</p>
+<p><strong>The stream never completes</strong> — do not <code>await for</code> or <code>drain</code> it.
+Cancel the subscription instead.</p>
 </section>
 
 
@@ -133,7 +135,7 @@ sync/async delivery, lifecycle, seeding, and error semantics.</p>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

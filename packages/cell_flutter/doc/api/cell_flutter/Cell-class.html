@@ -133,7 +133,7 @@ not in a Cell receptor.
 See <code>HowTo-Mitose-Flow.md</code> §4 "When the BRD requires a custom FlowInstruction".
   <code>Cell.gate</code>, <code>Cell.book</code>, <code>Cell.policy</code>, <code>Cell.pipeline</code> <strong>do not exist</strong>.
 The full public factory list is in <code>HowTo-Mitose-Cell.md</code> §2.
-<strong>Live signature:</strong> <code>abstract interface class Cell</code> — pinned at <code>cell: 2.0.0</code>
+<strong>Live signature:</strong> <code>abstract interface class Cell</code> — pinned at <code>cell: 2.2.0</code>
 <strong>Do NOT confuse with:</strong> <code>ValueCell</code> (the concrete stateful type returned by <code>Cell.state</code>).
 <strong>Guide:</strong> <code>HowTo-Mitose-Cell.md</code> §2 "Cell.* factories this HowTo covers" (#cell-factories)
 <strong>Example:</strong> <code>example/cell_example.dart</code>
@@ -186,6 +186,14 @@ print(seen); // [1]
         <dd>
           Creates a standard, stateful <a href="../cell_flutter/Cell-class.html">Cell</a> instance—the foundational execution
 node of the reactive network.
+            <div class="constructor-modifier features">factory</div>
+        </dd>
+        <dt id="Cell.fromJson" class="callable">
+          <span class="name"><a href="../cell_flutter/Cell/Cell.fromJson.html">Cell.fromJson</a></span><span class="signature">(<span class="parameter" id="fromJson-param-json"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span> <span class="parameter-name">json</span>, {</span><span class="parameter" id="fromJson-param-cellResolver"><span class="type-annotation"><a href="../cell_flutter/CellResolver-class.html">CellResolver</a>?</span> <span class="parameter-name">cellResolver</span>, </span><span class="parameter" id="fromJson-param-governanceResolver"><span class="type-annotation"><a href="../cell_flutter/CellNucleusGovernanceResolver.html">CellNucleusGovernanceResolver</a>?</span> <span class="parameter-name">governanceResolver</span>, </span><span class="parameter" id="fromJson-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span>, </span><span class="parameter" id="fromJson-param-lenientFallbackTestRule"><span class="type-annotation"><a href="../cell_flutter/TestCell-class.html">TestCell</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter/Cell-class.html">Cell</a></span>&gt;</span></span> <span class="parameter-name">lenientFallbackTestRule</span> = <span class="default-value">TestCell.readOnly</span>, </span><span class="parameter" id="fromJson-param-onSkipped"><span class="type-annotation">void</span> <span class="parameter-name">onSkipped</span>(<span class="parameter" id="param-skipped"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">skipped</span></span>)?, </span><span class="parameter" id="fromJson-param-testRule"><span class="type-annotation"><a href="../cell_flutter/TestCell-class.html">TestCell</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter/Cell-class.html">Cell</a></span>&gt;</span>?</span> <span class="parameter-name">testRule</span>, </span><span class="parameter" id="fromJson-param-context"><span class="type-annotation"><a href="../cell_flutter/Context-class.html">Context</a>?</span> <span class="parameter-name">context</span>, </span><span class="parameter" id="fromJson-param-bind"><span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a>?</span> <span class="parameter-name">bind</span>, </span><span class="parameter" id="fromJson-param-user"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">user</span></span>})</span>
+        </dt>
+        <dd>
+          Decodes a <a href="../cell_flutter/Cell-class.html">Cell</a> from JSON produced by <code>Tissue.toJson</code> /
+<code>encodeTissueNucleus</code>, demoting the collection to a plain <a href="../cell_flutter/Cell-class.html">Cell</a>.
             <div class="constructor-modifier features">factory</div>
         </dd>
         <dt id="Cell.fromNucleus" class="callable">
@@ -801,7 +809,7 @@ reactive circuit breaker, controlling signal propagation through the graph.
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

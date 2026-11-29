@@ -32,7 +32,7 @@ dependencies:
   # round-trip API (required `journal:` parameters, commit 05b4895d) and
   # the retained-pulse accessor `Cell.latestPulse` (which `retainedPulseOf`
   # relies on for late-subscriber seeding) both shipped in that release.
-  cell: ^2.0.0
+  cell: ^2.2.0
   # Required at resolution time (lib/hooks.dart imports it); optional at
   # import time — only `package:cell_flutter/hooks.dart` users see it.
   # Wide floor keeps 0.20.x consumers working while supporting the latest

@@ -122,13 +122,21 @@ Widget build(BuildContext context) {
           scrollDirection: scrollDirection,
           padding: padding,
           controller: controller,
+          reverse: reverse,
         );
       }
       return ListView.builder(
         scrollDirection: scrollDirection,
         padding: padding,
         controller: controller,
-        itemCount: itemCount ?? list.length,
+        reverse: reverse,
+        &#47;&#47; Clamp: a caller-supplied itemCount larger than the current
+        &#47;&#47; list must not index off the end inside build.
+        itemCount: itemCount == null
+            ? list.length
+            : itemCount! &gt; list.length
+            ? list.length
+            : itemCount!,
         itemBuilder: (ctx, i) =&gt; itemBuilder(ctx, list[i], i),
       );
     },
@@ -161,7 +169,7 @@ Widget build(BuildContext context) {
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

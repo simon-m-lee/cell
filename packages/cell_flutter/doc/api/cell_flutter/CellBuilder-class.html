@@ -81,8 +81,8 @@ least-privilege story.</li>
 calls <a href="../cell_flutter/CellBuilder/builder.html">builder</a> with the notifier's current value on every change.</li>
 <li><strong>Rebind</strong>: if <a href="../cell_flutter/CellBuilder/cell.html">cell</a> identity changes in <code>didUpdateWidget</code>, the old
 notifier is disposed and a new one is constructed. Identity is
-compared with <code>identical</code> — swapping a cell requires rebinding; the
-same cell (or an equal handle) does not.</li>
+compared with <code>identical</code> — only the identical handle skips the
+rebind; an equal-but-distinct handle (e.g. a new deputy) is a swap.</li>
 <li><strong>Dispose</strong>: the notifier is disposed, which stops the egress.</li>
 </ol>
 <h3 id="design-note-cellbuilder-vs-cellvaluebuilder-vs-cellselector">Design Note: <code>CellBuilder</code> vs. <code>CellValueBuilder</code> vs. <code>CellSelector</code></h3>
@@ -491,7 +491,7 @@ tools and by <a href="https://api.flutter.dev/flutter/foundation/DiagnosticsNode
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

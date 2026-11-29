@@ -94,6 +94,10 @@ the source lives, and the observation is never reclaimed.</li>
 invalidated separately. Once <code>dispose</code> has been called the mirror
 simply stops updating; it does not become invalidated and its current
 value remains readable.</li>
+<li><strong>The mirror is a one-way copy.</strong> It is an ordinary <a href="../cell_flutter/ValueCell-class.html">ValueCell</a>:
+writes to <code>mirror.cell.value</code> do <strong>not</strong> reach the source, and the
+next source pulse overwrites them. "Mirror" describes the read
+direction only — the source is the single writer.</li>
 </ul>
 <h3 id="parameters-record-fields">Parameters (record fields)</h3>
 <ul>
@@ -116,10 +120,7 @@ state lifecycle manages.</li>
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">typedef MirroredCell&lt;V&gt; = ({
-  ValueCell&lt;V&gt; cell,
-  void Function() dispose,
-});</code></pre>
+  <pre class="language-dart"><code class="language-dart">typedef MirroredCell&lt;V&gt; = ({ValueCell&lt;V&gt; cell, void Function() dispose});</code></pre>
 </section>
 
   </div> <!-- /.main-content -->
@@ -145,7 +146,7 @@ state lifecycle manages.</li>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

@@ -64,6 +64,7 @@
 <li><span class="parameter" id="keyed-param-scrollDirection"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/painting/Axis.html">Axis</a></span> <span class="parameter-name">scrollDirection</span> = <span class="default-value">Axis.vertical</span>, </span></li>
 <li><span class="parameter" id="keyed-param-padding"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/painting/EdgeInsets-class.html">EdgeInsets</a>?</span> <span class="parameter-name">padding</span>, </span></li>
 <li><span class="parameter" id="keyed-param-controller"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/ScrollController-class.html">ScrollController</a>?</span> <span class="parameter-name">controller</span>, </span></li>
+<li><span class="parameter" id="keyed-param-reverse"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">reverse</span> = <span class="default-value">false</span>, </span></li>
 <li><span class="parameter" id="keyed-param-key"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Key-class.html">Key</a>?</span> <span class="parameter-name">key</span>, </span></li>
 </ol>})
     </section>
@@ -83,9 +84,10 @@
   this.scrollDirection = Axis.vertical,
   this.padding,
   this.controller,
+  this.reverse = false,
   super.key,
-})  : _itemKey = itemKey,
-      itemCount = null;</code></pre>
+}) : _itemKey = itemKey,
+     itemCount = null;</code></pre>
 </section>
 
 
@@ -113,7 +115,7 @@
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

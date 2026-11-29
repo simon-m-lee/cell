@@ -60,115 +60,102 @@
 
     
 <section class="desc markdown">
-  <p>Flutter widget bindings for Mitosis <a href="../cell_flutter/Cell-class.html">Cell</a>s.</p>
-<p><code>cell_flutter</code> is the <strong>Widget Layer</strong> of the Mitosis reactive stack.
-The core <code>cell</code> package provides the graph — cells, pulses, integrity
+  <p>Flutter widget bindings for the Cell framework.</p>
+<p><code>cell_flutter</code> is the <strong>widget layer</strong> of the Mitosis reactive stack:
+the core <code>cell</code> package provides the graph — cells, pulses, integrity
 gates, forensics, transactions — and this library binds that graph to
-Flutter's widget tree. It supplies the widget, notifier, scope, stream,
-and mirror primitives you need to render cells and react to their
-pulses, and it re-exports <code>package:cell/cell.dart</code> so a single import
-is sufficient in most application code.</p>
+Flutter's widget tree. It re-exports <code>package:cell/cell.dart</code> so a
+single import suffices for most application code.</p>
 <h3 id="why-it-is-used">Why it is used</h3>
 <ul>
-<li><strong>State display</strong>: <code>CellBuilder</code>, <code>CellSelector</code>, and
-<code>CellValueBuilder</code> render a cell's current value, with a choice of
-rebuild granularity (per-value, per-slice, or any-<code>Cell</code>).</li>
-<li><strong>Side effects</strong>: <code>CellListener</code> runs one-shot imperatives (navigation,
-snackbars, haptics, analytics) per pulse, without rebuilding.</li>
-<li><strong>Async state</strong>: <code>CellAsyncBuilder</code> renders async cells
-(<code>fromFuture</code>, <code>fromStream</code>, <code>asyncMap</code>) as <code>AsyncSnapshot</code>s.</li>
-<li><strong>App-level DI</strong>: <code>CellScope</code> registers a small set of well-known
-cells (<code>#auth</code>, <code>#theme</code>) for subtree lookup by <code>Symbol</code>.</li>
-<li><strong>Interop bridges</strong>: <code>CellAsStream</code> (cell → <code>Stream</code>) and
-<code>CellAsValue</code> (cell → <code>ValueCell</code> mirror) reach out of the graph to
-the wider Dart and Flutter ecosystems.</li>
-<li><strong>Listenable adapters</strong>: <code>CellNotifier</code> exposes a <code>ValueCell</code> as a
-Flutter <code>ValueNotifier</code> for composition with <code>ValueListenableBuilder</code>
-and other <code>Listenable</code>-based widgets.</li>
+<li><strong>State display</strong>: <a href="../cell_flutter/CellBuilder-class.html">CellBuilder</a>, <a href="../cell_flutter/CellSelector-class.html">CellSelector</a>, and
+<a href="../cell_flutter/CellValueBuilder-class.html">CellValueBuilder</a> render a cell's current value at three rebuild
+granularities (per-value, per-slice, any-<code>Cell</code>); <a href="../cell_flutter/CellAsyncBuilder-class.html">CellAsyncBuilder</a>
+renders async cells as <code>AsyncSnapshot</code>s.</li>
+<li><strong>Side effects</strong>: <a href="../cell_flutter/CellListener-class.html">CellListener</a> runs one-shot imperatives
+(navigation, snackbars, haptics, analytics) per pulse, without
+rebuilding.</li>
+<li><strong>App-level DI</strong>: <a href="../cell_flutter/CellScope-class.html">CellScope</a> registers well-known cells (<code>#auth</code>,
+<code>#theme</code>) for subtree lookup by <code>Symbol</code>.</li>
+<li><strong>Forms and restoration</strong>: <a href="../cell_flutter/CellTextField-class.html">CellTextField</a>, <a href="../cell_flutter/CellFormField-class.html">CellFormField</a>, and
+<a href="../cell_flutter/CellEditingController-class.html">CellEditingController</a> bind text state to cells;
+<a href="../cell_flutter/RestorableCell-class.html">RestorableCell</a>/<a href="../cell_flutter/CellRestorationScope-class.html">CellRestorationScope</a> survive process-kill
+restoration.</li>
+<li><strong>Containment</strong>: <a href="../cell_flutter/CellErrorBoundary-class.html">CellErrorBoundary</a> isolates failing subtrees;
+<a href="../cell_flutter/CellListView-class.html">CellListView</a> renders big derived-cell collections with builder
+scrolling.</li>
+<li><strong>Interop bridges</strong>: <a href="../cell_flutter/CellAsStream.html">CellAsStream</a> (cell → <code>Stream</code>), <a href="../cell_flutter/CellAsValue.html">CellAsValue</a>
+(cell → <code>ValueCell</code> mirror), and <a href="../cell_flutter/CellNotifier-class.html">CellNotifier</a> (cell →
+<code>ValueNotifier</code>).</li>
+<li><strong>DevTools</strong>: <a href="../cell_flutter/CellRegistry-class.html">CellRegistry</a> and <a href="../cell_flutter/CellInspectorOverlay-class.html">CellInspectorOverlay</a> expose the
+reactive graph for inspection — re-exported here for 1.x
+compatibility; prefer <code>package:cell_flutter/devtools.dart</code>.</li>
 </ul>
 <h3 id="how-it-works">How it works</h3>
-<p>The binding is layered on three primitives, all from the core <code>cell</code>
-package:</p>
+<p>The binding is layered on three core primitives:</p>
 <ol>
-<li><strong><code>Cell.observe</code></strong> — the graph-level pulse subscription. Every
-widget and helper in this library opens exactly one of these on the
-cell it is given.</li>
+<li><strong><code>Cell.observe</code></strong> — the graph-level pulse subscription. The
+value-rendering widgets and helpers (<a href="../cell_flutter/CellBuilder-class.html">CellBuilder</a>, <a href="../cell_flutter/CellSelector-class.html">CellSelector</a>,
+<a href="../cell_flutter/CellValueBuilder-class.html">CellValueBuilder</a>, <a href="../cell_flutter/CellAsyncBuilder-class.html">CellAsyncBuilder</a>, <a href="../cell_flutter/CellListener-class.html">CellListener</a>, mirrors,
+streams) open exactly one of these per element on the cell they are
+given. Infrastructure widgets observe differently: <a href="../cell_flutter/CellScope-class.html">CellScope</a> and
+<a href="../cell_flutter/CellRestorationScope-class.html">CellRestorationScope</a> observe nothing themselves, the DevTools
+registry opens one egress per <code>register</code> call, and
+<a href="../cell_flutter/CellErrorBoundary-class.html">CellErrorBoundary</a> observes no cell at all.</li>
 <li><strong><code>Pulse</code></strong> — the signal shape every widget decodes. Data pulses
 carry a <code>V</code>; error pulses carry an <code>Object</code> and a <code>type == 'error'</code>
 discriminator.</li>
 <li><strong><code>ValueCell</code></strong> — the synchronous-state subtype that widgets needing
-a current value (<code>CellBuilder</code>, <code>CellSelector</code>) require.</li>
+a current value (<a href="../cell_flutter/CellBuilder-class.html">CellBuilder</a>, <a href="../cell_flutter/CellSelector-class.html">CellSelector</a>) require.</li>
 </ol>
-<p>Everything else in this library is a layer over those primitives: a
-<code>StatefulWidget</code> that owns an egress, an extension that returns a
-paired handle, or a builder hook that routes pulses through a selector.</p>
+<p>Everything else is a layer over those primitives: a <code>StatefulWidget</code>
+that owns an egress, an extension that returns a paired handle, or a
+builder hook that routes pulses through a selector.</p>
 <h3 id="status">Status</h3>
-<p><strong>0.7.0 — core hardening, not 1.0.</strong> 0.7.0 is the core-hardening
-release on top of 0.6.1: <code>CellValueBuilder</code> reports retained error
-pulses during seeding under <code>emitErrors: true</code>, <code>useCellAsync</code>'s
-plain-cell seeding is verified across all four async sources, the
-<code>useCell</code> cell-swap doc was corrected against the verified no-flash
-behavior, and every <code>lib/src/</code> doc claim was audited against a test
-(see the <code>CHANGELOG.md</code>
-0.7.0 entry). The 1.0.0 gate was evaluated honestly and <strong>failed</strong>:
-the microbenchmark gate fails for multi-builder trees (see
-<code>guide/Benchmarks.md</code>), the full 30-minute fuzz gate (G6) is carried
-by CI, and the external-developer usability gate (G10) is still
-blocked. Verified in this binding: the replay probes for pure state,
-debounce, throttle, <code>fromFuture</code>, and <code>fromStream</code> (commit <code>05b4895d</code>;
-full suite 1371 tests, determinism gate 240/240). Concurrent
-<code>asyncMap</code> effect attribution under <code>concurrency &gt; 0</code> is tracked
-separately and is <strong>not</strong> claimed by this binding. Use
-this package in production with its documented limitations in mind;
-see <code>README.md</code> <em>Status</em> and <code>ARCHITECTURE-flutter.md</code> §11.</p>
+<p><strong>1.1.0 — stable.</strong> The public API of this barrel and of
+<code>hooks.dart</code> is frozen since 1.0.0 per the semver policy in
+<code>CONTRIBUTING.md</code>; breaking changes require a 2.0.0. The authoritative
+status, limitations, and benchmark notes live in
+<a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/README.md#status">README.md <em>Status</em></a>
+and the <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/CHANGELOG.md">CHANGELOG</a> —
+this doc deliberately carries no release numbers or test counts.</p>
 <h3 id="what-this-library-exports">What this library exports</h3>
-<p><strong>Core re-export</strong>:</p>
+<p><strong>Core re-export</strong> — <code>package:cell/cell.dart</code> in full: <code>Cell</code>,
+<code>Cell.state</code>, <code>Cell.ingress</code>, <a href="../cell_flutter/Pulse-class.html">Pulse</a>, <a href="../cell_flutter/ValueCell-class.html">ValueCell</a>, the <code>EgressHandle</code> /
+<code>IngressHandle</code> / <code>StateHandle</code> families, <code>Context</code>, <code>EphemeralPolicy</code>,
+<code>TestCell</code>, <code>Receptor</code>, <code>Synapses</code>, <code>Nucleus</code>, and the <code>Apply*</code>
+command/receipt/outcome types. <strong>The surface is wholesale</strong>: anything a
+<code>cell ^2.x</code> minor release adds to the core barrel becomes reachable
+here without a <code>cell_flutter</code> version bump. Known name hazard: the
+core's <code>Context</code> collides with <code>package:path</code>'s <code>Context</code> — import
+selectively (<code>show</code> / <code>hide</code>) when both are in scope.</p>
+<p><strong>Widgets</strong> — <a href="../cell_flutter/CellBuilder-class.html">CellBuilder</a>, <a href="../cell_flutter/CellSelector-class.html">CellSelector</a>, <a href="../cell_flutter/CellValueBuilder-class.html">CellValueBuilder</a>,
+<a href="../cell_flutter/CellListener-class.html">CellListener</a>, <a href="../cell_flutter/CellAsyncBuilder-class.html">CellAsyncBuilder</a>, <a href="../cell_flutter/CellScope-class.html">CellScope</a>.</p>
+<p><strong>Adapters and bridges</strong> — <a href="../cell_flutter/CellNotifier-class.html">CellNotifier</a>, <a href="../cell_flutter/CellAsStream.html">CellAsStream</a>,
+<a href="../cell_flutter/CellAsValue.html">CellAsValue</a> (with the <a href="../cell_flutter/MirroredCell.html">MirroredCell</a> record), and the
+<a href="../cell_flutter/ValueCellBuilder.html">ValueCellBuilder</a> fluent extension.</p>
+<p><strong>Forms</strong> — <a href="../cell_flutter/CellEditingController-class.html">CellEditingController</a>, <a href="../cell_flutter/CellTextField-class.html">CellTextField</a>, <a href="../cell_flutter/CellFormField-class.html">CellFormField</a>.</p>
+<p><strong>Restoration</strong> — <a href="../cell_flutter/RestorableCell-class.html">RestorableCell</a>, <a href="../cell_flutter/CellRestoration.html">CellRestoration</a>, and
+<a href="../cell_flutter/CellRestorationScope-class.html">CellRestorationScope</a>.</p>
+<p><strong>Containment and collections</strong> — <a href="../cell_flutter/CellErrorBoundary-class.html">CellErrorBoundary</a>, <a href="../cell_flutter/CellListView-class.html">CellListView</a>.</p>
+<p><strong>DevTools (legacy re-export)</strong> — <a href="../cell_flutter/CellRegistry-class.html">CellRegistry</a>, <a href="../cell_flutter/CellRegistryEntry-class.html">CellRegistryEntry</a>,
+<a href="../cell_flutter/CellPulseRecord-class.html">CellPulseRecord</a>, and <a href="../cell_flutter/CellInspectorOverlay-class.html">CellInspectorOverlay</a>. New code should import
+<code>package:cell_flutter/devtools.dart</code>; the barrel re-export is kept for
+compatibility and is scheduled for removal in 2.0.</p>
+<p><strong>Snapshot helpers</strong> — <a href="../cell_flutter/snapshotForPulse.html">snapshotForPulse</a> and <a href="../cell_flutter/snapshotForCell.html">snapshotForCell</a>, the
+decoders behind <code>CellAsyncBuilder</code> (advanced use; not the primary
+widget surface).</p>
+<p><strong>Separate entry points</strong> (import explicitly when needed):</p>
 <ul>
-<li><code>package:cell/cell.dart</code> — the entire core surface, including
-<code>Cell</code>, <code>Cell.state</code>, <code>Cell.ingress</code>, <code>Pulse</code>, <code>ValueCell</code>,
-<code>EgressHandle</code>, <code>IngressHandle</code>, <code>StateHandle</code>, <code>Context</code>,
-<code>EphemeralPolicy</code>, <code>TestCell</code>, <code>Receptor</code>, <code>Synapses</code>, <code>Nucleus</code>,
-and the <code>Apply*</code> command/receipt/outcome types.</li>
+<li><code>package:cell_flutter/hooks.dart</code> — the optional <code>flutter_hooks</code>
+integration (<code>useCell</code>, <code>useCellValue</code>, <code>useCellNotifier</code>,
+<code>useCellListener</code>, <code>useCellAsync</code>).</li>
+<li><code>package:cell_flutter/testing.dart</code> — the widget-testing surface
+(<code>pumpWithCells</code>, <code>pumpCell</code>, <code>emitAndSettle</code>, <code>recordPulses</code>,
+<code>CellTestHarness</code>, <code>expectCellValue</code>, <code>expectCellGolden</code>).</li>
+<li><code>package:cell_flutter/devtools.dart</code> — the DevTools registry and
+overlay, kept off the application-facing surface going forward.</li>
 </ul>
-<p><strong>Widgets</strong>:</p>
-<ul>
-<li><code>CellBuilder&lt;V&gt;</code> — the primary renderer for a <a href="../cell_flutter/ValueCell-class.html">ValueCell</a>.</li>
-<li><code>CellSelector&lt;V, S&gt;</code> — slice-granular rendering for a <a href="../cell_flutter/ValueCell-class.html">ValueCell</a>.</li>
-<li><code>CellValueBuilder&lt;V&gt;</code> — renderer for any <code>Cell</code> (not just
-<code>ValueCell</code>), including derived and async sources.</li>
-<li><code>CellListener&lt;V&gt;</code> — side-effect terminal; no rebuild.</li>
-<li><code>CellScope</code> — <code>InheritedWidget</code> cell registry, keyed by <code>Symbol</code>.</li>
-<li><code>CellAsyncBuilder&lt;V&gt;</code> — <code>AsyncSnapshot</code>-style rendering for async
-cells.</li>
-</ul>
-<p><strong>Adapters and bridges</strong>:</p>
-<ul>
-<li><code>CellNotifier&lt;V&gt;</code> — <code>ValueNotifier</code> adapter over a <a href="../cell_flutter/ValueCell-class.html">ValueCell</a>.</li>
-<li><code>CellAsStream</code> — extension: any <code>Cell</code> → <code>Stream&lt;V?&gt;</code>.</li>
-<li><code>CellAsValue</code> — extension: any <code>Cell</code> → <code>MirroredCell&lt;V&gt;</code>
-(a fresh <code>ValueCell</code> plus a required <code>dispose</code> callback).</li>
-<li><code>MirroredCell&lt;V&gt;</code> — the record type returned by <code>asValueCell</code>.</li>
-</ul>
-<p><strong>Fluent extensions</strong>:</p>
-<ul>
-<li><code>ValueCellBuilder</code> — extension: <code>cell.builder((ctx, v) =&gt; …)</code> as
-sugar for <code>CellBuilder</code>.</li>
-</ul>
-<p><strong>Snapshot helpers</strong> (from <code>cell_async_builder.dart</code>, for advanced use
-— not the primary widget surface):</p>
-<ul>
-<li><code>snapshotForPulse&lt;V&gt;(pulse)</code> — pure decoder used by
-<code>CellAsyncBuilder</code>.</li>
-<li><code>snapshotForCell&lt;V&gt;(cell)</code> — retained-pulse seed used at subscription
-time.</li>
-</ul>
-<p><strong>Not exported here</strong>: the test helpers (<code>pumpWithCells</code>, <code>pumpCell</code>,
-<code>emitAndSettle</code>, <code>recordPulses</code>, <code>CellTestHarness</code>,
-<code>expectCellValue</code>, <code>expectCellGolden</code>) and the optional
-<code>flutter_hooks</code> integration (<code>package:cell_flutter/hooks.dart</code>) live
-in separate libraries. Import them explicitly when needed — this
-library deliberately keeps the application-facing surface free of
-test-only code.</p>
 <h3 id="which-widget-do-i-reach-for">Which widget do I reach for?</h3>
 <table>
 <thead>
@@ -180,39 +167,63 @@ test-only code.</p>
 <tbody>
 <tr>
 <td>Display a <code>Cell.state</code> result</td>
-<td><code>CellBuilder</code></td>
+<td><a href="../cell_flutter/CellBuilder-class.html">CellBuilder</a></td>
 </tr>
 <tr>
 <td>Display one field of a larger object</td>
-<td><code>CellSelector</code></td>
+<td><a href="../cell_flutter/CellSelector-class.html">CellSelector</a></td>
 </tr>
 <tr>
 <td>Display a derived / async / tissue source</td>
-<td><code>CellValueBuilder</code></td>
+<td><a href="../cell_flutter/CellValueBuilder-class.html">CellValueBuilder</a></td>
 </tr>
 <tr>
 <td>Render loading / data / error</td>
-<td><code>CellAsyncBuilder</code></td>
+<td><a href="../cell_flutter/CellAsyncBuilder-class.html">CellAsyncBuilder</a></td>
 </tr>
 <tr>
 <td>React (navigate, toast, log) without rebuilding</td>
-<td><code>CellListener</code></td>
+<td><a href="../cell_flutter/CellListener-class.html">CellListener</a></td>
 </tr>
 <tr>
 <td>Reach a <code>Listenable</code> for Flutter primitives</td>
-<td><code>CellNotifier</code></td>
+<td><a href="../cell_flutter/CellNotifier-class.html">CellNotifier</a></td>
 </tr>
 <tr>
 <td>Bridge out to <code>Stream</code></td>
-<td><code>CellAsStream.asStream</code></td>
+<td><a href="../cell_flutter/CellAsStream/asStream.html">CellAsStream.asStream</a></td>
 </tr>
 <tr>
 <td>Bridge out to a <code>ValueCell</code> mirror</td>
-<td><code>CellAsValue.asValueCell</code></td>
+<td><a href="../cell_flutter/CellAsValue/asValueCell.html">CellAsValue.asValueCell</a></td>
 </tr>
 <tr>
 <td>Register app-level cells for subtree lookup</td>
-<td><code>CellScope</code></td>
+<td><a href="../cell_flutter/CellScope-class.html">CellScope</a> (all dependents rebuild when any registration changes)</td>
+</tr>
+<tr>
+<td>Bind a text field to a cell</td>
+<td><a href="../cell_flutter/CellTextField-class.html">CellTextField</a></td>
+</tr>
+<tr>
+<td>Wrap a form field in cell validation</td>
+<td><a href="../cell_flutter/CellFormField-class.html">CellFormField</a></td>
+</tr>
+<tr>
+<td>Survive process-kill restoration</td>
+<td><a href="../cell_flutter/RestorableCell-class.html">RestorableCell</a></td>
+</tr>
+<tr>
+<td>Isolate a failing subtree</td>
+<td><a href="../cell_flutter/CellErrorBoundary-class.html">CellErrorBoundary</a> (<strong>root-level</strong>: it takes over the process-global <code>FlutterError.onError</code>)</td>
+</tr>
+<tr>
+<td>Scroll a derived-cell collection</td>
+<td><a href="../cell_flutter/CellListView-class.html">CellListView</a></td>
+</tr>
+<tr>
+<td>Inspect the live graph</td>
+<td><code>package:cell_flutter/devtools.dart</code></td>
 </tr>
 </tbody>
 </table>
@@ -221,30 +232,46 @@ test-only code.</p>
 <li><strong>Explicit lifecycle for mirrors</strong>: <code>asValueCell</code> returns a record
 with a <code>dispose</code> callback because mirroring opens an egress that
 must be released. There is no "auto-dispose" variant — the
-widget-managed alternative is <code>CellValueBuilder</code>.</li>
-<li><strong>Read-only by contract</strong>: <code>CellNotifier</code> overrides <code>value</code>'s
+widget-managed alternative is <a href="../cell_flutter/CellValueBuilder-class.html">CellValueBuilder</a>. The mirror is a
+<strong>one-way copy</strong>: writes to it never reach the source and the next
+source pulse overwrites them.</li>
+<li><strong>Read-only by contract</strong>: <a href="../cell_flutter/CellNotifier-class.html">CellNotifier</a> overrides <code>value</code>'s
 setter to throw. Mutate the cell, not the notifier.</li>
-<li><strong>Build-phase safety by deferral</strong>: widgets that need to defer
-pulses out of a build phase use a pending queue and a single
-post-frame flush; widgets that must not defer (e.g. <code>CellSelector</code>'s
-<code>setState</code>) route through <code>runAfterBuild</code>.</li>
+<li><strong>Build-phase safety, three policies</strong>: <a href="../cell_flutter/CellValueBuilder-class.html">CellValueBuilder</a> and
+<a href="../cell_flutter/CellAsyncBuilder-class.html">CellAsyncBuilder</a> queue pulses and coalesce to the latest one;
+<a href="../cell_flutter/CellListener-class.html">CellListener</a> flushes the whole queue in order;
+<a href="../cell_flutter/CellSelector-class.html">CellSelector</a> schedules one post-frame <code>runAfterBuild</code> callback per
+build-phase pulse (no coalescing — the selector itself decides
+whether the slice changed).</li>
+<li><strong><code>asStream</code> never completes</strong>: the bridge mirrors pulses and
+deliberately never closes its controller — <code>await for</code>, <code>drain</code>, and
+<code>toList</code> hang on it. Cancel the subscription instead.</li>
+<li><strong>Forms pull <code>package:flutter/material.dart</code> into the library
+graph</strong>: importing this barrel (or the forms entry files) makes
+Material types resolvable even in a widgets-only app.</li>
+<li><strong>The core re-export is wholesale</strong>, not a curated facade:
+<code>cell.dart</code> itself re-exports <code>package:synchronized/synchronized.dart</code>
+and the internal commons types (<code>Box</code>, <code>QueueList</code>, <code>PriorityQueue</code>,
+<code>SyncQueue</code>, <code>SymbolConverter</code>, …). Every future <code>cell ^2.x</code> export
+becomes part of this package's API automatically.</li>
 </ul>
-<h3 id="see-also">See Also:</h3>
+<h3 id="see-also">See also</h3>
 <ul>
 <li><code>package:cell/cell.dart</code> — the core graph primitives this library
 wraps.</li>
-<li><code>test/error_pulse_sources_test.dart</code> — the authoritative statement of
-per-source error-pulse behavior (<code>fromFuture</code> emits <code>type: 'error'</code>
-pulses; <code>fromStream</code> and <code>asyncMap</code> do not).</li>
-<li><code>test/seed_paths_test.dart</code> — the seed-behavior coverage for
-<code>CellValueBuilder</code>, <code>CellAsyncBuilder</code>, <code>asValueCell</code>, <code>asStream</code>.</li>
-<li><code>package:cell_flutter/hooks.dart</code> — the optional <code>flutter_hooks</code>
-integration (<code>useCell</code>, <code>useCellValue</code>, <code>useCellNotifier</code>,
-<code>useCellListener</code>, <code>useCellAsync</code>).</li>
-<li><code>package:cell_flow</code> — the instruction-layer library (Flows) that
-sits above the cell graph.</li>
-<li><code>package:cell_tissue</code> — the collection/book library that
-<code>CellValueBuilder</code> can render.</li>
+<li><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/test/error_pulse_sources_test.dart">error_pulse_sources_test.dart</a> —
+the authoritative statement of per-source error-pulse behavior
+(<code>fromFuture</code> emits <code>type: 'error'</code> pulses; <code>fromStream</code> and
+<code>asyncMap</code> do not).</li>
+<li><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/test/seed_paths_test.dart">seed_paths_test.dart</a> —
+the seed-behavior coverage for <a href="../cell_flutter/CellValueBuilder-class.html">CellValueBuilder</a>,
+<a href="../cell_flutter/CellAsyncBuilder-class.html">CellAsyncBuilder</a>, <code>asValueCell</code>, and <code>asStream</code>.</li>
+<li><code>package:cell_flutter/hooks.dart</code>, <code>package:cell_flutter/testing.dart</code>,
+and <code>package:cell_flutter/devtools.dart</code> — the separate entry points.</li>
+<li><code>cell_flutter_router</code>, <code>cell_flutter_persistence</code>, and
+<code>cell_flutter_audit</code> — the ecosystem packages shipped alongside 1.0.</li>
+<li><code>package:cell_flow</code> and <code>package:cell_tissue</code> — the instruction-layer
+and collection/book libraries above the cell graph.</li>
 </ul>
 </section>
 
@@ -503,6 +530,15 @@ framework.
 <strong>read-only</strong> bridge.
 </dd>
 
+          <dt id="CellNucleusGovernanceRegistry">
+  <span class="name "><a href="../cell_flutter/CellNucleusGovernanceRegistry-class.html">CellNucleusGovernanceRegistry</a></span> 
+
+</dt>
+<dd>
+  An in-process registry mapping governance tags (<code>registered:&lt;key&gt;</code>) to
+<a href="../cell_flutter/TestCell-class.html">TestCell</a> instances.
+</dd>
+
           <dt id="CellPulseRecord">
   <span class="name "><a href="../cell_flutter/CellPulseRecord-class.html">CellPulseRecord</a></span> 
 
@@ -525,6 +561,14 @@ framework.
 </dt>
 <dd>
   One registered cell and its journal.
+</dd>
+
+          <dt id="CellResolver">
+  <span class="name "><a href="../cell_flutter/CellResolver-class.html">CellResolver</a></span> 
+
+</dt>
+<dd>
+  Resolves a <a href="../cell_flutter/Cell-class.html">Cell</a> id to a live <a href="../cell_flutter/Cell-class.html">Cell</a>.
 </dd>
 
           <dt id="CellRestorationScope">
@@ -789,6 +833,14 @@ at seq 0.
 </dt>
 <dd>
   The genesis record of a fork ledger.
+</dd>
+
+          <dt id="FunctionCellResolver">
+  <span class="name "><a href="../cell_flutter/FunctionCellResolver-class.html">FunctionCellResolver</a></span> 
+
+</dt>
+<dd>
+  Adapter that wraps a bare <code>Cell? Function(String)</code> as a <a href="../cell_flutter/CellResolver-class.html">CellResolver</a>.
 </dd>
 
           <dt id="FunctionObject">
@@ -2039,6 +2091,16 @@ ledger's <code>verify()</code> to pass.
   Fluent extensions for collections of <a href="../cell_flutter/Pulse-class.html">Pulse</a> objects.
 </dd>
 
+          <dt id="PulseJson">
+  <span class="name "><a href="../cell_flutter/PulseJson.html">PulseJson</a></span>
+  on <a href="../cell_flutter/Pulse-class.html">Pulse</a><span class="signature">&lt;<wbr><span class="type-parameter">P</span>&gt;</span>
+  
+
+</dt>
+<dd>
+  Encodes this pulse to its canonical JSON wire form via <a href="../cell_flutter/encodePulse.html">encodePulse</a>.
+</dd>
+
           <dt id="ReplayEngineFork">
   <span class="name "><a href="../cell_flutter/ReplayEngineFork.html">ReplayEngineFork</a></span>
   on <a href="../cell_flutter/ReplayEngine-class.html">ReplayEngine</a>
@@ -2073,6 +2135,35 @@ applying a <a href="../cell_flutter/Mutation.html">Mutation</a> to each entry.
       </dl>
     </section>
 
+    <section class="summary offset-anchor" id="constants">
+      <h2>Constants</h2>
+      <dl class="properties">
+          <dt id="pulseNullPolicy" class="constant">
+    <span class="name "><a href="../cell_flutter/pulseNullPolicy-constant.html">pulseNullPolicy</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
+  
+
+</dt>
+<dd>
+  Explicitly override <code>policy</code> to <code>null</code> in <a href="../cell_flutter/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
+  
+
+</dd>
+
+          <dt id="pulseNullSource" class="constant">
+    <span class="name "><a href="../cell_flutter/pulseNullSource-constant.html">pulseNullSource</a></span>
+  <span class="signature">&#8594; const <a href="../cell_flutter/Cell-class.html">Cell</a></span>
+  
+
+</dt>
+<dd>
+  Explicitly override <code>source</code> to <code>null</code> in <a href="../cell_flutter/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
+  
+
+</dd>
+
+      </dl>
+    </section>
 
 
     <section class="summary offset-anchor" id="functions">
@@ -2113,6 +2204,32 @@ applying a <a href="../cell_flutter/Mutation.html">Mutation</a> to each entry.
 </dt>
 <dd>
   Creates a <a href="../cell_flutter/CellEditingController-class.html">CellEditingController</a> bound to <code>cell</code>.
+  
+
+</dd>
+
+          <dt id="decodePulse" class="callable">
+  <span class="name"><a href="../cell_flutter/decodePulse.html">decodePulse</a></span><span class="signature">(<wbr><span class="parameter" id="decodePulse-param-json"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span> <span class="parameter-name">json</span>, {</span><span class="parameter" id="decodePulse-param-resolver"><span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a>?</span> <span class="parameter-name">resolver</span>(<span class="parameter" id="param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)?, </span><span class="parameter" id="decodePulse-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span>, </span><span class="parameter" id="decodePulse-param-onSkipped"><span class="type-annotation">void</span> <span class="parameter-name">onSkipped</span>(<span class="parameter" id="param-skipped"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span> <span class="parameter-name">skipped</span></span>)?</span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_flutter/PulseBase-class.html">PulseBase</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Decodes a pulse from the canonical JSON produced by <a href="../cell_flutter/encodePulse.html">encodePulse</a>.
+  
+
+</dd>
+
+          <dt id="encodePulse" class="callable">
+  <span class="name"><a href="../cell_flutter/encodePulse.html">encodePulse</a></span><span class="signature">(<wbr><span class="parameter" id="encodePulse-param-pulse"><span class="type-annotation"><a href="../cell_flutter/PulseBase-class.html">PulseBase</a></span> <span class="parameter-name">pulse</span>, {</span><span class="parameter" id="encodePulse-param-lenient"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">lenient</span> = <span class="default-value">false</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Encodes <code>pulse</code> to its canonical JSON wire form.
   
 
 </dd>
@@ -2307,6 +2424,20 @@ Used when validating or processing function applications in cells.
 
 
           
+  <dt id="CellNucleusGovernanceResolver" class="callable">
+    <span class="name"><a href="../cell_flutter/CellNucleusGovernanceResolver.html">CellNucleusGovernanceResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../cell_flutter/TestCell-class.html">TestCell</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter/Cell-class.html">Cell</a></span>&gt;</span>? Function<span class="signature">(<span class="parameter" id="param-tag"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">tag</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Resolves a governance tag (<code>registered:&lt;key&gt;</code>) to a <a href="../cell_flutter/TestCell-class.html">TestCell</a>.
+    
+
+  </dd>
+
+          
   <dt id="EgressHandle" class="">
   <span class="name"><a href="../cell_flutter/EgressHandle.html">EgressHandle</a></span>&lt;<wbr><span class="type-parameter">S extends <a href="../cell_flutter/Pulse-class.html">Pulse</a></span>&gt;
     = (<span class="field">{<span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a></span> <span class="field-name">cell</span>, </span><span class="field"><span class="type-annotation">void Function<span class="signature">()</span></span> <span class="field-name">start</span>, </span><span class="field"><span class="type-annotation">void Function<span class="signature">()</span></span> <span class="field-name">stop</span>}</span>)
@@ -2447,6 +2578,20 @@ and the terminal ancestor of all reactive blueprints.
 
 
           
+  <dt id="PulseResolver" class="callable">
+    <span class="name"><a href="../cell_flutter/PulseResolver.html">PulseResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../cell_flutter/Cell-class.html">Cell</a>? Function<span class="signature">(<span class="parameter" id="param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Resolves a <code>Cell.id</code> to a live <a href="../cell_flutter/Cell-class.html">Cell</a>.
+    
+
+  </dd>
+
+          
   <dt id="SpokeRegistration" class="">
   <span class="name"><a href="../cell_flutter/SpokeRegistration.html">SpokeRegistration</a></span>
     = (<span class="field">{<span class="type-annotation"><a href="../cell_flutter/DeputyContext-class.html">DeputyContext</a>?</span> <span class="field-name">context</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_flutter/Pulse-class.html">Pulse</a>? Function<span class="signature">(<span class="parameter" id="param-cell"><span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a></span> <span class="parameter-name">cell</span>, </span><span class="parameter" id="param-pulse"><span class="type-annotation"><a href="../cell_flutter/Pulse-class.html">Pulse</a></span> <span class="parameter-name">pulse</span>, {</span><span class="parameter" id="param-user"><span class="type-annotation">dynamic</span> <span class="parameter-name">user</span></span>})</span>?</span> <span class="field-name">handler</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="field-name">key</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a> Function<span class="signature">(<span class="parameter" id="param-type"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">type</span></span>)</span>?</span> <span class="field-name">match</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="field-name">priority</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_flutter/Receptor-class.html">Receptor</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter/Cell-class.html">Cell</a></span>&gt;</span>?</span> <span class="field-name">receptor</span>}</span>)
@@ -2515,6 +2660,14 @@ functions — the standard way to create and interact with a state atom.
     <section class="summary offset-anchor" id="exceptions">
       <h2>Exceptions / Errors</h2>
       <dl>
+          <dt id="CellDecodeError">
+  <span class="name "><a href="../cell_flutter/CellDecodeError-class.html">CellDecodeError</a></span> 
+
+</dt>
+<dd>
+  A <a href="../cell_flutter/Cell-class.html">Cell</a> JSON record cannot be decoded.
+</dd>
+
           <dt id="ForkIntegrityException">
   <span class="name "><a href="../cell_flutter/ForkIntegrityException-class.html">ForkIntegrityException</a></span> 
 
@@ -2531,6 +2684,23 @@ ledger, or genesis binding is invalid.
 <dd>
   Thrown by <a href="../cell_flutter/Ledger/verify.html">Ledger.verify</a> when an entry's hash, sequence, or
 predecessor chain does not match.
+</dd>
+
+          <dt id="PulseDecodeError">
+  <span class="name "><a href="../cell_flutter/PulseDecodeError-class.html">PulseDecodeError</a></span> 
+
+</dt>
+<dd>
+  A pulse JSON record cannot be decoded.
+</dd>
+
+          <dt id="PulseNotSerializable">
+  <span class="name "><a href="../cell_flutter/PulseNotSerializable-class.html">PulseNotSerializable</a></span> 
+
+</dt>
+<dd>
+  A pulse cannot be serialised because it carries a field that has no
+honest wire representation.
 </dd>
 
           <dt id="ReplayDivergenceException">
@@ -2604,6 +2774,7 @@ participant cell, or a rejected command at commit time.
     <ol>
       <li class="section-title">Libraries</li>
       <li><a href="../cell_flutter/">cell_flutter</a></li>
+      <li><a href="../devtools/">devtools</a></li>
       <li><a href="../cell_flutter_hooks/">hooks</a></li>
       <li><a href="../cell_flutter_testing/">testing</a></li>
 </ol>
@@ -2616,7 +2787,7 @@ participant cell, or a rejected command at commit time.
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

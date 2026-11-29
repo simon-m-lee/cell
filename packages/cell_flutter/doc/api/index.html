@@ -52,6 +52,7 @@ flutter pub add flutter_hooks
 </code></pre>
 <pre class="language-dart"><code class="language-dart">import 'package:cell_flutter/cell_flutter.dart'; // app surface (re-exports package:cell)
 import 'package:cell_flutter/hooks.dart';         // optional: flutter_hooks integration
+import 'package:cell_flutter/devtools.dart';      // dev: live cell registry + inspector overlay
 import 'package:cell_flutter/testing.dart';       // test-only: pump/emit/assert helpers
 </code></pre>
 <hr>
@@ -60,9 +61,22 @@ import 'package:cell_flutter/testing.dart';       // test-only: pump/emit/assert
 </blockquote>
 <p><a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.24%2B-blue.svg" alt="Flutter"></a>
 <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/LICENSE"><img src="https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-blue.svg" alt="License"></a>
-<a href="#status"><img src="https://img.shields.io/badge/cell__flutter-1.0.0-blue.svg" alt="Version"></a>
+<a href="#status"><img src="https://img.shields.io/badge/cell__flutter-1.1.0-blue.svg" alt="Version"></a>
 <a href="#status"><img src="https://img.shields.io/badge/Status-Stable-green.svg" alt="Status"></a></p>
 <p>This is the Flutter binding for the Cell Framework (Mitosis). Sibling packages add the core graph, stream combinators, and collections; this package adds the widget layer.</p>
+<h2 id="see-it-live">See it live</h2>
+<p>The <strong><a href="https://simon-m-lee.github.io/cell/audit-trail/">Audit Trail demo</a></strong> proves the
+Cell difference in under a minute: a state change that is <strong>recorded</strong>
+(live <code>ApplyReceipt</code> ledger), <strong>rejected</strong> by a <code>TestCell</code> integrity gate,
+and <strong>undone</strong> through a recorded compensation executed inside a real
+<code>Cell.txApply</code> transaction — three buttons, one screen, no installation.</p>
+<!-- Recorded against the live Pages deployment: a ~10-second loop
+(Add +5 → invalid mutation → Undo), 800×600, under 70 KB. -->
+<p><a href="https://simon-m-lee.github.io/cell/audit-trail/"><img src="https://raw.githubusercontent.com/simon-m-lee/cell/master/packages/cell_flutter/doc/assets/audit_demo.gif" alt="Audit trail demo"></a></p>
+<p><strong>Live demo:</strong> <a href="https://simon-m-lee.github.io/cell/audit-trail/">https://simon-m-lee.github.io/cell/audit-trail/</a></p>
+<p>Every state change is a record you can audit, a gate you can enforce, and a command you can undo.</p>
+<p>Source: <a href="https://github.com/simon-m-lee/cell/tree/master/demo/audit_trail"><code>demo/audit_trail/</code></a> — under 500 lines, comments included.</p>
+<p><strong>Kiosk Twins</strong> (the full-stack live demo): <a href="example/kiosk_twins/"><code>example/kiosk_twins/</code></a> — a two-kiosk coffee counter where <code>cell_flutter</code> binds the UI of the whole Mitosis stack (<code>Cell</code> + <code>Flow</code> + <code>Tissue</code> + <code>cell_skin</code>, with <code>cell_memory</code> / <code>cell_memory_firebase</code> as the boundary layer). Its README is a runbook: boot the kiosk, restart it to watch the books restore, race two kiosks over Firestore, and record the animated GIF.</p>
 <hr>
 <h2 id="overview">Overview</h2>
 <p>A <strong>cell</strong> holds a value or relays a signal; a <strong>pulse</strong> is the immutable message that carries a change. <code>cell_flutter</code> binds that graph to Flutter's widget tree:</p>
@@ -206,7 +220,6 @@ expect(find.text('5'), findsOneWidget);
 <h2 id="table-of-contents">Table of Contents</h2>
 <ul>
 <li><a href="#overview">Overview</a></li>
-<li><a href="#whats-new-in-01">What's new in 0.1</a></li>
 <li><a href="#when-it-fits">When it fits</a></li>
 <li><a href="#install">Install</a></li>
 <li><a href="#quick-example">Quick example</a></li>
@@ -219,53 +232,6 @@ expect(find.text('5'), findsOneWidget);
 <li><a href="#status">Status</a></li>
 <li><a href="#license">License</a></li>
 </ul>
-<h2 id="whats-new-in-01">What's new in 0.1</h2>
-<p>This section is retained as the initial-release history (0.1.0 was the first published shape; the package is now at 0.6.0 — see <a href="#status">Status</a>). Three headline surfaces ship as stable-shaped, experimental-quality API.</p>
-<h3 id="widgets-that-display-react-route-bridge-and-test">Widgets that display, react, route, bridge, and test</h3>
-<p>The primary binding. <code>CellBuilder</code>, <code>CellSelector</code>, <code>CellValueBuilder</code>, <code>CellAsyncBuilder</code>, <code>CellListener</code>, <code>CellScope</code>, <code>CellNotifier</code>, <code>CellAsStream</code>, <code>CellAsValue</code> — plus the <code>.builder()</code> fluent sugar on <code>ValueCell</code>. One import (<code>package:cell_flutter/cell_flutter.dart</code>), full surface.</p>
-<pre class="language-dart"><code class="language-dart">final user = Cell.state&lt;User?&gt;(initial: null);
-
-CellSelector&lt;User, String&gt;(
-  cell: user.cell,
-  select: (u) =&gt; u?.name ?? '',
-  builder: (_, name) =&gt; Text(name),
-);
-</code></pre>
-<p><code>CellSelector</code> rebuilds when <code>user?.name</code> changes — not when the rest of the <code>User</code> does. That is the whole granularity argument, expressed as one widget.</p>
-<h3 id="optional-flutter_hooks-integration">Optional <code>flutter_hooks</code> integration</h3>
-<p>For <code>HookWidget</code> users. <code>useCell</code>, <code>useCellValue</code>, <code>useCellNotifier</code>, <code>useCellListener</code>, <code>useCellAsync</code> in <code>package:cell_flutter/hooks.dart</code> — the same contracts as the widgets, expressed as hooks so they compose with <code>useMemoized</code>, <code>useValueListenable</code>, <code>useAnimation</code>, and the rest of the hook ecosystem.</p>
-<pre class="language-dart"><code class="language-dart">class UserNameView extends HookWidget {
-  final ValueCell&lt;User&gt; user;
-  const UserNameView({required this.user, super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final name = useCell&lt;User, String&gt;(
-      cell: user,
-      select: (u) =&gt; u?.name ?? '',
-    );
-    return Text(name);
-  }
-}
-</code></pre>
-<p>Application code that does not use <code>HookWidget</code> never imports <code>hooks.dart</code>; the hooks layer is opt-in. Two cell-swap caveats differ from the widgets and are documented in the hook docs: <code>useCell</code> shows the previous cell's slice for one frame after a swap, and <code>useCellAsync</code> keeps the previous snapshot across a swap. Key the enclosing <code>HookWidget</code> on the cell when reset-on-swap is required.</p>
-<h3 id="a-test-surface-that-ships-with-the-package">A test surface that ships with the package</h3>
-<p>The <code>package:cell_flutter/testing.dart</code> barrel exports the helpers a widget test actually needs:</p>
-<pre class="language-dart"><code class="language-dart">testWidgets('counter renders and updates', (tester) async {
-  final counter = Cell.state&lt;int&gt;(initial: 0);
-
-  await tester.pumpCell(
-    cell: counter.cell,
-    builder: (_, v) =&gt; Text('${v ?? 0}'),
-  );
-  expect(find.text('0'), findsOneWidget);
-
-  await tester.emitAndSettle(counter.cell, 5);
-  expect(find.text('5'), findsOneWidget);
-});
-</code></pre>
-<p><code>pumpCell</code> / <code>pumpWithCells</code> assemble the correct <code>MaterialApp</code> + <code>Scaffold</code> + <code>CellScope</code> frame. <code>emitAndSettle</code> / <code>emitAndPump</code> combine the write with the pumping a widget test needs. <code>recordPulses</code> captures the full pulse sequence for assertions the widget cannot express. <code>expectCellValue</code> / <code>expectCellGolden</code> add a cell-aware diagnostic or a golden image. <code>CellTestHarness</code> bundles multi-cell setups with auto-cleanup.</p>
-<hr>
 <h2 id="when-it-fits">When it fits</h2>
 <p><code>cell_flutter</code> is a good match if you want:</p>
 <ul>
@@ -289,8 +255,8 @@ CellSelector&lt;User, String&gt;(
 <h2 id="install">Install</h2>
 <p>From pub.dev:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
-  cell: ^2.0.0
-  cell_flutter: ^1.0.0  # stable — see Status below
+  cell: ^2.2.0
+  cell_flutter: ^1.1.0  # stable — see Status below
 </code></pre>
 <p>From git:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
@@ -617,6 +583,10 @@ import 'package:flutter_test/flutter_test.dart';
 <td>Pump, emit, and assert</td>
 </tr>
 <tr>
+<td><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/guide/Migrating-From-Riverpod-BLoC.md">Migrating-From-Riverpod-BLoC.md</a></td>
+<td>Riverpod/BLoC → Cell migration guide with runnable before/after references</td>
+</tr>
+<tr>
 <td><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/ARCHITECTURE-flutter.md">ARCHITECTURE-flutter.md</a></td>
 <td>Why the pieces are shaped this way (known gaps in §11)</td>
 </tr>
@@ -671,6 +641,16 @@ import 'package:flutter_test/flutter_test.dart';
 <td><code>SharedPreferencesAdapter</code>, <code>InMemoryAdapter</code>, <code>PersistedCell</code> write modes</td>
 </tr>
 <tr>
+<td><strong>cell_flutter_audit</strong></td>
+<td>New</td>
+<td>Audit trail widgets over <code>ApplyReceipt</code>s: <code>AuditTrailView</code> / <code>AuditTrailController</code> / <code>AuditTrailExporter</code></td>
+</tr>
+<tr>
+<td><strong>cell_flutter_devtools</strong></td>
+<td>New</td>
+<td>DevTools extension: the live receipt ledger as a filterable timeline (<code>registerCellDevTools</code> + pre-compiled web app)</td>
+</tr>
+<tr>
 <td><strong>cell_flutter_lints</strong></td>
 <td>Now</td>
 <td>Four <code>custom_lint</code> rules guarding known anti-patterns</td>
@@ -680,11 +660,17 @@ import 'package:flutter_test/flutter_test.dart';
 <p>The widget layer renders cells regardless of which layer produced them: a <code>Cell.state</code> from <code>cell</code>, a <code>Flow</code> from <code>cell_flow</code>, a <code>TissueList</code> from <code>cell_tissue</code>. The three <code>CellBuilder</code> / <code>CellValueBuilder</code> / <code>CellAsyncBuilder</code> widgets are the universal bridge.</p>
 <hr>
 <h3 id="comparing-to-other-packages">Comparing to other packages</h3>
-<p>See <a href="doc/comparison.md"><code>doc/comparison.md</code></a> for an honest
-Provider / Riverpod / Bloc / cell_flutter comparison and a
-should-I-use-this decision guide.</p>
+<p>See <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/doc/comparison.md">the fair comparison page</a> —
+the sourced comparison against Riverpod, BLoC, Provider, GetX, and
+Signals: a 10-dimension matrix where Cell loses five rows, per-package
+"what it is for" summaries, a 30-second decision tree, and the list of
+what Cell does <strong>not</strong> do. The
+<a href="guide/Migrating-From-Riverpod-BLoC.md">combined Riverpod/BLoC migration guide</a>
+is the step-by-step execution: full before/after code, annotated diffs,
+and three runnable reference apps.</p>
 <h3 id="migrating">Migrating</h3>
 <ul>
+<li><a href="guide/Migrating-From-Riverpod-BLoC.md">Migrating from Riverpod and Bloc — combined guide</a></li>
 <li><a href="guide/Migrating-From-Provider.md">Migrating from Provider</a></li>
 <li><a href="guide/Migrating-From-Riverpod.md">Migrating from Riverpod</a></li>
 <li><a href="guide/Migrating-From-Bloc.md">Migrating from Bloc</a></li>
@@ -692,7 +678,9 @@ should-I-use-this decision guide.</p>
 </ul>
 <p>Each guide's worked examples are fixture-verified
 (<code>test/migration/</code>) — the guide's code is executed and compared
-against the source package's code by the test suite.</p>
+against the source package's code by the test suite. The combined
+guide's reference apps live in <code>example/migration/</code> and carry their
+own test suites.</p>
 <h3 id="lint-rules">Lint rules</h3>
 <p><a href="https://pub.dev/packages/cell_flutter_lints"><code>cell_flutter_lints</code></a>
 ships four <code>custom_lint</code> rules guarding the anti-patterns these docs
@@ -701,15 +689,15 @@ forgotten observation-link disposal, collection selectors without
 <code>equals</code>).</p>
 <hr>
 <h2 id="status">Status</h2>
-<p><strong>1.0.0 — stable.</strong> the production-readiness work is complete
-Completing it delivered: the <code>cell_flutter_router</code> and
-<code>cell_flutter_persistence</code> ecosystem packages, microbenchmark baselines
+<p><strong>1.1.0 — stable.</strong> The 1.0.2 production-readiness work is complete
+Completing it delivered: the <code>cell_flutter_router</code> (<code>0.1.1</code>) and
+<code>cell_flutter_persistence</code> (<code>0.1.1</code>) ecosystem packages, microbenchmark baselines
 with a 15% regression gate (<code>benchmark/</code>, <code>tool/benchmark.dart</code>), CI
 workflows for analysis/coverage/benchmarks/publish dry-runs
 (<code>.github/workflows/cell_flutter*.yml</code>), and the full documentation
 set. The suite is 364 tests (1 intentionally skipped: the release-mode devtools path) with ≥95% line coverage of <code>lib/</code>; the
 golden suite is regeneration-checked in CI; <code>dart doc</code> is warning-free.</p>
-<p>The 1.0.0 API freeze covers every public symbol in <code>cell_flutter.dart</code>
+<p>The 1.0.x API freeze covers every public symbol in <code>cell_flutter.dart</code>
 and <code>hooks.dart</code>; breaking changes go through major versions per
 semver. See <a href="ARCHITECTURE-flutter.md">ARCHITECTURE-flutter.md §12</a> for
 the stability policy and roadmap.</p>
@@ -726,7 +714,7 @@ the stability policy and roadmap.</p>
 <li><strong>Bridges</strong>: <code>asValueCell</code> mirrors a <code>Cell</code> into a <code>ValueCell</code>; <code>asStream</code> bridges to <code>Stream&lt;V?&gt;</code>; <code>CellNotifier</code> is a correct read-only <code>ValueListenable</code>.</li>
 <li><strong>Hooks</strong>: <code>useCell*</code> mirror the widget contracts, with <code>flutter_hooks</code>' rules inherited and two documented cell-swap caveats (see the hooks layer section).</li>
 <li><strong>Test surface</strong>: <code>pumpWithCells</code> / <code>pumpCell</code> / <code>emitAndSettle</code> / <code>emitAndPump</code> / <code>recordPulses</code> / <code>expectCellValue</code> / <code>expectCellGolden</code> / <code>CellTestHarness</code> behave as documented.</li>
-<li><strong>Router bridge (<code>cell_flutter_router</code>)</strong>: <code>CellRouterStateMirror</code> mirrors go/push/replace/pop/deep links into a restorable <code>CellRouterState</code> cell; <code>useCellRouter</code> provides a reactive controller. Tested against go_router 17 (the SDK-3.11-compatible line).</li>
+<li><strong>Router bridge (<code>cell_flutter_router</code>)</strong>: <code>CellRouterStateMirror</code> mirrors go/push/replace/pop/deep links into a restorable <code>CellRouterState</code> cell; <code>useCellRouter</code> provides a reactive controller. Tested against go_router 18 (the current line).</li>
 <li><strong>Persistence (<code>cell_flutter_persistence</code>)</strong>: <code>PersistedCell</code> composes a <code>RestorableCell</code> with a <code>CellPersistenceAdapter</code> (SharedPreferencesAsync or in-memory) under immediate / debounced / onAppPause write modes.</li>
 </ul>
 <p>What 1.0.x does <strong>not</strong> claim:</p>
@@ -734,7 +722,7 @@ the stability policy and roadmap.</p>
 <li>Concurrent <code>Cell.asyncMap</code> effect attribution (tracked separately in <code>cell</code>).</li>
 <li>Error-pulse visibility for <code>Cell.fromStream</code> and <code>Cell.asyncMap</code> in the widget layer (they do not emit error pulses in the core package at present; see <code>record_pulses.dart</code>).</li>
 <li>Per-platform golden precision (see <code>HowTo-Testing.md</code> for the recommended per-platform override pattern).</li>
-<li>Production-readiness for the paths the failed 1.0.0 gates cover (G3 benchmarks, G6 CI-only fuzz, G10 usability).</li>
+<li>Production-readiness for the paths the failed 1.0.0 gates cover (benchmarks, CI-only fuzz, external usability).</li>
 </ul>
 <p>Feedback and issues are useful at this stage.</p>
 <pre class="language-bash"><code class="language-bash">flutter analyze lib
@@ -757,7 +745,14 @@ dart doc .
   <span class="name"><a href="cell_flutter/">cell_flutter</a></span> 
 
 </dt>
-<dd>Flutter widget bindings for Mitosis <a href="cell_flutter/Cell-class.html">Cell</a>s.
+<dd>Flutter widget bindings for the Cell framework.
+</dd>
+
+          <dt id="devtools">
+  <span class="name"><a href="devtools/">devtools</a></span> 
+
+</dt>
+<dd>The DevTools surface: the live cell registry and the inspector overlay.
 </dd>
 
           <dt id="cell_flutter_hooks">
@@ -792,6 +787,7 @@ dart doc .
     <ol>
       <li class="section-title">Libraries</li>
       <li><a href="cell_flutter/">cell_flutter</a></li>
+      <li><a href="devtools/">devtools</a></li>
       <li><a href="cell_flutter_hooks/">hooks</a></li>
       <li><a href="cell_flutter_testing/">testing</a></li>
 </ol>
@@ -803,7 +799,7 @@ dart doc .
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

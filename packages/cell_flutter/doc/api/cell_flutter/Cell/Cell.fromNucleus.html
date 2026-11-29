@@ -132,12 +132,13 @@ ecosystem, ready to process pulses and notify observers.</p>
 <li><a href="../../cell_flutter/Cell/deputy.html">Cell.deputy</a> – For creating restricted views of a cell.</li>
 <li><a href="../../cell_flutter/Cell/Cell.governed.html">Cell.governed</a> – For explicit governance configuration.</li>
 <li><a href="../../cell_flutter/Cell/Cell.fromNucleus.html">Cell.fromNucleus</a> – The entry point for this factory.</li>
+<li><a href="../../cell_flutter/Cell/Cell.fromJson.html">Cell.fromJson</a> – For hydrating a plain cell from a tissue wire record.</li>
 </ul>
 <h3 id="ai-agent-guide">AI Agent Guide</h3>
 <p><strong>Layer:</strong> Cell — this is a graph node. Not an operator (Flow), not a book (Tissue).
 <strong>When to use:</strong> infrastructure only — hydrate a cell from a persisted / cloned <a href="../../cell_flutter/Nucleus-class.html">Nucleus</a> blueprint.
 <strong>When NOT to use:</strong> application state — use <code>Cell.state</code> / <code>Cell.ingress</code> / <code>Cell.derive</code> first.
-<strong>Live signature:</strong> <code>Cell.fromNucleus(Nucleus nucleus)</code> — pinned at <code>cell: 2.0.0</code>
+<strong>Live signature:</strong> <code>Cell.fromNucleus(Nucleus nucleus)</code> — pinned at <code>cell: 2.2.0</code>
 <strong>Do NOT confuse with:</strong> <code>Nucleus.evolve</code> (builds the blueprint; this activates it).
 <strong>Guide:</strong> <code>guide/HowTo-Nucleus.md</code> (nucleus blueprints)
 <strong>Example:</strong> <code>example/open_cell_demo.dart</code>
@@ -187,7 +188,7 @@ print(authCell);
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

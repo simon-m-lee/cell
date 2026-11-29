@@ -69,6 +69,11 @@
     
 <section class="desc markdown">
   <p>The unqualified alias for <a href="../cell_flutter/CellRestoration/restorableState.html">CellRestoration.restorableState</a>.</p>
+<p>Exported by <code>package:cell_flutter/cell_flutter.dart</code> as a top-level
+function — it is <strong>not</strong> a member of <code>Cell</code>. Register the returned cell
+under a <a href="../cell_flutter/CellRestorationScope-class.html">CellRestorationScope</a>; with no enclosing scope,
+<code>CellRestorationScope.maybeOf</code> returns <code>null</code> and restoration silently
+never happens.</p>
 <pre class="language-dart"><code class="language-dart">final counter = restorableState&lt;int&gt;(restorationId: 'counter', initial: 0);
 </code></pre>
 </section>
@@ -82,13 +87,12 @@
   V? initial,
   V? Function(Object? data)? fromPrimitives,
   Object? Function(V? value)? toPrimitives,
-}) =&gt;
-    CellRestoration.restorableState&lt;V&gt;(
-      restorationId: restorationId,
-      initial: initial,
-      fromPrimitives: fromPrimitives,
-      toPrimitives: toPrimitives,
-    );</code></pre>
+}) =&gt; CellRestoration.restorableState&lt;V&gt;(
+  restorationId: restorationId,
+  initial: initial,
+  fromPrimitives: fromPrimitives,
+  toPrimitives: toPrimitives,
+);</code></pre>
 </section>
 
 
@@ -115,7 +119,7 @@
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>

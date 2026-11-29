@@ -70,7 +70,9 @@
 registration time.</p>
 <p><code>fromPrimitives</code> / <code>toPrimitives</code> default to the primitive codecs
 described on the class; pass both (or neither) to persist custom
-types.</p>
+types. Passing only one is a bug: the missing side falls through to
+the primitive codec and throws <a href="https://api.flutter.dev/flutter/dart-core/UnsupportedError-class.html">UnsupportedError</a> for custom types —
+debug builds assert on the mismatch.</p>
 </section>
 
 
@@ -82,9 +84,15 @@ types.</p>
   super.initial,
   V? Function(Object? data)? fromPrimitives,
   Object? Function(V? value)? toPrimitives,
-})  : _initial = initial,
-      _fromPrimitives = fromPrimitives,
-      _toPrimitives = toPrimitives;</code></pre>
+}) : assert(
+       (fromPrimitives == null) == (toPrimitives == null),
+       &#39;RestorableCell: pass both fromPrimitives and toPrimitives, &#39;
+       &#39;or neither (a one-sided custom codec falls back to the &#39;
+       &#39;primitive codec on the missing side).&#39;,
+     ),
+     _initial = initial,
+     _fromPrimitives = fromPrimitives,
+     _toPrimitives = toPrimitives;</code></pre>
 </section>
 
 
@@ -112,7 +120,7 @@ types.</p>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.0.1
+      1.1.0
   </span>
   
 </footer>
