@@ -327,7 +327,7 @@ extension TissueJson<E> on Tissue<E> {
 ///   [lenientFallbackTestRule] (default [TestTissue.readOnly]).
 /// * An unresolved Map key or value drops the entry.
 /// * An unresolved `Cell` element in List/Set/Queue/Value becomes `null`
-///   (also in strict mode — see [TissueNucleusCellResolver]).
+///   (also in strict mode — see `cellResolver`).
 ///
 /// **Lenient mode does not suppress structural corruption**: an unknown
 /// `__nucleus__` version, an unknown `kind`, or malformed `elements` still

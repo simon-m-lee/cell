@@ -1,0 +1,1 @@
+{"__nucleus__":"1.0.0","config":{"capacity":null,"container":"map","synapses":"enabled"},"elements":{"a":1,"b":2},"governance":{"bind":null,"context":{"__system__":true},"testRule":{"tag":"allowAll"}},"kind":"map","user":null}

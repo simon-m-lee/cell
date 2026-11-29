@@ -419,7 +419,7 @@ abstract interface class TissueMapNucleus<K, V> implements TissueNucleus<V> {
 /// **When NOT to use:**
 ///   {@macro ai-do-not-testcell-on-tissue}
 ///   A new Map per bag — the payload on `V` carries the many.
-/// **Live signature:** `TissueMap<K, V>({bind, context, testRule, receptor, synapses, ...})` / `TissueMap.of(entries, {...})` / `TissueMap.unmodifiable(bind, {...})` — pinned at `cell_tissue: 1.2.0`
+/// **Live signature:** `TissueMap<K, V>({bind, context, testRule, receptor, synapses, ...})` / `TissueMap.of(entries, {...})` / `TissueMap.unmodifiable(bind, {...})` — pinned at `cell_tissue: 2.0.0`
 /// **Do NOT confuse with:** `Map` (dart:core — no validation, no collection pulses).
 /// **Guide:** `HowTo-Mitose-Tissue.md` §2.3 "TissueMap — open work keyed by location" (#tissue-map)
 /// **Example:** `example/cell_tissue_example.dart`
@@ -606,37 +606,39 @@ abstract interface class TissueMap<K, V> implements Tissue<V> {
   ///
   /// | Override | Behaviour |
   /// |---|---|
-  /// | `testRule` | [tissueNullTestRule] → [TestTissue.allowAll] (explicit widening); otherwise the rule to install. |
+  /// | `testRule` | [nucleusNullTestRule] → [TestTissue.allowAll] (explicit widening); otherwise the rule to install. |
   /// | `context` | `null` = use the JSON's context. |
-  /// | `bind` | [tissueNullBind] strips the bind; otherwise the upstream cell. |
-  /// | `container` | [tissueNullContainer] → the map default ([Container.map]); otherwise the strategy. |
+  /// | `bind` | [nucleusNullBind] strips the bind; otherwise the upstream cell. |
+  /// | `container` | [nucleusNullContainer] → the map default ([Container.map]); otherwise the strategy. |
   /// | `identity` | `true` → [Container.identityMap], `false` → [Container.map], `null` = use the JSON. |
   /// | `entries` | Replaces the JSON's entries; must be a `Map<K, V>` or `Iterable<MapEntry<K, V>>`. |
-  /// | `user` | [tissueNullUser] strips metadata; otherwise the caller's record. |
+  /// | `user` | [nucleusNullUser] strips metadata; otherwise the caller's record. |
   ///
   /// ### Lenient mode
   ///
-  /// Mirrors [decodeTissue]; overrides always win and are never counted as
+  /// Mirrors [decodeTissueNucleus]; overrides always win and are never counted as
   /// skipped. An unresolved `Cell` key or value drops the entry in lenient
-  /// mode and throws [TissueDecodeError] in strict mode.
+  /// mode and throws [TissueNucleusDecodeError] in strict mode.
+  /// See also: `Cell.fromJson` — demotes this wire to a plain `Cell`.
   factory TissueMap.fromJson(
     Map<String, dynamic> json, {
-    TissueCellResolver? cellResolver,
-    TissueGovernanceResolver? governanceResolver,
+    CellResolver? cellResolver,
+    TissueNucleusGovernanceResolver? governanceResolver,
     bool lenient = false,
-    TestTissue<dynamic, Tissue<dynamic>> lenientFallbackTestRule =
+    TestTissue<V, TissueMap<K, V>> lenientFallbackTestRule =
         TestTissue.readOnly,
     void Function(List<String> skipped)? onSkipped,
-    Object? testRule,
+    int maxDepth = _kDefaultMaxDepth,
+    TestTissue<V, TissueMap<K, V>>? testRule,
     Context? context,
-    Object? bind,
-    Object? container,
+    Cell? bind,
+    Container? container,
     bool? identity,
     Object? user,
-    Object? entries,
+    Iterable<MapEntry<K, V>>? entries,
   }) {
     if (json['kind'] != 'map') {
-      throw TissueDecodeError(
+      throw TissueNucleusDecodeError(
           'TissueMap.fromJson received kind: ${json['kind']}');
     }
     final hasOverrides = testRule != null ||
@@ -646,42 +648,31 @@ abstract interface class TissueMap<K, V> implements Tissue<V> {
         identity != null ||
         user != null ||
         entries != null;
-    final base = decodeTissue(json,
+    final nucleusBase = decodeTissueNucleus(json,
         cellResolver: cellResolver,
         governanceResolver:
             testRule != null ? (_) => TestTissue.allowAll : governanceResolver,
         lenient: lenient,
         lenientFallbackTestRule: lenientFallbackTestRule,
-        onSkipped: hasOverrides ? null : onSkipped);
-    final effectiveRule = _resolveRuleOverride(testRule, base.validate);
-    final effectiveContext = context ?? base.context;
-    final effectiveBind = _resolveBindOverride(bind, base._nucleus.bind);
+        onSkipped: hasOverrides ? null : onSkipped,
+        maxDepth: maxDepth);
+    final effectiveRule = _resolveRuleOverride(testRule, nucleusBase.testRule);
+    final effectiveContext = context ?? nucleusBase.context;
+    final effectiveBind = _resolveBindOverride(bind, nucleusBase.bind);
     final effectiveContainer =
-        _resolveContainerOverride(container, base._nucleus.containerType);
-    final effectiveUser = _resolveUserOverride(
-        user,
-        hasOverrides
-            ? _unwrapDecodedUser(base._nucleus.user)
-            : base._nucleus.user);
+        _resolveContainerOverride(container, nucleusBase.containerType, 'map');
+    final effectiveUser = _resolveUserOverride(user,
+        hasOverrides ? _unwrapDecodedUser(nucleusBase.user) : nucleusBase.user);
     final Iterable<MapEntry<K, V>> effectiveEntries;
-    if (entries != null && identical(entries, tissueNullElements)) {
+    if (entries != null && identical(entries, nucleusNullElements)) {
       effectiveEntries = <MapEntry<K, V>>[];
-    } else if (entries is Map) {
-      effectiveEntries = [
-        for (final entry in entries.entries)
-          MapEntry<K, V>(entry.key as K, entry.value as V),
-      ];
     } else if (entries is Iterable<MapEntry<K, V>>) {
       effectiveEntries = entries;
     } else if (entries == null) {
       effectiveEntries = [
-        for (final entry in (base as TissueMap<dynamic, dynamic>).entries)
+        for (final entry in (nucleusBase.container.store as MapStore).entries)
           MapEntry<K, V>(entry.key as K, entry.value as V),
       ];
-    } else {
-      throw TissueDecodeError(
-          'TissueMap.fromJson entries override must be a Map<K, V> or '
-          'Iterable<MapEntry<K, V>>');
     }
     final nucleus = TissueMapNucleus.create<K, V, TissueMap<K, V>>(
         testRule: effectiveRule as dynamic,
@@ -692,7 +683,7 @@ abstract interface class TissueMap<K, V> implements Tissue<V> {
             : (identity ? Container.identityMap : Container.map),
         synapses: _synapsesFromJson(json),
         user: effectiveUser as dynamic);
-    return TissueMap.fromNucleus(nucleus, entries: effectiveEntries);
+    return TissueMap<K, V>.fromNucleus(nucleus, entries: effectiveEntries);
   }
 
   /// A high‑fidelity architectural factory for creating a **Deeply
@@ -1244,11 +1235,11 @@ abstract interface class UnmodifiableTissueMap<K, V>
 /// JSON serialisation surface for [TissueMap].
 ///
 /// ### How it works
-/// `map.toJson()` delegates to [encodeTissue]. String-keyed entries use the
+/// `map.toJson()` delegates to [encodeTissueNucleus]. String-keyed entries use the
 /// object form; other keys use the `[[k, v], ...]` array form. The `map` /
 /// `identityMap` container tags round-trip; `Cell` keys and values encode
 /// as `{"__cell__": id}` references resolved on decode via
-/// [TissueCellResolver].
+/// [TissueResolver].
 extension TissueMapJson<K, V> on TissueMap<K, V> {
   /// Encodes this map to its canonical JSON wire form.
   Map<String, dynamic> toJson({
@@ -1256,6 +1247,8 @@ extension TissueMapJson<K, V> on TissueMap<K, V> {
     TestTissue<dynamic, Tissue<dynamic>> lenientFallbackTestRule =
         TestTissue.readOnly,
   }) =>
-      encodeTissue(this,
-          lenient: lenient, lenientFallbackTestRule: lenientFallbackTestRule);
+      _encodeNucleusJson(_nucleus,
+          lenient: lenient,
+          lenientFallbackTestRule: lenientFallbackTestRule,
+          unmodifiable: this is UnmodifiableTissue);
 }

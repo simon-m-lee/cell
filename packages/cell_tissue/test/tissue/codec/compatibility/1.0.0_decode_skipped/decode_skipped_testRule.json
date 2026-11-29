@@ -1,0 +1,29 @@
+{
+  "__nucleus__": "1.0.0",
+  "kind": "list",
+  "config": {
+    "container": "growableTrue",
+    "capacity": null,
+    "synapses": "enabled"
+  },
+  "elements": [
+    1,
+    2
+  ],
+  "governance": {
+    "testRule": {
+      "tag": "readOnly"
+    },
+    "context": {
+      "__system__": true
+    },
+    "bind": null
+  },
+  "user": null,
+  "__decode_skipped__": [
+    {
+      "field": "testRule",
+      "reason": "unresolved_reference"
+    }
+  ]
+}

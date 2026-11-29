@@ -423,7 +423,7 @@ abstract interface class TissueValueNucleus<V> implements TissueNucleus<V> {
 /// **When NOT to use:**
 ///   {@macro ai-do-not-testcell-on-tissue}
 ///   `Cell.state<int>` when the WalkThrough named a reserve book.
-/// **Live signature:** `TissueValue<V>(V? value, {bind, context, testRule, receptor, synapses, finalValue})` / `TissueValue.empty({...})` / `TissueValue.unmodifiable(bind)` — pinned at `cell_tissue: 1.2.0`
+/// **Live signature:** `TissueValue<V>(V? value, {bind, context, testRule, receptor, synapses, finalValue})` / `TissueValue.empty({...})` / `TissueValue.unmodifiable(bind)` — pinned at `cell_tissue: 2.0.0`
 /// **Do NOT confuse with:** `Cell.state` (retained setting without Tissue semantics).
 /// **Guide:** `HowTo-Mitose-Tissue.md` §2.5 "TissueValue — the reserve scalar" (#tissue-value)
 /// **Example:** `example/cell_tissue_example.dart`
@@ -576,34 +576,35 @@ abstract interface class TissueValue<V> implements Tissue<V> {
   ///
   /// | Override | Behaviour |
   /// |---|---|
-  /// | `testRule` | [tissueNullTestRule] → [TestTissue.allowAll] (explicit widening); otherwise the rule to install. |
+  /// | `testRule` | [nucleusNullTestRule] → [TestTissue.allowAll] (explicit widening); otherwise the rule to install. |
   /// | `context` | `null` = use the JSON's context. |
-  /// | `bind` | [tissueNullBind] strips the bind; otherwise the upstream cell. |
-  /// | `container` | [tissueNullContainer] → the value default ([Container.value]); otherwise the strategy. |
-  /// | `value` | [tissueNullValue] → a `TissueValue` holding `null`; any other value replaces the JSON's value regardless of the record. |
-  /// | `user` | [tissueNullUser] strips metadata; otherwise the caller's record. |
+  /// | `bind` | [nucleusNullBind] strips the bind; otherwise the upstream cell. |
+  /// | `container` | [nucleusNullContainer] → the value default ([Container.value]); otherwise the strategy. |
+  /// | `value` | [nucleusNullValue] → a `TissueValue` holding `null`; any other value replaces the JSON's value regardless of the record. |
+  /// | `user` | [nucleusNullUser] strips metadata; otherwise the caller's record. |
   ///
   /// ### Lenient mode
   ///
-  /// Mirrors [decodeTissue]; overrides always win and are never counted as
+  /// Mirrors [decodeTissueNucleus]; overrides always win and are never counted as
   /// skipped.
+  /// See also: `Cell.fromJson` — demotes this wire to a plain `Cell`.
   factory TissueValue.fromJson(
     Map<String, dynamic> json, {
-    TissueCellResolver? cellResolver,
-    TissueGovernanceResolver? governanceResolver,
+    CellResolver? cellResolver,
+    TissueNucleusGovernanceResolver? governanceResolver,
     bool lenient = false,
-    TestTissue<dynamic, Tissue<dynamic>> lenientFallbackTestRule =
-        TestTissue.readOnly,
+    TestTissue<V, TissueValue<V>> lenientFallbackTestRule = TestTissue.readOnly,
     void Function(List<String> skipped)? onSkipped,
-    Object? testRule,
+    int maxDepth = _kDefaultMaxDepth,
+    TestTissue<V, TissueValue<V>>? testRule,
     Context? context,
-    Object? bind,
-    Object? container,
+    Cell? bind,
+    Container? container,
     Object? user,
     Object? value,
   }) {
     if (json['kind'] != 'value') {
-      throw TissueDecodeError(
+      throw TissueNucleusDecodeError(
           'TissueValue.fromJson received kind: ${json['kind']}');
     }
     final hasOverrides = testRule != null ||
@@ -612,26 +613,24 @@ abstract interface class TissueValue<V> implements Tissue<V> {
         container != null ||
         user != null ||
         value != null;
-    final base = decodeTissue(json,
+    final nucleusBase = decodeTissueNucleus(json,
         cellResolver: cellResolver,
         governanceResolver:
             testRule != null ? (_) => TestTissue.allowAll : governanceResolver,
         lenient: lenient,
         lenientFallbackTestRule: lenientFallbackTestRule,
-        onSkipped: hasOverrides ? null : onSkipped);
-    final effectiveRule = _resolveRuleOverride(testRule, base.validate);
-    final effectiveContext = context ?? base.context;
-    final effectiveBind = _resolveBindOverride(bind, base._nucleus.bind);
-    final effectiveContainer =
-        _resolveContainerOverride(container, base._nucleus.containerType);
-    final effectiveUser = _resolveUserOverride(
-        user,
-        hasOverrides
-            ? _unwrapDecodedUser(base._nucleus.user)
-            : base._nucleus.user);
+        onSkipped: hasOverrides ? null : onSkipped,
+        maxDepth: maxDepth);
+    final effectiveRule = _resolveRuleOverride(testRule, nucleusBase.testRule);
+    final effectiveContext = context ?? nucleusBase.context;
+    final effectiveBind = _resolveBindOverride(bind, nucleusBase.bind);
+    final effectiveContainer = _resolveContainerOverride(
+        container, nucleusBase.containerType, 'value');
+    final effectiveUser = _resolveUserOverride(user,
+        hasOverrides ? _unwrapDecodedUser(nucleusBase.user) : nucleusBase.user);
     final effectiveValue = value == null
-        ? (base as TissueValue<dynamic>).value as V?
-        : identical(value, tissueNullValue)
+        ? (nucleusBase.container.store as ValueContainer).value as V?
+        : identical(value, nucleusNullValue)
             ? null
             : value as V;
     final nucleus = TissueValueNucleus.create<V, TissueValue<V>>(
@@ -641,7 +640,7 @@ abstract interface class TissueValue<V> implements Tissue<V> {
         container: effectiveContainer,
         synapses: _synapsesFromJson(json),
         user: effectiveUser as dynamic);
-    return TissueValue.fromNucleus(nucleus, value: effectiveValue);
+    return TissueValue<V>.fromNucleus(nucleus, value: effectiveValue);
   }
 
   /// A high‑fidelity architectural factory for creating a **Deeply
@@ -1215,10 +1214,10 @@ abstract interface class UnmodifiableTissueValue<V>
 /// JSON serialisation surface for [TissueValue].
 ///
 /// ### How it works
-/// `value.toJson()` delegates to [encodeTissue]. The scalar (including
+/// `value.toJson()` delegates to [encodeTissueNucleus]. The scalar (including
 /// `null`) round-trips; the `value` / `finalValue` container tags preserve
 /// the write-once flag; a `Cell` value round-trips as a `{"__cell__": id}`
-/// reference resolved on decode via [TissueCellResolver].
+/// reference resolved on decode via [TissueResolver].
 extension TissueValueJson<V> on TissueValue<V> {
   /// Encodes this value to its canonical JSON wire form.
   Map<String, dynamic> toJson({
@@ -1226,6 +1225,8 @@ extension TissueValueJson<V> on TissueValue<V> {
     TestTissue<dynamic, Tissue<dynamic>> lenientFallbackTestRule =
         TestTissue.readOnly,
   }) =>
-      encodeTissue(this,
-          lenient: lenient, lenientFallbackTestRule: lenientFallbackTestRule);
+      _encodeNucleusJson(_nucleus,
+          lenient: lenient,
+          lenientFallbackTestRule: lenientFallbackTestRule,
+          unmodifiable: this is UnmodifiableTissue);
 }

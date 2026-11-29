@@ -151,9 +151,9 @@ part 'src/test_tissue.dart';
 // Serialization Codec
 // -----------------------------------------------------------------------------
 
-part 'src/tissue_codec/tissue_sentinels.dart';
-part 'src/tissue_codec/tissue_resolvers.dart';
-part 'src/tissue_codec/tissue_codec.dart';
+part 'src/codec/tissue_sentinels.dart';
+part 'src/codec/tissue_resolvers.dart';
+part 'src/codec/tissue_codec.dart';
 
 // -----------------------------------------------------------------------------
 // Collection Implementations

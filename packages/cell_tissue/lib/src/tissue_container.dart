@@ -43,9 +43,14 @@ part of '../cell_tissue.dart';
 class ValueContainer<V> extends IterableBase<V> {
   /// The single, optional value held by this container.
   ///
-  /// Mutating this field directly within a [Tissue] context will
-  /// trigger the associated [Receptor] logic to synchronize the
-  /// reactive graph.
+  /// **Do not mutate this field directly.** Direct assignment bypasses the
+  /// reactive pipeline: it does not fire a pulse, does not validate against
+  /// the tissue's `TestTissue`, and does not synchronize the graph. Use
+  /// `TissueValue.value`'s setter instead, which routes through the
+  /// [Receptor] and the `TestTissue` gate.
+  ///
+  /// This field is public only so that the codec can reconstruct the
+  /// container's state during decode.
   V? value;
 
   /// Creates a [ValueContainer], optionally initializing it with a [value].
@@ -157,6 +162,14 @@ class TissueContainer<E, I extends Iterable<E>> extends IterableBase<E>
   /// of whether the underlying storage is a specialized Map-view, a singleton
   /// value, or a standard list, it can always be traversed and projected through
   /// the [Tissue] interface.
+  ///
+  /// `store` is deliberately `dynamic`: deputy
+  /// records can hold the principal's container under its *original*
+  /// (un-erased) generic type, so a `late final I` field would fail the
+  /// implicit assignment cast on legitimate deputy paths
+  /// (`MapStore<Object?, Object>` is not `MapStore<Object, Object>`).
+  /// Callers that need a statically typed view cast at the use site (e.g.,
+  /// the codec's `as MapStore` / `as ValueContainer`).
   late final dynamic store;
 
   final _Container _type;
@@ -209,6 +222,12 @@ class TissueContainer<E, I extends Iterable<E>> extends IterableBase<E>
   /// The newly allocated and populated [store] instance of type [I].
   @override
   init([initialization]) {
+    // `store` is `late final`. Accessing it before assignment throws
+    // `LateInitializationError`; after assignment it returns the value.
+    // This try/catch is the idiomatic way to detect "has init been called?"
+    // for a `late final` field. Do not replace with a nullable `I?` field:
+    // `store` is read on every `iterator` access, and the null-check would
+    // add a branch to the hot path.
     try {
       return store;
     } catch (_) {

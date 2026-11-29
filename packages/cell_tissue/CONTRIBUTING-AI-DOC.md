@@ -12,7 +12,7 @@ Tissue-specific content below).
 2. **When NOT to use** pulls from `lib/doc/ai_anti_patterns.dart` macros
    (`{@macro ai-do-not-testcell-on-tissue}`, etc.).
 3. **Live signature pins against `cell_tissue:`** — e.g.
-   `` `TissueList<E>({testRule, ...})` — pinned at `cell_tissue: 1.0.0` ``.
+   `` `TissueList<E>({testRule, ...})` — pinned at `cell_tissue: 2.0.0` ``.
 4. **Guide pointers** use `HowTo-Mitose-Tissue.md` §2.x with the stable anchor
    added in the anchor update (`#tissue-list`, `#tissue-set`, `#tissue-map`,
    `#tissue-queue`, `#tissue-value`, `#tissue-testtissue`, `#tissue-deputies`).

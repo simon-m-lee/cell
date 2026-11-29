@@ -1,0 +1,27 @@
+{
+  "__nucleus__": "1.0.0",
+  "kind": "list",
+  "config": {
+    "container": "growableTrue",
+    "capacity": null,
+    "synapses": "enabled"
+  },
+  "elements": [
+    {
+      "__cell__": "nucleus:2e4b7719"
+    }
+  ],
+  "governance": {
+    "testRule": {
+      "tag": "allowAll"
+    },
+    "context": {
+      "__system__": true
+    },
+    "bind": null
+  },
+  "user": null,
+  "__skipped__": [
+    "elements"
+  ]
+}

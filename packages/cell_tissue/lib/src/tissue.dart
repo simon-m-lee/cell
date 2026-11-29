@@ -7,6 +7,61 @@ part of '../cell_tissue.dart';
 // ignore_for_file: unused_element
 // ignore_for_file: unused_field
 
+/// Adapts a generic [TestTissue<E, Tissue<E>>] lenient fallback to the wire
+/// [kind]'s shape-typed rule so the shape nucleus created by
+/// `_instantiate` accepts it. Delegation is only ever invoked with the
+/// final generic `Tissue<E>` host — which the original rule accepts — so
+/// the wrapper is transparent to callers. Bottom-typed rules
+/// (`readOnly`/`allowAll`) already satisfy every shape and pass through
+/// unchanged.
+TestTissue<dynamic, Tissue<dynamic>> _shapeSafeFallback<E>(
+    TestTissue<E, Tissue<E>> rule, Object? kind) {
+  if (rule is TestTissue<Never, Never>) return rule;
+  final dynamic delegate = rule;
+  switch (kind) {
+    case 'list':
+      return TestTissue<dynamic, TissueList<dynamic>>((object,
+              {host, arguments, user}) =>
+          delegate.call(object, host: host, arguments: arguments));
+    case 'set':
+      return TestTissue<dynamic, TissueSet<dynamic>>((object,
+              {host, arguments, user}) =>
+          delegate.call(object, host: host, arguments: arguments));
+    case 'map':
+      return TestTissue<dynamic, TissueMap<dynamic, dynamic>>((object,
+              {host, arguments, user}) =>
+          delegate.call(object, host: host, arguments: arguments));
+    case 'queue':
+      return TestTissue<dynamic, TissueQueue<dynamic>>((object,
+              {host, arguments, user}) =>
+          delegate.call(object, host: host, arguments: arguments));
+    case 'value':
+      return TestTissue<dynamic, TissueValue<dynamic>>((object,
+              {host, arguments, user}) =>
+          delegate.call(object, host: host, arguments: arguments));
+  }
+  return rule;
+}
+
+/// Adapts a wire-resolved rule to the generic [Tissue<E>] host type.
+/// Rules that already satisfy `TestTissue<E, Tissue<E>>` (bottom-typed
+/// singletons, generic fallbacks) pass through unchanged. A rule
+/// registered for a specific collection shape is wrapped; delegation
+/// falls back to a host-less invocation when the shape-typed rule's host
+/// parameter rejects the generic host.
+TestTissue<E, Tissue<E>> _genericRuleFor<E>(
+    TestTissue<dynamic, Tissue<dynamic>> rule) {
+  if (rule is TestTissue<E, Tissue<E>>) return rule;
+  final dynamic delegate = rule;
+  return TestTissue<E, Tissue<E>>((object, {host, arguments, user}) {
+    try {
+      return delegate.call(object, host: host, arguments: arguments);
+    } on TypeError {
+      return delegate.call(object, arguments: arguments);
+    }
+  });
+}
+
 /// A reactive collection that behaves like a normal Dart [Iterable] but is
 /// fully governed, observable, and thread‑safe – the foundation of all
 /// reactive containers in `cell_tissue`.
@@ -108,7 +163,7 @@ part of '../cell_tissue.dart';
 /// **Layer:** Tissue — the governed-book interface. Not a Cell factory, not a Flow operator.
 /// **When to use:** the shared surface of `TissueList` / `TissueSet` / `TissueMap` / `TissueQueue` / `TissueValue` — every book is a Cell under the hood with its own lock and collection pulses.
 /// **When NOT to use:** as a book directly — pick one of the five concrete types; a plain Dart `List` is not a book.
-/// **Live signature:** `abstract interface class Tissue<E> implements Cell, Iterable<E>` — pinned at `cell_tissue: 1.2.0`
+/// **Live signature:** `abstract interface class Tissue<E> implements Cell, Iterable<E>` — pinned at `cell_tissue: 2.0.0`
 /// **Do NOT confuse with:** `Cell` (graph node; Tissue adds collection semantics and `TestTissue`).
 /// **Guide:** `HowTo-Mitose-Tissue.md` §2 "Examine all five collections against the BRD" (#tissue-catalog)
 /// **Example:** `example/cell_tissue_example.dart`
@@ -119,7 +174,6 @@ part of '../cell_tissue.dart';
 /// print(book.map((e) => e * 2).toList()); // [2, 4, 6]
 /// ```
 abstract interface class Tissue<E> implements Cell, Iterable<E> {
-
   /// An element has been added to the collection.
   static const elementAdded = TissueEvent._(1);
 
@@ -231,14 +285,14 @@ abstract interface class Tissue<E> implements Cell, Iterable<E> {
   /// Creates an empty [Tissue] container, initializing a reactive node
   /// with no initial members but a fully established behavioral blueprint.
   ///
-  /// The [TissueEvent.none] factory is a specialized architectural constructor designed
+  /// The [Tissue.empty] factory is a specialized architectural constructor designed
   /// for **Lazy Initialization** and **Late-Binding** scenarios within the
   /// `cell_tissue` ecosystem. It facilitates the creation of a "Placeholder"
   /// reactive node—a container that possesses identity, governance (rules),
   /// and synchronization, but currently holds no physical state.
   ///
   /// ### When to use
-  /// Use [TissueEvent.none] when you need a tissue node that exists in the reactive graph
+  /// Use [Tissue.empty] when you need a tissue node that exists in the reactive graph
   /// but will be populated later – e.g., for a collection that is bound to a
   /// `Future` result or a placeholder for data that loads asynchronously.
   ///
@@ -311,6 +365,56 @@ abstract interface class Tissue<E> implements Cell, Iterable<E> {
     TissueNucleus<E> nucleus, {
     Iterable<E>? elements,
   }) = _Tissue<E, Iterable<E>, Tissue<E>>.fromNucleus;
+
+  /// See also: `Cell.fromJson` — demotes this wire to a plain `Cell`.
+  factory Tissue.fromJson(
+    Map<String, dynamic> json, {
+    CellResolver? cellResolver,
+    TissueNucleusGovernanceResolver? governanceResolver,
+    bool lenient = false,
+    TestTissue<E, Tissue<E>> lenientFallbackTestRule = TestTissue.readOnly,
+    void Function(List<String> skipped)? onSkipped,
+    TestTissue<E, Tissue<E>>? testRule,
+    Context? context,
+    Cell? bind,
+    Object? user,
+    Iterable<E>? elements,
+  }) {
+    final hasOverrides =
+        testRule != null || context != null || bind != null || user != null;
+    final lenientFallback =
+        _shapeSafeFallback(lenientFallbackTestRule, json['kind']);
+    final nucleusBase = decodeTissueNucleus(json,
+        cellResolver: cellResolver,
+        governanceResolver:
+            testRule != null ? (_) => TestTissue.allowAll : governanceResolver,
+        lenient: lenient,
+        lenientFallbackTestRule: lenientFallback,
+        onSkipped: hasOverrides ? null : onSkipped);
+    final decodedRule = nucleusBase.testRule;
+    final effectiveRule = testRule != null
+        ? _resolveRuleOverride(testRule, decodedRule)
+        : identical(decodedRule, lenientFallback)
+            ? lenientFallbackTestRule
+            : _genericRuleFor<E>(decodedRule);
+    final effectiveContext = context ?? nucleusBase.context;
+    final effectiveBind = _resolveBindOverride(bind, nucleusBase.bind);
+    final effectiveContainer = _resolveContainerOverride(
+        Container.iterable, nucleusBase.containerType, 'iterable');
+    final effectiveUser = _resolveUserOverride(user,
+        hasOverrides ? _unwrapDecodedUser(nucleusBase.user) : nucleusBase.user);
+    final effectiveElements = identical(elements, nucleusNullElements)
+        ? <E>[]
+        : elements ?? List<E>.from(nucleusBase.container.store);
+    final nucleus = TissueNucleus.create<E, Iterable<E>, Tissue<E>>(
+        testRule: effectiveRule as dynamic,
+        context: effectiveContext,
+        bind: effectiveBind,
+        container: effectiveContainer,
+        synapses: _synapsesFromJson(json),
+        user: effectiveUser as dynamic);
+    return Tissue<E>.fromNucleus(nucleus, elements: effectiveElements);
+  }
 
   /// Creates a read‑only, reactive projection (Deputy) of an existing [Tissue].
   ///
@@ -563,7 +667,8 @@ abstract interface class Tissue<E> implements Cell, Iterable<E> {
   /// An [ApplyOutcome] carrying the mutation result and a forensic
   /// [ApplyReceipt].
   @override
-  FutureOr<ApplyOutcome<R>> apply<R>(ApplyCommand command, {
+  FutureOr<ApplyOutcome<R>> apply<R>(
+    ApplyCommand command, {
     ApplyTransactionScope? tx,
   });
 
@@ -635,6 +740,16 @@ abstract interface class Tissue<E> implements Cell, Iterable<E> {
 ///   mutations – you cannot get a mutable reference to a child cell through
 ///   a read‑only collection.
 ///
+/// ### Serialization
+/// A `.unmodifiable` view inherits its source's test rule and encodes as
+/// `readOnly` — the view's semantic fact; the inherited rule is the
+/// documented flattening. A view built with a nucleus that **owns** a local
+/// test rule other than `readOnly` fails closed on encode: strict mode
+/// throws `TissueNucleusNotSerializable('testRule', ...)`, lenient mode
+/// records `'testRule'` in `__skipped__` and collapses to `readOnly`.
+/// Encode the source tissue if you need the rule preserved, and apply
+/// `.unmodifiable` on the decoded nucleus at the receiver.
+///
 /// ### Example: Read‑only UI projection
 /// ```dart
 /// final source = TissueList<String>(['Apple', 'Banana']);
@@ -673,7 +788,7 @@ abstract interface class Tissue<E> implements Cell, Iterable<E> {
 /// **Layer:** Tissue — the read-only book surface. Not a Cell factory, not a Flow operator.
 /// **When to use:** COMPLY / council views — `book.unmodifiable` is a **live** zero-copy view, not a snapshot; use `.deputy(testRule: …)` for a narrowed write set.
 /// **When NOT to use:** a daily PDF roll-up (that is a harness **read**, not a view); never keep two books "for compliance".
-/// **Live signature:** `abstract interface class UnmodifiableTissue<E> implements Tissue<E>, Unmodifiable` — pinned at `cell_tissue: 1.2.0`
+/// **Live signature:** `abstract interface class UnmodifiableTissue<E> implements Tissue<E>, Unmodifiable` — pinned at `cell_tissue: 2.0.0`
 /// **Do NOT confuse with:** `Tissue` itself (the writable book; this is its read-only surface).
 /// **Guide:** `HowTo-Mitose-Tissue.md` §4 "Deputies and .unmodifiable" (#tissue-deputies)
 /// **Example:** `example/cell_tissue_example.dart`

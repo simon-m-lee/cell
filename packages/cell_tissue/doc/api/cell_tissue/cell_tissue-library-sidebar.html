@@ -23,6 +23,8 @@
         <li><a href="cell_tissue/CellGraphBuilder-class.html">CellGraphBuilder</a></li>
         <li><a href="cell_tissue/CellGraphRegistry-class.html">CellGraphRegistry</a></li>
         <li><a href="cell_tissue/CellGraphSnapshot-class.html">CellGraphSnapshot</a></li>
+        <li><a href="cell_tissue/CellNucleusGovernanceRegistry-class.html">CellNucleusGovernanceRegistry</a></li>
+        <li><a href="cell_tissue/CellResolver-class.html">CellResolver</a></li>
         <li><a href="cell_tissue/CellSnapshot-class.html">CellSnapshot</a></li>
         <li><a href="cell_tissue/ClockEffect-class.html">ClockEffect</a></li>
         <li><a href="cell_tissue/CollectivePulse-class.html">CollectivePulse</a></li>
@@ -54,6 +56,7 @@
         <li><a href="cell_tissue/ForkHandle-class.html">ForkHandle</a></li>
         <li><a href="cell_tissue/ForkLedgerStore-class.html">ForkLedgerStore</a></li>
         <li><a href="cell_tissue/ForkRecord-class.html">ForkRecord</a></li>
+        <li><a href="cell_tissue/FunctionCellResolver-class.html">FunctionCellResolver</a></li>
         <li><a href="cell_tissue/FunctionObject-class.html">FunctionObject</a></li>
         <li><a href="cell_tissue/FunctionTypeObject-class.html">FunctionTypeObject</a></li>
         <li><a href="cell_tissue/Governance-class.html">Governance</a></li>
@@ -141,7 +144,6 @@
         <li><a href="cell_tissue/TissueContainer-class.html">TissueContainer</a></li>
         <li><a href="cell_tissue/TissueEvent-class.html">TissueEvent</a></li>
         <li><a href="cell_tissue/TissueEventShell-class.html">TissueEventShell</a></li>
-        <li><a href="cell_tissue/TissueGovernanceRegistry-class.html">TissueGovernanceRegistry</a></li>
         <li><a href="cell_tissue/TissueList-class.html">TissueList</a></li>
         <li><a href="cell_tissue/TissueListBase-class.html">TissueListBase</a></li>
         <li><a href="cell_tissue/TissueListNucleus-class.html">TissueListNucleus</a></li>
@@ -154,6 +156,7 @@
         <li><a href="cell_tissue/TissueNever-class.html">TissueNever</a></li>
         <li><a href="cell_tissue/TissueNucleus-class.html">TissueNucleus</a></li>
         <li><a href="cell_tissue/TissueNucleusBase-class.html">TissueNucleusBase</a></li>
+        <li><a href="cell_tissue/TissueNucleusGovernanceRegistry-class.html">TissueNucleusGovernanceRegistry</a></li>
         <li><a href="cell_tissue/TissueNucleusNever-class.html">TissueNucleusNever</a></li>
         <li><a href="cell_tissue/TissuePulse-class.html">TissuePulse</a></li>
         <li><a href="cell_tissue/TissuePulseBase-class.html">TissuePulseBase</a></li>
@@ -163,6 +166,7 @@
         <li><a href="cell_tissue/TissueQueueNucleusBase-class.html">TissueQueueNucleusBase</a></li>
         <li><a href="cell_tissue/TissueReceptor-class.html">TissueReceptor</a></li>
         <li><a href="cell_tissue/TissueReceptorBase-class.html">TissueReceptorBase</a></li>
+        <li><a href="cell_tissue/TissueResolver-class.html">TissueResolver</a></li>
         <li><a href="cell_tissue/TissueSet-class.html">TissueSet</a></li>
         <li><a href="cell_tissue/TissueSetBase-class.html">TissueSetBase</a></li>
         <li><a href="cell_tissue/TissueSetNucleus-class.html">TissueSetNucleus</a></li>
@@ -259,28 +263,26 @@
 
 
       <li class="section-title"><a href="cell_tissue/#constants">Constants</a></li>
-        <li><a href="cell_tissue/pulseNullPayload-constant.html">pulseNullPayload</a></li>
+        <li><a href="cell_tissue/nucleusNullCapacity-constant.html">nucleusNullCapacity</a></li>
+        <li><a href="cell_tissue/nucleusNullContainer-constant.html">nucleusNullContainer</a></li>
+        <li><a href="cell_tissue/nucleusNullElements-constant.html">nucleusNullElements</a></li>
+        <li><a href="cell_tissue/nucleusNullTestRule-constant.html">nucleusNullTestRule</a></li>
+        <li><a href="cell_tissue/nucleusNullUser-constant.html">nucleusNullUser</a></li>
+        <li><a href="cell_tissue/nucleusNullValue-constant.html">nucleusNullValue</a></li>
         <li><a href="cell_tissue/pulseNullPolicy-constant.html">pulseNullPolicy</a></li>
         <li><a href="cell_tissue/pulseNullSource-constant.html">pulseNullSource</a></li>
-        <li><a href="cell_tissue/pulseNullStep-constant.html">pulseNullStep</a></li>
-        <li><a href="cell_tissue/pulseNullType-constant.html">pulseNullType</a></li>
-        <li><a href="cell_tissue/tissueNullBind-constant.html">tissueNullBind</a></li>
-        <li><a href="cell_tissue/tissueNullCapacity-constant.html">tissueNullCapacity</a></li>
-        <li><a href="cell_tissue/tissueNullContainer-constant.html">tissueNullContainer</a></li>
-        <li><a href="cell_tissue/tissueNullElements-constant.html">tissueNullElements</a></li>
-        <li><a href="cell_tissue/tissueNullTestRule-constant.html">tissueNullTestRule</a></li>
-        <li><a href="cell_tissue/tissueNullUser-constant.html">tissueNullUser</a></li>
-        <li><a href="cell_tissue/tissueNullValue-constant.html">tissueNullValue</a></li>
         <li><a href="cell_tissue/verbByName-constant.html">verbByName</a></li>
 
+      <li class="section-title"><a href="cell_tissue/#properties">Properties</a></li>
+        <li><a href="cell_tissue/nucleusNullBind.html">nucleusNullBind</a></li>
 
       <li class="section-title"><a href="cell_tissue/#functions">Functions</a></li>
         <li><a href="cell_tissue/canonicalJsonDecode.html">canonicalJsonDecode</a></li>
         <li><a href="cell_tissue/canonicalJsonEncode.html">canonicalJsonEncode</a></li>
         <li><a href="cell_tissue/decodePulse.html">decodePulse</a></li>
-        <li><a href="cell_tissue/decodeTissue.html">decodeTissue</a></li>
+        <li><a href="cell_tissue/decodeTissueNucleus.html">decodeTissueNucleus</a></li>
         <li><a href="cell_tissue/encodePulse.html">encodePulse</a></li>
-        <li><a href="cell_tissue/encodeTissue.html">encodeTissue</a></li>
+        <li><a href="cell_tissue/encodeTissueNucleus.html">encodeTissueNucleus</a></li>
         <li><a href="cell_tissue/fingerprint.html">fingerprint</a></li>
         <li><a href="cell_tissue/get.html">get</a></li>
         <li><a href="cell_tissue/groupBy.html">groupBy</a></li>
@@ -296,6 +298,7 @@
         <li><a href="cell_tissue/ApplyCompensation.html">ApplyCompensation</a></li>
         <li><a href="cell_tissue/ApplyReceipt.html">ApplyReceipt</a></li>
         <li><a href="cell_tissue/Arguments.html">Arguments</a></li>
+        <li><a href="cell_tissue/CellNucleusGovernanceResolver.html">CellNucleusGovernanceResolver</a></li>
         <li><a href="cell_tissue/EgressHandle.html">EgressHandle</a></li>
         <li><a href="cell_tissue/ElementUpdatedRecord.html">ElementUpdatedRecord</a></li>
         <li><a href="cell_tissue/EntryUpdatedRecord.html">EntryUpdatedRecord</a></li>
@@ -312,18 +315,18 @@
         <li><a href="cell_tissue/StateHandle.html">StateHandle</a></li>
         <li><a href="cell_tissue/SynthesisHandle.html">SynthesisHandle</a></li>
         <li><a href="cell_tissue/TestTissueBase.html">TestTissueBase</a></li>
-        <li><a href="cell_tissue/TissueCellResolver.html">TissueCellResolver</a></li>
-        <li><a href="cell_tissue/TissueGovernanceResolver.html">TissueGovernanceResolver</a></li>
+        <li><a href="cell_tissue/TissueNucleusGovernanceResolver.html">TissueNucleusGovernanceResolver</a></li>
         <li><a href="cell_tissue/TransactionScope.html">TransactionScope</a></li>
 
       <li class="section-title"><a href="cell_tissue/#exceptions">Exceptions</a></li>
+        <li><a href="cell_tissue/CellDecodeError-class.html">CellDecodeError</a></li>
         <li><a href="cell_tissue/ForkIntegrityException-class.html">ForkIntegrityException</a></li>
         <li><a href="cell_tissue/LedgerIntegrityException-class.html">LedgerIntegrityException</a></li>
         <li><a href="cell_tissue/PulseDecodeError-class.html">PulseDecodeError</a></li>
         <li><a href="cell_tissue/PulseNotSerializable-class.html">PulseNotSerializable</a></li>
         <li><a href="cell_tissue/ReplayDivergenceException-class.html">ReplayDivergenceException</a></li>
-        <li><a href="cell_tissue/TissueDecodeError-class.html">TissueDecodeError</a></li>
-        <li><a href="cell_tissue/TissueNotSerializable-class.html">TissueNotSerializable</a></li>
+        <li><a href="cell_tissue/TissueNucleusDecodeError-class.html">TissueNucleusDecodeError</a></li>
+        <li><a href="cell_tissue/TissueNucleusNotSerializable-class.html">TissueNucleusNotSerializable</a></li>
         <li><a href="cell_tissue/TransactionConflictException-class.html">TransactionConflictException</a></li>
         <li><a href="cell_tissue/TransactionTimeoutException-class.html">TransactionTimeoutException</a></li>
         <li><a href="cell_tissue/TransactionValidationException-class.html">TransactionValidationException</a></li>
@@ -344,10 +347,11 @@
         <li><a href="cell_tissue/PulseJson.html">PulseJson</a></li>
         <li><a href="cell_tissue/ReplayEngineFork.html">ReplayEngineFork</a></li>
         <li><a href="https://pub.dev/documentation/synchronized/3.4.0+1/synchronized/TekartikLockExtension.html">TekartikLockExtension</a></li>
+        <li><a href="cell_tissue/TissueJson.html">TissueJson</a></li>
         <li><a href="cell_tissue/TissueListJson.html">TissueListJson</a></li>
         <li><a href="cell_tissue/TissueMapJson.html">TissueMapJson</a></li>
+        <li><a href="cell_tissue/TissueNucleusSkippedReport.html">TissueNucleusSkippedReport</a></li>
         <li><a href="cell_tissue/TissueQueueJson.html">TissueQueueJson</a></li>
         <li><a href="cell_tissue/TissueSetJson.html">TissueSetJson</a></li>
-        <li><a href="cell_tissue/TissueSkippedReport.html">TissueSkippedReport</a></li>
         <li><a href="cell_tissue/TissueValueJson.html">TissueValueJson</a></li>
 </ol>

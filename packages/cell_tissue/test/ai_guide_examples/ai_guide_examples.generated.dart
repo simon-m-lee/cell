@@ -9,7 +9,7 @@
 import 'package:cell_tissue/cell_tissue.dart';
 import 'dart:io' as io;
 
-// <lib/src/tissue.dart:107>
+// <lib/src/tissue.dart:162>
 Future<void> aiExampleIterable() async {
   final book = TissueList.of([1, 2, 3]);
   print(book.map((e) => e * 2).toList()); // [2, 4, 6]
@@ -72,7 +72,7 @@ Future<void> aiExampleTissueValue() async {
   print(q.length); // 2
 }
 
-// <lib/src/tissue.dart:672>
+// <lib/src/tissue.dart:787>
 Future<void> aiExampleUnmodifiable() async {
   final book = TissueList.of([1, 2]);
   final ro = book.unmodifiable;

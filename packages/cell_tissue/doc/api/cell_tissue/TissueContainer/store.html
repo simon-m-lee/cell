@@ -98,6 +98,13 @@ the lifetime of the <a href="../../cell_tissue/TissueContainer-class.html">Tissu
 of whether the underlying storage is a specialized Map-view, a singleton
 value, or a standard list, it can always be traversed and projected through
 the <a href="../../cell_tissue/Tissue-class.html">Tissue</a> interface.</p>
+<p><code>store</code> is deliberately <code>dynamic</code>: deputy
+records can hold the principal's container under its <em>original</em>
+(un-erased) generic type, so a <code>late final I</code> field would fail the
+implicit assignment cast on legitimate deputy paths
+(<code>MapStore&lt;Object?, Object&gt;</code> is not <code>MapStore&lt;Object, Object&gt;</code>).
+Callers that need a statically typed view cast at the use site (e.g.,
+the codec's <code>as MapStore</code> / <code>as ValueContainer</code>).</p>
 </section>
 
       
@@ -132,7 +139,7 @@ the <a href="../../cell_tissue/Tissue-class.html">Tissue</a> interface.</p>
 <footer>
   <span class="no-break">
     cell_tissue
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

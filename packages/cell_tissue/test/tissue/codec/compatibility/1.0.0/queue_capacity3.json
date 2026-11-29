@@ -1,0 +1,1 @@
+{"__nucleus__":"1.0.0","config":{"capacity":3,"container":"queue","synapses":"enabled"},"elements":[1,2],"governance":{"bind":null,"context":{"__system__":true},"testRule":{"tag":"allowAll"}},"kind":"queue","user":null}

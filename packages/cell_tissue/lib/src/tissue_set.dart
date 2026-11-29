@@ -416,7 +416,7 @@ abstract interface class TissueSetNucleus<E> implements TissueNucleus<E> {
 /// **When NOT to use:**
 ///   {@macro ai-do-not-testcell-on-tissue}
 ///   {@macro ai-do-not-two-lists-for-compliance}
-/// **Live signature:** `TissueSet<E>(Iterable<E> elements, {bind, context, testRule, receptor, synapses, ...})` / `TissueSet.unmodifiable(bind, {...})` — pinned at `cell_tissue: 1.2.0`
+/// **Live signature:** `TissueSet<E>(Iterable<E> elements, {bind, context, testRule, receptor, synapses, ...})` / `TissueSet.unmodifiable(bind, {...})` — pinned at `cell_tissue: 2.0.0`
 /// **Do NOT confuse with:** `TissueList` (ordered history; a set does not keep insertion order as the story).
 /// **Guide:** `HowTo-Mitose-Tissue.md` §2.2 "TissueSet — the guard register" (#tissue-set)
 /// **Example:** `example/cell_tissue_example.dart`
@@ -664,36 +664,37 @@ abstract interface class TissueSet<E> implements Tissue<E>, Set<E> {
   ///
   /// | Override | Behaviour |
   /// |---|---|
-  /// | `testRule` | [tissueNullTestRule] → [TestTissue.allowAll] (explicit widening); otherwise the rule to install. |
+  /// | `testRule` | [nucleusNullTestRule] → [TestTissue.allowAll] (explicit widening); otherwise the rule to install. |
   /// | `context` | `null` = use the JSON's context. |
-  /// | `bind` | [tissueNullBind] strips the bind; otherwise the upstream cell. |
-  /// | `container` | [tissueNullContainer] → the set default ([Container.set]); otherwise the strategy. |
+  /// | `bind` | [nucleusNullBind] strips the bind; otherwise the upstream cell. |
+  /// | `container` | [nucleusNullContainer] → the set default ([Container.set]); otherwise the strategy. |
   /// | `identity` | `true` → [Container.identitySet], `false` → [Container.set], `null` = use the JSON. |
   /// | `elements` | Replaces the JSON's elements. |
-  /// | `user` | [tissueNullUser] strips metadata; otherwise the caller's record. |
+  /// | `user` | [nucleusNullUser] strips metadata; otherwise the caller's record. |
   ///
   /// ### Lenient mode
   ///
-  /// Mirrors [decodeTissue]; overrides always win and are never counted as
+  /// Mirrors [decodeTissueNucleus]; overrides always win and are never counted as
   /// skipped.
+  /// See also: `Cell.fromJson` — demotes this wire to a plain `Cell`.
   factory TissueSet.fromJson(
     Map<String, dynamic> json, {
-    TissueCellResolver? cellResolver,
-    TissueGovernanceResolver? governanceResolver,
+    CellResolver? cellResolver,
+    TissueNucleusGovernanceResolver? governanceResolver,
     bool lenient = false,
-    TestTissue<dynamic, Tissue<dynamic>> lenientFallbackTestRule =
-        TestTissue.readOnly,
+    TestTissue<E, TissueSet<E>> lenientFallbackTestRule = TestTissue.readOnly,
     void Function(List<String> skipped)? onSkipped,
-    Object? testRule,
+    int maxDepth = _kDefaultMaxDepth,
+    TestTissue<E, TissueSet<E>>? testRule,
     Context? context,
-    Object? bind,
-    Object? container,
+    Cell? bind,
+    Container? container,
     bool? identity,
     Object? user,
     Iterable<E>? elements,
   }) {
     if (json['kind'] != 'set') {
-      throw TissueDecodeError(
+      throw TissueNucleusDecodeError(
           'TissueSet.fromJson received kind: ${json['kind']}');
     }
     final hasOverrides = testRule != null ||
@@ -703,24 +704,26 @@ abstract interface class TissueSet<E> implements Tissue<E>, Set<E> {
         identity != null ||
         user != null ||
         elements != null;
-    final base = decodeTissue(json,
+    final nucleusBase = decodeTissueNucleus(json,
         cellResolver: cellResolver,
         governanceResolver:
             testRule != null ? (_) => TestTissue.allowAll : governanceResolver,
         lenient: lenient,
         lenientFallbackTestRule: lenientFallbackTestRule,
-        onSkipped: hasOverrides ? null : onSkipped);
-    final effectiveRule = _resolveRuleOverride(testRule, base.validate);
-    final effectiveContext = context ?? base.context;
-    final effectiveBind = _resolveBindOverride(bind, base._nucleus.bind);
+        onSkipped: hasOverrides ? null : onSkipped,
+        maxDepth: maxDepth);
+    final effectiveRule = _resolveRuleOverride(testRule, nucleusBase.testRule);
+    final effectiveContext = context ?? nucleusBase.context;
+    final effectiveBind = _resolveBindOverride(bind, nucleusBase.bind);
     final effectiveContainer =
-        _resolveContainerOverride(container, base._nucleus.containerType);
-    final effectiveUser = _resolveUserOverride(
-        user,
-        hasOverrides
-            ? _unwrapDecodedUser(base._nucleus.user)
-            : base._nucleus.user);
-    final effectiveElements = elements ?? Set<E>.from(base);
+        _resolveContainerOverride(container, nucleusBase.containerType, 'set');
+    final effectiveUser = _resolveUserOverride(user,
+        hasOverrides ? _unwrapDecodedUser(nucleusBase.user) : nucleusBase.user);
+    final effectiveElements = identical(elements, nucleusNullElements)
+        ? <E>{}
+        : elements != null
+            ? Set<E>.from(elements)
+            : Set<E>.from(nucleusBase.container.store);
     final nucleus = TissueSetNucleus.create<E, TissueSet<E>>(
         testRule: effectiveRule as dynamic,
         context: effectiveContext,
@@ -730,7 +733,7 @@ abstract interface class TissueSet<E> implements Tissue<E>, Set<E> {
             : (identity ? Container.identitySet : Container.set),
         synapses: _synapsesFromJson(json),
         user: effectiveUser as dynamic);
-    return TissueSet.fromNucleus(nucleus, elements: effectiveElements);
+    return TissueSet<E>.fromNucleus(nucleus, elements: effectiveElements);
   }
 
   /// A high‑fidelity architectural factory for creating a **Deeply
@@ -1184,10 +1187,10 @@ abstract interface class UnmodifiableTissueSet<E>
 /// JSON serialisation surface for [TissueSet].
 ///
 /// ### How it works
-/// `set.toJson()` delegates to [encodeTissue]. Insertion order and
+/// `set.toJson()` delegates to [encodeTissueNucleus]. Insertion order and
 /// uniqueness are preserved; the `set` / `identitySet` container tags
 /// round-trip; `Cell` elements round-trip as `{"__cell__": id}` references
-/// resolved on decode via [TissueCellResolver].
+/// resolved on decode via [TissueResolver].
 extension TissueSetJson<E> on TissueSet<E> {
   /// Encodes this set to its canonical JSON wire form.
   Map<String, dynamic> toJson({
@@ -1195,6 +1198,8 @@ extension TissueSetJson<E> on TissueSet<E> {
     TestTissue<dynamic, Tissue<dynamic>> lenientFallbackTestRule =
         TestTissue.readOnly,
   }) =>
-      encodeTissue(this,
-          lenient: lenient, lenientFallbackTestRule: lenientFallbackTestRule);
+      _encodeNucleusJson(_nucleus,
+          lenient: lenient,
+          lenientFallbackTestRule: lenientFallbackTestRule,
+          unmodifiable: this is UnmodifiableTissue);
 }

@@ -83,7 +83,7 @@ part of '../cell_tissue.dart';
 /// **When to use:** `testRule:` on **every** Tissue constructor: append-only log, non-negative reserve, key shape, or documented `allowAll`.
 /// **When NOT to use:**
 ///   {@macro ai-do-not-testcell-on-tissue}
-/// **Live signature:** `TestTissue<E, C extends Tissue<E>>(FutureOr<bool> Function(dynamic object, {C? host, dynamic arguments, dynamic user}) rule, {TestTissue<E, C>? parent, dynamic user})` — pinned at `cell_tissue: 1.2.0`
+/// **Live signature:** `TestTissue<E, C extends Tissue<E>>(FutureOr<bool> Function(dynamic object, {C? host, dynamic arguments, dynamic user}) rule, {TestTissue<E, C>? parent, dynamic user})` — pinned at `cell_tissue: 2.0.0`
 /// **Do NOT confuse with:** `TestCell` (Cell nodes only). They are not subtypes; swapping them fails the acceptance grep.
 /// **Guide:** `HowTo-Mitose-Tissue.md` §3 "TestTissue — considering factors" (#tissue-testtissue)
 /// **Example:** `example/cell_tissue_example.dart`
@@ -223,6 +223,11 @@ class TestTissue<E, C extends Tissue<E>> extends TestCell<C>
   /// The rules are executed in the order given; if any rule returns `false`,
   /// the chain short‑circuits and the whole validation fails.
   ///
+  /// `parent` and `user` are preserved in **all** forwarding paths, including
+  /// the `strategy == null` path. They participate in validation and
+  /// metadata respectively, exactly as they do on [TestTissue] and
+  /// [TestTissue.fromRecord].
+  ///
   /// ### Example
   /// ```dart
   /// final policy = TestTissue.chain([
@@ -240,6 +245,13 @@ class TestTissue<E, C extends Tissue<E>> extends TestCell<C>
   /// - [strategy]: An optional override function that takes full control of
   ///   the validation logic; if provided, the default sequential evaluation
   ///   is bypassed.
+  ///
+  /// `parent` is preserved in all forwarding paths (see the constructor's
+  /// branches). Note that composing the resulting chain via `+` produces a
+  /// new chain; the composed chain's parent is `null`, while the original
+  /// chain (with its parent) is preserved as a rule within it. To compose
+  /// rules *and* share a parent, use `chain([a, b], parent: p)` directly
+  ///.
   const TestTissue.chain(Iterable<TestRule<C>> rules,
       {TestTissue<E, C>? parent,
       dynamic user,
@@ -254,7 +266,13 @@ class TestTissue<E, C extends Tissue<E>> extends TestCell<C>
                 : user != null
                     ? (rules: rules, rule: strategy, user: user)
                     : (rules: rules, rule: strategy)
-            : (rules: rules));
+            : parent != null
+                ? user != null
+                    ? (rules: rules, parent: parent, user: user)
+                    : (rules: rules, parent: parent)
+                : user != null
+                    ? (rules: rules, user: user)
+                    : (rules: rules));
 
   /// Internal, foundational constructor that instantiates a [TestTissue]
   /// directly from a structured [record] configuration.
@@ -324,6 +342,14 @@ class TestTissue<E, C extends Tissue<E>> extends TestCell<C>
   /// - [host]: The live collection instance.
   /// - [action]: The mutation vector triggering the request (e.g., `add`).
   ///
+  /// ### How it works
+  /// When the policy chain contains no [TestElementRule]s and no single-rule
+  /// fallback, `element` returns `true` — the `allowAll` semantics.
+  /// This is the correct interpretation: an empty rule chain is the identity
+  /// of the composition, exactly as [TestTissue.allowAll] is. If the
+  /// emptiness is not intentional, the bug is upstream (in how the chain
+  /// was constructed).
+  ///
   /// ### Returns:
   /// `true` if the element is authorised; `false` otherwise.
   @override
@@ -389,6 +415,13 @@ class TestTissue<E, C extends Tissue<E>> extends TestCell<C>
   /// ### Returns:
   /// A new [TestTissue] representing the unified, layered logic of both
   /// contributing policies.
+  ///
+  /// `+` composes the *rules* of `this` and [other]. When `this` was built
+  /// via `TestTissue.chain(..., parent: p)`, the resulting chain preserves
+  /// `this` (with its parent) as one rule and appends [other] as the second
+  /// rule — `p` is not re-flattened into the outer chain. If you need a
+  /// single chain with both rules and a shared parent, construct it
+  /// directly: `TestTissue.chain([a, b], parent: p)`.
   @override
   TestTissue<E, C> operator +(covariant TestRule<C> other) {
     return TestTissue<E, C>.chain([this, other]);

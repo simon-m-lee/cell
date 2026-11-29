@@ -419,7 +419,7 @@ abstract interface class TissueQueueNucleus<E> implements TissueNucleus<E> {
 /// **When NOT to use:**
 ///   {@macro ai-do-not-testcell-on-tissue}
 ///   {@macro ai-do-not-drain-tissuequeue}
-/// **Live signature:** `TissueQueue<E>({bind, context, testRule, receptor, synapses, ...})` / `TissueQueue.of(iterable, {...})` / `TissueQueue.unmodifiable(bind, {...})` — pinned at `cell_tissue: 1.2.0`
+/// **Live signature:** `TissueQueue<E>({bind, context, testRule, receptor, synapses, ...})` / `TissueQueue.of(iterable, {...})` / `TissueQueue.unmodifiable(bind, {...})` — pinned at `cell_tissue: 2.0.0`
 /// **Do NOT confuse with:** `TissueList` (indexable history; use the queue for FIFO work).
 /// **Guide:** `HowTo-Mitose-Tissue.md` §2.4 "TissueQueue — outbound work" (#tissue-queue)
 /// **Example:** `example/cell_tissue_example.dart`
@@ -561,36 +561,37 @@ abstract interface class TissueQueue<E> implements Tissue<E>, Queue<E> {
   ///
   /// | Override | Behaviour |
   /// |---|---|
-  /// | `testRule` | [tissueNullTestRule] → [TestTissue.allowAll] (explicit widening); otherwise the rule to install. |
+  /// | `testRule` | [nucleusNullTestRule] → [TestTissue.allowAll] (explicit widening); otherwise the rule to install. |
   /// | `context` | `null` = use the JSON's context. |
-  /// | `bind` | [tissueNullBind] strips the bind; otherwise the upstream cell. |
-  /// | `container` | [tissueNullContainer] → the queue default ([Container.queue]); otherwise the strategy. |
-  /// | `capacity` | [tissueNullCapacity] → unlimited (`-1`); `0` → a queue that rejects every addition; otherwise the bound. |
+  /// | `bind` | [nucleusNullBind] strips the bind; otherwise the upstream cell. |
+  /// | `container` | [nucleusNullContainer] → the queue default ([Container.queue]); otherwise the strategy. |
+  /// | `capacity` | [nucleusNullCapacity] → unlimited (`-1`); `0` → a queue that rejects every addition; otherwise the bound. |
   /// | `elements` | Replaces the JSON's elements. |
-  /// | `user` | [tissueNullUser] strips metadata; otherwise the caller's record. |
+  /// | `user` | [nucleusNullUser] strips metadata; otherwise the caller's record. |
   ///
   /// ### Lenient mode
   ///
-  /// Mirrors [decodeTissue]; overrides always win and are never counted as
+  /// Mirrors [decodeTissueNucleus]; overrides always win and are never counted as
   /// skipped.
+  /// See also: `Cell.fromJson` — demotes this wire to a plain `Cell`.
   factory TissueQueue.fromJson(
     Map<String, dynamic> json, {
-    TissueCellResolver? cellResolver,
-    TissueGovernanceResolver? governanceResolver,
+    CellResolver? cellResolver,
+    TissueNucleusGovernanceResolver? governanceResolver,
     bool lenient = false,
-    TestTissue<dynamic, Tissue<dynamic>> lenientFallbackTestRule =
-        TestTissue.readOnly,
+    TestTissue<E, TissueQueue<E>> lenientFallbackTestRule = TestTissue.readOnly,
     void Function(List<String> skipped)? onSkipped,
-    Object? testRule,
+    int maxDepth = _kDefaultMaxDepth,
+    TestTissue<E, TissueQueue<E>>? testRule,
     Context? context,
-    Object? bind,
-    Object? container,
+    Cell? bind,
+    Container? container,
     Object? capacity,
     Object? user,
-    List<E>? elements,
+    Iterable<E>? elements,
   }) {
     if (json['kind'] != 'queue') {
-      throw TissueDecodeError(
+      throw TissueNucleusDecodeError(
           'TissueQueue.fromJson received kind: ${json['kind']}');
     }
     final hasOverrides = testRule != null ||
@@ -600,27 +601,29 @@ abstract interface class TissueQueue<E> implements Tissue<E>, Queue<E> {
         capacity != null ||
         user != null ||
         elements != null;
-    final base = decodeTissue(json,
+    final nucleusBase = decodeTissueNucleus(json,
         cellResolver: cellResolver,
         governanceResolver:
             testRule != null ? (_) => TestTissue.allowAll : governanceResolver,
         lenient: lenient,
         lenientFallbackTestRule: lenientFallbackTestRule,
-        onSkipped: hasOverrides ? null : onSkipped);
-    final effectiveRule = _resolveRuleOverride(testRule, base.validate);
-    final effectiveContext = context ?? base.context;
-    final effectiveBind = _resolveBindOverride(bind, base._nucleus.bind);
-    final effectiveContainer =
-        _resolveContainerOverride(container, base._nucleus.containerType);
-    final effectiveUser = _resolveUserOverride(
-        user,
-        hasOverrides
-            ? _unwrapDecodedUser(base._nucleus.user)
-            : base._nucleus.user);
-    final effectiveElements = elements ?? List<E>.from(base);
+        onSkipped: hasOverrides ? null : onSkipped,
+        maxDepth: maxDepth);
+    final effectiveRule = _resolveRuleOverride(testRule, nucleusBase.testRule);
+    final effectiveContext = context ?? nucleusBase.context;
+    final effectiveBind = _resolveBindOverride(bind, nucleusBase.bind);
+    final effectiveContainer = _resolveContainerOverride(
+        container, nucleusBase.containerType, 'queue');
+    final effectiveUser = _resolveUserOverride(user,
+        hasOverrides ? _unwrapDecodedUser(nucleusBase.user) : nucleusBase.user);
+    final effectiveElements = identical(elements, nucleusNullElements)
+        ? <E>[]
+        : elements != null
+            ? List<E>.from(elements)
+            : List<E>.from(nucleusBase.container.store);
     final effectiveCapacity = capacity == null
-        ? (base._nucleus as TissueQueueNucleus<dynamic>).capacity
-        : identical(capacity, tissueNullCapacity)
+        ? (nucleusBase as TissueQueueNucleus<dynamic>).capacity
+        : identical(capacity, nucleusNullCapacity)
             ? TestTissue.unlimitedLength
             : capacity as int;
     final nucleus = TissueQueueNucleus.create<E, TissueQueue<E>>(
@@ -631,7 +634,7 @@ abstract interface class TissueQueue<E> implements Tissue<E>, Queue<E> {
         container: effectiveContainer,
         synapses: _synapsesFromJson(json),
         user: effectiveUser as dynamic);
-    return TissueQueue.fromNucleus(nucleus, elements: effectiveElements);
+    return TissueQueue<E>.fromNucleus(nucleus, elements: effectiveElements);
   }
 
   /// A high‑fidelity architectural factory for creating a **Deeply Immodifiable
@@ -1121,10 +1124,10 @@ abstract interface class UnmodifiableTissueQueue<E>
 /// JSON serialisation surface for [TissueQueue].
 ///
 /// ### How it works
-/// `queue.toJson()` delegates to [encodeTissue]. Head-to-tail order is
+/// `queue.toJson()` delegates to [encodeTissueNucleus]. Head-to-tail order is
 /// preserved and the capacity round-trips (`-1` is omitted from the wire,
 /// `0` is explicit). `Cell` elements round-trip as `{"__cell__": id}`
-/// references resolved on decode via [TissueCellResolver].
+/// references resolved on decode via [TissueResolver].
 extension TissueQueueJson<E> on TissueQueue<E> {
   /// Encodes this queue to its canonical JSON wire form.
   Map<String, dynamic> toJson({
@@ -1132,6 +1135,8 @@ extension TissueQueueJson<E> on TissueQueue<E> {
     TestTissue<dynamic, Tissue<dynamic>> lenientFallbackTestRule =
         TestTissue.readOnly,
   }) =>
-      encodeTissue(this,
-          lenient: lenient, lenientFallbackTestRule: lenientFallbackTestRule);
+      _encodeNucleusJson(_nucleus,
+          lenient: lenient,
+          lenientFallbackTestRule: lenientFallbackTestRule,
+          unmodifiable: this is UnmodifiableTissue);
 }

@@ -27,13 +27,13 @@ symbol carries a machine-readable `### AI Agent Guide` block, and the surfaces
 below let an agent reliably pick the right book and generate code that
 compiles against the live API.
 
-1. **Version pin:** `cell 2.1.0`, `cell_flow 1.2.0`, `cell_tissue 1.2.0`.
+1. **Version pin:** `cell 2.2.0`, `cell_flow 1.2.0`, `cell_tissue 2.0.0`.
 2. **Preflight:** `dart run tool/ai_preflight.dart` — prints the resolved versions and any stale pins.
 3. **API chooser:** `lib/doc/api_chooser.dart` (generated from the `### AI Agent Guide` doc blocks; the same matrix ships inside the package skill at `skills/cell-tissue-collections/references/api_chooser.md`).
 4. **Layer guides:**
-    - `guide/HowTo-Mitose-Tissue.md` — Tissue collection choices
-    - `guide/HowTo-Mitose-Cell.md` — Cell factory choices
-    - `guide/HowTo-Mitose-Flow.md` — Flow operator choices
+    - `guide/mitose/HowTo-Mitose-Tissue.md` — Tissue collection choices
+    - `guide/mitose/HowTo-Mitose-Cell.md` — Cell factory choices
+    - `guide/mitose/HowTo-Mitose-Flow.md` — Flow operator choices
 5. **The seam sentence:** *The instruction decides, the chain assembles, the observer glues.*
 
 ## If you have a BRD sentence that says…
@@ -59,7 +59,7 @@ compiles against the live API.
 [![Dart](https://img.shields.io/badge/Dart-%3E%3D3.5-blue.svg)](https://dart.dev)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green.svg)](#license)
 
-> **Mitose pipeline — the umbrella feature.** The root repository ships an AI-executable pipeline that turns a business requirement into a working Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. An AI prompt agent follows [`guide/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md); this package supplies the **Tissue layer** rules via [`guide/HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Tissue.md). See the [root README](https://github.com/simon-m-lee/cell#readme).
+> **Mitose pipeline — the umbrella feature.** The root repository ships an AI-executable pipeline that turns a business requirement into a working Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. An AI prompt agent follows [`guide/mitose/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose.md); this package supplies the **Tissue layer** rules via [`guide/mitose/HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Tissue.md). See the [root README](https://github.com/simon-m-lee/cell#readme).
 
 ---
 
@@ -179,7 +179,7 @@ Add `cell_tissue` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  cell_tissue: ^1.0.0
+  cell_tissue: ^2.0.0
 ```
 
 Then run:
@@ -818,6 +818,42 @@ open coverage/html/index.html
 
 ---
 
+## Codec Verification Suite
+
+The serialization codec is guarded by a layered test suite under
+`test/tissue/codec/`:
+
+- **Matrix** — baseline / OFAT / pairwise / byte-identity / isolation /
+  compatibility fixtures (tag `codec`).
+- **Regression** — one file per review item: sentinels, governance
+  registry, record round-trips, skip provenance, synapses, traversal
+  safety, typed decodes, unmodifiable rules, strict gates, and the
+  generic `Tissue.fromJson` factory (tag `codec`).
+- **Property & fuzz** — seeded generators and wire mutators
+  (`test/tissue/codec/property`, `test/tissue/codec/fuzz`; tag `codec`).
+
+Run them with:
+
+```bash
+dart test --tags codec                       # full codec suite
+dart test test/tissue/codec/property \
+         test/tissue/codec/fuzz              # property + fuzz (fixed seeds)
+```
+
+Property failures print their seed: reproduce with
+`dart test --dart-define=PROP_SEED=<seed>`. Fuzz iterations are
+fixed-seed by default (2,000 per run); the 10,000-iteration target is a
+nightly cadence.
+
+The coverage gate (`dart run tool/coverage_gate.dart` after
+`dart test --coverage=build/coverage --tags codec`) ratchets the codec's
+coverage floor; the tolerance-checked benchmark
+(`dart run tool/codec_benchmark.dart`) guards traversal overhead against
+`benchmark/codec_baseline.json`. See `docs/UPGRADING.md` for migration
+notes.
+
+---
+
 ## Contributing
 
 Contributions are welcome! Please:
@@ -841,6 +877,13 @@ Released under the terms of either:
 See [LICENSE](https://github.com/simon-m-lee/cell/blob/master/packages/cell_tissue/LICENSE) for the full text.
 
 ---
+
+## Demote to Cell
+
+`Cell.fromJson` accepts the tissue wire format and reconstructs a plain
+`Cell` from the persisted governance record. See
+[Demoting a Tissue to a Cell](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Tissue.md#tissue-demotion)
+and run `dart run example/tissue_to_cell_demotion.dart`.
 
 ## Author
 

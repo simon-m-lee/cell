@@ -403,7 +403,7 @@ abstract interface class TissueListNucleus<E> implements TissueNucleus<E> {
 /// **When NOT to use:**
 ///   {@macro ai-do-not-testcell-on-tissue}
 ///   {@macro ai-do-not-dart-list-as-system-of-record}
-/// **Live signature:** `TissueList<E>({bind, context, receptor, testRule, synapses, growable})` / `TissueList.of(iterable, {...})` / `TissueList.unmodifiable(bind, {...})` — pinned at `cell_tissue: 1.2.0`
+/// **Live signature:** `TissueList<E>({bind, context, receptor, testRule, synapses, growable})` / `TissueList.of(iterable, {...})` / `TissueList.unmodifiable(bind, {...})` — pinned at `cell_tissue: 2.0.0`
 /// **Do NOT confuse with:** `TissueQueue` (FIFO work, not indexable history) and `TissueSet` (unique membership, order not the story).
 /// **Guide:** `HowTo-Mitose-Tissue.md` §2.1 "TissueList — the audit book" (#tissue-list)
 /// **Example:** `example/cell_tissue_example.dart`
@@ -543,36 +543,37 @@ abstract interface class TissueList<E> implements Tissue<E>, List<E> {
   ///
   /// | Override | Behaviour |
   /// |---|---|
-  /// | `testRule` | [tissueNullTestRule] → [TestTissue.allowAll] (explicit widening); otherwise the rule to install. |
+  /// | `testRule` | [nucleusNullTestRule] → [TestTissue.allowAll] (explicit widening); otherwise the rule to install. |
   /// | `context` | `null` = use the JSON's context. |
-  /// | `bind` | [tissueNullBind] strips the bind; otherwise the upstream cell. |
-  /// | `container` | [tissueNullContainer] → the list default ([Container.growableTrue]); otherwise the strategy. |
+  /// | `bind` | [nucleusNullBind] strips the bind; otherwise the upstream cell. |
+  /// | `container` | [nucleusNullContainer] → the list default ([Container.growableTrue]); otherwise the strategy. |
   /// | `elements` | Replaces the JSON's elements. |
-  /// | `user` | [tissueNullUser] strips metadata; otherwise the caller's record. |
+  /// | `user` | [nucleusNullUser] strips metadata; otherwise the caller's record. |
   ///
   /// ### Lenient mode
   ///
-  /// [lenient] and [lenientFallbackTestRule] mirror [decodeTissue]. An
+  /// [lenient] and [lenientFallbackTestRule] mirror [decodeTissueNucleus]. An
   /// override always wins and is never counted as skipped; an absent
   /// override that the JSON cannot resolve follows the strict/lenient
-  /// contract of [decodeTissue].
+  /// contract of [decodeTissueNucleus].
+  /// See also: `Cell.fromJson` — demotes this wire to a plain `Cell`.
   factory TissueList.fromJson(
     Map<String, dynamic> json, {
-    TissueCellResolver? cellResolver,
-    TissueGovernanceResolver? governanceResolver,
+    CellResolver? cellResolver,
+    TissueNucleusGovernanceResolver? governanceResolver,
     bool lenient = false,
-    TestTissue<dynamic, Tissue<dynamic>> lenientFallbackTestRule =
-        TestTissue.readOnly,
+    TestTissue<E, TissueList<E>> lenientFallbackTestRule = TestTissue.readOnly,
     void Function(List<String> skipped)? onSkipped,
-    Object? testRule,
+    int maxDepth = _kDefaultMaxDepth,
+    TestTissue<E, TissueList<E>>? testRule,
     Context? context,
-    Object? bind,
-    Object? container,
+    Cell? bind,
+    Container? container,
     Object? user,
-    List<E>? elements,
+    Iterable<E>? elements,
   }) {
     if (json['kind'] != 'list') {
-      throw TissueDecodeError(
+      throw TissueNucleusDecodeError(
           'TissueList.fromJson received kind: ${json['kind']}');
     }
     final hasOverrides = testRule != null ||
@@ -581,24 +582,29 @@ abstract interface class TissueList<E> implements Tissue<E>, List<E> {
         container != null ||
         user != null ||
         elements != null;
-    final base = decodeTissue(json,
+
+    final nucleusBase = decodeTissueNucleus(json,
         cellResolver: cellResolver,
         governanceResolver:
             testRule != null ? (_) => TestTissue.allowAll : governanceResolver,
         lenient: lenient,
         lenientFallbackTestRule: lenientFallbackTestRule,
-        onSkipped: hasOverrides ? null : onSkipped);
-    final effectiveRule = _resolveRuleOverride(testRule, base.validate);
-    final effectiveContext = context ?? base.context;
-    final effectiveBind = _resolveBindOverride(bind, base._nucleus.bind);
+        onSkipped: hasOverrides ? null : onSkipped,
+        maxDepth: maxDepth);
+
+    final effectiveRule = _resolveRuleOverride(testRule, nucleusBase.testRule);
+    final effectiveContext = context ?? nucleusBase.context;
+    final effectiveBind = _resolveBindOverride(bind, nucleusBase.bind);
     final effectiveContainer =
-        _resolveContainerOverride(container, base._nucleus.containerType);
-    final effectiveUser = _resolveUserOverride(
-        user,
-        hasOverrides
-            ? _unwrapDecodedUser(base._nucleus.user)
-            : base._nucleus.user);
-    final effectiveElements = elements ?? List<E>.from(base);
+        _resolveContainerOverride(container, nucleusBase.containerType, 'list');
+    final effectiveUser = _resolveUserOverride(user,
+        hasOverrides ? _unwrapDecodedUser(nucleusBase.user) : nucleusBase.user);
+    final effectiveElements = identical(elements, nucleusNullElements)
+        ? <E>[]
+        : elements != null
+            ? List<E>.from(elements)
+            : List<E>.from(nucleusBase.container.store);
+
     final nucleus = TissueListNucleus.create<E, TissueList<E>>(
         testRule: effectiveRule as dynamic,
         context: effectiveContext,
@@ -606,7 +612,8 @@ abstract interface class TissueList<E> implements Tissue<E>, List<E> {
         container: effectiveContainer,
         synapses: _synapsesFromJson(json),
         user: effectiveUser as dynamic);
-    return TissueList.fromNucleus(nucleus, elements: effectiveElements);
+
+    return TissueList<E>.fromNucleus(nucleus, elements: effectiveElements);
   }
 
   /// Creates a read‑only, reactive projection (Deputy) of an existing [TissueList],
@@ -1106,12 +1113,12 @@ abstract interface class UnmodifiableTissueList<E>
 /// JSON serialisation surface for [TissueList].
 ///
 /// ### How it works
-/// `list.toJson()` delegates to [encodeTissue]; [lenient] and
+/// `list.toJson()` delegates to [encodeTissueNucleus]; [lenient] and
 /// [lenientFallbackTestRule] mirror its defaults. Round-trip precision:
 /// element order is preserved, the growable strategy round-trips through the
 /// `growableTrue` / `growableFalse` container tags, and `Cell` elements
 /// round-trip as `{"__cell__": id}` references resolved on decode via
-/// [TissueCellResolver].
+/// [TissueResolver].
 extension TissueListJson<E> on TissueList<E> {
   /// Encodes this list to its canonical JSON wire form.
   Map<String, dynamic> toJson({
@@ -1119,6 +1126,8 @@ extension TissueListJson<E> on TissueList<E> {
     TestTissue<dynamic, Tissue<dynamic>> lenientFallbackTestRule =
         TestTissue.readOnly,
   }) =>
-      encodeTissue(this,
-          lenient: lenient, lenientFallbackTestRule: lenientFallbackTestRule);
+      _encodeNucleusJson(_nucleus,
+          lenient: lenient,
+          lenientFallbackTestRule: lenientFallbackTestRule,
+          unmodifiable: this is UnmodifiableTissue);
 }

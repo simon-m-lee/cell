@@ -5,6 +5,180 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Version numbers follow [SemVer](https://semver.org/). **Tissue** is the
 release codename; it is not part of the SemVer string.
 
+## 2.0.0 — TissueResolver becomes a class
+
+### Changed — BREAKING
+
+- **`TissueResolver` is now a class**, not a function typedef. It extends
+  `CellResolver` from `cell 2.2.0`, so a single instance can be passed to
+  both `Tissue.fromJson` **and** `Cell.fromJson`.
+
+  **Migration (mechanical).** A bare lambda at a `cellResolver:` call site
+  no longer compiles:
+
+  ```dart
+  // before (cell_tissue 1.x):
+  decodeTissueNucleus(json, cellResolver: (id) => graph[id]);
+
+  // after (cell_tissue 2.0.0):
+  decodeTissueNucleus(json, cellResolver: TissueResolver((id) => graph[id]));
+  // or, without the tissue-specific name:
+  decodeTissueNucleus(json, cellResolver: FunctionCellResolver((id) => graph[id]));
+  ```
+
+  `TissueResolver` **variables** and **instances** passed to `cellResolver:`
+  continue to work unchanged. Only bare lambdas and named function
+  references at `cellResolver:` positions break. See
+  `guide/Migration-TissueResolver-2.0.md` for the full guide.
+
+- Every `decodeTissueNucleus` / `Tissue.fromJson` / `TissueXxx.fromJson`
+  now accepts `CellResolver?` (widened from `TissueResolver?`). This is
+  source-compatible for `TissueResolver` values and additionally accepts
+  `FunctionCellResolver` and custom `CellResolver` subclasses.
+
+### Documentation
+
+- Added the `TissueResolver` migration guide
+  (`guide/Migration-TissueResolver-2.0.md`), the "Demoting a Tissue to a
+  Cell" section in `HowTo-Mitose-Tissue.md`, and the runnable
+  `example/tissue_to_cell_demotion.dart`.
+
+## 1.7.0 — Codec Verification Milestone
+
+_Serialization & reconstruction hardening. This release contains the
+cumulative fixes and hardening from a full review of the serialization
+codec: critical sentinel/chain bugs, type-safety tightening, silent
+alteration fixes, traversal robustness, wire validation polish, and a
+layered verification suite (property + fuzz, compatibility matrix,
+coverage and benchmark gates). Test links point at `test/tissue/codec/`
+unless noted._
+
+### Fixed — critical
+- **[Breaking, strict mode]** `encodeTissueNucleus` now throws
+  `TissueNucleusNotSerializable('context', ...)` when a context dimension is
+  not JSON-encodable (including `PulseContextCodec` encode failures).
+  Previously the field was silently dropped.
+  (`test/tissue/codec/context_throw_test.dart`,
+  `test/tissue/codec/ofat_test.dart`, `source_pattern_test.dart` un-skipped)
+- `TestTissue.chain(rules, parent:, user:)` now preserves `parent` and `user`
+  when `strategy` is omitted. Previously both were silently discarded.
+  (`test/tissue/test_tissue_chain_test.dart`)
+- `nucleusNullContainer` now resets to the framework default container for the
+  wire kind, matching its documentation. Previously it was equivalent to
+  `null`. `nucleusNullElements` is now honored by the List/Set/Queue
+  `fromJson` factories as well. (`test/tissue/codec/sentinels_test.dart`)
+
+### Fixed — type safety
+- Decode-path type mismatches now raise `TissueNucleusDecodeError` rather than
+  `TypeError`; every decoder cast funnels through one gate.
+  (`test/tissue/codec/decode_error_test.dart`,
+  `source_pattern_test.dart` decoder-cast guard)
+- `decodeTissueNucleus<E>` now honors `E` in the return type — typed decodes
+  work and a mismatched element raises a clean
+  `TissueNucleusDecodeError(field: 'elements')`.
+  (`test/tissue/codec/typed_decode_test.dart`)
+
+### Changed — silent alterations
+- `TissueNucleusGovernanceRegistry` gains `bareKeyOf`; the resolver typedef
+  and `tagOf`/`lookup` docs now spell out the full-tag (`registered:<key>`)
+  convention. No behavior change. (`test/tissue/codec/registry_test.dart`)
+- `Synapses` is documented as a **closed enum** for serialization: the
+  nucleus factories normalize custom instances to enabled semantics and the
+  framework itself stores a fresh `Synapses()` placeholder for enabled
+  nuclei, so only `disabled` has a distinct wire tag. Behavior pinned, not
+  changed. (`test/tissue/codec/synapses_test.dart`)
+- **[Breaking, strict mode]** Encoding an `UnmodifiableTissue` whose nucleus
+  *owns* a local test rule other than `readOnly` now throws
+  `TissueNucleusNotSerializable('testRule', ...)`; lenient mode records
+  `'testRule'` in `__skipped__` and collapses to `readOnly`. `.unmodifiable`
+  views (which inherit the source's rule) keep the documented `readOnly`
+  flattening. (`test/tissue/codec/unmodifiable_test.dart`)
+
+### Fixed — skip provenance
+- Re-encoding a leniently-decoded nucleus now emits `__decode_skipped__`
+  (wire-additive `{field, reason}` entries), so both `wire` and `decode`
+  provenance survive `decode→encode→decode` cycles with byte identity. The
+  skip wrapper gains the `__nucleus_skip__` marker; the marker-less shape is
+  still accepted when its `wire`/`decode` value is a List (one-version
+  grace). (`test/tissue/codec/skip_provenance_test.dart`)
+- **Interop:** `__decode_skipped__` is optional and wire-additive (version
+  stays `1.0.0`). Downstream consumers that strictly validate the top-level
+  key set must add `__decode_skipped__` (array of `{field, reason}`) to the
+  accepted set.
+
+### Fixed — robustness
+- `_jsonEncodeValue` detects cyclic `List`/`Map` values via an identity
+  visited set with `try/finally` cleanup: cyclic `user`/`elements`/
+  `context` raise `TissueNucleusNotSerializable` (strict) or record the
+  field in `__skipped__` (lenient) instead of overflowing the stack.
+  Shared-but-acyclic references still encode.
+  (`test/tissue/codec/traversal_safety_test.dart`)
+- `encodeTissueNucleus`/`decodeTissueNucleus` and the five
+  `TissueXxx.fromJson` factories accept `maxDepth` (default 1000): nesting
+  beyond the limit raises `TissueNucleusNotSerializable` on encode and
+  `TissueNucleusDecodeError` on decode — in **both** strict and lenient
+  decode modes (depth is structural). Decode-side context values are
+  depth-checked too. (`test/tissue/codec/traversal_safety_test.dart`)
+
+### Documented limitations
+- Positional records decode as `List<dynamic>`; record shape is not
+  preserved. Workaround: encode records as explicit-keyed Maps.
+  (`test/tissue/codec/record_round_trip_test.dart`)
+- `_jsonDecodeValue<E>`'s `is E` fast path is documented and pinned: with
+  `dynamic` `E`, JSON trees pass through un-normalized (correct for
+  `jsonDecode` output); with concrete `E`, a mismatched nested value raises
+  `TissueNucleusDecodeError`. (`test/tissue/codec/typed_decode_test.dart`)
+- **Superseded by the skip-provenance fix above:** decode-side skip
+  provenance is now preserved across re-encode via `__decode_skipped__`.
+- **Scoped by the unmodifiable-rule fix above:** only an *owned* local rule
+  on an unmodifiable view is refused; inherited rules keep the documented
+  `readOnly` flattening.
+
+### Polish
+- **Wire validation tightening (minor, error surface only):**
+  - queue `capacity` below `-1` (e.g. `-2`) is now rejected with
+    `TissueNucleusDecodeError(field: 'capacity')`; `-1` and `>= 0` remain
+    valid.
+  - a malformed `testRule` tag now reports the offending value.
+  - only wire version `1.0.0` is accepted; `1.0.1`/`1.5.0` now raise
+    `TissueNucleusDecodeError(field: '__nucleus__')`.
+    (compatibility fixtures unchanged)
+- **Type & dead-code tightening:** `_encodeElements` returns `Object?`; the
+  provably-dead `_requireNoPolicy` else-branch removed;
+  `TissueContainer.store` stays `dynamic` by documented design — deputy
+  records hold the principal's container under its original generic type,
+  making `late final I` unsound at runtime.
+- **Documentation:** `TestTissueNucleus` doc refs replaced with `TestTissue`;
+  `Tissue.empty` doc header fixed; `TestTissue.chain`/`+` parent semantics
+  documented; empty chain = `allowAll` documented + pinned;
+  `ValueContainer.value` direct mutation bypass documented + pinned;
+  registry lifecycle + `size` getter documented; `TissueContainer.init`
+  try/catch comment.
+- Tests: `decode_error_test.dart` (+8), `value_container_test.dart`
+  (+1), `test_tissue_chain_test.dart` (+1), `registry_test.dart` (+1).
+
+### Verification
+- Property suite (round-trip, byte identity, strictness, decoder error
+  uniformity) over seeded generated nuclei — `test/tissue/codec/property/`.
+- Fuzz suites (2,000 seeded iterations × 4 seeds per direction + isolate
+  crash guard) — `test/tissue/codec/fuzz/`. Zero new bugs found.
+- Compatibility matrix extended with pinned `1.0.0_lenient/` and
+  `1.0.0_decode_skipped/` fixtures + forward-compat rejection of `1.1.0` —
+  `test/tissue/codec/compatibility/`.
+- Coverage gate + tolerance-checked codec benchmark wired into CI
+  (`dart.yml`); `benchmark/codec_baseline.json` + history log.
+- Migration guide `docs/UPGRADING.md`.
+- New generic factory: `Tissue.fromJson` decodes any wire kind into a
+  generic `Tissue<E>` with the documented override surface.
+  (`test/tissue/codec/tissue_from_json_test.dart`)
+
+### Infrastructure
+- Parameterized codec matrix (`baseline`, `OFAT`, `pairwise`), byte-identity,
+  isolation, and registry guards under `test/tissue/codec/`, tagged `codec`.
+- Pinned `1.0.0` golden fixtures under `test/tissue/codec/compatibility/`.
+- Coverage gate: `tool/coverage_gate.dart` (ratcheting thresholds).
+- CI: codec matrix runs with coverage on every PR (`dart.yml`).
+
 ## Tissue (1.2.0) - Serialization & Reconstruction
 
 - **Two-mode tissue codec**: `encodeTissue` / `decodeTissue` with the
@@ -189,7 +363,7 @@ Docs and dependency-alignment release. No public API changes.
 
 ### Docs
 
-- **Mitose pipeline**: Added a prominent README callout for the umbrella **Mitose pipeline** — the AI-executable orchestration in the root [`guide/`](https://github.com/simon-m-lee/cell/tree/master/guide) that turns a business requirement into a Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. This package contributes the **Tissue-layer** rules via [`guide/HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Tissue.md).
+- **Mitose pipeline**: Added a prominent README callout for the umbrella **Mitose pipeline** — the AI-executable orchestration in the root [`guide/`](https://github.com/simon-m-lee/cell/tree/master/guide) that turns a business requirement into a Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. This package contributes the **Tissue-layer** rules via [`guide/mitose/HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Tissue.md).
 
 
 ## Tissue (1.0.0-rc.6) - Release Candidate

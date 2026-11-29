@@ -63,9 +63,13 @@
       
 <section class="desc markdown">
   <p>The single, optional value held by this container.</p>
-<p>Mutating this field directly within a <a href="../../cell_tissue/Tissue-class.html">Tissue</a> context will
-trigger the associated <a href="../../cell_tissue/Receptor-class.html">Receptor</a> logic to synchronize the
-reactive graph.</p>
+<p><strong>Do not mutate this field directly.</strong> Direct assignment bypasses the
+reactive pipeline: it does not fire a pulse, does not validate against
+the tissue's <code>TestTissue</code>, and does not synchronize the graph. Use
+<code>TissueValue.value</code>'s setter instead, which routes through the
+<a href="../../cell_tissue/Receptor-class.html">Receptor</a> and the <code>TestTissue</code> gate.</p>
+<p>This field is public only so that the codec can reconstruct the
+container's state during decode.</p>
 </section>
 
       
@@ -100,7 +104,7 @@ reactive graph.</p>
 <footer>
   <span class="no-break">
     cell_tissue
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

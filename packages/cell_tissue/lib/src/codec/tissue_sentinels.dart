@@ -64,8 +64,8 @@ const Iterable<Never> nucleusNullElements = _TissueNucleusNullElements();
 /// Passing it reconstructs an unlimited queue (`capacity: -1`).
 const Object nucleusNullCapacity = _TissueNucleusNullCapacity();
 
-/// The **Explicit Null Value Sentinel** for `TissueNucleusValue.fromJson`.
-/// Passing it reconstructs a [TissueNucleusValue] whose value is `null`.
+/// The **Explicit Null Value Sentinel** for `TissueValue.fromJson`.
+/// Passing it reconstructs a [TissueValue] whose value is `null`.
 const Object nucleusNullValue = _TissueNucleusNullValue();
 
 /// Sentinel carrier for [nucleusNullTestRule].
