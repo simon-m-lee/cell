@@ -1,0 +1,10 @@
+{
+  "store_write_read_round_trip": {
+    "ceilingMicros": 242,
+    "allowance": 2.5
+  },
+  "store_remove_round_trip": {
+    "ceilingMicros": 228,
+    "allowance": 2.5
+  }
+}

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the write method from the FirebaseMemoryStore class, for the Dart programming language.">
+  <title>write method - FirebaseMemoryStore class - cell_memory_firebase library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_memory_firebase</a></li>
+    <li><a href="../../cell_memory_firebase/">cell_memory_firebase.dart</a></li>
+    <li><a href="../../cell_memory_firebase/FirebaseMemoryStore-class.html">FirebaseMemoryStore</a></li>
+    <li class="self-crumb">write method</li>
+  </ol>
+  <div class="self-name">write</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory_firebase&#47;FirebaseMemoryStore-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">write</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
+    </ol>
+  </div>
+<span class="returntype"><a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+<span class="name ">write</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="write-param-envelope"><span class="type-annotation">MemoryEnvelope</span> <span class="parameter-name">envelope</span>, {</span></li>
+<li><span class="parameter" id="write-param-expectedRevision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expectedRevision</span>, </span></li>
+</ol>})
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Installs <code>envelope</code> only when the stored revision equals
+<code>expectedRevision</code>. <code>0</code> means "must be absent". Otherwise throws
+<code>MemoryConflict</code> and leaves the stored record unchanged.</p>
+<p>The envelope must carry <code>revision == expectedRevision + 1</code>; a
+mismatched number is <code>MemoryCorrupt</code>, not a conflict. The generation
+carried on <code>envelope</code> must match the stored row's generation, or the
+write is a <code>MemoryConflict</code> (the delete-and-recreate ABA case).
+<code>MemoryStoreCas</code> implements all three checks; every backend uses it
+so the rules cannot drift.</p>
+<p>An envelope that exactly repeats the stored <code>(id, revision, generation, payload)</code> at <code>expectedRevision</code> or <code>expectedRevision + 1</code>
+is a <strong>successful no-op</strong> — the lost-response retry case. See
+<code>MemoryStoreCas.isIdempotentRetry</code>.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">@override
+Future&lt;void&gt; write(MemoryEnvelope envelope,
+    {required int expectedRevision}) async {
+  return _lifecycle.run(() =&gt; _perId(envelope.id, () async {
+    &#47;&#47; Numbering pre-check: the only envelopes a write may carry are the
+    &#47;&#47; fresh shape (`expected + 1`) and the equal-revision retry shape
+    &#47;&#47; (`expected`, matching MemoryStoreCas.isIdempotentRetry: the store
+    &#47;&#47; already holds exactly this row). Anything else is corrupt before
+    &#47;&#47; any I&#47;O.
+    if (envelope.revision != expectedRevision + 1 &amp;&amp;
+        envelope.revision != expectedRevision) {
+      throw MemoryCorrupt(
+        &#39;envelope revision ${envelope.revision} is neither &#39;
+        &#39;expectedRevision + 1 ($expectedRevision + 1) nor the &#39;
+        &#39;equal-revision retry shape ($expectedRevision)&#39;,
+      );
+    }
+    final ref = _doc(envelope.id);
+    &#47;&#47; Encode exactly once, before any I&#47;O: an unencodable payload (for
+    &#47;&#47; example a NaN) is a MemoryNotSerializable, never a raw
+    &#47;&#47; JsonUnsupportedObjectError from inside the transaction callback,
+    &#47;&#47; and the size guard fails with a clear error instead of a generic
+    &#47;&#47; invalid-argument from Firestore.
+    final document = _encodeGuarded(envelope);
+    &#47;&#47; Size guard: `FieldValue.serverTimestamp` is not JSON-encodable, so
+    &#47;&#47; measure with a numeric placeholder — accurate to within the few
+    &#47;&#47; bytes of a timestamp&#39;s digits, which is plenty for a guard whose
+    &#47;&#47; purpose is a clear error instead of a generic invalid-argument.
+    final bytes = utf8.encode(jsonEncode({...document, &#39;updatedAt&#39;: 0})).length;
+    if (bytes &gt; maxDocumentBytes) {
+      throw MemoryNotSerializable(
+        &#39;encoded document for &quot;${envelope.id}&quot; is $bytes bytes; &#39;
+        &#39;Firestore caps documents at $maxDocumentBytes bytes (1 MiB)&#39;,
+      );
+    }
+    try {
+      &#47;&#47; The handler reports every outcome as a plain return value —
+      &#47;&#47; success, MemoryConflict, or MemoryCorrupt — never as a thrown
+      &#47;&#47; Dart exception: `runTransaction` may run the callback more than
+      &#47;&#47; once, platform channels may wrap callback failures, and an
+      &#47;&#47; exception is not a clean &quot;do not retry&quot; signal. Outcomes are
+      &#47;&#47; translated back outside the transaction, so the failure type
+      &#47;&#47; survives.
+      final outcome = await _firestore.runTransaction&lt;Object?&gt;(
+        (transaction) async {
+          final snapshot = await transaction.get(ref);
+          if (!snapshot.exists) {
+            if (envelope.revision != expectedRevision + 1) {
+              return MemoryCorrupt(
+                &#39;writing &quot;${envelope.id}&quot;: the record is absent but the &#39;
+                &#39;envelope carries the equal-revision retry shape&#39;,
+              );
+            }
+            transaction.set(ref, document);
+            return null;
+          }
+          final data = snapshot.data();
+          if (data == null) {
+            return MemoryCorrupt(
+                &#39;document for &quot;${envelope.id}&quot; exists with null data&#39;);
+          }
+          final MemoryEnvelope stored;
+          try {
+            stored = decodeDocument(envelope.id, data);
+          } on MemoryCorrupt catch (error) {
+            return error;
+          }
+
+          if (MemoryStoreCas.isIdempotentRetry(
+              stored, envelope, expectedRevision)) {
+            &#47;&#47; The idempotent retry, both shapes: the store already holds
+            &#47;&#47; this exact row at `expected` (plain retry) or at
+            &#47;&#47; `expected + 1` (lost commit response). `sameContent`
+            &#47;&#47; includes the generation, so a retry with a new generation
+            &#47;&#47; is a conflict. Do not set again — a second write of the
+            &#47;&#47; same revision would fail the update rule.
+            return null;
+          }
+          if (stored.revision == expectedRevision &amp;&amp;
+              stored.generation == envelope.generation &amp;&amp;
+              envelope.revision == expectedRevision + 1) {
+            &#47;&#47; The read that decides the compare-and-swap is inside the
+            &#47;&#47; callback: Firestore has nothing to conflict on otherwise.
+            &#47;&#47; A generation mismatch must not fall through here — that is
+            &#47;&#47; the ABA hole.
+            transaction.set(ref, document);
+            return null;
+          }
+          return MemoryConflict(
+            expected: expectedRevision,
+            actual: stored.revision,
+            stored: stored,
+          );
+        },
+        timeout: _transactionTimeout,
+        maxAttempts: _transactionMaxAttempts,
+      );
+      if (outcome != null) {
+        &#47;&#47; ignore: only_throw_errors
+        throw outcome;
+      }
+    } on FirebaseException catch (e) {
+      &#47;&#47; permission-denied, unavailable, offline, deadline-exceeded, or
+      &#47;&#47; attempts exhausted. None of them is a conflict; none is retried
+      &#47;&#47; here.
+      throw MemoryIoException(
+        &#39;firestore transaction failed (${e.code}): ${e.message}&#39;,
+        cause: e,
+      );
+    }
+  }));
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_memory_firebase</a></li>
+    <li><a href="../../cell_memory_firebase/">cell_memory_firebase</a></li>
+    <li><a href="../../cell_memory_firebase/FirebaseMemoryStore-class.html">FirebaseMemoryStore</a></li>
+    <li class="self-crumb">write method</li>
+</ol>
+
+    <h5>FirebaseMemoryStore class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory_firebase
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

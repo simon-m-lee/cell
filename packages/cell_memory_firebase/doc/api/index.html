@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="cell_memory_firebase API docs, for the Dart programming language.">
+  <title>cell_memory_firebase - Dart API docs</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="static-assets/github.css?v1">
+  <link rel="stylesheet" href="static-assets/styles.css?v1">
+  <link rel="icon" href="static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li class="self-crumb">cell_memory_firebase package</li>
+  </ol>
+  <div class="self-name">cell_memory_firebase</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div id="dartdoc-main-content" class="main-content">
+      
+<section class="desc markdown">
+  <h1 id="cell_memory_firebase">cell_memory_firebase</h1>
+<p>Cloud Firestore backend for <code>cell_memory</code>. Flutter only.</p>
+<p>The app calls <code>Firebase.initializeApp</code> before opening the store; the store
+does not. The app signs the user in; the store is given the uid — it does
+not read <code>FirebaseAuth.instance</code>, and <code>firebase_auth</code> is not a dependency.</p>
+<h2 id="install">Install</h2>
+<pre class="language-console"><code class="language-console">flutter pub add cell_memory_firebase
+</code></pre>
+<h2 id="usage">Usage</h2>
+<pre class="language-dart"><code class="language-dart">import 'package:cell_memory/cell_memory.dart';
+import 'package:cell_memory_firebase/cell_memory_firebase.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+final store = FirebaseMemoryStore(
+  firestore: FirebaseFirestore.instance,
+  uid: user.uid,
+);
+
+final memory = await remember&lt;int&gt;(
+  counter.cell,
+  id: 'cart',
+  store: store,
+  codec: JsonMemoryCodec&lt;int&gt;.identity(),
+  project: (pulse) =&gt; pulse.payload as int? ?? 0,
+);
+</code></pre>
+<p>The cell, the envelope, and the synapse attach stay the same as the file
+store; only the <code>store</code> argument changes. For cells fed by fast pulse
+streams, pass <code>policy: firestoreWritePolicy</code> to stay inside Firestore's
+per-document write budget.</p>
+<h2 id="path">Path</h2>
+<p>Every document lives at <code>users/{uid}/cell_memory/{id}</code>. <code>{id}</code> is the
+memory id and uses the shared grammar <code>^[A-Za-z0-9._-]{1,128}$</code>, with <code>.</code>
+and <code>..</code> rejected like the file store. Each document carries the record's
+<code>generation</code> — 32 lowercase hex characters minted on the create and frozen
+on every update; see the rules below and the core README's versioning
+policy. A deputy is not a second Firebase user: the principal and the
+deputy send the same token, and the in-process <code>TestCell</code> is the only
+lesser-permission check.</p>
+<h2 id="security-rules">Security rules</h2>
+<p>Deploy <code>firestore.rules</code> (or the equivalent) from this package. A new
+project stays deny-all until you do — do not ship <code>if true</code>. The package
+never deploys rules. The rules enforce the exact key set (<code>hasOnly</code>), so
+an unknown key is rejected like the strict decoder; <code>kind</code> is <code>value</code> and
+<code>generation</code> must match <code>^[0-9a-f]{32}$</code> and is frozen on update, so a
+stale generation after a delete-and-recreate is rejected at the server;
+<code>payload</code> is always a JSON string on the wire, so the rule checks one
+shape; <code>kind</code>, <code>codec</code>, and <code>sourceCellId</code> are frozen after create, <code>id</code>
+and <code>schema</code> are frozen, create requires <code>revision == 1</code>, update requires
+<code>revision == resource.data.revision + 1</code>, and <code>updatedAt == request.time</code>.
+A client-supplied <code>DateTime</code> in <code>updatedAt</code> is rejected. Deploy the Dart
+protocol and these rules in the same change: <code>hasOnly</code> rejects a client
+that starts writing <code>generation</code> against the previous (0.1.0) rules.</p>
+<h2 id="offline-and-retries">Offline and retries</h2>
+<p><code>write</code> is one <code>runTransaction</code> whose compare-and-swap read is inside the
+callback. <code>runTransaction</code> does not run against the offline cache: an
+offline write fails with <code>MemoryIoException</code>, <code>lastError</code> is set, and the
+memory cell stays dirty until a later turn reaches the server. <strong>Writes
+require connectivity</strong> — nothing is queued while offline; the caller
+decides what to retry. Reads use <code>Source.server</code> by default, so a load
+never silently returns stale cached state; pass
+<code>readSource: Source.cache</code> to opt back into cache reads. A stale revision
+loaded before going offline becomes a real <code>MemoryConflict</code> on the next
+write (the cell does not reschedule on its own).</p>
+<p>Permission-denied is <code>MemoryIoException</code>, never <code>MemoryConflict</code>. When the
+SDK retries after a lost commit response — or the caller retries a write
+whose commit actually landed — the callback recognises its own payload at
+<code>expectedRevision + 1</code> and returns without <code>set</code>: a second write of the
+same revision would fail the update rule. The equal-revision retry shape
+(the store already holds exactly this <code>(id, revision, payload)</code> row) is a
+no-op too, matching the other backends. This cannot distinguish "my
+retry" from "another device wrote the same value"; both are treated as
+success, which is the documented, deliberately permissive choice.</p>
+<p>Every transaction outcome — success, <code>MemoryConflict</code>, or <code>MemoryCorrupt</code>
+— is returned out of the callback and thrown outside <code>runTransaction</code>, so
+the failure type survives platform channels and SDK retry machinery. A
+thrown <code>MemoryCorrupt</code> inside <code>runTransaction</code> is a bug, not a feature.
+An existing document that fails strict decoding (newer schema, unknown
+keys, foreign id) is never overwritten; a document that exists with null
+data is corrupt, not absent.</p>
+<p><code>list()</code> fails closed: an id that fails the memory id grammar (a document
+written by the Admin SDK or before the rules were deployed) fails the
+whole call with <code>MemoryCorrupt</code> and deletes nothing — it is not
+filtered out.</p>
+<h2 id="firestore-limits">Firestore limits</h2>
+<p>Documents are capped at 1 MiB: <code>write</code> measures the encoded document and
+fails with <code>MemoryNotSerializable</code> before any transaction when it is too
+large, instead of a generic <code>invalid-argument</code> from the server. One
+document sustains roughly one sustained write per second; prefer
+<code>firestoreWritePolicy</code> (debounced at 1 s) for cells fed by fast pulse
+streams, and pass <code>transactionTimeout</code> / <code>transactionMaxAttempts</code> to tune
+<code>runTransaction</code>. <code>list()</code> downloads every full document, payloads
+included, and bills a read each — expected cardinality is small (one
+document per memory id per user); ids that fail the memory id grammar are
+filtered out. Deploy <code>firestore.indexes.json</code> to exempt <code>payload</code> from
+single-field indexing.</p>
+<h2 id="number-semantics-across-platforms">Number semantics across platforms</h2>
+<p>The web encodes <code>1.0</code> as <code>1</code>. <code>JsonMemoryCodec&lt;double&gt;.identity()</code> now
+decodes an <code>int</code> payload as a <code>double</code>, so a VM client loads web-written
+doubles; an <code>int</code> cell still rejects fractional payloads. For custom
+codecs, prefer <code>(payload as num).toDouble()</code> in the <code>fromJson</code> mapping.</p>
+<h2 id="lifecycle">Lifecycle</h2>
+<p>One store per session: the uid is fixed at construction. Close the store
+(and its cells) on sign-out and build a fresh one after the next sign-in.
+<code>close()</code> drains in-flight operations before refusing new ones. <code>remove</code>
+deletes without an expected revision, so the revision history resets to 1
+after a delete — the honest ABA shape that the <code>generation</code> protocol now
+closes: a stale writer still carrying the previous life's generation is a
+<code>MemoryConflict</code>, never a win. A hostile client that skips
+<code>FirebaseMemoryStore</code> entirely stays outside the Dart CAS; the rules are
+the boundary for it (see above).</p>
+<h2 id="security-boundary">Security boundary</h2>
+<p>Firestore is plaintext: the console and the Admin SDK can read every cell,
+and the security boundary is <code>firestore.rules</code>, not the Dart CAS — a
+modified client or a stolen token bypasses <code>FirebaseMemoryStore.write</code>
+entirely. Deploy the shipped rules (see above); add App Check at the app
+level if you need to bind requests to your app builds. The Dart store's
+1 MiB guard is client convenience; Firestore enforces the document limit
+server-side regardless.</p>
+<h2 id="no-snapshot-listener">No snapshot listener</h2>
+<p>v1 is request/response only. A snapshot listener is not on by default;
+adding one later must ignore writes whose <code>sourceCellId</code> is the local cell,
+or the listener will echo.</p>
+<h2 id="verified-against">Verified against</h2>
+<p><code>cell_memory</code> 1.0.0 (monorepo path <code>packages/cell_memory</code>),
+<code>cloud_firestore</code> 5.6.12, <code>firebase_core</code> 3.15.2. Resolved with
+<code>pubspec_overrides.yaml</code> against the local <code>packages/</code> sources; the
+published spec resolves <code>cell_memory ^1.0.0</code> from pub.dev.</p>
+<h2 id="emulator-and-ci">Emulator and CI</h2>
+<p>The emulator jobs are <strong>required CI</strong> (<code>.github/workflows/memory.yml</code>),
+not scheduled-optional: <code>firebase emulators:exec --only firestore</code> runs
+the rules harness, and <code>firebase emulators:exec --only firestore,auth</code>
+runs the tagged two-client acceptance test — the job fails if the
+acceptance test is skipped. <code>firebase.json</code> names <code>firestore.rules</code> and
+<code>firestore.indexes.json</code> and pins Firestore to <code>127.0.0.1:8088</code> and Auth
+to <code>127.0.0.1:9099</code>; nothing binds <code>0.0.0.0</code>. <code>tool/rules</code> is a Node
+harness (<code>@firebase/rules-unit-testing</code>) that loads the canonical
+<code>firestore.rules</code> file. The Dart unit tests use a scripted double that
+runs the transaction handler; a green fake run does <strong>not</strong> prove the
+rules, request.auth, or server timestamps — the emulator jobs do.</p>
+</section>
+
+
+      <section class="summary">
+          <h2>Libraries</h2>
+        <dl>
+          <dt id="cell_memory_firebase">
+  <span class="name"><a href="cell_memory_firebase/">cell_memory_firebase</a></span> 
+
+</dt>
+<dd>Cloud Firestore backend for <code>cell_memory</code>.
+</dd>
+
+        </dl>
+      </section>
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li class="self-crumb">cell_memory_firebase package</li>
+</ol>
+
+    <h5 class="hidden-xs"><span class="package-name">cell_memory_firebase</span> <span class="package-kind">package</span></h5>
+    <ol>
+      <li class="section-title">Libraries</li>
+      <li><a href="cell_memory_firebase/">cell_memory_firebase</a></li>
+</ol>
+
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div>
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory_firebase
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="static-assets/highlight.pack.js?v1"></script>
+<script src="static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+
