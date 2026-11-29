@@ -1,0 +1,10 @@
+{
+  "persisted_save_load": {
+    "ceilingMicros": 141,
+    "allowance": 2.5
+  },
+  "adapter_crud": {
+    "ceilingMicros": 19,
+    "allowance": 2.5
+  }
+}
