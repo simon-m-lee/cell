@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "cash",
+  "kind": "value",
+  "revision": 12,
+  "generation": "21dea251452dd132b9644da2b131166a",
+  "updatedAt": "2026-11-24T21:03:14.933679Z",
+  "codec": "json",
+  "payload": 36.5
+}

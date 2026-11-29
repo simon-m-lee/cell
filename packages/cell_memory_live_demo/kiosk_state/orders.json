@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "orders",
+  "kind": "value",
+  "revision": 11,
+  "generation": "c3178ef5297db2e8d3aee602e3c9aef5",
+  "updatedAt": "2026-11-24T21:03:14.934680Z",
+  "codec": "json",
+  "payload": 11
+}

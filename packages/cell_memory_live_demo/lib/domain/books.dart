@@ -149,6 +149,17 @@ class KioskBooks {
     return true;
   }
 
+  /// The drawer's skin tool: cash += price through the governed gate.
+  /// A price that would drive the drawer below zero is refused without
+  /// any mutation — the membrane's rejection is pre-mutation, honest.
+  bool settleCash(double price) {
+    final next = (cash.value ?? 0) + price;
+    if (cash.value == next) return true;
+    if (!cash.set(next)) return false;
+    cashView.update(next);
+    return true;
+  }
+
   /// Adopts a restored orders value.
   void adoptOrders(int loaded) => orders.update(loaded);
 }

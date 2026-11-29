@@ -2,6 +2,11 @@
 cmake_minimum_required(VERSION 3.14)
 project(cell_memory_live_demo LANGUAGES CXX)
 
+# CMake 4 removed compatibility with cmake_minimum_required < 3.5, which
+# the Firebase C++ SDK still declares. Lower the policy floor so the
+# bundled SDK configures under the Visual Studio 2026 toolchain.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
+
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
 set(BINARY_NAME "cell_memory_live_demo")
@@ -65,6 +70,10 @@ include(flutter/generated_plugins.cmake)
 set(BUILD_BUNDLE_DIR "$<TARGET_FILE_DIR:${BINARY_NAME}>")
 # Make the "install" step default, as it's required to run.
 set(CMAKE_VS_INCLUDE_INSTALL_TO_DEFAULT_BUILD 1)
+# Keep the install inside the build tree, always: a stale configure cache
+# can leave the prefix at "C:/Program Files/<app>" (admin-only) before the
+# freshness guard below would ever run.
+set(CMAKE_INSTALL_PREFIX "${BUILD_BUNDLE_DIR}" CACHE PATH "..." FORCE)
 if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
   set(CMAKE_INSTALL_PREFIX "${BUILD_BUNDLE_DIR}" CACHE PATH "..." FORCE)
 endif()
