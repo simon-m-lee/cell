@@ -20,7 +20,7 @@ description: >-
 3. Copy the example named in the row and adapt it. Compile-check under
    `dart analyze` before finishing.
 4. Verify the package version in the consumer's `pubspec.lock` matches the
-   pin in the row (cell_tissue 1.x). When working inside the cell
+   pin in the row (cell_tissue 3.x). When working inside the cell
    repository itself, run `dart run tool/ai_preflight.dart` from
    `packages/cell_tissue` and fix any STALE pins first.
 

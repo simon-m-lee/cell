@@ -475,12 +475,10 @@ def main() -> int:
 
     root = Path(args.package_root).resolve()
     test_dir = root / args.test_dir
-    files = sorted(test_dir.glob(args.pattern))
-    extra = list(test_dir.glob("test_*.dart")) + list(test_dir.glob("*_test.dart"))
-    for p in extra:
-        if p not in files:
-            files.append(p)
-    files = sorted(set(files), key=lambda p: p.name)
+    files = {p for p in test_dir.rglob(args.pattern) if p.is_file()}
+    files.update(p for p in test_dir.rglob("test_*.dart") if p.is_file())
+    files.update(p for p in test_dir.rglob("*_test.dart") if p.is_file())
+    files = sorted(files, key=lambda p: str(p.relative_to(test_dir)))
     if not files:
         print(f"No tests matching {args.pattern} in {test_dir}", file=sys.stderr)
         return 2

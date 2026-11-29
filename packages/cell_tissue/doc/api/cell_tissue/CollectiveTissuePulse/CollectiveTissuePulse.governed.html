@@ -61,16 +61,9 @@
 <li><span class="parameter" id="governed-param-source"><span class="type-annotation"><a href="../../cell_tissue/Tissue-class.html">Tissue</a>?</span> <span class="parameter-name">source</span>, </span></li>
 <li><span class="parameter" id="governed-param-step"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">step</span>, </span></li>
 <li><span class="parameter" id="governed-param-priority"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">priority</span>, </span></li>
-<li><span class="parameter" id="governed-param-onComplete"><span class="type-annotation">void</span> <span class="parameter-name">onComplete</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-event"><span class="type-annotation"><a href="../../cell_tissue/TissuePulse-class.html">TissuePulse</a></span> <span class="parameter-name">event</span></span></li>
+<li><span class="parameter" id="governed-param-onObservation"><span class="type-annotation">void</span> <span class="parameter-name">onObservation</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-event"><span class="type-annotation"><a href="../../cell_tissue/TissuePulse-class.html">TissuePulse</a></span> <span class="parameter-name">event</span>, </span></li>
+<li><span class="parameter" id="param-observation"><span class="type-annotation"><a href="../../cell_tissue/PulseObservation-class.html">PulseObservation</a></span> <span class="parameter-name">observation</span></span></li>
 </ol>)?, </span></li>
-<li><span class="parameter" id="governed-param-onError"><span class="type-annotation">void</span> <span class="parameter-name">onError</span>(<ol class="parameter-list"> <li><span class="parameter" id="param-event"><span class="type-annotation"><a href="../../cell_tissue/TissuePulse-class.html">TissuePulse</a></span> <span class="parameter-name">event</span>, </span></li>
-<li><span class="parameter" id="param-error"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">error</span>, {</span></li>
-<li><span class="parameter" id="param-stackTrace"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/StackTrace-class.html">StackTrace</a>?</span> <span class="parameter-name">stackTrace</span>, </span></li>
-</ol>})?, </span></li>
-<li><span class="parameter" id="governed-param-onProgress"><span class="type-annotation">void</span> <span class="parameter-name">onProgress</span>(<ol class="parameter-list"> <li><span class="parameter" id="param-event"><span class="type-annotation"><a href="../../cell_tissue/TissuePulse-class.html">TissuePulse</a></span> <span class="parameter-name">event</span>, </span></li>
-<li><span class="parameter" id="param-cell"><span class="type-annotation"><a href="../../cell_tissue/Cell-class.html">Cell</a></span> <span class="parameter-name">cell</span>, {</span></li>
-<li><span class="parameter" id="param-message"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">message</span>, </span></li>
-</ol>})?, </span></li>
 <li><span class="parameter" id="governed-param-scrutinize"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_tissue/TissuePulse-class.html">TissuePulse</a>?</span>&gt;</span></span> <span class="parameter-name">scrutinize</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-receptor"><span class="type-annotation"><a href="../../cell_tissue/TissueReceptor-class.html">TissueReceptor</a><span class="signature">&lt;<wbr><span class="type-parameter">dynamic</span>, <span class="type-parameter"><a href="../../cell_tissue/Tissue-class.html">Tissue</a></span>&gt;</span></span> <span class="parameter-name">receptor</span></span></li>
 </ol>)?, </span></li>
 </ol>})
@@ -79,13 +72,14 @@
 <section class="desc markdown">
   <p>Creates a collective with explicit metadata overrides.</p>
 <p>Use this when you need to set a specific <code>type</code>, <code>context</code>, <code>priority</code>,
-or callbacks for the entire batch, regardless of the first event's values.</p>
+or an observer for the entire batch, regardless of the first event's
+values.</p>
 <h3 id="when-to-use">When to use</h3>
 <ul>
 <li>You need to apply a uniform context (e.g., same actor, reason) to all
 events in the batch.</li>
 <li>You want to set a custom priority for the batch.</li>
-<li>You need to attach completion/error callbacks to the whole batch.</li>
+<li>You need to observe the whole batch's execution.</li>
 </ul>
 <h3 id="how-it-works">How it works</h3>
 <p>All named parameters are optional – if omitted, the values from the first
@@ -97,7 +91,7 @@ authentication challenge for the batch.</p>
   type: 'admin_batch',
   context: PulseContext(actor: 'admin'),
   priority: 90,
-  onComplete: (pulse) =&gt; print('Batch completed'),
+  onObservation: (event, o) =&gt; print('Batch $o'),
 );
 </code></pre>
 </section>
@@ -114,10 +108,8 @@ authentication challenge for the batch.</p>
   Tissue? source,
   String? step,
   int? priority,
-  void Function(TissuePulse event)? onComplete,
-  void Function(TissuePulse event, Object error, {StackTrace? stackTrace})?
-      onError,
-  void Function(TissuePulse event, Cell cell, {String? message})? onProgress,
+  void Function(TissuePulse event, PulseObservation observation)?
+      onObservation,
   FutureOr&lt;TissuePulse?&gt; Function(TissueReceptor receptor)? scrutinize,
 }) = _CollectiveTissueEvent&lt;E&gt;;</code></pre>
 </section>
@@ -147,7 +139,7 @@ authentication challenge for the batch.</p>
 <footer>
   <span class="no-break">
     cell_tissue
-      2.0.0
+      3.0.0
   </span>
   
 </footer>

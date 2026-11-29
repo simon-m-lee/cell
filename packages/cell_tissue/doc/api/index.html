@@ -61,7 +61,7 @@ symbol carries a machine-readable <code>### AI Agent Guide</code> block, and the
 below let an agent reliably pick the right book and generate code that
 compiles against the live API.</p>
 <ol>
-<li><strong>Version pin:</strong> <code>cell 2.2.0</code>, <code>cell_flow 1.2.0</code>, <code>cell_tissue 2.0.0</code>.</li>
+<li><strong>Version pin:</strong> <code>cell 3.0.0</code>, <code>cell_flow 1.3.0</code>, <code>cell_tissue 3.0.0</code>.</li>
 <li><strong>Preflight:</strong> <code>dart run tool/ai_preflight.dart</code> — prints the resolved versions and any stale pins.</li>
 <li><strong>API chooser:</strong> <code>lib/doc/api_chooser.dart</code> (generated from the <code>### AI Agent Guide</code> doc blocks; the same matrix ships inside the package skill at <code>skills/cell-tissue-collections/references/api_chooser.md</code>).</li>
 <li><strong>Layer guides:</strong>
@@ -280,7 +280,7 @@ plumbing, and interoperates seamlessly with the rest of the Cell ecosystem.</p>
 <h2 id="installation">Installation</h2>
 <p>Add <code>cell_tissue</code> to your <code>pubspec.yaml</code>:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
-  cell_tissue: ^2.0.0
+  cell_tissue: ^3.0.0
 </code></pre>
 <p>Then run:</p>
 <pre class="language-bash"><code class="language-bash">dart pub get
@@ -1126,7 +1126,7 @@ of <code>package:cell_tissue</code>.
 <footer>
   <span class="no-break">
     cell_tissue
-      2.0.0
+      3.0.0
   </span>
   
 </footer>

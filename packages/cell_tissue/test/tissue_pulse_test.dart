@@ -5,7 +5,6 @@
 import 'package:cell_tissue/cell_tissue.dart';
 import 'package:test/test.dart';
 
-
 // Local builders for the forensic command model.
 ApplyCommand cmd(
   Function function, [
@@ -14,8 +13,10 @@ ApplyCommand cmd(
 ]) =>
     (
       function: function,
-      arguments:
-          (positionalArguments: positionalArguments, namedArguments: null),
+      arguments: (
+        positionalArguments: positionalArguments,
+        namedArguments: null
+      ),
       compensation: compensation,
     );
 
@@ -26,17 +27,20 @@ ApplyCompensation undo(
 ]) =>
     (
       function: function,
-      arguments:
-          (positionalArguments: positionalArguments, namedArguments: null),
+      arguments: (
+        positionalArguments: positionalArguments,
+        namedArguments: null
+      ),
       cell: cell,
     );
 
-
 TissuePulse<int> addedEvent(TissueList<int> list, int value) =>
-    (list.apply<Object?>(cmd(list.add, [value])) as ApplyAccepted<Object?>).result as TissuePulse<int>;
+    (list.apply<Object?>(cmd(list.add, [value])) as ApplyAccepted<Object?>)
+        .result as TissuePulse<int>;
 
 TissuePulse<int> removedEvent(TissueList<int> list, int value) =>
-    (list.apply<Object?>(cmd(list.remove, [value])) as ApplyAccepted<Object?>).result as TissuePulse<int>;
+    (list.apply<Object?>(cmd(list.remove, [value])) as ApplyAccepted<Object?>)
+        .result as TissuePulse<int>;
 
 TissuePulse<ElementUpdatedRecord<int, TissueValue<int>>> updatedEvent(
   TissueValue<int> value,
@@ -87,9 +91,7 @@ void main() {
         source: list,
         step: 'batch_step',
         priority: 80,
-        onComplete: (event) {},
-        onError: (event, error, {stackTrace}) {},
-        onProgress: (event, cell, {message}) {},
+        onObservation: (event, observation) {},
         scrutinize: (receptor) => null,
       );
 
@@ -117,10 +119,9 @@ void main() {
       final a = addedEvent(list, 3);
       final batch = TissuePulse.batch<int>([a]);
       final stringList = TissueList.of(['x']);
-      final foreign =
-          (stringList.apply<Object?>(cmd(stringList.add, ['y']))
-                  as ApplyAccepted<Object?>)
-              .result as TissuePulse<String>;
+      final foreign = (stringList.apply<Object?>(cmd(stringList.add, ['y']))
+              as ApplyAccepted<Object?>)
+          .result as TissuePulse<String>;
 
       final withBatch = a + batch;
       expect(withBatch.toList().length, 2);
@@ -342,7 +343,8 @@ void main() {
       final value = TissueValue<int>(0);
       final event = updatedEvent(value, 42);
 
-      expect(event, isA<TissuePulse<ElementUpdatedRecord<int, TissueValue<int>>>>());
+      expect(event,
+          isA<TissuePulse<ElementUpdatedRecord<int, TissueValue<int>>>>());
       expect(event.type, Tissue.elementUpdated);
       expect(event.payload!.before, 0);
       expect(event.payload!.after, 42);

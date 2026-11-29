@@ -50,8 +50,8 @@ Add `cell` and `cell_tissue` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  cell: ^2.2.0
-  cell_tissue: ^2.0.0
+  cell: ^3.0.0
+  cell_tissue: ^3.0.0
 ```
 
 Import once in your Dart file:

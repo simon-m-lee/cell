@@ -83,8 +83,8 @@ Add the packages to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  cell: ^2.2.0
-  cell_tissue: ^2.0.0
+  cell: ^3.0.0
+  cell_tissue: ^3.0.0
 ```
 
 ### 2.2 Import

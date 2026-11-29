@@ -35,11 +35,8 @@ class _CollectiveTissueEvent<E> extends CollectiveTissueEventBase<E> {
     super.timestamp,
     super.source,
     super.step,
-    void Function(TissuePulse event)? super.onComplete,
-    void Function(TissuePulse event, Object error, {StackTrace? stackTrace})?
-        super.onError,
-    void Function(TissuePulse event, Cell cell, {String? message})?
-        super.onProgress,
+    void Function(TissuePulse event, PulseObservation observation)?
+        super.onObservation,
     super.pulse,
     super.parent,
     super.priority,
@@ -55,8 +52,8 @@ class _CollectiveTissueEvent<E> extends CollectiveTissueEventBase<E> {
 /// you trust that batching works correctly:
 /// - All sub‑events are stored in the [payload] as an immutable iterable.
 /// - The collective itself is iterable, so you can loop over it.
-/// - The `_branches` counter ensures that the `onComplete` callback fires
-///   only after **all** sub‑events have finished propagating.
+/// - The `_branches` counter ensures that the `PulseComplete` observation
+///   fires only after **all** sub‑events have finished propagating.
 ///
 /// You never create this directly. It's the engine behind
 /// [TissuePulse.batch] and the `+` operator. This class exists so that
@@ -104,7 +101,7 @@ abstract class CollectiveTissueEventBase<E>
   /// You don't call it directly.
   ///
   /// ### How it works
-  /// All metadata (type, context, priority, callbacks) is taken from the
+  /// All metadata (type, context, priority, observers) is taken from the
   /// **first** event in the iterable. The `_branches` counter is initialised
   /// to the number of events.
   ///
@@ -112,8 +109,7 @@ abstract class CollectiveTissueEventBase<E>
   /// - [pulses]: The events to bundle.
   /// - [policy], [type], [context], [timestamp], [source], [step]:
   ///   Optional overrides for the collective's metadata.
-  /// - [onComplete], [onError], [onProgress]: Optional callbacks for the
-  ///   entire batch.
+  /// - [onObservation]: Optional observer for the entire batch.
   /// - [pulse], [parent], [scrutinize], [user], [priority]: Low‑level
   ///   pulse‑related fields (rarely used directly).
   CollectiveTissueEventBase(
@@ -124,9 +120,7 @@ abstract class CollectiveTissueEventBase<E>
       super.timestamp,
       super.source,
       super.step,
-      super.onComplete,
-      super.onError,
-      super.onProgress,
+      super.onObservation,
       super.pulse,
       super.parent,
       super.scrutinize,
@@ -214,11 +208,8 @@ class _EvolvedTissueEvent<E> extends EvolvedTissueEventBase<E> {
     super.timestamp,
     super.source,
     super.step,
-    void Function(TissuePulse event)? super.onComplete,
-    void Function(TissuePulse event, Object error, {StackTrace? stackTrace})?
-        super.onError,
-    void Function(TissuePulse event, Cell cell, {String? message})?
-        super.onProgress,
+    void Function(TissuePulse event, PulseObservation observation)?
+        super.onObservation,
     super.pulse,
     super.parent,
     super.scrutinize,
@@ -279,8 +270,8 @@ abstract class EvolvedTissueEventBase<E> extends _TissuePulse<E>
   ///   changing the payload (rare).
   /// - [type], [context], [timestamp], [source], [step], [priority]:
   ///   Metadata overrides.
-  /// - [onComplete], [onError], [onProgress]: Callbacks for this specific
-  ///   event (they are inherited up the chain).
+  /// - [onObservation]: Observer for this specific event (inherited up the
+  ///   chain).
   /// - [pulse]: An optional associated pulse.
   /// - [parent]: **Required** – the immediate ancestor in the causal chain.
   /// - [scrutinize], [user]: Low‑level fields for security and metadata.
@@ -293,9 +284,7 @@ abstract class EvolvedTissueEventBase<E> extends _TissuePulse<E>
     super.source,
     super.step,
     super.priority,
-    super.onComplete,
-    super.onError,
-    super.onProgress,
+    super.onObservation,
     super.pulse,
     super.parent,
     super.scrutinize,
@@ -368,9 +357,7 @@ class _TissuePulse<E> extends TissuePulseBase<E> {
     super.source,
     super.step,
     super.priority,
-    super.onComplete,
-    super.onError,
-    super.onProgress,
+    super.onObservation,
     super.pulse,
     super.parent,
     FutureOr<TissuePulse?> Function(TissueReceptor receptor)? super.scrutinize,
@@ -620,7 +607,7 @@ abstract class TissuePulseBase<E> extends PulseBase<E>
   /// - [timestamp]: When the event was created (defaults to now).
   /// - [step]: An optional description of the current processing stage.
   /// - [priority]: Execution urgency (0‑100).
-  /// - [onComplete], [onError], [onProgress]: Lifecycle callbacks.
+  /// - [onObservation]: Execution observer (a [PulseObservation] per phase).
   /// - [pulse], [parent]: For causal chaining (evolved events).
   /// - [scrutinize]: A custom handshake function for defensive shells.
   /// - [user]: Arbitrary metadata for custom logic.
@@ -633,11 +620,8 @@ abstract class TissuePulseBase<E> extends PulseBase<E>
       DateTime? timestamp,
       String? step,
       int? priority,
-      Function? onComplete, // void Function(TissueEvent event)? onComplete,
       Function?
-          onError, // void Function(TissueEvent event, Object error, {StackTrace? stackTrace})? onError,
-      Function?
-          onProgress, // void Function(TissueEvent event, Cell cell, {String? message})? onProgress,
+          onObservation, // void Function(TissuePulse event, PulseObservation observation)? onObservation,
 
       Pulse<E>? pulse,
       TissuePulse<E>? parent,
@@ -656,9 +640,7 @@ abstract class TissuePulseBase<E> extends PulseBase<E>
           source: source,
           step: step,
           priority: priority,
-          onComplete: onComplete,
-          onError: onError,
-          onProgress: onProgress,
+          onObservation: onObservation,
           pulse: pulse,
           parent: parent,
           scrutinize: scrutinize,

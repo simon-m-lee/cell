@@ -61,16 +61,9 @@
 <li><span class="parameter" id="governed-param-source"><span class="type-annotation"><a href="../../cell_tissue/Cell-class.html">Cell</a>?</span> <span class="parameter-name">source</span>, </span></li>
 <li><span class="parameter" id="governed-param-step"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">step</span>, </span></li>
 <li><span class="parameter" id="governed-param-priority"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">priority</span>, </span></li>
-<li><span class="parameter" id="governed-param-onComplete"><span class="type-annotation">void</span> <span class="parameter-name">onComplete</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-pulse"><span class="type-annotation"><a href="../../cell_tissue/Pulse-class.html">Pulse</a></span> <span class="parameter-name">pulse</span></span></li>
+<li><span class="parameter" id="governed-param-onObservation"><span class="type-annotation">void</span> <span class="parameter-name">onObservation</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-pulse"><span class="type-annotation"><a href="../../cell_tissue/Pulse-class.html">Pulse</a></span> <span class="parameter-name">pulse</span>, </span></li>
+<li><span class="parameter" id="param-observation"><span class="type-annotation"><a href="../../cell_tissue/PulseObservation-class.html">PulseObservation</a></span> <span class="parameter-name">observation</span></span></li>
 </ol>)?, </span></li>
-<li><span class="parameter" id="governed-param-onError"><span class="type-annotation">void</span> <span class="parameter-name">onError</span>(<ol class="parameter-list"> <li><span class="parameter" id="param-pulse"><span class="type-annotation"><a href="../../cell_tissue/Pulse-class.html">Pulse</a></span> <span class="parameter-name">pulse</span>, </span></li>
-<li><span class="parameter" id="param-error"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">error</span>, {</span></li>
-<li><span class="parameter" id="param-stackTrace"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/StackTrace-class.html">StackTrace</a>?</span> <span class="parameter-name">stackTrace</span>, </span></li>
-</ol>})?, </span></li>
-<li><span class="parameter" id="governed-param-onProgress"><span class="type-annotation">void</span> <span class="parameter-name">onProgress</span>(<ol class="parameter-list"> <li><span class="parameter" id="param-pulse"><span class="type-annotation"><a href="../../cell_tissue/Pulse-class.html">Pulse</a></span> <span class="parameter-name">pulse</span>, </span></li>
-<li><span class="parameter" id="param-cell"><span class="type-annotation"><a href="../../cell_tissue/Cell-class.html">Cell</a></span> <span class="parameter-name">cell</span>, {</span></li>
-<li><span class="parameter" id="param-message"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">message</span>, </span></li>
-</ol>})?, </span></li>
 <li><span class="parameter" id="governed-param-scrutinize"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_tissue/Pulse-class.html">Pulse</a>?</span>&gt;</span></span> <span class="parameter-name">scrutinize</span>(<ol class="parameter-list"> <li><span class="parameter" id="param-receptor"><span class="type-annotation"><a href="../../cell_tissue/Receptor-class.html">Receptor</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_tissue/Cell-class.html">Cell</a></span>&gt;</span></span> <span class="parameter-name">receptor</span>, {</span></li>
 <li><span class="parameter" id="param-serializedCompletion"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a>?</span> <span class="parameter-name">serializedCompletion</span>, </span></li>
 </ol>})?, </span></li>
@@ -86,12 +79,13 @@ or a custom security context — beyond what individual pulses provide.</li>
 <li>The collective as a whole needs a TTL or hop limit.</li>
 <li>You need audit-level logging for the entire batch.</li>
 <li>Individual pulses don't have governance, but the batch does.</li>
-<li>You want completion/error callbacks for the batch.</li>
+<li>You want execution observations for the batch.</li>
 </ul>
 <h3 id="how-it-works">How it works</h3>
 <p>The <code>policy</code> controls the collective's lifetime (TTL/hop limit). The
-<code>context</code> provides provenance metadata for the bundle. Callbacks are
-attached to the collective and fire once when all sub‑pulses complete.</p>
+<code>context</code> provides provenance metadata for the bundle. The
+<code>onObservation</code> observer is attached to the collective and receives
+the terminal event once when all sub‑pulses complete.</p>
 <h3 id="parameters">Parameters:</h3>
 <ul>
 <li><code>pulses</code>: The individual pulses to bundle.</li>
@@ -101,9 +95,8 @@ attached to the collective and fire once when all sub‑pulses complete.</p>
 <li><code>source</code>: Optional originating cell.</li>
 <li><code>step</code>: Optional trace step.</li>
 <li><code>priority</code>: Optional urgency.</li>
-<li><code>onComplete</code>: Called when all sub‑pulses complete.</li>
-<li><code>onError</code>: Called if any sub‑pulse fails.</li>
-<li><code>onProgress</code>: Called during processing.</li>
+<li><code>onObservation</code>: The execution observer; receives each phase as a
+<a href="../../cell_tissue/PulseObservation-class.html">PulseObservation</a>.</li>
 <li><code>scrutinize</code>: Optional authorization challenge function.</li>
 </ul>
 </section>
@@ -120,9 +113,7 @@ attached to the collective and fire once when all sub‑pulses complete.</p>
   Cell? source,
   String? step,
   int? priority,
-  void Function(Pulse pulse)? onComplete,
-  void Function(Pulse pulse, Object error, {StackTrace? stackTrace})? onError,
-  void Function(Pulse pulse, Cell cell, {String? message})? onProgress,
+  void Function(Pulse pulse, PulseObservation observation)? onObservation,
   FutureOr&lt;Pulse?&gt; Function(Receptor receptor, {bool? serializedCompletion})?
       scrutinize,
 }) = _CollectivePulse&lt;P&gt;;</code></pre>
@@ -153,7 +144,7 @@ attached to the collective and fire once when all sub‑pulses complete.</p>
 <footer>
   <span class="no-break">
     cell_tissue
-      2.0.0
+      3.0.0
   </span>
   
 </footer>

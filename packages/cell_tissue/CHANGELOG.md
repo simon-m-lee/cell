@@ -5,6 +5,59 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Version numbers follow [SemVer](https://semver.org/). **Tissue** is the
 release codename; it is not part of the SemVer string.
 
+## 3.0.0 — PulseObservation
+
+### Changed — BREAKING
+
+- **Legacy pulse callbacks removed.** `TissuePulse.batch` and
+  `CollectiveTissuePulse.governed` no longer accept `onComplete`,
+  `onError`, or `onProgress` — the parameters were removed together
+  with the same surface on `Pulse.governed` / `Pulse.batch` in
+  `cell: 3.0.0`. Attach the new canonical observer instead:
+
+  ```dart
+  // before:
+  CollectiveTissuePulse.governed(
+    events,
+    onComplete: (event) => print('done'),
+  );
+
+  // after:
+  CollectiveTissuePulse.governed(
+    events,
+    onObservation: (event, observation) => switch (observation) {
+      PulseComplete() => print('done'),
+      PulseError(:final error) => log(error),
+      PulseProgress() => null,
+    },
+  );
+  ```
+
+- **One terminal observation per execution.** Observations follow the
+  `cell: 3.0.0` contract: zero-or-more `PulseProgress` events, then
+  exactly one terminal event (`PulseComplete` or `PulseError`) guarded
+  by a per-pulse latch; late events are dropped and reported to the
+  ambient `Zone`. A pulse retired by `PulseEphemeralPolicy` (TTL / hop
+  limit) emits **no** terminal observation — `onInvalidate` is the
+  only lifecycle signal.
+
+### Changed
+
+- **Dependency floors.** `cell` is now required as `^3.0.0`, the
+  PulseObservation release, and `cell_flow` as `^1.3.0` (the companion
+  re-publish against `cell 3.0.0`).
+
+### Verification
+
+- Full suite green (809 tests, `TEST_VERIFICATION.md` regenerated with
+  recursive test discovery — nested `test/tissue/` suites are now
+  inventoried too); `dart analyze` clean; `dart doc` reports 0 warnings
+  and 0 errors; API chooser, skill matrix, and AI-guide examples
+  regenerated. The benchmark PR suite ran; the compare gate flags the
+  pre-existing Windows-environment offsets on `TissueValue`/`TissueMap`
+  recorded in the umbrella `3.2.0` entry (the write paths are unchanged
+  by this release).
+
 ## 2.0.0 — TissueResolver becomes a class
 
 ### Changed — BREAKING

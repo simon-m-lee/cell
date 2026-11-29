@@ -61,9 +61,7 @@
 <li><span class="parameter" id="-param-timestamp"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">timestamp</span>, </span></li>
 <li><span class="parameter" id="-param-source"><span class="type-annotation"><a href="../../cell_tissue/Tissue-class.html">Tissue</a>?</span> <span class="parameter-name">source</span>, </span></li>
 <li><span class="parameter" id="-param-step"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">step</span>, </span></li>
-<li><span class="parameter" id="-param-onComplete"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onComplete</span>, </span></li>
-<li><span class="parameter" id="-param-onError"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onError</span>, </span></li>
-<li><span class="parameter" id="-param-onProgress"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onProgress</span>, </span></li>
+<li><span class="parameter" id="-param-onObservation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onObservation</span>, </span></li>
 <li><span class="parameter" id="-param-pulse"><span class="type-annotation"><a href="../../cell_tissue/Pulse-class.html">Pulse</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_tissue/Pulse-class.html">Pulse</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span></span>&gt;</span></span>&gt;</span>?</span> <span class="parameter-name">pulse</span>, </span></li>
 <li><span class="parameter" id="-param-parent"><span class="type-annotation"><a href="../../cell_tissue/TissuePulse-class.html">TissuePulse</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_tissue/Pulse-class.html">Pulse</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span></span>&gt;</span></span>&gt;</span>?</span> <span class="parameter-name">parent</span>, </span></li>
 <li><span class="parameter" id="-param-scrutinize"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">scrutinize</span>, </span></li>
@@ -79,7 +77,7 @@
 <p>This is used internally by <a href="../../cell_tissue/TissuePulse/batch.html">TissuePulse.batch</a> and the <code>+</code> operator.
 You don't call it directly.</p>
 <h3 id="how-it-works">How it works</h3>
-<p>All metadata (type, context, priority, callbacks) is taken from the
+<p>All metadata (type, context, priority, observers) is taken from the
 <strong>first</strong> event in the iterable. The <code>_branches</code> counter is initialised
 to the number of events.</p>
 <h3 id="parameters">Parameters:</h3>
@@ -87,8 +85,7 @@ to the number of events.</p>
 <li><code>pulses</code>: The events to bundle.</li>
 <li><code>policy</code>, <code>type</code>, <code>context</code>, <code>timestamp</code>, <code>source</code>, <code>step</code>:
 Optional overrides for the collective's metadata.</li>
-<li><code>onComplete</code>, <code>onError</code>, <code>onProgress</code>: Optional callbacks for the
-entire batch.</li>
+<li><code>onObservation</code>: Optional observer for the entire batch.</li>
 <li><code>pulse</code>, <code>parent</code>, <code>scrutinize</code>, <code>user</code>, <code>priority</code>: Low‑level
 pulse‑related fields (rarely used directly).</li>
 </ul>
@@ -106,9 +103,7 @@ pulse‑related fields (rarely used directly).</li>
     super.timestamp,
     super.source,
     super.step,
-    super.onComplete,
-    super.onError,
-    super.onProgress,
+    super.onObservation,
     super.pulse,
     super.parent,
     super.scrutinize,
@@ -147,7 +142,7 @@ pulse‑related fields (rarely used directly).</li>
 <footer>
   <span class="no-break">
     cell_tissue
-      2.0.0
+      3.0.0
   </span>
   
 </footer>

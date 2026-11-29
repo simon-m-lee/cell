@@ -177,13 +177,14 @@ abstract interface class CollectiveTissuePulse<E>
   /// Creates a collective with explicit metadata overrides.
   ///
   /// Use this when you need to set a specific [type], [context], [priority],
-  /// or callbacks for the entire batch, regardless of the first event's values.
+  /// or an observer for the entire batch, regardless of the first event's
+  /// values.
   ///
   /// ### When to use
   /// - You need to apply a uniform context (e.g., same actor, reason) to all
   ///   events in the batch.
   /// - You want to set a custom priority for the batch.
-  /// - You need to attach completion/error callbacks to the whole batch.
+  /// - You need to observe the whole batch's execution.
   ///
   /// ### How it works
   /// All named parameters are optional – if omitted, the values from the first
@@ -197,7 +198,7 @@ abstract interface class CollectiveTissuePulse<E>
   ///   type: 'admin_batch',
   ///   context: PulseContext(actor: 'admin'),
   ///   priority: 90,
-  ///   onComplete: (pulse) => print('Batch completed'),
+  ///   onObservation: (event, o) => print('Batch $o'),
   /// );
   /// ```
   factory CollectiveTissuePulse.governed(
@@ -208,10 +209,8 @@ abstract interface class CollectiveTissuePulse<E>
     Tissue? source,
     String? step,
     int? priority,
-    void Function(TissuePulse event)? onComplete,
-    void Function(TissuePulse event, Object error, {StackTrace? stackTrace})?
-        onError,
-    void Function(TissuePulse event, Cell cell, {String? message})? onProgress,
+    void Function(TissuePulse event, PulseObservation observation)?
+        onObservation,
     FutureOr<TissuePulse?> Function(TissueReceptor receptor)? scrutinize,
   }) = _CollectiveTissueEvent<E>;
 
@@ -415,7 +414,7 @@ class TissueEventShell<E> extends PulseShell<E, TissueReceptor>
 /// **Layer:** Tissue — the book's event signal. Not a Cell factory, not a Flow operator.
 /// **When to use:** optional second-order observe on a book (e.g. UI shows the audit log live); app observers in a Cell-variant Demo still sit on the **gate Cell**.
 /// **When NOT to use:** as the decision signal — Tissue records, Flow decides.
-/// **Live signature:** `abstract interface class TissuePulse<E> implements Pulse<E>` — pinned at `cell_tissue: 2.0.0`
+/// **Live signature:** `abstract interface class TissuePulse<E> implements Pulse<E>` — pinned at `cell_tissue: 3.0.0`
 /// **Do NOT confuse with:** `Pulse` (the generic graph signal; this is a collection event).
 /// **Guide:** `HowTo-Mitose-Tissue.md` §1 "What Tissue owns in a Demo" (#tissue-owns)
 /// **Example:** `example/cell_tissue_example.dart`
@@ -452,10 +451,8 @@ abstract interface class TissuePulse<E> implements Pulse<E> {
     Tissue? source,
     String? step,
     int? priority,
-    void Function(TissuePulse event)? onComplete,
-    void Function(TissuePulse event, Object error, {StackTrace? stackTrace})?
-        onError,
-    void Function(TissuePulse event, Cell cell, {String? message})? onProgress,
+    void Function(TissuePulse event, PulseObservation observation)?
+        onObservation,
     FutureOr<TissuePulse?> Function(TissueReceptor receptor)? scrutinize,
   }) =>
       _CollectiveTissueEvent<E>(events,
@@ -465,9 +462,7 @@ abstract interface class TissuePulse<E> implements Pulse<E> {
           source: source,
           step: step,
           priority: priority,
-          onComplete: onComplete,
-          onError: onError,
-          onProgress: onProgress,
+          onObservation: onObservation,
           scrutinize: scrutinize);
 
   /// Challenges a receptor to prove its authority before revealing the event.
