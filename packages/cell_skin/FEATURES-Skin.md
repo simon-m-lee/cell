@@ -54,6 +54,7 @@ AllowAllSkinAuth
 BadArgumentsException
 ContextBridge
 DescribeContextBridge
+EgressCell
 FileIdempotencyStore
 IdempotencyClaim
 IdempotencyOwned
@@ -62,10 +63,14 @@ IdempotencyReplay
 IdempotencyStore
 IdempotencyWait
 JsonSchema
+LedgerCell
+ManifestCell
 MemoryIdempotencyStore
-RemoteCellClient
+RemoteClient
 RestAdapter
 SchemaObserver
+SkinAction
+SkinApplyCommand
 SkinAuth
 SkinAuthorizer
 SkinBinding
@@ -73,10 +78,15 @@ SkinBindingTable
 SkinCall
 SkinCellDescriptor
 SkinClient
+SkinClientNucleus
+SkinClientRuntime
+SkinClientSlots
+SkinCommand
 SkinCredentials
 SkinError
 SkinFunctionDescriptor
 SkinManifest
+SkinManifestCommand
 SkinMembrane
 SkinPrincipal
 SkinPulseTypes
@@ -85,8 +95,10 @@ SkinRequestLog
 SkinRequestSample
 SkinRouter
 SkinUnlisted
+SkinVerifyCommand
 SkinWhitelist
 SystemContextBridge
+UnmodifiableSkinClient
 WireError
 WireLedgerEntry
 WireManifestRequest
@@ -128,6 +140,7 @@ wireReceiptJson
 wireStateChangeForEntry
 withWire
 ```
+
 <!-- public-api:experimental -->
 ```text
 McpAdapter
@@ -243,8 +256,8 @@ by the router's `concurrency: 1`.
   **stored outcome re-wrapped with the current request's ids** — so a
   retry after a timeout returns the original result without
   double-applying.
-* `RemoteCellClient` ids include a monotonically increasing counter;
-  `SkinClient` ids likewise.
+* `RemoteClient` and `SkinClient` ids share the same
+  monotonically increasing `skin` sequence (`nextCorrelationId('skin')`).
 
 ## 9. Manifest and Schemas
 
@@ -299,11 +312,21 @@ build, and an unknown name returns the `unknown_tool` tool result.
 
 ## 12. Clients
 
-* **`SkinClient`** — in-process: `apply(...)` (returns the outcome or
-  `null` for `pendingReceipt`), `observe(...)` filtered to
-  `WireStateChange`, `manifest()`, `ledgerEntries()`.
-* **`RemoteCellClient`** — a cell-shaped facade over a remote membrane
-  (counter-based correlation ids, private constructor + factory).
+* **`SkinClient`** — the in-process caller as a first-class Cell:
+  `SkinClient.open(membrane:)`, `invoke(...)` (returns the outcome or
+  `null` for `pendingReceipt`), `observe(cellId)` filtered to
+  `WireStateChange`, `manifest()`, `verify()`, `ledger(since:)`, the
+  runtime cache (`lastOutcome`, `lastManifest`, `lastError`,
+  `applyCount`, `isClosed`), `close()`, narrowing `deputy(...)` and the
+  sealed `unmodifiable` view, gated through `apply` →
+  `validate.action`.
+* **`RemoteClient`** — the cell-shaped remote handle
+  (`RemoteClient.inProcess(client, cellId)` or
+  `RemoteClient.remote(...)`): apply-only, `manifest`/`verify` sealed,
+  `observe` bound to the transport's stream, `ledger` unsupported.
+* **`ManifestCell` / `LedgerCell` / `EgressCell`** — `Cell.state` /
+  `Cell.observe` compositions over a client; never `CellBase`
+  subclasses.
 * **`SkinError`** — one error type for the whole package.
 
 ## 13. Security SPI

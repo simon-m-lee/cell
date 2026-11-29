@@ -290,12 +290,48 @@ lib/
     ├── cells/            # the four Cells + SkinMembrane + SkinRouter
     ├── adapters/rest/    # RestAdapter
     ├── adapters/mcp/     # McpAdapter seam
-    ├── client/           # SkinClient, RemoteCellClient, SkinError
+    ├── client/           # SkinClient, RemoteClient, SkinError
     └── security/         # SkinAuth, SkinPrincipal, ContextBridge
 ```
 
 The main barrel never imports `dart:io`; the REST surface lives behind
 `cell_skin_rest.dart` so Flutter web consumers stay buildable.
+
+
+## 11. The cell conversion
+
+The application-facing surfaces (`SkinClient`, `RemoteClient`, the
+composition cells) are framework Cells; the infrastructure surfaces stay
+non-cells by design.
+
+**Converted (cells).**
+
+| Surface | Kind | Construction |
+|---|---|---|
+| `SkinClient` | `extends CellBase` | `SkinClient.open(membrane: m)` — fresh nucleus, slots + one runtime holder, one-stage dispatcher receptor, `apply` → `validate.action` gateway, typed deputies (`bind: null`), sealed read-only view, governed commits adopt |
+| `RemoteClient` | `extends SkinClient` | `RemoteClient.inProcess` / `RemoteClient.remote` — slots carry a synthetic `_RemoteMembrane` (transport + bound observe stream); apply-only manifest |
+| `ManifestCell` / `LedgerCell` / `EgressCell` | compositions | `Cell.state` / `Cell.observe` over the client — never `CellBase` subclasses |
+
+**Kept as infrastructure (non-cells).** `SkinMembrane` (a serial router,
+not a node — it neither adopts nor projects), `SkinBinding` /
+`SkinBindingTable` (sealed registry), `SkinAuth` / `AllowAllSkinAuth`
+(stateless predicates), `ContextBridge` + implementations (stateless
+translations), the `SkinAuthorizer` typedef, `SkinCall` (a per-apply zone
+value), `IdempotencyStore` + implementations (synchronous per-key
+claims), `RestAdapter` / `McpAdapter` (transport pores), all `Wire*`
+envelopes (already pulse payloads), `SkinError` / `SkinCredentials` /
+`SkinPrincipal` / `CorrelationId` (value types), `nextCorrelationId`
+(stateless utility).
+
+**The seam matrix (verified by the integration audit).**
+
+| Seam | Owner | Cell rule |
+|---|---|---|
+| `SkinCall` zone | membrane/router | consume, never install |
+| pulse stamping | the binding, inside the membrane | never re-stamp |
+| dual visibility | both | `membrane.responses` and cell synapses carry distinct `Pulse` instances |
+| `SkinError` channel | the reply completer | `Future.error(SkinError)`, never `ApplyRejected(reason:)` |
+| membrane slot | the cell's slots | a collaborator, never a cell |
 
 ## 10. Testing strategy
 

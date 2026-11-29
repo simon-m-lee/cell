@@ -72,16 +72,22 @@ final membrane = await SkinMembrane.open(
   send: (_) {},
 );
 
-final client = SkinClient(membrane: membrane);
-await client.apply('home.living.thermostat', 'setTarget', positional: [21]);
+final client = SkinClient.open(membrane: membrane);
+await client.invoke('home.living.thermostat', 'setTarget', positional: [21]);
 
-client.observe().listen((change) {
+client.observe('home.living.thermostat').listen((pulse) {
+  final change = pulse.payload as WireStateChange;
   change.cellId;        // 'home.living.thermostat'
   change.payload;       // 21
   change.pendingReceipt; // false — the entry landed with its receipt
   change.receipt;       // that entry's own receipt, never an earlier one
 });
 </code></pre>
+<p><code>SkinClient.open</code> + <code>invoke</code> is the current spelling of the in-process
+client; <code>observe(cellId)</code> yields <code>Pulse&lt;WireMessage&gt;</code> events whose
+payload is the <code>WireStateChange</code>. For a reactive handle instead of
+a raw stream, <code>EgressCell.bindTo(client, cellId, effect: ...)</code> filters
+the same lane behind a start/stop handle.</p>
 <p>Each <code>WireStateChange</code> is built from one ledger entry: the entry's own
 receipt pairs with the entry's own pulse payload (from its canonical
 stored JSON). Two sequential changes carry <strong>different</strong> receipt ids.</p>
@@ -210,7 +216,7 @@ travels as the apply outcome instead.</p>
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

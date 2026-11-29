@@ -22,11 +22,9 @@ void main() {
       }
     });
 
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [20]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [20]));
     await f.settle();
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [21]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [21]));
     await f.settle();
 
     final thermostatChanges =
@@ -96,8 +94,7 @@ void main() {
         entries.add(pulse.payload as WireLedgerEntry);
       }
     });
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [19]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [19]));
     await f.settle();
     expect(entries, isNotEmpty);
     expect(entries.last.entry.receiptCellId, 'home.living.thermostat');

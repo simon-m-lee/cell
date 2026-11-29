@@ -21,9 +21,8 @@ void main() {
     final f = await SkinFixture.build(graphId: 'replay-home');
 
     await f.run(() async {
-      await f.client
-          .apply('home.living.thermostat', 'setTarget', positional: [19]);
-      await f.client.apply('home.living.light', 'dim', positional: [0.5]);
+      await f.client.invoke('home.living.thermostat', 'setTarget', positional: [19]);
+      await f.client.invoke('home.living.light', 'dim', positional: [0.5]);
     });
     await f.settle();
 

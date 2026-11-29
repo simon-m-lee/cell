@@ -247,7 +247,7 @@ final class SkinFixture {
       ledger: ledger,
       bindings: bindings,
       membrane: membrane,
-      client: SkinClient(membrane: membrane),
+      client: SkinClient.open(membrane: membrane),
       thermostat: thermostat,
       door: door,
       occupant: occupant,

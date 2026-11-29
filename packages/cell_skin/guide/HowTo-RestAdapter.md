@@ -13,7 +13,7 @@ stays `dart:io`-free for Flutter web).
 
 ## When not to use
 
-- In-process calls — use `SkinClient`.
+- In-process calls — use `SkinClient` (or `RemoteClient` for a remote handle).
 - Speaking MCP — `RestAdapter` is not an MCP transport; see
   `HowTo-McpSeam.md`.
 

@@ -19,7 +19,7 @@ void main() {
     final client = f.client;
 
     final accepted = await f.run(() =>
-        client.apply('home.living.thermostat', 'setTarget', positional: [19]));
+        client.invoke('home.living.thermostat', 'setTarget', positional: [19]));
     expect(accepted, isA<ApplyAccepted<Object?>>());
     expect(f.thermostat.cell.value, 19);
 
@@ -33,26 +33,28 @@ void main() {
   test('SkinClient throws SkinError for exposure misses', () async {
     final f = await SkinFixture.build();
     await expectLater(
-      f.run(() => f.client.apply('home.front.door', 'explode')),
+      f.run(() => f.client.invoke('home.front.door', 'explode')),
       throwsA(isA<SkinError>().having((e) => e.code, 'code', 'unknown_tool')),
     );
     await f.membrane.close();
     await f.ledger.close();
   });
 
-  test('RemoteCellClient calls and observes a remote cell in-process',
+  test('RemoteClient calls and observes a remote cell in-process',
       () async {
     final f = await SkinFixture.build();
     final remote =
-        RemoteCellClient.inProcess(f.client, 'home.living.thermostat');
+        RemoteClient.inProcess(f.client, 'home.living.thermostat');
 
     final outcome =
-        await f.run(() => remote.call('setTarget', positional: [18]));
+        await f.run(() => remote.invoke('home.living.thermostat',
+          'setTarget', positional: [18]));
     expect(outcome, isA<ApplyAccepted<Object?>>());
     expect(f.thermostat.cell.value, 18);
 
     final changes = <Pulse<WireMessage>>[];
-    final subscription = remote.observe().listen(changes.add);
+    final subscription =
+        remote.observe('home.living.thermostat').listen(changes.add);
     await f.run(() => f.thermostat.update(17));
     await f.settle();
     expect(changes, isNotEmpty);

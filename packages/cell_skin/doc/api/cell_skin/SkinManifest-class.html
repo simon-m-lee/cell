@@ -65,7 +65,7 @@ at the <strong>Skin Membrane</strong>.</p>
 <li><strong>Discovery Impulse</strong>: Served in response to a <code>manifestRequest</code> to
 inform AI agents, dashboards, and remote axons of the system's
 available capabilities.</li>
-<li><strong>Initialization</strong>: Used by <a href="../cell_skin/RemoteCellClient-class.html">RemoteCellClient</a> to understand the
+<li><strong>Initialization</strong>: Used by <a href="../cell_skin/RemoteClient-class.html">RemoteClient</a> to understand the
 <strong>Somatic Blueprints</strong> (schemas) of a distant target.</li>
 </ul>
 <h3 id="how-it-works">How it works</h3>
@@ -93,7 +93,7 @@ in discovery.</li>
 </ul>
 <h3 id="ai-agent-guide">AI Agent Guide</h3>
 <p><strong>Layer:</strong> Skin — this is your primary discovery tool.
-<strong>Live signature:</strong> <code>final class SkinManifest { final List&lt;SkinCellDescriptor&gt; cells; const SkinManifest({required List&lt;SkinCellDescriptor&gt; cells}); static SkinManifest describe({required CellGraph graph, required SkinBindingTable bindings, SkinWhitelist? whitelist, Map&lt;String, String&gt;? descriptions, void Function(String cellId)? onUnregistered}); }</code> — pinned at <code>cell_skin: 1.0.0</code>
+<strong>Live signature:</strong> <code>final class SkinManifest { final List&lt;SkinCellDescriptor&gt; cells; const SkinManifest({required List&lt;SkinCellDescriptor&gt; cells}); static SkinManifest describe({required CellGraph graph, required SkinBindingTable bindings, SkinWhitelist? whitelist, Map&lt;String, String&gt;? descriptions, void Function(String cellId)? onUnregistered}); }</code> — pinned at <code>cell_skin: 1.1.0</code>
 <strong>Stability:</strong> stable
 <strong>Traceability:</strong> Every function listed here initiates a
 <strong>Command Journey</strong> that results in a <strong>Forensic Ledger</strong> entry.</p>
@@ -291,7 +291,7 @@ in discovery.</li>
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

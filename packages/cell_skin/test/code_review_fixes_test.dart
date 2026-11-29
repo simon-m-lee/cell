@@ -40,13 +40,13 @@ void main() {
       await f.membrane.close();
       await f.ledger.close();
     });
-    final clientA = SkinClient(membrane: f.membrane);
-    final clientB = SkinClient(membrane: f.membrane);
+    final clientA = SkinClient.open(membrane: f.membrane);
+    final clientB = SkinClient.open(membrane: f.membrane);
 
     final results = await Future.wait([
-      clientA.apply('home.living.thermostat', 'setTarget',
+      clientA.invoke('home.living.thermostat', 'setTarget',
           positional: [21]),
-      clientB.apply('home.living.light', 'dim', positional: [0.5]),
+      clientB.invoke('home.living.light', 'dim', positional: [0.5]),
     ]);
     final target = results[0]! as ApplyAccepted<Object?>;
     expect(target.result, isA<Pulse<Object?>>());

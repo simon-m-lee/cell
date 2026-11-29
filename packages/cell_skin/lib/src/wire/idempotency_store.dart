@@ -67,7 +67,7 @@ final class IdempotencyRecord {
   /// When the attempt completed (the store's clock at `complete` time).
   final DateTime storedAt;
 
-  /// The live outcome, for `SkinClient.apply` callers in this process.
+  /// The live outcome, for `SkinClient.invoke` callers in this process.
   final ApplyOutcome<Object?>? liveOutcome;
 
   /// When non-null, the stored attempt **failed after the state was
@@ -113,7 +113,7 @@ final class IdempotencyRecord {
 /// restarts, or "one logical call must never run twice".
 /// **When NOT to use:** storing domain history — records belong to the
 /// domain ledger, never here.
-/// **Live signature:** `abstract interface class IdempotencyStore { Future<IdempotencyClaim> claim(String key); Future<void> complete(String key, IdempotencyRecord record); Future<void> abort(String key); }` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `abstract interface class IdempotencyStore { Future<IdempotencyClaim> claim(String key); Future<void> complete(String key, IdempotencyRecord record); Future<void> abort(String key); }` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 abstract interface class IdempotencyStore {
   Future<IdempotencyClaim> claim(String key);

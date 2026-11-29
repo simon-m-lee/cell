@@ -27,9 +27,14 @@ final f = await SkinFixture.build(
   onPolicyWarning: warnings.add,
 );
 
-final outcome = await f.run(() => f.client.apply(...));
+final cell = SkinClient.open(membrane: f.membrane);
+final outcome = await f.run(() =>
+    cell.invoke('home.living.thermostat', 'setTarget', positional: [21]));
 await f.settle(); // let the router and ledger tail drain
 ```
+
+`f.client` is a `SkinClient` over `f.membrane` (the fixture builds it
+with `SkinClient.open`).
 
 `f.run` (the graph's `graph.run`) is the right wrapper for **in-process
 multi-apply tests**: several applies share one ledger scope, and the
@@ -54,6 +59,7 @@ be registered through `extraBindings`, never after `build()` returns.
 | `rest_conformance_test.dart` | Real-socket REST: auth, methods, content-type, origin, bodies, error statuses. |
 | `replay_integration_test.dart` | Membrane-driven applies replay into a fresh graph — zero divergences. |
 | `api_chooser_up_to_date_test.dart` | The generated AI decision matrix cannot drift. |
+| `skin_client_cell/*.dart` | The cell-shaped client: construction and identity, the nucleus walk, dispatcher broadcast discipline, the apply gateway, deputies, the read-only view, transactions, lifecycle, `RemoteClient`, the compositions, and the cross-layer audit. |
 
 ## Testing egress receipts
 
@@ -66,10 +72,11 @@ final subscription = f.membrane.responses.listen((pulse) {
     changes.add(pulse.payload as WireStateChange);
   }
 });
-await f.run(() => f.client.apply(
+final cell = SkinClient.open(membrane: f.membrane);
+await f.run(() => cell.invoke(
     'home.living.thermostat', 'setTarget', positional: [20]));
 await f.settle();
-await f.run(() => f.client.apply(
+await f.run(() => cell.invoke(
     'home.living.thermostat', 'setTarget', positional: [21]));
 await f.settle();
 

@@ -61,49 +61,51 @@
 
     
 <section class="desc markdown">
-  <p>The RESTful transport binding for the somatic boundary.</p>
-<p>In the framework's biological metaphor, <strong>cell_skin_rest</strong> acts as a
-<strong>Restful Membrane Pore</strong>. It provides the physical infrastructure
-required to bridge standard HTTP/HTTPS protocols with the internal
-<strong>Skin Membrane</strong>.</p>
+  <p>The RESTful transport adapter for the external communication boundary.</p>
+<p>This library provides the physical infrastructure required to bridge
+standard HTTP/HTTPS protocols with the internal framework boundary.
+It allows external clients to interact with the reactive graph using
+standard web conventions.</p>
 <h3 id="environmental-constraints">Environmental Constraints</h3>
 <p>This library depends on <code>dart:io</code>. Because it binds to physical network
-sockets, it is separated from the core <code>cell_skin</code> barrel. This ensures
-that web-based cells or Flutter-web somatic entities can compile
-without inheriting an incompatible <code>io</code> dependency.</p>
-<h3 id="the-restful-journey">The RESTful Journey</h3>
-<p>When a request arrives at this pore:</p>
+sockets via the Dart VM, it is separated from the core <code>cell_skin</code>
+package. This ensures that web-based applications or Flutter Web
+projects can compile the core library without inheriting an
+incompatible <code>dart:io</code> dependency.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>When an HTTP request arrives at the adapter:</p>
 <ol>
-<li><strong>Signal Ingress</strong>: The <a href="../cell_skin_rest/RestAdapter-class.html">RestAdapter</a> intercepts the HTTP request as
-a raw <strong>Skin Payload</strong>.</li>
-<li><strong>Identity Analysis</strong>: The <a href="../cell_skin/SkinAuth-class.html">SkinAuth</a> gatekeeper extracts <strong>Environmental
-Markers</strong> (headers, bearer tokens) to identify the caller.</li>
-<li><strong>Pulse Conversion</strong>: The request is translated into a <strong>Nervous Signal</strong>
-and dispatched into the somatic graph for a <strong>Command Journey</strong>.</li>
-<li><strong>Forensic Egress</strong>: The result of the <strong>Somatic State Transition</strong>
-is sanitized into its <strong>Skin Form</strong> and returned as a standard
-REST response.</li>
+<li><strong>Request Ingress</strong>: The <a href="../cell_skin_rest/RestAdapter-class.html">RestAdapter</a> intercepts the HTTP request
+and extracts the body and parameters.</li>
+<li><strong>Identity Verification</strong>: The <a href="../cell_skin/SkinAuth-class.html">SkinAuth</a> component extracts
+authentication markers (such as headers or bearer tokens) to
+identify the caller.</li>
+<li><strong>Internal Dispatch</strong>: The request is converted into an internal
+message and dispatched into the graph for processing.</li>
+<li><strong>Response Egress</strong>: The result of the operation is serialized
+into its JSON representation and returned as a standard REST response.</li>
 </ol>
 <h3 id="usage">Usage</h3>
 <pre class="language-dart"><code class="language-dart">import 'package:cell_skin/cell_skin.dart';
 import 'package:cell_skin/cell_skin_rest.dart';
 
-// Physically bind the membrane to the network
+// Bind the communication boundary to a network port
 final adapter = await RestAdapter.bind(
   membrane: membrane,
-  auth: const AllowAllSkinAuth(), // Define the identity gatekeeper
+  auth: const AllowAllSkinAuth(), // Define the identity provider
 );
 </code></pre>
-<h3 id="forensic-integrity">Forensic Integrity</h3>
-<p>This adapter ensures that protocol-level failures (e.g., 404s or 401s)
-are correctly mapped to <strong>Membrane Rejections</strong> (<a href="../cell_skin/WireError-class.html">WireError</a>), ensuring
-that the <strong>Forensic Ledger</strong> remains the absolute source of truth for
-successful state changes.</p>
+<h3 id="reliability-and-integrity">Reliability and Integrity</h3>
+<p>The adapter ensures that protocol-level failures (such as 401 Unauthorized
+or 404 Not Found) are correctly mapped to internal <a href="../cell_skin/WireError-class.html">WireError</a> types.
+This ensures that the system's persistent audit log remains the
+authoritative source of truth for successful state changes, while
+transport-level issues are handled at the boundary.</p>
 <h3 id="see-also">See also</h3>
 <ul>
-<li><a href="../cell_skin_rest/RestAdapter-class.html">RestAdapter</a>: The physical server implementation.</li>
+<li><a href="../cell_skin_rest/RestAdapter-class.html">RestAdapter</a>: The HTTP server implementation.</li>
 <li><a href="../cell_skin/SkinMembrane-class.html">SkinMembrane</a>: The boundary layer this library exposes.</li>
-<li><a href="../cell_skin/SkinAuth-class.html">SkinAuth</a>: The mechanism used to verify identity at this pore.</li>
+<li><a href="../cell_skin/SkinAuth-class.html">SkinAuth</a>: The mechanism used to verify identity during requests.</li>
 </ul>
 </section>
 
@@ -290,7 +292,7 @@ framework provenance.
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

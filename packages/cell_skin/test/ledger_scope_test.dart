@@ -142,8 +142,7 @@ void main() {
     });
 
     final before = await f.ledger.lastSeq;
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [19]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [19]));
     expect(await f.ledger.lastSeq, before + 1,
         reason: 'one setTarget is one update: a nested scope would add two');
   });
@@ -278,8 +277,7 @@ void main() {
     );
     addTearDown(membrane.close);
 
-    final outcome = await SkinClient(membrane: membrane)
-        .apply('home.living.thermostat', 'setTarget', positional: [19]);
+    final outcome = await SkinClient.open(membrane: membrane).invoke('home.living.thermostat', 'setTarget', positional: [19]);
     expect(outcome, isA<ApplyAccepted<Object?>>());
     expect(thermostat.cell.value, 19);
 

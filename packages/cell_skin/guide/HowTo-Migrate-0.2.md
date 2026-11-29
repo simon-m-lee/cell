@@ -29,3 +29,22 @@ Migration to 0.5 and later:
 The rc rule: a commit that changes `test/goldens/wire/` also changes
 this guide. After the rc tag, such a commit means the release is not
 1.0.
+Migration to 1.1:
+
+- The former facade classes are **removed** under their own names:
+  `SkinClient` is now the cell-shaped client (construct with
+  `SkinClient.open(membrane: m)`), and `RemoteClient` is the cell-shaped
+  remote handle (`RemoteClient.inProcess(client, cellId)` or
+  `RemoteClient.remote(...)`); the former `RemoteCellClient` is gone.
+- Rename membrane calls: `client.apply(cellId, fn, ...)` becomes
+  `client.invoke(cellId, fn, ...)` — `Cell` already owns `apply` (the
+  framework command gateway), so the old signature cannot live on a
+  `CellBase` subclass.
+- `client.observe()` / `client.ledger()` keep their stream semantics on
+  `SkinClient` (`observe` takes the `cellId`); for reactive handles
+  use `EgressCell.bindTo` / `LedgerCell.bindTo`, and for the latest
+  manifest use `ManifestCell.bindTo(client).cell.value`.
+- `SkinClient` and `SkinMembrane` are no longer `final` (the remote
+  subclass and the synthetic transport adapter need them); behavior is
+  unchanged.
+

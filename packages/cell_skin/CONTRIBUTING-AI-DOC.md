@@ -31,7 +31,7 @@ comment:
 /// **Layer:** Skin — the membrane between a Cell graph and remote consumers.
 /// **When to use:** A BRD says "expose the graph over REST".
 /// **When NOT to use:** pure graph work — use `package:cell` directly.
-/// **Live signature:** `SkinMembrane.open({...})` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `SkinMembrane.open({...})` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 /// **Do NOT confuse with:** `RestAdapter.bind` (opens a socket on top of the membrane).
 /// **Guide:** `ARCHITECTURE-Skin.md` §2 (the four cells)

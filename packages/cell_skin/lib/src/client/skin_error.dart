@@ -54,7 +54,7 @@ library;
 /// a stable vocabulary for external AI agents and remote axons.
 ///
 /// ### When to use
-/// - **Transport Failures**: Thrown by a [SkinClient] or [RemoteCellClient]
+/// - **Transport Failures**: Thrown by a [SkinClient] or [RemoteClient]
 ///   when the underlying connection is severed (code: `closed`).
 /// - **Gate Rejections**: Thrown when the [SkinRouter] blocks a signal
 ///   due to structural issues (code: `bad_arguments`) or security
@@ -75,7 +75,7 @@ library;
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin Client — this is your feedback loop for failed tool calls.
-/// **Live signature:** `final class SkinError implements Exception { final String code; final String message; const SkinError(String code, String message); }` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `final class SkinError implements Exception { final String code; final String message; const SkinError(String code, String message); }` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 /// **Recovery:**
 /// - If `code == 'conflict'`, refresh your **Somatic Index** and check

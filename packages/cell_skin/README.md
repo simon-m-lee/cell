@@ -8,7 +8,7 @@ The skill carries the workflow, the hard rules, the BRD elevator
 matrix, and the generated decision matrix — the same matrix in two
 formats: `lib/doc/api_chooser.dart` and
 `skills/cell-skin/references/api_chooser.md`. The pin is
-`cell_skin 1.0.0`.
+`cell_skin 1.1.0`.
 
 The membrane between a Cell graph and the outside world — MCP-native,
 audit-ready, replay-verifiable.
@@ -92,9 +92,9 @@ Future<void> main() async {
     send: (_) {}, // your transport's writer (MCP reply, HTTP response, SSE)
   );
 
-  final client = SkinClient(membrane: membrane);
+  final client = SkinClient.open(membrane: membrane);
   final outcome =
-      await client.apply('home.living.thermostat', 'setTarget', positional: [19]);
+      await client.invoke('home.living.thermostat', 'setTarget', positional: [19]);
   // outcome is the target's real ApplyOutcome<Object?>. With a bound
   // ledger the router opened the graph's ledger scope around this apply —
   // `graph.run` is not required for remote applies. Wrap several
@@ -200,12 +200,76 @@ follow the plan's naming (`mcp.tools.call`,
 - The response pulse's correlation travels inside `WireResponse`
   (the public `Pulse` factory has no parent-chain constructor);
   `correlationId` is the transport-side match.
-- `RemoteCellClient` is a cell-shaped handle (`call` / `observe`), not
+- `RemoteClient` is a cell-shaped handle (`call` / `observe`), not
   a full `implements Cell` facade — that surface mirror is the
   documented next hardening.
 - The concrete `DartMcpAdapter` ships when the SDK dependency is
   promoted into this package's pubspec; the `McpAdapter` seam is live
   today.
+
+## The cell-shaped client (`SkinClient`)
+
+`SkinClient` is the application-facing client as a first-class Cell:
+it constructs through `CellBase.fromNucleus`, keeps its immutable
+configuration on a slots record and every mutable byte of runtime state in
+one holder, routes all three mutations (`invoke`, `manifest`, `verify`)
+through the framework's `apply` → `validate.action` gateway, and
+broadcasts exactly one resumed event per command.
+
+```dart
+final client = SkinClient.open(membrane: membrane);
+final narrow = await client.deputy(
+  testRule: SkinClient.allow({SkinAction.apply}),
+) as SkinClient;
+
+final outcome = await narrow.invoke('thermostat', 'setTarget',
+    positional: [21]);
+final view = client.unmodifiable;
+// view.invoke(...) throws UnsupportedError — sealed before the gate.
+
+Cell.transaction()
+  ..begin([client])
+  ..update(client, outcome)
+  ..commit(); // adopts; a narrowed deputy or the view raises loudly.
+```
+
+- **`SkinClient`** — the primary conversion; the former facade of the
+  same name was removed. `invoke` is the former facade's `apply`, renamed
+  because `Cell` already owns `apply` (the command gateway).
+- **`RemoteClient`** — the deputy variant: `RemoteClient.inProcess(cell,
+  cellId)` or `RemoteClient.remote(...)` with a transport closure; apply
+  only, `manifest`/`verify` sealed, `observe` bound to the remote stream,
+  `ledger` unsupported.
+- **Compositions** — `ManifestCell.bindTo(client)` mirrors the latest
+  `SkinManifest` into `Cell.state`; `LedgerCell.bindTo` and
+  `EgressCell.bindTo` hand the client's filtered ledger / egress lanes to
+  an effect with start/stop handles.
+
+### Migration
+
+| Before (removed in 1.1) | After |
+|---|---|
+| `SkinClient(membrane: m)` | `SkinClient.open(membrane: m)` |
+| `client.apply(cellId, fn, positional: [...])` | `client.invoke(cellId, fn, positional: [...])` |
+| `RemoteCellClient.inProcess(client, cellId)` | `RemoteClient.inProcess(cell, cellId)` |
+| `client.manifest()` (transient) | `ManifestCell.bindTo(client).cell.value` |
+
+### Honest caveats (cell edition)
+
+- `SkinCall` is installed by the membrane/router around the target's
+  apply — never by the client cell; the cell never re-installs the zone
+  and never re-stamps pulses.
+- A membrane response appears on `membrane.responses` **and** on the
+  cell's synapses as distinct `Pulse` instances — pick one path.
+- `SkinError` travels on the reply future (`Future.error`), never as
+  `ApplyRejected(reason:)`; a gate-rejected tear-off surfaces as
+  `SkinError('policy_rejected', ...)`.
+- An invalidated governed deputy drops commands before the dispatcher:
+  its public futures never complete — check `isInvalidated` first.
+- A deputy narrowed without `SkinAction.adopt` gates its own event pulses
+  at its observer terminals (terminals inherit the source rule) — use a
+  context-only deputy for observation.
+- `close()` closes the **cell**, not the shared membrane.
 
 ## Testing
 

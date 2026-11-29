@@ -4,53 +4,55 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-/// The RESTful transport binding for the somatic boundary.
+/// The RESTful transport adapter for the external communication boundary.
 ///
-/// In the framework's biological metaphor, **cell_skin_rest** acts as a
-/// **Restful Membrane Pore**. It provides the physical infrastructure
-/// required to bridge standard HTTP/HTTPS protocols with the internal
-/// **Skin Membrane**.
+/// This library provides the physical infrastructure required to bridge
+/// standard HTTP/HTTPS protocols with the internal framework boundary.
+/// It allows external clients to interact with the reactive graph using
+/// standard web conventions.
 ///
 /// ### Environmental Constraints
 /// This library depends on `dart:io`. Because it binds to physical network
-/// sockets, it is separated from the core `cell_skin` barrel. This ensures
-/// that web-based cells or Flutter-web somatic entities can compile
-/// without inheriting an incompatible `io` dependency.
+/// sockets via the Dart VM, it is separated from the core `cell_skin`
+/// package. This ensures that web-based applications or Flutter Web
+/// projects can compile the core library without inheriting an
+/// incompatible `dart:io` dependency.
 ///
-/// ### The RESTful Journey
-/// When a request arrives at this pore:
-/// 1. **Signal Ingress**: The [RestAdapter] intercepts the HTTP request as
-///    a raw **Skin Payload**.
-/// 2. **Identity Analysis**: The [SkinAuth] gatekeeper extracts **Environmental
-///    Markers** (headers, bearer tokens) to identify the caller.
-/// 3. **Pulse Conversion**: The request is translated into a **Nervous Signal**
-///    and dispatched into the somatic graph for a **Command Journey**.
-/// 4. **Forensic Egress**: The result of the **Somatic State Transition**
-///    is sanitized into its **Skin Form** and returned as a standard
-///    REST response.
+/// ### How it works
+/// When an HTTP request arrives at the adapter:
+/// 1. **Request Ingress**: The [RestAdapter] intercepts the HTTP request
+///    and extracts the body and parameters.
+/// 2. **Identity Verification**: The [SkinAuth] component extracts
+///    authentication markers (such as headers or bearer tokens) to
+///    identify the caller.
+/// 3. **Internal Dispatch**: The request is converted into an internal
+///    message and dispatched into the graph for processing.
+/// 4. **Response Egress**: The result of the operation is serialized
+///    into its JSON representation and returned as a standard REST response.
 ///
 /// ### Usage
 /// ```dart
 /// import 'package:cell_skin/cell_skin.dart';
 /// import 'package:cell_skin/cell_skin_rest.dart';
 ///
-/// // Physically bind the membrane to the network
+/// // Bind the communication boundary to a network port
 /// final adapter = await RestAdapter.bind(
 ///   membrane: membrane,
-///   auth: const AllowAllSkinAuth(), // Define the identity gatekeeper
+///   auth: const AllowAllSkinAuth(), // Define the identity provider
 /// );
 /// ```
 ///
-/// ### Forensic Integrity
-/// This adapter ensures that protocol-level failures (e.g., 404s or 401s)
-/// are correctly mapped to **Membrane Rejections** ([WireError]), ensuring
-/// that the **Forensic Ledger** remains the absolute source of truth for
-/// successful state changes.
+/// ### Reliability and Integrity
+/// The adapter ensures that protocol-level failures (such as 401 Unauthorized
+/// or 404 Not Found) are correctly mapped to internal [WireError] types.
+/// This ensures that the system's persistent audit log remains the
+/// authoritative source of truth for successful state changes, while
+/// transport-level issues are handled at the boundary.
 ///
 /// ### See also
-/// - [RestAdapter]: The physical server implementation.
+/// - [RestAdapter]: The HTTP server implementation.
 /// - [SkinMembrane]: The boundary layer this library exposes.
-/// - [SkinAuth]: The mechanism used to verify identity at this pore.
+/// - [SkinAuth]: The mechanism used to verify identity during requests.
 ///
 /// {@category Features}
 /// {@category Networking}

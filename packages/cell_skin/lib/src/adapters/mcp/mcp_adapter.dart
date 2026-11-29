@@ -80,11 +80,11 @@ import '../../wire/wire_schema.dart';
 /// ### See also
 /// - [SkinMembrane]: The core boundary orchestrator.
 /// - [McpToolSpec]: The neutral representation of a cell's "DNA" for AI agents.
-/// - [wire_message.dart]: Definitions for the envelopes that cross this bridge.
+/// - `wire_message.dart`: Definitions for the envelopes that cross this bridge.
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is your primary connection point to the system.
-/// **Live signature:** `abstract interface class McpAdapter { Future<void> start(); Future<void> close(); }` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `abstract interface class McpAdapter { Future<void> start(); Future<void> close(); }` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** experimental
 /// **Discovery:** This bridge provides the tool definitions you use to interact.
 /// **Governance:** Every tool call you make here initiates a **Command Journey**
@@ -134,9 +134,9 @@ abstract interface class McpAdapter {
 /// - **Atomicity**: A tool spec represents exactly one `apply` target. It
 ///   cannot bridge multiple cells; each cell/function pair is a distinct
 ///   synaptic point.
-/// - **Two names, one tool**: [name] is the escaped MCP wire name —
+/// - **Two names, one tool**: `name` is the escaped MCP wire name —
 ///   characters outside `[A-Za-z0-9_-]` become `_` — and is the **only**
-///   name registered; [dottedName] is the raw `<cellId>.<functionName>`.
+///   name registered; `dottedName` is the raw `<cellId>.<functionName>`.
 ///   An adapter that maps `toJson()` onto an SDK tool must not also
 ///   register `dottedName`, or the model sees two tools for one binding.
 ///
@@ -148,10 +148,10 @@ abstract interface class McpAdapter {
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is your primary tool definition.
 /// **When to use:** a BRD says "register the tool with an MCP host" —
-/// register [name] once and pass `toJson()` to the SDK's tool.
+/// register `name` once and pass `toJson()` to the SDK's tool.
 /// **When NOT to use:** dispatching a call — use `resolveMcpToolCall`,
-/// which accepts [name] and [dottedName].
-/// **Live signature:** `final class McpToolSpec { final String name; final String dottedName; final String cellId; final String functionName; final String? description; final JsonSchema inputSchema; const McpToolSpec({required String name, required String dottedName, required String cellId, required String functionName, String? description, JsonSchema inputSchema = JsonSchema.permissive}); Map<String, Object?> toJson(); }` — pinned at `cell_skin: 1.0.0`
+/// which accepts `name` and `dottedName`.
+/// **Live signature:** `final class McpToolSpec { final String name; final String dottedName; final String cellId; final String functionName; final String? description; final JsonSchema inputSchema; const McpToolSpec({required String name, required String dottedName, required String cellId, required String functionName, String? description, JsonSchema inputSchema = JsonSchema.permissive}); Map<String, Object?> toJson(); }` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** experimental
 /// **Do NOT confuse with:** `McpResourceSpec` (observational URI) or a
 /// registered SDK tool object.
@@ -397,7 +397,7 @@ Map<String, Object?> mcpUnknownToolResult() => {
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this provides your observational context.
-/// **Live signature:** `final class McpResourceSpec { final String name; final String uri; const McpResourceSpec({required String name, required String uri}); }` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `final class McpResourceSpec { final String name; final String uri; const McpResourceSpec({required String name, required String uri}); }` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** experimental
 /// **Traceability:** Reading a resource is not ledgered as a state change.
 /// **Protocol:** Use the provided `uri` to fetch the current state of a cell.
@@ -406,7 +406,7 @@ final class McpResourceSpec {
   ///
   /// In the framework's biological metaphor, this is the **Trait Label**.
   /// It identifies the segment of the graph or ledger being exposed,
-  /// usually matching the [Cell.id].
+  /// usually matching the `Cell.id`.
   final String name;
 
   /// The authoritative URI for the resource.

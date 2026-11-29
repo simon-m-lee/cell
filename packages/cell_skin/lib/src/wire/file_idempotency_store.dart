@@ -117,7 +117,7 @@ final class _Line {
 /// this store's directory.
 /// **When NOT to use:** in a browser — `dart:io`; import it from
 /// `package:cell_skin/cell_skin_io.dart`, never the main barrel.
-/// **Live signature:** `static Future<FileIdempotencyStore> open({required String directory, int maxEntries = 1024, Duration ttl = Duration(hours: 24), Duration lease = Duration(minutes: 2), DateTime Function() clock = DateTime.now})` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `static Future<FileIdempotencyStore> open({required String directory, int maxEntries = 1024, Duration ttl = Duration(hours: 24), Duration lease = Duration(minutes: 2), DateTime Function() clock = DateTime.now})` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 final class FileIdempotencyStore implements IdempotencyStore {
   final String directory;

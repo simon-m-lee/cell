@@ -356,10 +356,8 @@ void main() {
       ledgerStore: await FileLedgerStore.open(ledgerPath,
           genesisHash: Ledger.genesisHashOf(graphId)),
     );
-    await f1.run(() => f1.client
-        .apply('home.living.thermostat', 'setTarget', positional: [21]));
-    await f1.run(() => f1.client
-        .apply('home.living.thermostat', 'setTarget', positional: [20]));
+    await f1.run(() => f1.client.invoke('home.living.thermostat', 'setTarget', positional: [21]));
+    await f1.run(() => f1.client.invoke('home.living.thermostat', 'setTarget', positional: [20]));
     expect(await f1.ledger.lastSeq, 1);
     await f1.membrane.close();
     await f1.ledger.close();

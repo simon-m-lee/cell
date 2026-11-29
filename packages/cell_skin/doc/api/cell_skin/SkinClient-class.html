@@ -49,77 +49,60 @@
     data-below-sidebar="cell_skin&#47;SkinClient-class-sidebar.html">
     <div>
 <h1><span class="kind-class">SkinClient</span> class 
-    <a href="https://dart.dev/language/class-modifiers#final" class="feature feature-final" title="This class can neither be extended, implemented, nor mixed in.">final</a>
  
 </h1></div>
 
     
 <section class="desc markdown">
-  <p>The authoritative in-process coordinator for stimulating the somatic graph.</p>
-<p>In the framework's biological metaphor, <a href="../cell_skin/SkinClient-class.html">SkinClient</a> is the <strong>Internal
-Axonal Conduit</strong>. It allows local logic (such as scripts, tests, or
-orchestrators) to initiate a <strong>Command Journey</strong> that passes through
-the <strong>Skin Membrane</strong> without the overhead of physical transport pores
-like REST or MCP.</p>
-<p>Despite being in-process, it speaks the same <strong>Nervous Signal</strong> vocabulary
-(<a href="../cell_skin/WireRequest-class.html">WireRequest</a>, <a href="../cell_skin/WireResponse-class.html">WireResponse</a>, <a href="../cell_skin/WireError-class.html">WireError</a>) as external adapters. This
-ensures that the <strong>Forensic Ledger</strong> treats internal impulses with the
-same rigor and traceability as those arriving from the environment.</p>
-<h3 id="when-to-use">When to use</h3>
-<ul>
-<li><strong>Scripted Agents</strong>: The primary way to drive a membrane from within
-the same Dart process (e.g., in-process AI agents or CLI tools).</li>
-<li><strong>Integration Testing</strong>: Use this to verify <strong>Integrity Gates</strong> and
-<strong>Somatic State Transitions</strong> without spinning up network sockets.</li>
-<li><strong>Orchestration</strong>: Ideal for <code>cell_flow</code> components that need to
-act as trusted participants in the somatic graph.</li>
-</ul>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong>Signal Ingress</strong>: <a href="../cell_skin/SkinClient/apply.html">apply</a> wraps local arguments into a <a href="../cell_skin/WireRequest-class.html">WireRequest</a>.</li>
-<li><strong>Membrane Crossing</strong>: The signal is injected into <a href="../cell_skin/SkinMembrane/request.html">SkinMembrane.request</a>.</li>
-<li><strong>Forensic Resolution</strong>: The client awaits a <strong>Forensic Receipt</strong>.
-Successful transitions return an <code>ApplyOutcome</code>; rejections at the
-membrane throw a <a href="../cell_skin/SkinError-class.html">SkinError</a>.</li>
-</ol>
-<h3 id="nonobvious-behavior">Non‑obvious behavior</h3>
-<ul>
-<li><strong>Authoritative Outcome</strong>: The client never fabricates receipts. If
-the membrane returns a <code>pendingReceipt</code>, this client returns <code>null</code>,
-indicating that the <strong>Forensic Ledger Row</strong> will arrive later via
-the <a href="../cell_skin/SkinClient/ledger.html">ledger</a> stream.</li>
-<li><strong>Integrity Enforcement</strong>: Even though the caller is in-process, the
-<a href="../cell_skin/SkinRouter-class.html">SkinRouter</a> still enforces cursor checks and schema validation,
-preventing "Forensic Ambiguity."</li>
-</ul>
-<h3 id="ai-agent-guide">AI Agent Guide</h3>
-<p><strong>Layer:</strong> Skin — the trusted in-process caller, not a transport.
-<strong>When to use:</strong> a script, test, or agent drives the membrane from Dart; the demo pattern is this client, never a fake.
-<strong>When NOT to use:</strong> cross-process calls — use <code>RestAdapter</code>; cell-shaped remote views — use <a href="../cell_skin/RemoteCellClient-class.html">RemoteCellClient</a>.
-<strong>Live signature:</strong> <code>SkinClient({required SkinMembrane membrane})</code> with <code>Future&lt;ApplyOutcome&lt;Object?&gt;?&gt; apply(String cellId, String function, {List&lt;Object?&gt;? positional, Map&lt;String, Object?&gt;? named, int? lastSeenSeq, String type = SkinPulseTypes.restApplyRequest, PulseContext? context, SkinPrincipal? principal})</code> — pinned at <code>cell_skin: 1.0.0</code>
-<strong>Stability:</strong> stable
-<strong>Do NOT confuse with:</strong> <code>RemoteCellClient</code> (remote facade) or <code>RestAdapter</code> (HTTP server).
-<strong>Guide:</strong> <code>FEATURES-Skin.md</code> §12 (clients).
-<strong>Example:</strong> <code>example/lib/mock/mock_agent.dart</code> (every scripted beat).
-<strong>Cross-layer:</strong> the returned outcome is the domain cell's own <code>ApplyOutcome</code> — including its real <code>ApplyRejected</code>.
-<strong>Minimal compilable example</strong></p>
-<pre class="language-dart"><code class="language-dart">final client = SkinClient(membrane: membrane);
-final outcome = await client.apply(
-  'thermostat', 'setTarget', positional: [21]);
-</code></pre>
+  <p>The cell-shaped successor of <a href="../cell_skin/SkinClient-class.html">SkinClient</a>.</p>
+<p>A live <code>Cell</code> constructed through <code>CellBase.fromNucleus</code> that preserves
+the <code>SkinClient</code> public surface (<code>invoke</code> (formerly <code>apply</code>), <code>manifest</code>,
+<code>verify</code>, <code>events</code>, <code>observe</code>, <code>ledger</code>) and adds the runtime cache
+(<code>lastOutcome</code>, <code>lastManifest</code>, <code>lastError</code>, <code>applyCount</code>, <code>isClosed</code>).</p>
 </section>
 
 
+    <section>
+      <dl class="dl-horizontal">
+        
+  <dt>Inheritance</dt>
+  <dd>
+    <ul class="gt-separated dark clazz-relationships">
+      <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
+        <li>CellBase</li>
+      <li>SkinClient</li>
+    </ul>
+  </dd>
+
+        
+        
+
+          <dt>Implementers</dt>
+          <dd><ul class="comma-separated clazz-relationships">
+              <li><a href="../cell_skin/RemoteClient-class.html">RemoteClient</a></li>
+              <li><a href="../cell_skin/UnmodifiableSkinClient-class.html">UnmodifiableSkinClient</a></li>
+          </ul></dd>
+
+        
+        
+
+
+      </dl>
+    </section>
 
     
   <section class="summary offset-anchor" id="constructors">
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
-        <dt id="SkinClient.new" class="callable">
-          <span class="name"><a href="../cell_skin/SkinClient/SkinClient.html">SkinClient</a></span><span class="signature">({<span class="parameter" id="-param-membrane"><span>required</span> <span class="type-annotation"><a href="../cell_skin/SkinMembrane-class.html">SkinMembrane</a></span> <span class="parameter-name">membrane</span></span>})</span>
+        <dt id="SkinClient.fromNucleus" class="callable">
+          <span class="name"><a href="../cell_skin/SkinClient/SkinClient.fromNucleus.html">SkinClient.fromNucleus</a></span><span class="signature">(<span class="parameter" id="fromNucleus-param-nucleus"><span class="type-annotation"><a href="../cell_skin/SkinClientNucleus-class.html">SkinClientNucleus</a></span> <span class="parameter-name">nucleus</span></span>)</span>
         </dt>
         <dd>
-          
+          Test seam: constructs from an arbitrary (possibly already-activated)
+nucleus. Production always goes through <a href="../cell_skin/SkinClient/open.html">open</a>, which builds fresh
+nuclei. Not part of the public API surface (never exported from a
+barrel).
+            <div class="constructor-modifier features">factory</div>
         </dd>
     </dl>
   </section>
@@ -129,6 +112,44 @@ final outcome = await client.apply(
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
+        <dt id="applyCount" class="property">
+  <span class="name"><a href="../cell_skin/SkinClient/applyCount.html">applyCount</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  How many membrane applies this cell has performed.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="async" class="property inherited">
+  <span class="name"><a href="../cell_skin/SkinClient/async.html">async</a></span>
+  <span class="signature">&#8594; ModifiableAsync<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  Provides a high-level, asynchronous interface for interacting with this
+<code>Cell</code> node.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="context" class="property inherited">
+  <span class="name"><a href="../cell_skin/SkinClient/context.html">context</a></span>
+  <span class="signature">&#8594; Context</span>
+  
+
+</dt>
+<dd class="inherited">
+  The operational <code>Context</code> defining the forensic identity, administrative
+authority, and causal lineage of this specific <code>Cell</code> handle.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
         <dt id="events" class="property">
   <span class="name"><a href="../cell_skin/SkinClient/events.html">events</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter">Pulse<span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_skin/WireMessage-class.html">WireMessage</a></span>&gt;</span></span>&gt;</span></span>
@@ -142,13 +163,125 @@ final outcome = await client.apply(
 </dd>
 
         <dt id="hashCode" class="property inherited">
-  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="name"><a href="../cell_skin/SkinClient/hashCode.html">hashCode</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
   
 
 </dt>
 <dd class="inherited">
-  The hash code for this object.
+  Returns a hash code for this <code>Cell</code> derived from its <strong>Root Genotypic Identity</strong>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="id" class="property inherited">
+  <span class="name"><a href="../cell_skin/SkinClient/id.html">id</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Wire identity. Delegates to the nucleus so deputies and their principal
+share one id unless a graph registration overrides it.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isClosed" class="property">
+  <span class="name"><a href="../cell_skin/SkinClient/isClosed.html">isClosed</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether <code>close()</code> has latched ingress.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="isGoverned" class="property inherited">
+  <span class="name"><a href="../cell_skin/SkinClient/isGoverned.html">isGoverned</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Indicates whether this node is subject to active <strong>Administrative Oversight</strong>
+or specialized <strong>Lifecycle Governance</strong>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isInvalidated" class="property inherited">
+  <span class="name"><a href="../cell_skin/SkinClient/isInvalidated.html">isInvalidated</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Indicates whether this <code>Cell</code> has initiated its <strong>Automatic Termination</strong>
+sequence and is currently in the process of being neutralized.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isTerminal" class="property inherited">
+  <span class="name"><a href="../cell_skin/SkinClient/isTerminal.html">isTerminal</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A boolean indicator identifying whether this <code>Cell</code> acts as a
+<strong>Processing Sink</strong> within the reactive topology.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="lastError" class="property">
+  <span class="name"><a href="../cell_skin/SkinClient/lastError.html">lastError</a></span>
+  <span class="signature">&#8594; <a href="../cell_skin/SkinError-class.html">SkinError</a>?</span>
+  
+
+</dt>
+<dd>
+  The last boundary failure, or <code>null</code>.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="lastManifest" class="property">
+  <span class="name"><a href="../cell_skin/SkinClient/lastManifest.html">lastManifest</a></span>
+  <span class="signature">&#8594; <a href="../cell_skin/SkinManifest-class.html">SkinManifest</a>?</span>
+  
+
+</dt>
+<dd>
+  The last manifest, or <code>null</code>.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="lastOutcome" class="property">
+  <span class="name"><a href="../cell_skin/SkinClient/lastOutcome.html">lastOutcome</a></span>
+  <span class="signature">&#8594; ApplyOutcome<span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span>
+  
+
+</dt>
+<dd>
+  The live outcome of the last apply, or <code>null</code>.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="lock" class="property inherited">
+  <span class="name"><a href="../cell_skin/SkinClient/lock.html">lock</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/synchronized/3.4.0+1/synchronized/Lock-class.html">Lock</a>?</span>
+  
+
+</dt>
+<dd class="inherited">
+  The synchronization <a href="https://pub.dev/documentation/synchronized/3.4.0+1/synchronized/Lock-class.html">Lock</a> owned by this cell's nucleus.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
 
 </dd>
@@ -160,8 +293,45 @@ final outcome = await client.apply(
 
 </dt>
 <dd>
+  The membrane collaborator (a plain slot value, not a cell).
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="modifiable" class="property">
+  <span class="name"><a href="../cell_skin/SkinClient/modifiable.html">modifiable</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a></span>&gt;</span></span>
   
-  <div class="features"><span class="feature">final</span></div>
+
+</dt>
+<dd>
+  Defines the exhaustive whitelist of functions and commands authorized for
+execution on this node via the dynamic <a href="../cell_skin/SkinClient/apply.html">apply</a> method.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="nucleusForTest" class="property">
+  <span class="name"><a href="../cell_skin/SkinClient/nucleusForTest.html">nucleusForTest</a></span>
+  <span class="signature">&#8594; <a href="../cell_skin/SkinClientNucleus-class.html">SkinClientNucleus</a></span>
+  
+
+</dt>
+<dd>
+  Test seam: the cell's nucleus.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="runtimeForTest" class="property">
+  <span class="name"><a href="../cell_skin/SkinClient/runtimeForTest.html">runtimeForTest</a></span>
+  <span class="signature">&#8594; <a href="../cell_skin/SkinClientRuntime-class.html">SkinClientRuntime</a></span>
+  
+
+</dt>
+<dd>
+  Test seam: the cell's mutable runtime.
+  <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
 
@@ -177,6 +347,45 @@ final outcome = await client.apply(
 
 </dd>
 
+        <dt id="unmodifiable" class="property">
+  <span class="name"><a href="../cell_skin/SkinClient/unmodifiable.html">unmodifiable</a></span>
+  <span class="signature">&#8594; <a href="../cell_skin/SkinClient-class.html">SkinClient</a></span>
+  
+
+</dt>
+<dd>
+  The cached read-only view. Its public mutating methods are sealed
+before the gate, so a caller cannot write through the view even by
+forgetting <code>apply</code>.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="validate" class="property inherited">
+  <span class="name"><a href="../cell_skin/SkinClient/validate.html">validate</a></span>
+  <span class="signature">&#8594; TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  The authoritative <strong>Integrity Gate</strong> governing this node's structural
+boundaries and operational authority.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="verifySucceededForTest" class="property">
+  <span class="name"><a href="../cell_skin/SkinClient/verifySucceededForTest.html">verifySucceededForTest</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Test seam: whether the most recent <code>verify()</code> succeeded.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
     </dl>
   </section>
 
@@ -186,8 +395,63 @@ final outcome = await client.apply(
       id="instance-methods">
     <h2>Methods</h2>
     <dl class="callables">
-        <dt id="apply" class="callable">
-  <span class="name"><a href="../cell_skin/SkinClient/apply.html">apply</a></span><span class="signature">(<wbr><span class="parameter" id="apply-param-cellId"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">cellId</span>, </span><span class="parameter" id="apply-param-function"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">function</span>, {</span><span class="parameter" id="apply-param-positional"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">positional</span>, </span><span class="parameter" id="apply-param-named"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">named</span>, </span><span class="parameter" id="apply-param-lastSeenSeq"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">lastSeenSeq</span>, </span><span class="parameter" id="apply-param-type"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">type</span> = <span class="default-value">SkinPulseTypes.restApplyRequest</span>, </span><span class="parameter" id="apply-param-context"><span class="type-annotation">PulseContext?</span> <span class="parameter-name">context</span>, </span><span class="parameter" id="apply-param-principal"><span class="type-annotation"><a href="../cell_skin/SkinPrincipal-class.html">SkinPrincipal</a>?</span> <span class="parameter-name">principal</span></span>})
+        <dt id="actionOf" class="callable">
+  <span class="name"><a href="../cell_skin/SkinClient/actionOf.html">actionOf</a></span><span class="signature">(<wbr><span class="parameter" id="actionOf-param-fn"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a></span> <span class="parameter-name">fn</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../cell_skin/SkinAction.html">SkinAction</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Maps a capability back to its action through <strong>this instance's</strong>
+tear-offs — narrowing rules never compare across instances.
+  
+
+</dd>
+
+        <dt id="apply" class="callable inherited">
+  <span class="name"><a href="../cell_skin/SkinClient/apply.html">apply</a></span><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="apply-param-command"><span class="type-annotation">ApplyCommand</span> <span class="parameter-name">command</span>, {</span><span class="parameter" id="apply-param-tx"><span class="type-annotation">ApplyTransactionScope?</span> <span class="parameter-name">tx</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter">ApplyOutcome<span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Submits an <code>ApplyCommand</code> to trigger a state change or an action within this cell.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="close" class="callable">
+  <span class="name"><a href="../cell_skin/SkinClient/close.html">close</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Closes the <strong>cell</strong> (not the membrane — the membrane is a shared
+collaborator owned by its opener).
+  
+
+</dd>
+
+        <dt id="deputy" class="callable">
+  <span class="name"><a href="../cell_skin/SkinClient/deputy.html">deputy</a></span><span class="signature">(<wbr>{<span class="parameter" id="deputy-param-ephemeralPolicy"><span class="type-annotation">EphemeralPolicy<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span>?</span> <span class="parameter-name">ephemeralPolicy</span>, </span><span class="parameter" id="deputy-param-context"><span>covariant</span> <span class="type-annotation">DeputyContext</span> <span class="parameter-name">context</span> = <span class="default-value">DeputyContext.system</span>, </span><span class="parameter" id="deputy-param-testRule"><span>covariant</span> <span class="type-annotation">TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span> <span class="parameter-name">testRule</span> = <span class="default-value">TestCell.allowAll</span>, </span><span class="parameter" id="deputy-param-synapses"><span class="type-annotation">Synapses<span class="signature">&lt;<wbr><span class="type-parameter">Pulse</span>, <span class="type-parameter">Cell</span>&gt;</span></span> <span class="parameter-name">synapses</span> = <span class="default-value">Synapses.enabled</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_skin/SkinClient-class.html">SkinClient</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Returns <code>this</code> when no attenuation is requested, otherwise a typed
+deputy sharing the principal's runtime and membrane.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="invoke" class="callable">
+  <span class="name"><a href="../cell_skin/SkinClient/invoke.html">invoke</a></span><span class="signature">(<wbr><span class="parameter" id="invoke-param-cellId"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">cellId</span>, </span><span class="parameter" id="invoke-param-function"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">function</span>, {</span><span class="parameter" id="invoke-param-positional"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">positional</span>, </span><span class="parameter" id="invoke-param-named"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">named</span>, </span><span class="parameter" id="invoke-param-lastSeenSeq"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">lastSeenSeq</span>, </span><span class="parameter" id="invoke-param-type"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">type</span> = <span class="default-value">SkinPulseTypes.restApplyRequest</span>, </span><span class="parameter" id="invoke-param-context"><span class="type-annotation">PulseContext?</span> <span class="parameter-name">context</span>, </span><span class="parameter" id="invoke-param-principal"><span class="type-annotation"><a href="../cell_skin/SkinPrincipal-class.html">SkinPrincipal</a>?</span> <span class="parameter-name">principal</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">ApplyOutcome<span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span>&gt;</span></span>
   </span>
   
@@ -249,12 +513,12 @@ target's real <code>ApplyOutcome</code>.
 <dd>
   State-change pulses for one cell (<code>skin.egress.&lt;cellId&gt;</code> carrying
 <a href="../cell_skin/WireStateChange-class.html">WireStateChange</a>).
-  
+  <div class="features"><span class="feature">override</span></div>
 
 </dd>
 
         <dt id="toString" class="callable inherited">
-  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+  <span class="name"><a href="../cell_skin/SkinClient/toString.html">toString</a></span><span class="signature">(<wbr>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
   </span>
   
@@ -288,14 +552,14 @@ target's real <code>ApplyOutcome</code>.
     <h2>Operators</h2>
     <dl class="callables">
         <dt id="operator ==" class="callable inherited">
-  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+  <span class="name"><a href="../cell_skin/SkinClient/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
   </span>
   
 
 </dt>
 <dd class="inherited">
-  The equality operator.
+  Determines logical identity between two <code>Cell</code> nodes within the reactive graph.
   <div class="features"><span class="feature">inherited</span></div>
 
 </dd>
@@ -307,6 +571,33 @@ target's real <code>ApplyOutcome</code>.
   <section class="summary offset-anchor" id="static-methods">
     <h2>Static Methods</h2>
     <dl class="callables">
+        <dt id="allow" class="callable">
+  <span class="name"><a href="../cell_skin/SkinClient/allow.html">allow</a></span><span class="signature">(<wbr><span class="parameter" id="allow-param-allowed"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_skin/SkinAction.html">SkinAction</a></span>&gt;</span></span> <span class="parameter-name">allowed</span></span>)
+    <span class="returntype parameter">&#8594; TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  The narrowing rule factory: only the given actions (plus commands that
+were already vetted by the gate) pass.
+  
+
+</dd>
+
+        <dt id="open" class="callable">
+  <span class="name"><a href="../cell_skin/SkinClient/open.html">open</a></span><span class="signature">(<wbr>{<span class="parameter" id="open-param-membrane"><span>required</span> <span class="type-annotation"><a href="../cell_skin/SkinMembrane-class.html">SkinMembrane</a></span> <span class="parameter-name">membrane</span>, </span><span class="parameter" id="open-param-bind"><span class="type-annotation">Cell?</span> <span class="parameter-name">bind</span>, </span><span class="parameter" id="open-param-context"><span class="type-annotation">Context</span> <span class="parameter-name">context</span> = <span class="default-value">Context.system</span>, </span><span class="parameter" id="open-param-testRule"><span class="type-annotation">TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span> <span class="parameter-name">testRule</span> = <span class="default-value">TestCell.allowAll</span>, </span><span class="parameter" id="open-param-synapses"><span class="type-annotation">Synapses<span class="signature">&lt;<wbr><span class="type-parameter">Pulse</span>, <span class="type-parameter">Cell</span>&gt;</span></span> <span class="parameter-name">synapses</span> = <span class="default-value">Synapses.enabled</span>, </span><span class="parameter" id="open-param-ephemeralPolicy"><span class="type-annotation">EphemeralPolicy<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span>?</span> <span class="parameter-name">ephemeralPolicy</span>, </span><span class="parameter" id="open-param-forceLock"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">forceLock</span> = <span class="default-value">true</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_skin/SkinClient-class.html">SkinClient</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Opens a skin client cell over <code>membrane</code>.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
         <dt id="outcomeOf" class="callable">
   <span class="name"><a href="../cell_skin/SkinClient/outcomeOf.html">outcomeOf</a></span><span class="signature">(<wbr><span class="parameter" id="outcomeOf-param-response"><span class="type-annotation"><a href="../cell_skin/WireResponse-class.html">WireResponse</a></span> <span class="parameter-name">response</span></span>)
     <span class="returntype parameter">&#8594; ApplyOutcome<span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span>
@@ -348,7 +639,7 @@ error handling.
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

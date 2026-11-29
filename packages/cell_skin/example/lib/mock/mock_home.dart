@@ -192,7 +192,7 @@ final class MockHome {
       journal: RecordingJournal(),
       send: (_) {}, // The REST adapter's SSE streams subscribe directly.
     );
-    client = SkinClient(membrane: membrane);
+    client = SkinClient.open(membrane: membrane);
     // `null` on the web — the REST transport needs dart:io.
     rest = await bindDemoRest(membrane: membrane);
   }

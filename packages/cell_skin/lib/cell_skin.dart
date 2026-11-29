@@ -40,21 +40,21 @@
 ///   journal: RecordingJournal(),
 ///   send: (_) {}, // the transport's writer
 /// );
-/// final client = SkinClient(membrane: membrane);
+/// final client = SkinClient.open(membrane: membrane);
 /// final outcome = await client.apply('thermostat', 'setTarget',
 ///     positional: [19]);
 /// ```
 ///
 /// ### The Command Journey
 /// Every impulse arriving at the membrane follows a strictly governed path:
-/// 1.  **Ingress ([InboundCell])**: The signal enters the membrane as a raw **Skin Payload**.
+/// 1.  **Ingress (`InboundCell`)**: The signal enters the membrane as a raw **Skin Payload**.
 /// 2.  **Integrity Gate ([SkinAuth] & [ContextBridge])**: The signal's identity DNA
 ///     is verified and translated into internal authority.
-/// 3.  **Routing ([RouterCell])**: The **Nervous Signal** is dispatched to the correct
+/// 3.  **Routing (`RouterCell`)**: The **Nervous Signal** is dispatched to the correct
 ///     cell address within the somatic graph.
 /// 4.  **Application**: The target cell processes the pulse. If accepted, it creates
 ///     a **Forensic Receipt** anchored in the **Forensic Ledger**.
-/// 5.  **Egress ([EgressCell] & [MuxCell])**: The result is sanitized into its **Skin Form**
+/// 5.  **Egress (`EgressCell` & `MuxCell`)**: The result is sanitized into its **Skin Form**
 ///     and broadcast back through the membrane to the environment.
 ///
 /// ### Forensic Integrity
@@ -110,9 +110,10 @@ export 'src/adapters/mcp/mcp_adapter.dart';
 // The REST adapter lives in `cell_skin_rest.dart` — it imports
 // `dart:io`, which must not leak into this barrel (web consumers).
 
-export 'src/client/skin_client.dart';
 export 'src/client/skin_error.dart';
-export 'src/client/remote_cell.dart';
+export 'src/client/skin_client_cell.dart';
+export 'src/client/skin_command.dart';
+export 'src/client/composition_cells.dart';
 
 export 'src/security/skin_auth.dart';
 export 'src/security/context_bridge.dart';

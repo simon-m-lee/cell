@@ -61,7 +61,7 @@
 <p><strong>Layer:</strong> Skin — this is the exposure declaration, not the command itself.
 <strong>When to use:</strong> a requirement says "expose X on cell Y", "tools/list should show Z", "this command must be serialisable", or "positional calls must map to schema property names" (pass <code>positionalNames</code>).
 <strong>When NOT to use:</strong> declaring graph behaviour — gates belong to the cell's <code>TestCell</code>, not the binding.
-<strong>Live signature:</strong> <code>const SkinBinding({required String cellId, required String functionName, required Cell target, required Function function, String? description, JsonSchema? argumentSchema, bool strictCursor = false, Function? compensation, List&lt;String&gt;? positionalNames})</code> — plus <code>SkinBinding.state(...)</code> and <code>SkinBinding.command(...)</code> with the same extra parameters — pinned at <code>cell_skin: 1.0.0</code>
+<strong>Live signature:</strong> <code>const SkinBinding({required String cellId, required String functionName, required Cell target, required Function function, String? description, JsonSchema? argumentSchema, bool strictCursor = false, Function? compensation, List&lt;String&gt;? positionalNames})</code> — plus <code>SkinBinding.state(...)</code> and <code>SkinBinding.command(...)</code> with the same extra parameters — pinned at <code>cell_skin: 1.1.0</code>
 <strong>Stability:</strong> stable
 <strong>Do NOT confuse with:</strong> <code>SkinWhitelist</code> (policy over bindings) or <code>SkinBindingTable</code> (the sealed registry).
 <strong>Guide:</strong> <code>FEATURES-Skin.md</code> §4 (binding table and whitelist).
@@ -382,7 +382,7 @@ the write shape is the one this binding promises.
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

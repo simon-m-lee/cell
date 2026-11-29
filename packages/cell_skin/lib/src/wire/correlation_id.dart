@@ -6,7 +6,7 @@
 
 /// One correlation-id sequence per isolate.
 ///
-/// `SkinClient`, `RemoteCellClient`, and `RestAdapter` each keep a
+/// `SkinClient`, `RemoteClient`, and `RestAdapter` each keep a
 /// private counter, so two of them on one membrane could mint the same
 /// id in the same microsecond — and every waiter matches responses on
 /// that id. A shared sequence plus a random suffix makes an id unique

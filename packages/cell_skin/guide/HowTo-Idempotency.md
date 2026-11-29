@@ -74,7 +74,7 @@ double-apply — `complete` is what makes the retry safe. A strict-receipt
 failure that appended rows persists its `errorCode`/`errorMessage` on
 the line, so the replay is the same `transport_error`, never a fake
 success. The file never stores `liveOutcome`, so a replayed record has
-only `outcomeJson`; `SkinClient.apply` throws `outcome_json_only` for
+only `outcomeJson`; `SkinClient.invoke` throws `outcome_json_only` for
 it — use `SkinMembrane.request` (or REST, which already prefers
 `outcomeJson`) to read the wire form.
 
@@ -101,9 +101,9 @@ exists only in this process, until the record expires — check
 
 - A brand-new `clientCorrelationId` per retry — that is a new logical
   call and will execute again. Reuse the id for retries.
-- `SkinClient.apply` generates a fresh id per call by design; build the
-  retry id yourself (e.g. one id per user action, stored until the
-  outcome is confirmed).
+- `SkinClient.invoke` generates a fresh correlation id per call by
+  design; build the retry id yourself (e.g. one id per user action, stored
+  until the outcome is confirmed).
 - A different body under the same id — that is `idempotency_conflict`,
   deliberately.
 

@@ -57,12 +57,12 @@ final membrane = await SkinMembrane.open(
 );
 ```
 
-## Step 4 — drive it with a client
+## Step 4 — drive it with a client cell
 
 ```dart
-final client = SkinClient(membrane: membrane);
+final client = SkinClient.open(membrane: membrane);
 
-final outcome = await client.apply(
+final outcome = await client.invoke(
   'home.living.thermostat',
   'setTarget',
   positional: [21],
@@ -71,21 +71,29 @@ final outcome = await client.apply(
 print('${outcome.runtimeType} -> ${thermostat.cell.value}'); // 21
 ```
 
-`SkinClient` is the in-process caller — the same one the Echo Home demo
-uses for its scripted agent. No mocks.
+`SkinClient` is the in-process caller — a real `Cell` that runs every
+mutation through the framework's `apply` → `validate.action` gateway and
+broadcasts one resumed event per command. The method is named `invoke`,
+not `apply`, because `Cell` already owns `apply` (the command gateway).
+The cell-shaped client replaced the former facade under the same name:
+construct with `SkinClient.open(...)` and call `invoke(...)` where the old
+facade had `apply(...)`.
 
 ## Step 5 — observe the state change
 
 ```dart
-client.observe().listen((change) {
+client.observe('home.living.thermostat').listen((pulse) {
+  final change = pulse.payload as WireStateChange;
   print('${change.cellId} -> ${change.payload}');
 });
-await client.apply('home.living.thermostat', 'setTarget', positional: [22]);
+await client.invoke('home.living.thermostat', 'setTarget', positional: [22]);
 // home.living.thermostat -> 22
 ```
 
 Egress is `WireStateChange` — an observation, not a reply. With a bound
-ledger it carries the ledger entry's own receipt.
+ledger it carries the ledger entry's own receipt. For a reactive
+composition instead of a stream subscription, use
+`EgressCell.bindTo(client, 'home.living.thermostat', effect: ...)`.
 
 ## Where to go next
 
@@ -93,6 +101,8 @@ ledger it carries the ledger entry's own receipt.
 - `HowTo-RestAdapter.md` — the HTTP surface (`cell_skin_rest.dart`).
 - `HowTo-Auth.md` — principals and per-request provenance.
 - `example/lib/mock/mock_home.dart` — the Echo Home membrane end to end.
+- Deputies, the read-only view, and `RemoteClient` — see README's
+  "The cell-shaped client (`SkinClient`)" section.
 
 ## See also
 

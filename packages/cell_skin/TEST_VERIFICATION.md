@@ -263,7 +263,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - SkinClient applies through the membrane and reads the manifest
 - SkinClient throws SkinError for exposure misses
-- RemoteCellClient calls and observes a remote cell in-process
+- RemoteClient calls and observes a remote cell in-process
 
 ### File 12: wire_message_test.dart (6 tests)
 

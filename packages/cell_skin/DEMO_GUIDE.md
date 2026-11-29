@@ -32,8 +32,8 @@ real `cell_skin` membrane over a real `Cell` graph — including a real
 `TestCell` gate that denies the agent, a real `Cell.txApply` batch, and
 the real `ReplayEngine` replaying the whole session into a fresh graph
 with **zero divergences**. Nothing is faked behind a mock transport: the
-demo uses the same `SkinClient`, `SkinMembrane`, and wire messages as the
-REST server.
+demo uses the same `SkinClient`, `SkinMembrane`, and wire
+messages as the REST server.
 
 ### What You'll Learn
 

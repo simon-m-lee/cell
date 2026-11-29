@@ -82,7 +82,7 @@ import '../wire/wire_receipt.dart';
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is the central logic for signal routing.
-/// **Live signature:** `final class SkinRouter { int get queued; int get inFlight; bool closing; void Function()? onRouted; }` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `final class SkinRouter { int get queued; int get inFlight; bool closing; void Function()? onRouted; }` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 /// **Governance:** This class is the final arbiter before a pulse reaches a domain cell.
 /// **Traceability:** Failures here result in **Membrane Rejections** ([WireError]);
@@ -499,7 +499,7 @@ final class SkinRouter {
     );
     // Only accepted/staged attempts are stored; every other exit aborted
     // (or is failing right now). The live outcome stays in the record so
-    // `SkinClient.apply` still returns it on a replay.
+    // `SkinClient.invoke` still returns it on a replay.
     switch (outcome) {
       case ApplyAccepted() || ApplyStaged():
         await idempotency.complete(
@@ -612,7 +612,7 @@ final class SkinRouter {
   /// | `ledger` | `LedgerScope.current` | Action |
   /// |---|---|---|
   /// | null | anything | `target.apply` only. Unledgered membranes stay unledgered. |
-  /// | non-null | null | `graph.run(() => target.apply)`. This is REST and a bare `SkinClient.apply`: the HTTP zone has no scope, so the router opens one. |
+  /// | non-null | null | `graph.run(() => target.apply)`. This is REST and a bare `SkinClient.invoke`: the HTTP zone has no scope, so the router opens one. |
   /// | non-null | same ledger | `target.apply` only. This is `graph.run(() => client.apply(...))`: the caller already entered the scope. |
   /// | non-null | a different ledger | `StateError`, mapped to `transport_error` by the existing catch. No second append. |
   ///

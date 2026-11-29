@@ -79,7 +79,7 @@ void main() {
     // The door gate refuses lock while an occupant is home — the
     // authorizer said yes, so the domain gate's denial is the outcome.
     f.doorGate.occupantHome = true;
-    final outcome = await f.client.apply(
+    final outcome = await f.client.invoke(
       'home.front.door',
       'lock',
       principal: SkinPrincipal(id: 'alice'),

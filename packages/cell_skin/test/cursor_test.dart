@@ -27,8 +27,7 @@ void main() {
     );
 
     // Advance the ledger to head 0.
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [20]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [20]));
     expect(await f.ledger.lastSeq, 0);
 
     // Stale cursor: conflict, no apply, no new entry.

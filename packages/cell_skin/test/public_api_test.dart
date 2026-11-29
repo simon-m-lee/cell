@@ -65,13 +65,13 @@ void main() {
     );
   });
 
-  test('every parsed guide block is pinned at cell_skin: 1.0.0', () {
+  test('every parsed guide block is pinned at cell_skin: 1.1.0', () {
     final blocks = parseAllBlocks('lib');
     expect(blocks, isNotEmpty);
     for (final block in blocks) {
       expect(block.pinPackage, 'cell_skin',
           reason: '${block.file}:${block.line} ${block.key}');
-      expect(block.pinVersion, '1.0.0',
+      expect(block.pinVersion, '1.1.0',
           reason: '${block.file}:${block.line} ${block.key}');
       expect(block.stability, isNotEmpty,
           reason: '${block.file}:${block.line} ${block.key} '
@@ -162,8 +162,12 @@ Future<Set<String>> _exportedNames() async {
     if (result is! ResolvedUnitResult) {
       throw StateError('no resolved unit for $path: $result');
     }
-    final library = result.unit.declaredElement!.library;
-    names.addAll(library.exportNamespace.definedNames.keys);
+    final libraryResult = await session.getLibraryByUri(result.uri.toString());
+    if (libraryResult is! LibraryElementResult) {
+      throw StateError('no library element for $path');
+    }
+    final library = libraryResult.element;
+    names.addAll(library.exportNamespace.definedNames2.keys);
   }
   return names;
 }

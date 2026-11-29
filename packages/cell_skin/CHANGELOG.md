@@ -1,5 +1,49 @@
 # Changelog
 
+## Skin (1.1.0) - The cell-shaped client
+
+The application-facing client surfaces are now first-class Cells.
+`SkinClient` constructs through `CellBase.fromNucleus`, routes every
+mutation through the framework's `apply` -> `validate.action` gateway,
+supports narrowing deputies and a sealed read-only view, honors governed
+transaction commits, and broadcasts exactly one resumed event per command.
+`RemoteClient` is the remote deputy variant; `ManifestCell`, `LedgerCell`,
+and `EgressCell` are `Cell.state` / `Cell.observe` compositions. The
+membrane, adapters, auth, context bridges, idempotency stores, and wire
+envelopes stay infrastructure — none of them became cells.
+
+- **Added:** `SkinClient` (`open`, `invoke`, `manifest`, `verify`,
+  `events`, `observe`, `ledger`, the runtime cache getters, `close`,
+  `deputy`, `unmodifiable`), `SkinClientRuntime`, `SkinClientSlots`,
+  `SkinClientNucleus`, the `SkinCommand` pulse family with
+  `SkinAction`, the `SkinClient.allow` narrowing rule factory,
+  `UnmodifiableSkinClient`, `RemoteClient` (with `RemoteClient.inProcess`
+  and `RemoteClient.remote`), and the `ManifestCell` / `LedgerCell` /
+  `EgressCell` compositions.
+- **Changed:** the former `SkinClient` facade is **removed**; `SkinClient`
+  is now the cell-shaped client and its membrane-call surface is `invoke`
+  (`Cell` already owns `apply` — the framework command gateway). The
+  former `RemoteCellClient` facade is **removed**; `RemoteClient` is the
+  cell-shaped remote handle. `SkinClient` and `SkinMembrane` are no
+  longer `final` (the remote subclass and the synthetic transport adapter
+  need them); the membrane's pinned signature comment reflects the
+  change.
+- **Honest caveats:** `SkinCall` is installed by the membrane/router, never
+  by the client cell; membrane responses appear on `membrane.responses`
+  and on the cell's synapses as distinct `Pulse` instances; `SkinError`
+  travels on the reply future (`Future.error`), never as
+  `ApplyRejected(reason:)` — a rejected tear-off surfaces as
+  `SkinError('policy_rejected', ...)`; an invalidated governed deputy
+  drops commands before the dispatcher, so its public futures never
+  complete (check `isInvalidated`); a deputy narrowed without `adopt`
+  also gates its own event pulses at its observers (observer terminals
+  inherit the source rule) — use a context-only deputy for observation.
+- **Tests:** the `test/skin_client_cell/` suite covers construction,
+  identity, the nucleus walk, the dispatcher broadcast discipline, the
+  gateway, deputies, the read-only view, transactions, lifecycle,
+  `RemoteClient`, the compositions, and the cross-layer audit; the
+  pre-existing 1.0.0 suite still passes unchanged.
+
 ## Skin (1.0.0) - Stable wire
 
 The wire is version `"1"` — every encoded message and SSE `data` line
@@ -172,7 +216,7 @@ The freeze release: no behavior changes.
   no longer applies after the close.
 - **Changed:** expired idempotency records are swept before eviction;
   replay is documented as at-least-once past the TTL or the cap.
-- **Changed:** `SkinClient.apply` and `RemoteCellClient.call` throw
+- **Changed:** `SkinClient.apply` and `RemoteClient.call` throw
   `outcome_json_only` when a durable-store replay has no live outcome,
   instead of returning a `null` that looks like `pendingReceipt`.
 - **Fixed:** a malformed principal snapshot with non-string claim keys
@@ -238,7 +282,7 @@ framework primitives.
   retry replays the stored outcome (rebuilt with the retry's ids)
   instead of double-applying.
 - **Clients**: in-process `SkinClient` and the cell-shaped
-  `RemoteCellClient`.
+  `RemoteClient`.
 - **Security**: the `SkinAuth` SPI (`SkinPrincipal`, `SkinCredentials`,
   `AllowAllSkinAuth`) and `ContextBridge` (remote identity → framework
   `Context`), wired through per-request `PulseContext` provenance.

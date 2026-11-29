@@ -85,13 +85,13 @@ comes straight from the `ApplyRejected` the framework returned.
                       │      cell_skin        │      │ cell_skin_rest │
                       │  inbound → router →   │      │  AllowAllSkin- │
                       │  mux → outbound       │      │  Auth opt-in   │
-                      │  + SkinClient         │      │  (dart:io only)│
+                      │  + SkinClient     │      │  (dart:io only)│
                       └───────┬───────────────┘      └────────────────┘
                               │ real apply / real reject
                       ┌───────▼───────────────┐
                       │     MockAgent         │
                       │  scripted decisions   │
-                      │  via SkinClient only  │
+                      │  via SkinClient   │
                       └───────────────────────┘
 ```
 
@@ -168,7 +168,7 @@ Assembled in `MockHome.build()`, in exactly this order:
    outbound (`Cell.observe`). The `send` writer is a no-op here — the
    scripted agent reads outcomes through the client, and the REST
    adapter's SSE streams subscribe to `membrane.responses` directly.
-6. **Client** — `SkinClient(membrane:)`.
+6. **Client** — `SkinClient.open(membrane:)`.
 
 ### 5.1 The REST surface (`lib/mock/rest_binding.dart` + `rest_io.dart` / `rest_stub.dart`)
 
@@ -281,7 +281,7 @@ main()
      │   │    │                               dim, setColor, optimize
      │   │    ├─ SkinWhitelist               exactly those six
      │   │    ├─ SkinMembrane.open           the four-cell membrane
-     │   │    ├─ SkinClient                  the agent's transport
+     │   │    ├─ SkinClient              the agent's transport
      │   │    └─ bindDemoRest(membrane)      real adapter on dart:io, null on web
      │   ├─ ledger.tail → ledgerRows/seq     the Ledger pane's live rows
      │   ├─ _registerDevTools()              wire cells + domain cells
@@ -313,7 +313,7 @@ spine:
 
 ```text
 MockAgent._call
-  → graph.run(() => SkinClient.apply('home.living.thermostat', 'setTarget',
+  → graph.run(() => SkinClient.invoke('home.living.thermostat', 'setTarget',
                                       positional: [19.0]))
     → WireRequest → membrane.inbound (Cell.ingress)
       → SkinRouter (Cell.asyncMap, concurrency 1)

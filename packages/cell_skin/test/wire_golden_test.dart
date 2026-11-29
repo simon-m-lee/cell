@@ -204,8 +204,7 @@ void main() {
       await f.membrane.close();
       await f.ledger.close();
     });
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [21]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [21]));
     final entry = await f.ledger.entriesSince(0).first;
     final json = wireLedgerEntryJson(entry);
     final decoded = wireLedgerEntryFromJson(json);

@@ -49,4 +49,4 @@ idempotency directory.
 `dart pub outdated` is not clean for `test` (constraint `^1.25.0`) and
 `lints` (constraint `^4.0.0`): the 1.0.0 tag keeps the pre-1.0 dev
 constraints rather than bumping majors in the tag commit, and `cell`
-is a local path override that stays `^2.1.0` for published consumers.
+is a local path override that stays `^2.2.0` for published consumers.

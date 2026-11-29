@@ -106,8 +106,7 @@ void main() {
       await f.ledger.close();
     });
     // Advance the ledger to head 0.
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [20]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [20]));
     expect(await f.ledger.lastSeq, 0);
     // Stale cursor: behind the head.
     final message = await f.membrane.request(
@@ -345,8 +344,7 @@ void main() {
     });
 
     // One real row, then tamper with what the store yields.
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [19]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [19]));
     store.tampered = true;
     final request = await http.postUrl(
         Uri.parse('http://127.0.0.1:${adapter.port}/skin/verify'));

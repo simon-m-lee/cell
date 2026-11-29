@@ -28,11 +28,9 @@ void main() {
       }
     });
 
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [20]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [20]));
     await f.settle();
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [21]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [21]));
     await f.settle();
 
     final thermostatChanges =
@@ -62,8 +60,7 @@ void main() {
         changes.add(pulse.payload as WireStateChange);
       }
     });
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [20]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [20]));
     await f.settle();
     expect(changes, isNotEmpty);
     expect(changes.last.toJson().containsKey('correlationId'), isFalse);

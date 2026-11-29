@@ -177,8 +177,7 @@ void main() {
     final store = _TamperedStore('ready-tampered');
     final f = await SkinFixture.build(
         graphId: 'ready-tampered', ledgerStore: store);
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [21]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [21]));
     final errors = <Object>[];
     final adapter = await RestAdapter.bind(
       membrane: f.membrane,

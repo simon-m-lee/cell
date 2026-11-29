@@ -160,10 +160,8 @@ void main() {
       await f.membrane.close();
       await f.ledger.close();
     });
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [19]));
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [21]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [19]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [21]));
 
     final adapter = await RestAdapter.bind(
         membrane: f.membrane, auth: const AllowAllSkinAuth());
@@ -189,10 +187,8 @@ void main() {
       await f.membrane.close();
       await f.ledger.close();
     });
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [19]));
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [21]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [19]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [21]));
 
     final adapter = await RestAdapter.bind(
         membrane: f.membrane, auth: const AllowAllSkinAuth());
@@ -215,8 +211,7 @@ void main() {
       await f.ledger.close();
     });
     // A row written before the connection must not be replayed.
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [19]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [19]));
 
     final adapter = await RestAdapter.bind(
         membrane: f.membrane, auth: const AllowAllSkinAuth());
@@ -230,8 +225,7 @@ void main() {
     final framesFuture = readSse(response);
 
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [21]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [21]));
 
     final frames = await framesFuture;
     final ids = frames.map((frame) => frame.id).whereType<String>().toList();
@@ -246,10 +240,8 @@ void main() {
       await f.membrane.close();
       await f.ledger.close();
     });
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [19]));
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [21]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [19]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [21]));
     // Arm the gate only now: the next entriesSince — the handler's
     // snapshot — blocks until the test releases it.
     store.gate = Completer<void>();
@@ -267,8 +259,7 @@ void main() {
 
     // The handler is now blocked inside entriesSince. Commit one more row.
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [23]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [23]));
     await Future<void>.delayed(const Duration(milliseconds: 50));
     store.gate!.complete();
 
@@ -349,8 +340,7 @@ void main() {
     final response = await request.close();
     final framesFuture = readSse(response);
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [19]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [19]));
     final frames = await framesFuture;
     final change = frames.firstWhere(
         (frame) => frame.event == 'skin.egress.home.living.thermostat');

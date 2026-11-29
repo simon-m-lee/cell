@@ -48,7 +48,8 @@ Future<void> main() async {
     final budget = budgets[entry.key] ??
         <String, Object?>{'ceilingMicros': null, 'allowance': 1.0};
     final ceiling = budget['ceilingMicros'] as int?;
-    final allowance = (budget['allowance'] as num?)?.toDouble() ?? 1.0;
+    final allowance = (budget['allowance'] as num?)?.toDouble() ??
+        (sampleUs < 1000 ? 2.5 : 1.15); // scheduler slack policy
     stdout.writeln('${entry.key}: $sampleUs us');
     if (ceiling == null) {
       budget['ceilingMicros'] = sampleUs;

@@ -30,16 +30,23 @@ final membrane = await SkinMembrane.open(
   send: (_) {},
 );
 
-final client = SkinClient(membrane: membrane);
-await client.apply('home.living.thermostat', 'setTarget', positional: [21]);
+final client = SkinClient.open(membrane: membrane);
+await client.invoke('home.living.thermostat', 'setTarget', positional: [21]);
 
-client.observe().listen((change) {
+client.observe('home.living.thermostat').listen((pulse) {
+  final change = pulse.payload as WireStateChange;
   change.cellId;        // 'home.living.thermostat'
   change.payload;       // 21
   change.pendingReceipt; // false — the entry landed with its receipt
   change.receipt;       // that entry's own receipt, never an earlier one
 });
 ```
+
+`SkinClient.open` + `invoke` is the current spelling of the in-process
+client; `observe(cellId)` yields `Pulse<WireMessage>` events whose
+payload is the `WireStateChange`. For a reactive handle instead of
+a raw stream, `EgressCell.bindTo(client, cellId, effect: ...)` filters
+the same lane behind a start/stop handle.
 
 Each `WireStateChange` is built from one ledger entry: the entry's own
 receipt pairs with the entry's own pulse payload (from its canonical

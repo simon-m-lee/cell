@@ -477,11 +477,89 @@ handle, the ledger tail, and the event stream, and fails all pending
     ├── cells/            # the four Cells + SkinMembrane + SkinRouter
     ├── adapters/rest/    # RestAdapter
     ├── adapters/mcp/     # McpAdapter seam
-    ├── client/           # SkinClient, RemoteCellClient, SkinError
+    ├── client/           # SkinClient, RemoteClient, SkinError
     └── security/         # SkinAuth, SkinPrincipal, ContextBridge
 </code></pre>
 <p>The main barrel never imports <code>dart:io</code>; the REST surface lives behind
 <code>cell_skin_rest.dart</code> so Flutter web consumers stay buildable.</p>
+<h2 id="11-the-cell-conversion">11. The cell conversion</h2>
+<p>The application-facing surfaces (<code>SkinClient</code>, <code>RemoteClient</code>, the
+composition cells) are framework Cells; the infrastructure surfaces stay
+non-cells by design.</p>
+<p><strong>Converted (cells).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>Kind</th>
+<th>Construction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SkinClient</code></td>
+<td><code>extends CellBase</code></td>
+<td><code>SkinClient.open(membrane: m)</code> — fresh nucleus, slots + one runtime holder, one-stage dispatcher receptor, <code>apply</code> → <code>validate.action</code> gateway, typed deputies (<code>bind: null</code>), sealed read-only view, governed commits adopt</td>
+</tr>
+<tr>
+<td><code>RemoteClient</code></td>
+<td><code>extends SkinClient</code></td>
+<td><code>RemoteClient.inProcess</code> / <code>RemoteClient.remote</code> — slots carry a synthetic <code>_RemoteMembrane</code> (transport + bound observe stream); apply-only manifest</td>
+</tr>
+<tr>
+<td><code>ManifestCell</code> / <code>LedgerCell</code> / <code>EgressCell</code></td>
+<td>compositions</td>
+<td><code>Cell.state</code> / <code>Cell.observe</code> over the client — never <code>CellBase</code> subclasses</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Kept as infrastructure (non-cells).</strong> <code>SkinMembrane</code> (a serial router,
+not a node — it neither adopts nor projects), <code>SkinBinding</code> /
+<code>SkinBindingTable</code> (sealed registry), <code>SkinAuth</code> / <code>AllowAllSkinAuth</code>
+(stateless predicates), <code>ContextBridge</code> + implementations (stateless
+translations), the <code>SkinAuthorizer</code> typedef, <code>SkinCall</code> (a per-apply zone
+value), <code>IdempotencyStore</code> + implementations (synchronous per-key
+claims), <code>RestAdapter</code> / <code>McpAdapter</code> (transport pores), all <code>Wire*</code>
+envelopes (already pulse payloads), <code>SkinError</code> / <code>SkinCredentials</code> /
+<code>SkinPrincipal</code> / <code>CorrelationId</code> (value types), <code>nextCorrelationId</code>
+(stateless utility).</p>
+<p><strong>The seam matrix (verified by the integration audit).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Seam</th>
+<th>Owner</th>
+<th>Cell rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SkinCall</code> zone</td>
+<td>membrane/router</td>
+<td>consume, never install</td>
+</tr>
+<tr>
+<td>pulse stamping</td>
+<td>the binding, inside the membrane</td>
+<td>never re-stamp</td>
+</tr>
+<tr>
+<td>dual visibility</td>
+<td>both</td>
+<td><code>membrane.responses</code> and cell synapses carry distinct <code>Pulse</code> instances</td>
+</tr>
+<tr>
+<td><code>SkinError</code> channel</td>
+<td>the reply completer</td>
+<td><code>Future.error(SkinError)</code>, never <code>ApplyRejected(reason:)</code></td>
+</tr>
+<tr>
+<td>membrane slot</td>
+<td>the cell's slots</td>
+<td>a collaborator, never a cell</td>
+</tr>
+</tbody>
+</table>
 <h2 id="10-testing-strategy">10. Testing strategy</h2>
 <p>The suite is contract-first: wire round-trips, the two code-review
 regression suites, cursor semantics, egress receipt pairing, REST
@@ -594,7 +672,7 @@ MCP-native, audit-ready, replay-verifiable.
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

@@ -39,7 +39,7 @@ LedgerEntry wireLedgerEntryFromJson(Map<String, Object?> json) =>
 
 /// Extracts the permanent **Somatic Address** captured within the forensic record.
 ///
-/// This returns the [cellId] as it existed at the exact moment the
+/// This returns the `cellId` as it existed at the exact moment the
 /// **Somatic State Transition** was physically anchored. Unlike looking
 /// up a cell in a live registry, this value is immune to later renames or
 /// registry resets, providing absolute forensic integrity for the audit trail.

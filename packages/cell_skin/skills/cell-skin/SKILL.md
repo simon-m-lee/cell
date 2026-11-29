@@ -59,7 +59,7 @@ Install: `dart run skills@ get cell_skin`
 | BRD sentence | First API | Do NOT |
 |---|---|---|
 | "expose the graph over HTTP" | `RestAdapter.bind` | `SkinClient` for a cross-process caller |
-| "call a binding from Dart" | `SkinClient.apply` | stand up `RestAdapter` |
+| "call a binding from Dart" | `SkinClient.open` + `invoke` | stand up `RestAdapter` |
 | "the domain gate must see who called" | `SkinCall.current` | read the wire pulse inside `TestCell` |
 | "retry the same attempt" | the caller's `correlationId` | a fresh server id, or a different body |
 | "reject a bad argument before apply" | an explicit `argumentSchema` | an observed schema |
@@ -98,8 +98,8 @@ Future<void> main() async {
     journal: RecordingJournal(),
     send: (_) {},
   );
-  final client = SkinClient(membrane: membrane);
-  print(await client.apply('clock.now', 'read'));
+  final client = SkinClient.open(membrane: membrane);
+  print(await client.invoke('clock.now', 'read'));
 }
 ```
 

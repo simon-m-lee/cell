@@ -58,7 +58,7 @@ import '../wire/wire_message.dart';
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is the final aggregation point before egress.
-/// **Live signature:** `Cell buildMuxCell({required Iterable<Cell> sources})` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `Cell buildMuxCell({required Iterable<Cell> sources})` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 /// **Status:** Passive filtering and unwrapping.
 /// **Constraint:** Only `WireMessage` types survive this funnel.
@@ -115,7 +115,7 @@ Cell buildMuxCell({required Iterable<Cell> sources}) =>
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is the physical exit point.
-/// **Live signature:** `EgressHandle<Pulse<WireMessage>> buildOutboundCell({required Cell mux, required void Function(Pulse<WireMessage> pulse) send})` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `EgressHandle<Pulse<WireMessage>> buildOutboundCell({required Cell mux, required void Function(Pulse<WireMessage> pulse) send})` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 /// **Status:** Terminal observation.
 /// **Constraint:** The [send] effect must be exception-free; errors here

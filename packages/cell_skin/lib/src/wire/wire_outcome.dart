@@ -64,7 +64,7 @@ import 'wire_receipt.dart';
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is the result of your tool call.
-/// **Live signature:** `final class WireOutcome { final String kind; final Object? result; final Object? reason; final Map<String, Object?> receipt; const WireOutcome({required String kind, Object? result, Object? reason, required Map<String, Object?> receipt}); factory WireOutcome.fromJson(Map<String, Object?> json); }` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `final class WireOutcome { final String kind; final Object? result; final Object? reason; final Map<String, Object?> receipt; const WireOutcome({required String kind, Object? result, Object? reason, required Map<String, Object?> receipt}); factory WireOutcome.fromJson(Map<String, Object?> json); }` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 /// **Integrity:** Check `resultOmitted` or `reasonOmitted` if a value looks
 /// like a placeholder string.

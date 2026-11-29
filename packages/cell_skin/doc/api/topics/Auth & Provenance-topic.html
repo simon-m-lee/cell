@@ -190,9 +190,9 @@ so a later call by an allowed principal is a new apply. <code>true</code> does
 apply. A throw is <code>transport_error</code> with the runtime type only.</p>
 <p>The hook receives the <code>SkinPrincipal</code> the transport authenticated — on
 REST, the adapter stamps the token's principal onto the request
-context; in-process, <code>SkinMembrane.request</code> and <code>SkinClient.apply</code> take
-a <code>principal</code> and stamp the same snapshot. With no snapshot, the hook
-still runs and may refuse <code>SkinPrincipal.anonymous()</code>.</p>
+context; in-process, <code>SkinMembrane.request</code> and <code>SkinClient.invoke</code>
+take a <code>principal</code> and stamp the same snapshot. With no snapshot, the
+hook still runs and may refuse <code>SkinPrincipal.anonymous()</code>.</p>
 <p>A non-null hook also filters the read routes through
 <code>SkinMembrane.mayRead</code>: <code>/skin/manifest</code> omits a cell whose bindings
 are all denied, <code>/skin/observe/&lt;cellId&gt;</code> answers 403 <code>forbidden</code> for an
@@ -212,7 +212,7 @@ without running the hook again.</p>
   context: PulseContext(actor: 'alice', reason: 'evening setback'),
 );
 </code></pre>
-<p><code>SkinClient.apply</code> takes an optional <code>principal</code> and builds the same
+<p><code>SkinClient.invoke</code> takes an optional <code>principal</code> and builds the same
 request context through <code>skinPulseContext</code> when no context is supplied.</p>
 <h2 id="see-also">See also</h2>
 <ul>
@@ -319,7 +319,7 @@ request context through <code>skinPulseContext</code> when no context is supplie
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

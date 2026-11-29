@@ -387,8 +387,7 @@ void main() {
       await f.ledger.close();
     });
     // One real row, then tamper with what the store yields.
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [19]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [19]));
     final errors = <Object>[];
     final adapter = await RestAdapter.bind(
       membrane: f.membrane,

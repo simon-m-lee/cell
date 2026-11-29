@@ -96,7 +96,7 @@ final membrane = await SkinMembrane.open(
   journal: RecordingJournal(),
   send: (_) {}, // the transport's writer
 );
-final client = SkinClient(membrane: membrane);
+final client = SkinClient.open(membrane: membrane);
 final outcome = await client.apply('thermostat', 'setTarget',
     positional: [19]);
 </code></pre>
@@ -167,6 +167,14 @@ framework provenance.
   The default translator that stamps signals with a descriptive identity.
 </dd>
 
+          <dt id="EgressCell">
+  <span class="name "><a href="../cell_skin/EgressCell-class.html">EgressCell</a></span> 
+
+</dt>
+<dd>
+  An observer composition over one cell's egress.
+</dd>
+
           <dt id="IdempotencyClaim">
   <span class="name "><a href="../cell_skin/IdempotencyClaim-class.html">IdempotencyClaim</a></span> 
 
@@ -227,6 +235,22 @@ aborted), claim once more and become the owner.
   The technical blueprint describing the shape and constraints of a somatic signal.
 </dd>
 
+          <dt id="LedgerCell">
+  <span class="name "><a href="../cell_skin/LedgerCell-class.html">LedgerCell</a></span> 
+
+</dt>
+<dd>
+  An observer composition over the client's ledger entries.
+</dd>
+
+          <dt id="ManifestCell">
+  <span class="name "><a href="../cell_skin/ManifestCell-class.html">ManifestCell</a></span> 
+
+</dt>
+<dd>
+  A state cell reflecting the latest <a href="../cell_skin/SkinManifest-class.html">SkinManifest</a> a client observed.
+</dd>
+
           <dt id="McpAdapter">
   <span class="name "><a href="../cell_skin/McpAdapter-class.html">McpAdapter</a></span> 
 
@@ -267,12 +291,13 @@ aborted), claim once more and become the owner.
   The default in-memory store.
 </dd>
 
-          <dt id="RemoteCellClient">
-  <span class="name "><a href="../cell_skin/RemoteCellClient-class.html">RemoteCellClient</a></span> 
+          <dt id="RemoteClient">
+  <span class="name "><a href="../cell_skin/RemoteClient-class.html">RemoteClient</a></span> 
 
 </dt>
 <dd>
-  A local handle representing a distant somatic entity behind a remote membrane.
+  A <a href="../cell_skin/SkinClient-class.html">SkinClient</a> whose membrane slot is a <code>_RemoteMembrane</code>: a local
+handle representing a distant somatic entity behind a remote membrane.
 </dd>
 
           <dt id="SchemaObserver">
@@ -281,6 +306,14 @@ aborted), claim once more and become the owner.
 </dt>
 <dd>
   The collector responsible for learning the system's DNA by watching signals.
+</dd>
+
+          <dt id="SkinApplyCommand">
+  <span class="name "><a href="../cell_skin/SkinApplyCommand-class.html">SkinApplyCommand</a></span> 
+
+</dt>
+<dd>
+  The membrane-apply command: one <code>(cellId, function)</code> invocation.
 </dd>
 
           <dt id="SkinAuth">
@@ -332,7 +365,31 @@ aborted), claim once more and become the owner.
 
 </dt>
 <dd>
-  The authoritative in-process coordinator for stimulating the somatic graph.
+  The cell-shaped successor of <a href="../cell_skin/SkinClient-class.html">SkinClient</a>.
+</dd>
+
+          <dt id="SkinClientNucleus">
+  <span class="name "><a href="../cell_skin/SkinClientNucleus-class.html">SkinClientNucleus</a></span> 
+
+</dt>
+<dd>
+  The blueprint of one opened <a href="../cell_skin/SkinClient-class.html">SkinClient</a>.
+</dd>
+
+          <dt id="SkinClientRuntime">
+  <span class="name "><a href="../cell_skin/SkinClientRuntime-class.html">SkinClientRuntime</a></span> 
+
+</dt>
+<dd>
+  The mutable state holder of one opened <a href="../cell_skin/SkinClient-class.html">SkinClient</a>.
+</dd>
+
+          <dt id="SkinCommand">
+  <span class="name "><a href="../cell_skin/SkinCommand-class.html">SkinCommand</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The sealed command family.
 </dd>
 
           <dt id="SkinCredentials">
@@ -357,6 +414,14 @@ aborted), claim once more and become the owner.
 </dt>
 <dd>
   The system's discovery document, representing the complete external "DNA."
+</dd>
+
+          <dt id="SkinManifestCommand">
+  <span class="name "><a href="../cell_skin/SkinManifestCommand-class.html">SkinManifestCommand</a></span> 
+
+</dt>
+<dd>
+  The manifest-fetch command.
 </dd>
 
           <dt id="SkinMembrane">
@@ -400,6 +465,14 @@ aborted), claim once more and become the owner.
   The dispatch brain responsible for governing the journey of signals from the membrane to the somatic graph.
 </dd>
 
+          <dt id="SkinVerifyCommand">
+  <span class="name "><a href="../cell_skin/SkinVerifyCommand-class.html">SkinVerifyCommand</a></span> 
+
+</dt>
+<dd>
+  The ledger-verify command.
+</dd>
+
           <dt id="SkinWhitelist">
   <span class="name "><a href="../cell_skin/SkinWhitelist-class.html">SkinWhitelist</a></span> 
     <span class="category howto-·-whitelist cp-2 linked" title="This is part of the HowTo · Whitelist topic."><a href="../topics/Whitelist-topic.html">HowTo&nbsp;·&nbsp;Whitelist</a></span>
@@ -416,6 +489,14 @@ aborted), claim once more and become the owner.
 <dd>
   A bridge that resolves every incoming signal's <strong>base</strong> context to
 <code>Context.system</code>.
+</dd>
+
+          <dt id="UnmodifiableSkinClient">
+  <span class="name "><a href="../cell_skin/UnmodifiableSkinClient-class.html">UnmodifiableSkinClient</a></span> 
+
+</dt>
+<dd>
+  The read-only view of a <a href="../cell_skin/SkinClient-class.html">SkinClient</a>.
 </dd>
 
           <dt id="WireError">
@@ -530,6 +611,14 @@ needed to start a <code>Command Journey</code> inside the reactive graph.
     <section class="summary offset-anchor" id="enums">
       <h2>Enums</h2>
       <dl>
+          <dt id="SkinAction">
+  <span class="name "><a href="../cell_skin/SkinAction.html">SkinAction</a></span> 
+
+</dt>
+<dd>
+  The action vocabulary of a <a href="../cell_skin/SkinClient-class.html">SkinClient</a>.
+</dd>
+
           <dt id="SkinUnlisted">
   <span class="name "><a href="../cell_skin/SkinUnlisted.html">SkinUnlisted</a></span> 
 
@@ -1013,6 +1102,21 @@ value JSON cannot encode (see <a href="../cell_skin/WireOutcome/resultOmitted.ht
 
   </dd>
 
+          
+  <dt id="SkinClientSlots" class="">
+  <span class="name"><a href="../cell_skin/SkinClientSlots.html">SkinClientSlots</a></span>
+    = (<span class="field">{<span class="type-annotation"><a href="../cell_skin/SkinMembrane-class.html">SkinMembrane</a></span> <span class="field-name">membrane</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_skin/SkinClientRuntime-class.html">SkinClientRuntime</a></span> <span class="field-name">runtime</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  The immutable per-open configuration of a <a href="../cell_skin/SkinClient-class.html">SkinClient</a>.
+  
+
+</dd>
+
+
       </dl>
     </section>
 
@@ -1094,7 +1198,7 @@ value JSON cannot encode (see <a href="../cell_skin/WireOutcome/resultOmitted.ht
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

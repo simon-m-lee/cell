@@ -87,7 +87,7 @@ credential check.
 may run this binding", or "this cell is read-only for guests".
 <strong>When NOT to use:</strong> authentication (the transport's <code>SkinAuth</code>
 already answered <em>who</em>), or a role table inside <code>cell_skin</code>.
-<strong>Live signature:</strong> <code>typedef SkinAuthorizer = Future&lt;bool&gt; Function(SkinPrincipal principal, SkinBinding binding);</code> — pinned at <code>cell_skin: 1.0.0</code>
+<strong>Live signature:</strong> <code>typedef SkinAuthorizer = Future&lt;bool&gt; Function(SkinPrincipal principal, SkinBinding binding);</code> — pinned at <code>cell_skin: 1.1.0</code>
 <strong>Stability:</strong> stable
 <strong>Do NOT confuse with:</strong> <code>SkinAuth.authenticate</code> (who is calling) or
 <code>SkinWhitelist</code> (which bindings exist on the wire).
@@ -127,7 +127,7 @@ already answered <em>who</em>), or a role table inside <code>cell_skin</code>.
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

@@ -66,7 +66,7 @@ the <strong>Skin Membrane</strong>. It translates technical somatic failures int
 a stable vocabulary for external AI agents and remote axons.</p>
 <h3 id="when-to-use">When to use</h3>
 <ul>
-<li><strong>Transport Failures</strong>: Thrown by a <a href="../cell_skin/SkinClient-class.html">SkinClient</a> or <a href="../cell_skin/RemoteCellClient-class.html">RemoteCellClient</a>
+<li><strong>Transport Failures</strong>: Thrown by a <a href="../cell_skin/SkinClient-class.html">SkinClient</a> or <a href="../cell_skin/RemoteClient-class.html">RemoteClient</a>
 when the underlying connection is severed (code: <code>closed</code>).</li>
 <li><strong>Gate Rejections</strong>: Thrown when the <a href="../cell_skin/SkinRouter-class.html">SkinRouter</a> blocks a signal
 due to structural issues (code: <code>bad_arguments</code>) or security
@@ -87,7 +87,7 @@ cell's internal state remains unchanged.</p>
 </ul>
 <h3 id="ai-agent-guide">AI Agent Guide</h3>
 <p><strong>Layer:</strong> Skin Client — this is your feedback loop for failed tool calls.
-<strong>Live signature:</strong> <code>final class SkinError implements Exception { final String code; final String message; const SkinError(String code, String message); }</code> — pinned at <code>cell_skin: 1.0.0</code>
+<strong>Live signature:</strong> <code>final class SkinError implements Exception { final String code; final String message; const SkinError(String code, String message); }</code> — pinned at <code>cell_skin: 1.1.0</code>
 <strong>Stability:</strong> stable
 <strong>Recovery:</strong></p>
 <ul>
@@ -272,7 +272,7 @@ the <code>lastSeenSeq</code>.</li>
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

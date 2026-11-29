@@ -595,7 +595,7 @@ void main() {
     );
     addTearDown(membrane.close);
 
-    final outcome = await SkinClient(membrane: membrane).apply(
+    final outcome = await SkinClient.open(membrane: membrane).invoke(
       'home.living.thermostat',
       'setTarget',
       positional: [20],

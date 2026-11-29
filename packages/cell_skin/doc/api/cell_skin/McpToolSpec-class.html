@@ -82,9 +82,9 @@ specific format required by the AI agent's transport (e.g., JSON-RPC).</li>
 <li><strong>Atomicity</strong>: A tool spec represents exactly one <code>apply</code> target. It
 cannot bridge multiple cells; each cell/function pair is a distinct
 synaptic point.</li>
-<li><strong>Two names, one tool</strong>: <a href="../cell_skin/McpToolSpec/name.html">name</a> is the escaped MCP wire name —
+<li><strong>Two names, one tool</strong>: <code>name</code> is the escaped MCP wire name —
 characters outside <code>[A-Za-z0-9_-]</code> become <code>_</code> — and is the <strong>only</strong>
-name registered; <a href="../cell_skin/McpToolSpec/dottedName.html">dottedName</a> is the raw <code>&lt;cellId&gt;.&lt;functionName&gt;</code>.
+name registered; <code>dottedName</code> is the raw <code>&lt;cellId&gt;.&lt;functionName&gt;</code>.
 An adapter that maps <code>toJson()</code> onto an SDK tool must not also
 register <code>dottedName</code>, or the model sees two tools for one binding.</li>
 </ul>
@@ -97,10 +97,10 @@ register <code>dottedName</code>, or the model sees two tools for one binding.</
 <h3 id="ai-agent-guide">AI Agent Guide</h3>
 <p><strong>Layer:</strong> Skin — this is your primary tool definition.
 <strong>When to use:</strong> a BRD says "register the tool with an MCP host" —
-register <a href="../cell_skin/McpToolSpec/name.html">name</a> once and pass <code>toJson()</code> to the SDK's tool.
+register <code>name</code> once and pass <code>toJson()</code> to the SDK's tool.
 <strong>When NOT to use:</strong> dispatching a call — use <code>resolveMcpToolCall</code>,
-which accepts <a href="../cell_skin/McpToolSpec/name.html">name</a> and <a href="../cell_skin/McpToolSpec/dottedName.html">dottedName</a>.
-<strong>Live signature:</strong> <code>final class McpToolSpec { final String name; final String dottedName; final String cellId; final String functionName; final String? description; final JsonSchema inputSchema; const McpToolSpec({required String name, required String dottedName, required String cellId, required String functionName, String? description, JsonSchema inputSchema = JsonSchema.permissive}); Map&lt;String, Object?&gt; toJson(); }</code> — pinned at <code>cell_skin: 1.0.0</code>
+which accepts <code>name</code> and <code>dottedName</code>.
+<strong>Live signature:</strong> <code>final class McpToolSpec { final String name; final String dottedName; final String cellId; final String functionName; final String? description; final JsonSchema inputSchema; const McpToolSpec({required String name, required String dottedName, required String cellId, required String functionName, String? description, JsonSchema inputSchema = JsonSchema.permissive}); Map&lt;String, Object?&gt; toJson(); }</code> — pinned at <code>cell_skin: 1.1.0</code>
 <strong>Stability:</strong> experimental
 <strong>Do NOT confuse with:</strong> <code>McpResourceSpec</code> (observational URI) or a
 registered SDK tool object.
@@ -326,7 +326,7 @@ match this DNA will be rejected at the membrane.</p>
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

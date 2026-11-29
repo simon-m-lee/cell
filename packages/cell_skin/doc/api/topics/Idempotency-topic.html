@@ -127,7 +127,7 @@ double-apply — <code>complete</code> is what makes the retry safe. A strict-re
 failure that appended rows persists its <code>errorCode</code>/<code>errorMessage</code> on
 the line, so the replay is the same <code>transport_error</code>, never a fake
 success. The file never stores <code>liveOutcome</code>, so a replayed record has
-only <code>outcomeJson</code>; <code>SkinClient.apply</code> throws <code>outcome_json_only</code> for
+only <code>outcomeJson</code>; <code>SkinClient.invoke</code> throws <code>outcome_json_only</code> for
 it — use <code>SkinMembrane.request</code> (or REST, which already prefers
 <code>outcomeJson</code>) to read the wire form.</p>
 <h2 id="timeout--retry-without-double-apply">Timeout → retry without double-apply</h2>
@@ -148,9 +148,9 @@ exists only in this process, until the record expires — check
 <ul>
 <li>A brand-new <code>clientCorrelationId</code> per retry — that is a new logical
 call and will execute again. Reuse the id for retries.</li>
-<li><code>SkinClient.apply</code> generates a fresh id per call by design; build the
-retry id yourself (e.g. one id per user action, stored until the
-outcome is confirmed).</li>
+<li><code>SkinClient.invoke</code> generates a fresh correlation id per call by
+design; build the retry id yourself (e.g. one id per user action, stored
+until the outcome is confirmed).</li>
 <li>A different body under the same id — that is <code>idempotency_conflict</code>,
 deliberately.</li>
 </ul>
@@ -273,7 +273,7 @@ needed to start a <code>Command Journey</code> inside the reactive graph.
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

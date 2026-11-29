@@ -69,9 +69,13 @@ binding table, membrane, client — in one call:</p>
   onPolicyWarning: warnings.add,
 );
 
-final outcome = await f.run(() =&gt; f.client.apply(...));
+final cell = SkinClient.open(membrane: f.membrane);
+final outcome = await f.run(() =&gt;
+    cell.invoke('home.living.thermostat', 'setTarget', positional: [21]));
 await f.settle(); // let the router and ledger tail drain
 </code></pre>
+<p><code>f.client</code> is a <code>SkinClient</code> over <code>f.membrane</code> (the fixture builds it
+with <code>SkinClient.open</code>).</p>
 <p><code>f.run</code> (the graph's <code>graph.run</code>) is the right wrapper for <strong>in-process
 multi-apply tests</strong>: several applies share one ledger scope, and the
 router will not open a second one. <strong>REST ledger tests must not wrap the
@@ -125,6 +129,10 @@ be registered through <code>extraBindings</code>, never after <code>build()</cod
 <td align="left"><code>api_chooser_up_to_date_test.dart</code></td>
 <td align="left">The generated AI decision matrix cannot drift.</td>
 </tr>
+<tr>
+<td align="left"><code>skin_client_cell/*.dart</code></td>
+<td align="left">The cell-shaped client: construction and identity, the nucleus walk, dispatcher broadcast discipline, the apply gateway, deputies, the read-only view, transactions, lifecycle, <code>RemoteClient</code>, the compositions, and the cross-layer audit.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="testing-egress-receipts">Testing egress receipts</h2>
@@ -135,10 +143,11 @@ final subscription = f.membrane.responses.listen((pulse) {
     changes.add(pulse.payload as WireStateChange);
   }
 });
-await f.run(() =&gt; f.client.apply(
+final cell = SkinClient.open(membrane: f.membrane);
+await f.run(() =&gt; cell.invoke(
     'home.living.thermostat', 'setTarget', positional: [20]));
 await f.settle();
-await f.run(() =&gt; f.client.apply(
+await f.run(() =&gt; cell.invoke(
     'home.living.thermostat', 'setTarget', positional: [21]));
 await f.settle();
 
@@ -281,7 +290,7 @@ MCP-native, audit-ready, replay-verifiable.
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

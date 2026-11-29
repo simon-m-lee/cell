@@ -69,16 +69,17 @@
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">Future&lt;SkinManifest&gt; manifest() async {
-  final message = await membrane.request(
-    const WireManifestRequest(),
-    type: SkinPulseTypes.manifestRequest,
+  <pre class="language-dart"><code class="language-dart">Future&lt;SkinManifest&gt; manifest() {
+  final reply = Completer&lt;SkinManifest&gt;();
+  final ApplyCommand command = (
+    function: _manifestCmd,
+    arguments: (
+      positionalArguments: null,
+      namedArguments: &lt;Symbol, Object?&gt;{#reply: reply},
+    ),
+    compensation: null,
   );
-  return switch (message) {
-    WireManifestResponse response =&gt; response.manifest,
-    WireError error =&gt; throw SkinError(error.code, error.message),
-    _ =&gt; throw SkinError(&#39;unexpected_response&#39;, &#39;$message&#39;),
-  };
+  return _submit(command, reply, &#39;manifest&#39;);
 }</code></pre>
 </section>
 
@@ -107,7 +108,7 @@
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

@@ -31,7 +31,7 @@ void main() {
     });
 
     final outcome =
-        await f.run(() => f.client.apply('home.front.door', 'lock'));
+        await f.run(() => f.client.invoke('home.front.door', 'lock'));
     await f.settle();
 
     expect(outcome, isA<ApplyRejected<Object?>>());
@@ -229,8 +229,7 @@ void main() {
         // Expected when the client force-closes the socket below.
       },
     );
-    await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [18]));
+    await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [18]));
     await done.future.timeout(const Duration(seconds: 5));
     expect(buffer.toString(),
         contains('event: skin.egress.home.living.thermostat'));

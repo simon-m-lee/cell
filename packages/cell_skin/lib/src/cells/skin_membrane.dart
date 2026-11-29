@@ -75,11 +75,11 @@ import 'router_cell.dart';
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is the top-level orchestrator of the boundary.
-/// **Live signature:** `final class SkinMembrane { Future<WireMessage> request(WireMessage message, {String type = SkinPulseTypes.restApplyRequest, Duration? timeout, DateTime? deadline, PulseContext? context, SkinPrincipal? principal}); Stream<Pulse<WireMessage>> get responses; int get routerQueueDepth; int get routerInFlight; bool get isClosed; IdempotencyStore? get idempotency; Future<bool> mayRead(SkinPrincipal principal, String cellId); Future<void> close(); }` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `class SkinMembrane { Future<WireMessage> request(WireMessage message, {String type = SkinPulseTypes.restApplyRequest, Duration? timeout, DateTime? deadline, PulseContext? context, SkinPrincipal? principal}); Stream<Pulse<WireMessage>> get responses; int get routerQueueDepth; int get routerInFlight; bool get isClosed; IdempotencyStore? get idempotency; Future<bool> mayRead(SkinPrincipal principal, String cellId); Future<void> close(); }` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 /// **Governance:** All external interaction must pass through this membrane.
 /// **Traceability:** Use [responses] to observe the audit trail of the somatic body.
-final class SkinMembrane {
+class SkinMembrane {
   /// The reactive organ representing the entire somatic body.
   ///
   /// In the framework's biological metaphor, this is the **Somatic Graph**.
@@ -228,8 +228,8 @@ final class SkinMembrane {
   /// **Layer:** Skin — this assembles the membrane; it does not build graph nodes.
   /// **When to use:** a requirement says "expose the graph over REST/MCP", "let remote callers apply commands", or "stream ledger entries to clients".
   /// **When NOT to use:** pure graph work (use `package:cell`), decisions (use `cell_flow`), books (use `cell_tissue`).
-  /// **Live signature:** `static Future<SkinMembrane> open({required CellGraph graph, required SkinBindingTable bindings, SkinWhitelist? whitelist, Ledger? ledger, required EffectJournal journal, required void Function(Pulse<WireMessage>) send, Context inboundContext, Map<String, String>? descriptions, void Function(String)? onPolicyWarning, bool strictReceipts = true, IdempotencyStore? idempotency, DateTime Function() clock = DateTime.now, Duration maxQueueWait = Duration(seconds: 30), SkinAuthorizer? authorizer, int? maxQueued})` — pinned at `cell_skin: 1.0.0`
-/// **Stability:** stable
+  /// **Live signature:** `static Future<SkinMembrane> open({required CellGraph graph, required SkinBindingTable bindings, SkinWhitelist? whitelist, Ledger? ledger, required EffectJournal journal, required void Function(Pulse<WireMessage>) send, Context inboundContext, Map<String, String>? descriptions, void Function(String)? onPolicyWarning, bool strictReceipts = true, IdempotencyStore? idempotency, DateTime Function() clock = DateTime.now, Duration maxQueueWait = Duration(seconds: 30), SkinAuthorizer? authorizer, int? maxQueued})` — pinned at `cell_skin: 1.1.0`
+  /// **Stability:** stable
   /// **Do NOT confuse with:** `SkinBindingTable.register` (declares exposure) or `RestAdapter.bind` (opens a socket on top of the membrane).
   /// **Guide:** `ARCHITECTURE-Skin.md` §2 (the four cells).
   /// **Example:** `example/lib/mock/mock_home.dart` (builds the Echo Home membrane).

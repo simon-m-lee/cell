@@ -139,6 +139,7 @@ the three barrels is in exactly one list.</p>
 BadArgumentsException
 ContextBridge
 DescribeContextBridge
+EgressCell
 FileIdempotencyStore
 IdempotencyClaim
 IdempotencyOwned
@@ -147,10 +148,14 @@ IdempotencyReplay
 IdempotencyStore
 IdempotencyWait
 JsonSchema
+LedgerCell
+ManifestCell
 MemoryIdempotencyStore
-RemoteCellClient
+RemoteClient
 RestAdapter
 SchemaObserver
+SkinAction
+SkinApplyCommand
 SkinAuth
 SkinAuthorizer
 SkinBinding
@@ -158,10 +163,15 @@ SkinBindingTable
 SkinCall
 SkinCellDescriptor
 SkinClient
+SkinClientNucleus
+SkinClientRuntime
+SkinClientSlots
+SkinCommand
 SkinCredentials
 SkinError
 SkinFunctionDescriptor
 SkinManifest
+SkinManifestCommand
 SkinMembrane
 SkinPrincipal
 SkinPulseTypes
@@ -170,8 +180,10 @@ SkinRequestLog
 SkinRequestSample
 SkinRouter
 SkinUnlisted
+SkinVerifyCommand
 SkinWhitelist
 SystemContextBridge
+UnmodifiableSkinClient
 WireError
 WireLedgerEntry
 WireManifestRequest
@@ -338,8 +350,8 @@ is echoed, never matched by other waiters.</li>
 <strong>stored outcome re-wrapped with the current request's ids</strong> — so a
 retry after a timeout returns the original result without
 double-applying.</li>
-<li><code>RemoteCellClient</code> ids include a monotonically increasing counter;
-<code>SkinClient</code> ids likewise.</li>
+<li><code>RemoteClient</code> and <code>SkinClient</code> ids share the same
+monotonically increasing <code>skin</code> sequence (<code>nextCorrelationId('skin')</code>).</li>
 </ul>
 <h2 id="9-manifest-and-schemas">9. Manifest and Schemas</h2>
 <p><code>SkinManifest.describe</code> builds the tool catalogue from the binding
@@ -413,11 +425,21 @@ build, and an unknown name returns the <code>unknown_tool</code> tool result.
 <code>cell_skin</code> deliberately does not speak the MCP transport itself.</p>
 <h2 id="12-clients">12. Clients</h2>
 <ul>
-<li><strong><code>SkinClient</code></strong> — in-process: <code>apply(...)</code> (returns the outcome or
-<code>null</code> for <code>pendingReceipt</code>), <code>observe(...)</code> filtered to
-<code>WireStateChange</code>, <code>manifest()</code>, <code>ledgerEntries()</code>.</li>
-<li><strong><code>RemoteCellClient</code></strong> — a cell-shaped facade over a remote membrane
-(counter-based correlation ids, private constructor + factory).</li>
+<li><strong><code>SkinClient</code></strong> — the in-process caller as a first-class Cell:
+<code>SkinClient.open(membrane:)</code>, <code>invoke(...)</code> (returns the outcome or
+<code>null</code> for <code>pendingReceipt</code>), <code>observe(cellId)</code> filtered to
+<code>WireStateChange</code>, <code>manifest()</code>, <code>verify()</code>, <code>ledger(since:)</code>, the
+runtime cache (<code>lastOutcome</code>, <code>lastManifest</code>, <code>lastError</code>,
+<code>applyCount</code>, <code>isClosed</code>), <code>close()</code>, narrowing <code>deputy(...)</code> and the
+sealed <code>unmodifiable</code> view, gated through <code>apply</code> →
+<code>validate.action</code>.</li>
+<li><strong><code>RemoteClient</code></strong> — the cell-shaped remote handle
+(<code>RemoteClient.inProcess(client, cellId)</code> or
+<code>RemoteClient.remote(...)</code>): apply-only, <code>manifest</code>/<code>verify</code> sealed,
+<code>observe</code> bound to the transport's stream, <code>ledger</code> unsupported.</li>
+<li><strong><code>ManifestCell</code> / <code>LedgerCell</code> / <code>EgressCell</code></strong> — <code>Cell.state</code> /
+<code>Cell.observe</code> compositions over a client; never <code>CellBase</code>
+subclasses.</li>
 <li><strong><code>SkinError</code></strong> — one error type for the whole package.</li>
 </ul>
 <h2 id="13-security-spi">13. Security SPI</h2>
@@ -479,7 +501,7 @@ MCP-native, audit-ready, replay-verifiable.
     <span class="category features cp-9 linked" title="This is part of the Features topic."><a href="../topics/Features-topic.html">Features</a></span>
 
 </dt>
-<dd>The RESTful transport binding for the somatic boundary.
+<dd>The RESTful transport adapter for the external communication boundary.
 </dd>
 
     </dl>
@@ -585,7 +607,7 @@ MCP-native, audit-ready, replay-verifiable.
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

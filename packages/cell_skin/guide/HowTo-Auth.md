@@ -159,9 +159,9 @@ apply. A throw is `transport_error` with the runtime type only.
 
 The hook receives the `SkinPrincipal` the transport authenticated — on
 REST, the adapter stamps the token's principal onto the request
-context; in-process, `SkinMembrane.request` and `SkinClient.apply` take
-a `principal` and stamp the same snapshot. With no snapshot, the hook
-still runs and may refuse `SkinPrincipal.anonymous()`.
+context; in-process, `SkinMembrane.request` and `SkinClient.invoke`
+take a `principal` and stamp the same snapshot. With no snapshot, the
+hook still runs and may refuse `SkinPrincipal.anonymous()`.
 
 A non-null hook also filters the read routes through
 `SkinMembrane.mayRead`: `/skin/manifest` omits a cell whose bindings
@@ -188,7 +188,7 @@ await membrane.request(
 );
 ```
 
-`SkinClient.apply` takes an optional `principal` and builds the same
+`SkinClient.invoke` takes an optional `principal` and builds the same
 request context through `skinPulseContext` when no context is supplied.
 
 ## See also

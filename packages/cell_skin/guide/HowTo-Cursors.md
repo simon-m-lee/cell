@@ -50,16 +50,20 @@ narrow.
 ## Client side
 
 ```dart
-final client = SkinClient(membrane: membrane);
+final client = SkinClient.open(membrane: membrane);
 
 // Read the current head from the ledger stream or the manifest context…
-final outcome = await client.apply(
+final outcome = await client.invoke(
   'home.living.thermostat',
   'setTargetStrict',
   positional: [21],
   lastSeenSeq: 4, // the head the caller last observed
 );
 ```
+
+`SkinClient.open` + `invoke` is the current spelling of the in-process
+client — `invoke` is the former facade's `apply`, renamed because `Cell`
+already owns `apply`.
 
 On `conflict`, the caller refreshes its view (the ledger SSE stream is
 the natural source) and retries.

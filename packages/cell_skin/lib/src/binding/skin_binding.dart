@@ -126,7 +126,7 @@ final class BadArgumentsException implements Exception {
 /// **Layer:** Skin — this is the exposure declaration, not the command itself.
 /// **When to use:** a requirement says "expose X on cell Y", "tools/list should show Z", "this command must be serialisable", or "positional calls must map to schema property names" (pass `positionalNames`).
 /// **When NOT to use:** declaring graph behaviour — gates belong to the cell's `TestCell`, not the binding.
-/// **Live signature:** `const SkinBinding({required String cellId, required String functionName, required Cell target, required Function function, String? description, JsonSchema? argumentSchema, bool strictCursor = false, Function? compensation, List<String>? positionalNames})` — plus `SkinBinding.state(...)` and `SkinBinding.command(...)` with the same extra parameters — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `const SkinBinding({required String cellId, required String functionName, required Cell target, required Function function, String? description, JsonSchema? argumentSchema, bool strictCursor = false, Function? compensation, List<String>? positionalNames})` — plus `SkinBinding.state(...)` and `SkinBinding.command(...)` with the same extra parameters — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 /// **Do NOT confuse with:** `SkinWhitelist` (policy over bindings) or `SkinBindingTable` (the sealed registry).
 /// **Guide:** `FEATURES-Skin.md` §4 (binding table and whitelist).
@@ -520,7 +520,7 @@ final class SkinBinding {
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is the master list of what is exposed.
-/// **Live signature:** `final class SkinBindingTable { void register(SkinBinding binding); void seal(); bool get isSealed; SkinBinding? lookup(String cellId, String functionName); }` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `final class SkinBindingTable { void register(SkinBinding binding); void seal(); bool get isSealed; SkinBinding? lookup(String cellId, String functionName); }` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 /// **Traceability:** Once sealed, the system's "DNA" cannot be mutated.
 /// **Constraint:** Register all tools *before* opening the membrane.

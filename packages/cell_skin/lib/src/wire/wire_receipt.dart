@@ -94,7 +94,7 @@ Map<String, Object?> wireReceiptJson(
 /// **When to use:** decoding the receipt inside a [WireOutcome]; the
 /// encoder is [wireReceiptJson], never a hand-built map.
 /// **When NOT to use:** inventing receipts the graph never produced.
-/// **Live signature:** `const WireReceipt({required String id, required String cellId, required String functionLabel, List<Object?>? positional, Map<String, Object?>? named, required DateTime timestamp, int? txSequence, required bool vetted, int? ledgerSeq, String? pulseDigest, String? receptorVersion, String? ruleVersion, String? contextVersion})` — pinned at `cell_skin: 1.0.0`
+/// **Live signature:** `const WireReceipt({required String id, required String cellId, required String functionLabel, List<Object?>? positional, Map<String, Object?>? named, required DateTime timestamp, int? txSequence, required bool vetted, int? ledgerSeq, String? pulseDigest, String? receptorVersion, String? ruleVersion, String? contextVersion})` — pinned at `cell_skin: 1.1.0`
 /// **Stability:** stable
 final class WireReceipt {
   final String id;

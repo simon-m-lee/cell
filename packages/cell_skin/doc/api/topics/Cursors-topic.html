@@ -106,16 +106,19 @@ design. The router's <code>concurrency: 1</code> removes intra-skin races; the
 check-then-apply window against <em>external</em> writers is documented and
 narrow.</p>
 <h2 id="client-side">Client side</h2>
-<pre class="language-dart"><code class="language-dart">final client = SkinClient(membrane: membrane);
+<pre class="language-dart"><code class="language-dart">final client = SkinClient.open(membrane: membrane);
 
 // Read the current head from the ledger stream or the manifest context…
-final outcome = await client.apply(
+final outcome = await client.invoke(
   'home.living.thermostat',
   'setTargetStrict',
   positional: [21],
   lastSeenSeq: 4, // the head the caller last observed
 );
 </code></pre>
+<p><code>SkinClient.open</code> + <code>invoke</code> is the current spelling of the in-process
+client — <code>invoke</code> is the former facade's <code>apply</code>, renamed because <code>Cell</code>
+already owns <code>apply</code>.</p>
 <p>On <code>conflict</code>, the caller refreshes its view (the ledger SSE stream is
 the natural source) and retries.</p>
 <h2 id="requirements">Requirements</h2>
@@ -231,7 +234,7 @@ entry.</li>
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

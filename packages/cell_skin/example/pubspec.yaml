@@ -23,7 +23,7 @@ dependencies:
   cell_flutter:
     path: ../../cell_flutter
   # Re-exported by cell_skin; pinned here for direct Ledger/Replay use.
-  cell: ^2.1.0
+  cell: ^2.2.0
 
 dev_dependencies:
   flutter_test:

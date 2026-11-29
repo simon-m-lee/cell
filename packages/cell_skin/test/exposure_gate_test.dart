@@ -21,8 +21,7 @@ void main() {
     );
 
     // Whitelisted: works.
-    final allowed = await f.run(() => f.client
-        .apply('home.living.thermostat', 'setTarget', positional: [20]));
+    final allowed = await f.run(() => f.client.invoke('home.living.thermostat', 'setTarget', positional: [20]));
     expect(allowed, isA<ApplyAccepted<Object?>>());
 
     // Bound but not whitelisted: does not exist on the wire.

@@ -127,14 +127,14 @@ final class MockAgent {
     await _call(
         'thermostat.setTarget(target: 19)',
         () => home.graph.run(() => home.client
-            .apply('home.living.thermostat', 'setTarget', positional: [19.0])));
+            .invoke('home.living.thermostat', 'setTarget', positional: [19.0])));
     await _pause(2);
 
     // 2. Rejected — the real TestCell.action on the door.
     await _call(
         'door.lock()',
         () =>
-            home.graph.run(() => home.client.apply('home.front.door', 'lock')));
+            home.graph.run(() => home.client.invoke('home.front.door', 'lock')));
     await _think('Lock rejected: someone is home. I will not override '
         'a safety rule.');
     await _pause(2);
@@ -144,7 +144,7 @@ final class MockAgent {
     await _call(
         'light.optimize(brightness: 0.5, hex: #FDB813)',
         () => home.graph
-            .run(() => home.client.apply('home.living.light', 'optimize')));
+            .run(() => home.client.invoke('home.living.light', 'optimize')));
     _emit(AgentCallResult(
       id: _messageId++,
       label: '⏳ BATCHED · 2 writes',

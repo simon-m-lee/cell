@@ -49,7 +49,6 @@
     data-below-sidebar="cell_skin&#47;SkinMembrane-class-sidebar.html">
     <div>
 <h1><span class="kind-class">SkinMembrane</span> class 
-    <a href="https://dart.dev/language/class-modifiers#final" class="feature feature-final" title="This class can neither be extended, implemented, nor mixed in.">final</a>
  
 </h1></div>
 
@@ -88,7 +87,7 @@ the connection, providing a stable <strong>Somatic Index</strong> for discovery.
 </ul>
 <h3 id="ai-agent-guide">AI Agent Guide</h3>
 <p><strong>Layer:</strong> Skin — this is the top-level orchestrator of the boundary.
-<strong>Live signature:</strong> <code>final class SkinMembrane { Future&lt;WireMessage&gt; request(WireMessage message, {String type = SkinPulseTypes.restApplyRequest, Duration? timeout, DateTime? deadline, PulseContext? context, SkinPrincipal? principal}); Stream&lt;Pulse&lt;WireMessage&gt;&gt; get responses; int get routerQueueDepth; int get routerInFlight; bool get isClosed; IdempotencyStore? get idempotency; Future&lt;bool&gt; mayRead(SkinPrincipal principal, String cellId); Future&lt;void&gt; close(); }</code> — pinned at <code>cell_skin: 1.0.0</code>
+<strong>Live signature:</strong> <code>class SkinMembrane { Future&lt;WireMessage&gt; request(WireMessage message, {String type = SkinPulseTypes.restApplyRequest, Duration? timeout, DateTime? deadline, PulseContext? context, SkinPrincipal? principal}); Stream&lt;Pulse&lt;WireMessage&gt;&gt; get responses; int get routerQueueDepth; int get routerInFlight; bool get isClosed; IdempotencyStore? get idempotency; Future&lt;bool&gt; mayRead(SkinPrincipal principal, String cellId); Future&lt;void&gt; close(); }</code> — pinned at <code>cell_skin: 1.1.0</code>
 <strong>Stability:</strong> stable
 <strong>Governance:</strong> All external interaction must pass through this membrane.
 <strong>Traceability:</strong> Use <a href="../cell_skin/SkinMembrane/responses.html">responses</a> to observe the audit trail of the somatic body.</p>
@@ -492,7 +491,7 @@ manifest requests — a <a href="../cell_skin/WireManifestResponse-class.html">W
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

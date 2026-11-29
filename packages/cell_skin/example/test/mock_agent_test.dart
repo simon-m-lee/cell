@@ -79,12 +79,12 @@ void main() {
 
     // Same gate, same apply — the outcome is the framework's denial.
     final outcome = await home.graph
-        .run(() => home.client.apply('home.front.door', 'lock'));
+        .run(() => home.client.invoke('home.front.door', 'lock'));
     expect(outcome, isA<ApplyRejected<Object?>>());
 
     // Unlocking (a different function) is allowed by the same gate.
     final unlocked = await home.graph
-        .run(() => home.client.apply('home.front.door', 'unlock'));
+        .run(() => home.client.invoke('home.front.door', 'unlock'));
     expect(unlocked, isA<ApplyAccepted<Object?>>());
 
     await home.close();

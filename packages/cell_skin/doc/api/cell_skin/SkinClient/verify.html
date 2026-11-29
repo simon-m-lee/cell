@@ -69,12 +69,17 @@
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">Future&lt;void&gt; verify() async {
-  final ledger = membrane.ledger;
-  if (ledger == null) {
-    throw const SkinError(&#39;no_ledger&#39;, &#39;the membrane has no bound ledger&#39;);
-  }
-  await ledger.verify();
+  <pre class="language-dart"><code class="language-dart">Future&lt;void&gt; verify() {
+  final reply = Completer&lt;void&gt;();
+  final ApplyCommand command = (
+    function: _verifyCmd,
+    arguments: (
+      positionalArguments: null,
+      namedArguments: &lt;Symbol, Object?&gt;{#reply: reply},
+    ),
+    compensation: null,
+  );
+  return _submit(command, reply, &#39;verify&#39;);
 }</code></pre>
 </section>
 
@@ -103,7 +108,7 @@
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

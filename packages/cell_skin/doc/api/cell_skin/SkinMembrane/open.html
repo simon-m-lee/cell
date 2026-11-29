@@ -120,7 +120,7 @@ closes them.</p>
 <p><strong>Layer:</strong> Skin — this assembles the membrane; it does not build graph nodes.
 <strong>When to use:</strong> a requirement says "expose the graph over REST/MCP", "let remote callers apply commands", or "stream ledger entries to clients".
 <strong>When NOT to use:</strong> pure graph work (use <code>package:cell</code>), decisions (use <code>cell_flow</code>), books (use <code>cell_tissue</code>).
-<strong>Live signature:</strong> <code>static Future&lt;SkinMembrane&gt; open({required CellGraph graph, required SkinBindingTable bindings, SkinWhitelist? whitelist, Ledger? ledger, required EffectJournal journal, required void Function(Pulse&lt;WireMessage&gt;) send, Context inboundContext, Map&lt;String, String&gt;? descriptions, void Function(String)? onPolicyWarning, bool strictReceipts = true, IdempotencyStore? idempotency, DateTime Function() clock = DateTime.now, Duration maxQueueWait = Duration(seconds: 30), SkinAuthorizer? authorizer, int? maxQueued})</code> — pinned at <code>cell_skin: 1.0.0</code>
+<strong>Live signature:</strong> <code>static Future&lt;SkinMembrane&gt; open({required CellGraph graph, required SkinBindingTable bindings, SkinWhitelist? whitelist, Ledger? ledger, required EffectJournal journal, required void Function(Pulse&lt;WireMessage&gt;) send, Context inboundContext, Map&lt;String, String&gt;? descriptions, void Function(String)? onPolicyWarning, bool strictReceipts = true, IdempotencyStore? idempotency, DateTime Function() clock = DateTime.now, Duration maxQueueWait = Duration(seconds: 30), SkinAuthorizer? authorizer, int? maxQueued})</code> — pinned at <code>cell_skin: 1.1.0</code>
 <strong>Stability:</strong> stable
 <strong>Do NOT confuse with:</strong> <code>SkinBindingTable.register</code> (declares exposure) or <code>RestAdapter.bind</code> (opens a socket on top of the membrane).
 <strong>Guide:</strong> <code>ARCHITECTURE-Skin.md</code> §2 (the four cells).
@@ -357,7 +357,7 @@ final membrane = await SkinMembrane.open(
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>

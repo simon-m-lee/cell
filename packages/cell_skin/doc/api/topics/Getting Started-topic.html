@@ -92,10 +92,10 @@ final bindings = SkinBindingTable()
   send: (_) {}, // your transport's writer (or a no-op for in-process use)
 );
 </code></pre>
-<h2 id="step-4--drive-it-with-a-client">Step 4 — drive it with a client</h2>
-<pre class="language-dart"><code class="language-dart">final client = SkinClient(membrane: membrane);
+<h2 id="step-4--drive-it-with-a-client-cell">Step 4 — drive it with a client cell</h2>
+<pre class="language-dart"><code class="language-dart">final client = SkinClient.open(membrane: membrane);
 
-final outcome = await client.apply(
+final outcome = await client.invoke(
   'home.living.thermostat',
   'setTarget',
   positional: [21],
@@ -103,23 +103,33 @@ final outcome = await client.apply(
 // ApplyAccepted(result: &lt;the function's return value&gt;)
 print('${outcome.runtimeType} -&gt; ${thermostat.cell.value}'); // 21
 </code></pre>
-<p><code>SkinClient</code> is the in-process caller — the same one the Echo Home demo
-uses for its scripted agent. No mocks.</p>
+<p><code>SkinClient</code> is the in-process caller — a real <code>Cell</code> that runs every
+mutation through the framework's <code>apply</code> → <code>validate.action</code> gateway and
+broadcasts one resumed event per command. The method is named <code>invoke</code>,
+not <code>apply</code>, because <code>Cell</code> already owns <code>apply</code> (the command gateway).
+The cell-shaped client replaced the former facade under the same name:
+construct with <code>SkinClient.open(...)</code> and call <code>invoke(...)</code> where the old
+facade had <code>apply(...)</code>.</p>
 <h2 id="step-5--observe-the-state-change">Step 5 — observe the state change</h2>
-<pre class="language-dart"><code class="language-dart">client.observe().listen((change) {
+<pre class="language-dart"><code class="language-dart">client.observe('home.living.thermostat').listen((pulse) {
+  final change = pulse.payload as WireStateChange;
   print('${change.cellId} -&gt; ${change.payload}');
 });
-await client.apply('home.living.thermostat', 'setTarget', positional: [22]);
+await client.invoke('home.living.thermostat', 'setTarget', positional: [22]);
 // home.living.thermostat -&gt; 22
 </code></pre>
 <p>Egress is <code>WireStateChange</code> — an observation, not a reply. With a bound
-ledger it carries the ledger entry's own receipt.</p>
+ledger it carries the ledger entry's own receipt. For a reactive
+composition instead of a stream subscription, use
+<code>EgressCell.bindTo(client, 'home.living.thermostat', effect: ...)</code>.</p>
 <h2 id="where-to-go-next">Where to go next</h2>
 <ul>
 <li><code>HowTo-Bindings.md</code> — descriptions, schemas, compensation, cursors.</li>
 <li><code>HowTo-RestAdapter.md</code> — the HTTP surface (<code>cell_skin_rest.dart</code>).</li>
 <li><code>HowTo-Auth.md</code> — principals and per-request provenance.</li>
 <li><code>example/lib/mock/mock_home.dart</code> — the Echo Home membrane end to end.</li>
+<li>Deputies, the read-only view, and <code>RemoteClient</code> — see README's
+"The cell-shaped client (<code>SkinClient</code>)" section.</li>
 </ul>
 <h2 id="see-also">See also</h2>
 <ul>
@@ -231,7 +241,7 @@ MCP-native, audit-ready, replay-verifiable.
 <footer>
   <span class="no-break">
     cell_skin
-      1.0.0
+      1.1.0
   </span>
   
 </footer>
