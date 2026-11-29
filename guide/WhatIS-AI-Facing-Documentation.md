@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Repository** | [github.com/simon-m-lee/cell](https://github.com/simon-m-lee/cell) |
-| **Applies to** | `cell` 1.1.0, `cell_flow` 1.0.0, `cell_tissue` 1.0.0, umbrella `mitosis` 2.2.x |
+| **Applies to** | `cell` 2.2.0, `cell_flow` 1.2.0, `cell_tissue` 2.0.0, umbrella `mitosis` 3.2.x |
 | **Normative spec** | [`packages/cell/CONTRIBUTING-AI-DOC.md`](https://github.com/simon-m-lee/cell/blob/master/packages/cell/CONTRIBUTING-AI-DOC.md) |
 | **Introduced in** | Stable 2.2.0 line (10 November 2026) |
 | **Audience** | Contributors, maintainers, and developers integrating Mitosis into an AI-assisted workflow |
@@ -99,7 +99,7 @@ The block sits inside the dartdoc comment of a public symbol. It follows a fixed
 /// returns the current value without emitting. Use `Cell.value` to
 /// read and `Cell.stream` to observe.
 ///
-/// **Guide:** `guide/HowTo-Mitose-Cell.md` §3.2
+/// **Guide:** `guide/mitose/HowTo-Mitose-Cell.md` §3.2
 ///
 /// **Example:**
 /// ```dart
@@ -192,7 +192,7 @@ The pipeline's placement rules are the same rules encoded in [`test/seam_test.da
 
 ## 7. What AI-Facing Documentation Is Not
 
-- **It is not a replacement for the guide files.** The `### AI Agent Guide` blocks are entry points and disambiguators. The full decision context lives in [`guide/HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Cell.md), [`guide/HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Flow.md), and [`guide/HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Tissue.md). The blocks point to the guides; they do not duplicate them.
+- **It is not a replacement for the guide files.** The `### AI Agent Guide` blocks are entry points and disambiguators. The full decision context lives in [`guide/mitose/HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Cell.md), [`guide/mitose/HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Flow.md), and [`guide/mitose/HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Tissue.md). The blocks point to the guides; they do not duplicate them.
 - **It is not a replacement for human review.** The pins and the compiled examples catch drift and breakage. They do not prove that an agent understood the requirement, or that the requirement was right. The ledger can show that a Demo conformed to the BRD *as the agent completed it*; it cannot show that the completed BRD is right.
 - **It is not a compliance certification.** `Context` metadata is text. The README says so explicitly, and the documentation says so again.
 - **It is not stable across major versions by accident.** The umbrella version tracks the pipeline version. When the pipeline bumps a major or minor, the umbrella moves with it, and the guide blocks are expected to move too. Treat the pins as the contract and the version as the coordinate.
@@ -234,10 +234,10 @@ Open an issue on the [repository](https://github.com/simon-m-lee/cell/issues). I
 | Repository | [github.com/simon-m-lee/cell](https://github.com/simon-m-lee/cell) |
 | Normative specification | [`packages/cell/CONTRIBUTING-AI-DOC.md`](https://github.com/simon-m-lee/cell/blob/master/packages/cell/CONTRIBUTING-AI-DOC.md) |
 | Changelog | [`CHANGELOG.md`](https://github.com/simon-m-lee/cell/blob/master/CHANGELOG.md) |
-| Mitose pipeline guide | [`guide/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md) |
-| Cell placement guide | [`guide/HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Cell.md) |
-| Flow placement guide | [`guide/HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Flow.md) |
-| Tissue placement guide | [`guide/HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Tissue.md) |
+| Mitose pipeline guide | [`guide/mitose/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose.md) |
+| Cell placement guide | [`guide/mitose/HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Cell.md) |
+| Flow placement guide | [`guide/mitose/HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Flow.md) |
+| Tissue placement guide | [`guide/mitose/HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Tissue.md) |
 | Preflight tool | [`tool/ai_preflight.dart`](https://github.com/simon-m-lee/cell/blob/master/tool/ai_preflight.dart) |
 | Example compiler and test | [`tool/generate_ai_examples.dart`](https://github.com/simon-m-lee/cell/blob/master/tool/generate_ai_examples.dart), [`test/ai_guide_examples_test.dart`](https://github.com/simon-m-lee/cell/blob/master/test/ai_guide_examples_test.dart) |
 | Seam tests | [`test/seam_test.dart`](https://github.com/simon-m-lee/cell/blob/master/test/seam_test.dart) |

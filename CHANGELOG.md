@@ -1,5 +1,33 @@
 # Changelog
 
+## Mitosis (3.2.0) - Network boundary and durable state join the framework
+
+The umbrella package set adds **`cell_skin` `1.1.0`** (the network
+boundary: `Pulse<WireMessage>` wire protocol, routing, REST + MCP
+adapters, cursor and idempotency semantics, ledger/egress streams, and
+the cell-shaped client) and **`cell_memory` `1.1.0`** (durable state:
+`MemoryCell` with in-memory and file stores, revisions, and replay
+without write-back) to the Mitosis framework. The re-exported surface of
+`mitosis` is unchanged, so the bump is **MINOR (3.1.0 → 3.2.0)** — driven
+by the package set, not by the Mitose pipeline.
+
+- **Package set:** `cell_skin` and `cell_memory` are first-class
+  framework packages in the umbrella README (layers table, quick start,
+  status table, documentation map, honest caveats); the memory companions
+  (`cell_memory_firebase`, `cell_memory_live_demo`) are documented
+  alongside them.
+- **Release tooling:** `tool/check_release_versions.py` cross-checks every
+  package version against every document (dependency floors, version
+  pins, verified-against blocks, doc-comment pins, test-verification
+  headers, CHANGELOG tops, badges, table rows) with a line-surgical
+  `--fix` and a `--report-stray` review pass; the official sweep procedure
+  lives in `guide/HowTo-Release.md` (release policy, the four-artifact
+  set, gates, commit and publish).
+- **Version sweep:** dependency floors, version pins, and status claims
+  across the monorepo were brought current (`cell` `2.2.0`, `cell_flow`
+  `1.2.0`, `cell_tissue` `2.0.0`, `cell_skin` `1.1.0`, `cell_memory`
+  `1.1.0`, `cell_flutter` `1.1.0`).
+
 ## Mitosis (3.1.0) - Serialization, Agent Skills & Flutter Audit
 
 > **Package-set and adoption-artifact update — family published
@@ -94,7 +122,7 @@
   pipeline — the two version lines remain independent.
 - **Umbrella version no longer tracks the Mitose pipeline.** The `mitosis`
   package version and the Mitose pipeline version
-  ([`guide/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md))
+  ([`guide/mitose/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose.md))
   are now **independent SemVer lines**. Underlying packages are added to,
   removed from, or changed in the umbrella from time to time for reasons
   unrelated to the pipeline (for example, the Flutter family below), and
@@ -155,9 +183,9 @@
 
 ## Mitosis (2.2.0) - Stable Release
 
-- **Umbrella version now tracks the Mitose pipeline**: the umbrella package version matches the Mitose pipeline version — `mitosis` `2.2.0` corresponds to [`guide/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md) v2.2. Future MAJOR/MINOR pipeline bumps carry the umbrella version with them.
+- **Umbrella version now tracks the Mitose pipeline**: the umbrella package version matches the Mitose pipeline version — `mitosis` `2.2.0` corresponds to [`guide/mitose/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose.md) v2.2. Future MAJOR/MINOR pipeline bumps carry the umbrella version with them.
 - **AI-facing API discovery across all three packages** (normative spec: [`packages/cell/CONTRIBUTING-AI-DOC.md`](https://github.com/simon-m-lee/cell/blob/master/packages/cell/CONTRIBUTING-AI-DOC.md)): every top public symbol in `cell`, `cell_flow`, and `cell_tissue` now carries a machine-readable `### AI Agent Guide` block in its dartdoc — layer assertion, when to use / when NOT to use (via `{@macro}` anti-pattern templates in each package's `lib/doc/ai_anti_patterns.dart`), a `Live signature:` version pin, sibling disambiguation (`Do NOT confuse with`), a `Guide:` pointer, cross-layer guidance, stability, self-verification steps, and a minimal compilable example. Known operator issues (`Distinct` custom-comparator O(n²), `ExhaustMapLatest` busy-flag race) are stated explicitly in `When NOT to use`.
-- **Mitose HowTo guides** ([`guide/HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Cell.md), [`guide/HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Flow.md), [`guide/HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Tissue.md)): each file now opens with a **Verified against (version pin)** block (`cell 1.1.0`, `cell_flow 1.0.0`, `cell_tissue 1.0.0`) and carries stable `<a id="…">` anchors on every section referenced by the dartdoc `Guide:` pointers, so citations resolve to exact sections on GitHub.
+- **Mitose HowTo guides** ([`guide/mitose/HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Cell.md), [`guide/mitose/HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Flow.md), [`guide/mitose/HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Tissue.md)): each file now opens with a **Verified against (version pin)** block (`cell 1.1.0`, `cell_flow 1.0.0`, `cell_tissue 1.0.0`) and carries stable `<a id="…">` anchors on every section referenced by the dartdoc `Guide:` pointers, so citations resolve to exact sections on GitHub.
 - **Verification infrastructure per package**: `tool/ai_preflight.dart` makes "resolve live signatures" a one-line check — doc-comment pins and HowTo pins vs resolved versions, exits non-zero on drift, and prints a paste-ready Demo provenance block; `tool/generate_ai_examples.dart` + `test/ai_guide_examples_test.dart` compile (`dart analyze`) and execute every doc-comment example in CI; `test/seam_test.dart` ports the Mitose grep seam rules into each package's own suite; `tool/generate_api_chooser.dart` + `test/api_chooser_up_to_date_test.dart` keep the generated `lib/doc/api_chooser.dart` decision matrix drift-free.
 - **AI starter surface**: each package README now opens with Install and import → "AI agents start here" → a six-row "If you have a BRD sentence that says…" elevator matrix before the existing content; the three library doc comments carry layer-contract public-surface top tables; curated `example/` files carry fixed AI-facing headers (`What it demonstrates` / `Which BRD sentence picks it`).
 - **Feedback loop** ([`guide/LEDGER-AI-Generator.md`](https://github.com/simon-m-lee/cell/blob/master/guide/LEDGER-AI-Generator.md) §7.1): every Failed ledger row must cite the failing operator's `When NOT to use` line ("Did you try this?"), and uncovered gaps are appended to each package's `tool/ai_failure_log.jsonl` via `tool/ai_failure_log.dart` for quarterly review.
@@ -185,7 +213,7 @@
 
 ## Mitosis (1.0.0-rc.11) - Release Candidate
 
-- **Mitose pipeline upgraded with an autonomous mode** ([`guide/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md) §15): the pipeline now has two run modes — the interactive step-by-step mode with one human decision at each gate, and the opt-in autonomous mode in which the user says “Mitose autonomous” once after a filled BRD exists and the agent runs the rest of the pipeline to the end without interruption or further input.
+- **Mitose pipeline upgraded with an autonomous mode** ([`guide/mitose/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose.md) §15): the pipeline now has two run modes — the interactive step-by-step mode with one human decision at each gate, and the opt-in autonomous mode in which the user says “Mitose autonomous” once after a filled BRD exists and the agent runs the rest of the pipeline to the end without interruption or further input.
   - Every later gate becomes a recorded automatic decision. Open questions, thresholds, and rule precedence are decided by the agent and tagged `[AI DECIDED — autonomous]`; residual acceptance is recorded as a delegation, never as the user’s own approval.
   - The comprehension check is skipped. The agent ensures a Dart runtime, adds `package:cell`, `package:cell_flow`, and `package:cell_tissue`, implements the WalkThrough in full, and writes and tests a Demo that covers every testable BRD requirement ID before producing the remaining documents.
   - Guardrails: autonomy starts only after the BRD exists, never applies to change mode, never overwrites an existing file, never marks a row Verified without an executed run, and stops and reports instead of asking when a required script or HowTo cannot be read. The final report lists every autonomous decision.
@@ -213,8 +241,8 @@
 ## Mitosis (1.0.0-rc.9) - Release Candidate
 
 - **New Mitose pipeline in [`guide/`](https://github.com/simon-m-lee/cell/tree/master/guide)** — an AI-executable orchestration script set that turns a business requirement into a Cell + Flow + Tissue solution and its project documents:
-  - [`HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md) — the orchestration script: BRD gate → WalkThrough → Demo → WalkThrough assessment → ARCHITECTURE/FEATURES, with one human decision at each gate.
-  - [`HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Cell.md), [`HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Flow.md), and [`HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Tissue.md) — layer placement guides for the Cell, Flow, and Tissue layers.
+  - [`HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose.md) — the orchestration script: BRD gate → WalkThrough → Demo → WalkThrough assessment → ARCHITECTURE/FEATURES, with one human decision at each gate.
+  - [`HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Cell.md), [`HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Flow.md), and [`HowTo-Mitose-Tissue.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Tissue.md) — layer placement guides for the Cell, Flow, and Tissue layers.
   - [`BRD-AI-Interview.md`](https://github.com/simon-m-lee/cell/blob/master/guide/BRD-AI-Interview.md) and [`Business_Requirements_Document.md`](https://github.com/simon-m-lee/cell/blob/master/guide/Business_Requirements_Document.md) — guided interview script and offline template for the required BRD.
   - [`WalkThrough-AI-Generator.md`](https://github.com/simon-m-lee/cell/blob/master/guide/WalkThrough-AI-Generator.md), [`ARCHITECTURE-AI-Generator.md`](https://github.com/simon-m-lee/cell/blob/master/guide/ARCHITECTURE-AI-Generator.md), and [`FEATURES-AI-Generator.md`](https://github.com/simon-m-lee/cell/blob/master/guide/FEATURES-AI-Generator.md) — document generators for the WalkThrough, ARCHITECTURE, and FEATURES documents.
 - **New BRD samples** in [`example/BRD/`](https://github.com/simon-m-lee/cell/tree/master/example/BRD) — ready-made BRDs across industries (airport baggage handling, assembly-line downtime, freight rail intermodal, hospital ED capacity/flow) for learning the BRD format or running the Mitose pipeline right away — plus `*-BRD.md` companions for the existing `(Cell)` demos.

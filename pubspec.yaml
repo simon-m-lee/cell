@@ -2,7 +2,7 @@ name: mitosis
 description: >-
   Umbrella package for the Mitosis reactive framework — Cell (core),
   Flow (orchestration), and Tissue (application) layers for Dart.
-version: 3.1.0
+version: 3.2.0
 
 homepage: https://github.com/simon-m-lee/cell
 repository: https://github.com/simon-m-lee/cell
@@ -13,9 +13,9 @@ environment:
   sdk: '>=3.5.0 <4.0.0'
 
 dependencies:
-  cell: ^2.1.0
+  cell: ^2.2.0
   cell_flow: ^1.2.0
-  cell_tissue: ^1.2.0
+  cell_tissue: ^2.0.0
 
 dev_dependencies:
   test: ^1.25.0
@@ -42,8 +42,8 @@ workspace:
   - packages/cell
   - packages/cell_flow
   - packages/cell_tissue
-  # cell_organ and cell_mind are repository-private (kept out of version
-  # control) and therefore cannot be workspace members — a fresh checkout
-  # has no such directories, and pub refuses to resolve the workspace.
-  # They resolve the local sources through their own path
-  # dependency_overrides instead.
+  - packages/cell_memory
+  - packages/cell_memory_firebase
+  - packages/cell_memory_sqlite
+  - packages/cell_skin
+

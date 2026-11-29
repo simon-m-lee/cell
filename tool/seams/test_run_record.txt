@@ -1,0 +1,109 @@
+00:00 +0: loading test\apply_transaction_test.dart
+00:00 +0: test\apply_transaction_test.dart: ApplyCommand shape is a record of function, arguments, compensation
+SEAM|ApplyCommand|record|(function, arguments: (positionalArguments, namedArguments), compensation)
+00:00 +1: test\apply_transaction_test.dart: tx on direct apply a direct apply outside a transaction sees tx == null
+SEAM|apply-tx-outside|tx-null|direct apply passes no ApplyTransactionScope
+00:00 +2: test\apply_transaction_test.dart: tx on direct apply a direct apply on a Cell.state runs the command function but does not change value
+SEAM|apply-direct-state|ApplyAccepted|apply runs the command function and returns its result; value is unchanged — apply is not the value mutation path
+00:00 +3: test\conformance_test.dart: implements / extends a class built with `implements Cell` is a Cell
+00:00 +3: test\apply_transaction_test.dart: Cell.transaction on ValueCells rollback changes nothing
+SEAM|transaction-rollback|pass|neither ValueCell changed
+00:00 +4: test\conformance_test.dart: implements / extends a class built with `implements Cell` is a Cell
+SEAM|implements-Cell|pass|StubCell implements the 11 public members the analyzer demanded
+00:00 +5: test\apply_transaction_test.dart: Cell.transaction on ValueCells commit changes both
+00:00 +5: test\conformance_test.dart: implements / extends a class built with `implements Pulse` is a Pulse
+SEAM|implements-Pulse|pass|StubPulse implements the 50 members the analyzer demanded
+00:00 +6: test\apply_transaction_test.dart: Cell.transaction on ValueCells commit changes both
+00:00 +6: test\conformance_test.dart: implements / extends the framework extension seam is `extends CellBase`
+SEAM|extends-CellBase|pass|CellBase is public, has a public constructor, and is what the framework test fixtures extend
+00:00 +7: test\apply_transaction_test.dart: Cell.transaction on ValueCells commit changes both
+SEAM|transaction-commit|pass|both ValueCells changed
+00:00 +8: test\deputy_test.dart: deputy a read-only deputy cannot mutate; the principal still can
+00:00 +8: test\conformance_test.dart: Cell.id is framework-assigned and differs between two Cell.state cells
+SEAM|Cell.id|framework-assigned|a=nucleus:2972c920 b=nucleus:27d9d888; memory id stays an explicit open argument
+00:00 +9: test\deputy_test.dart: deputy a read-only deputy cannot mutate; the principal still can
+00:00 +9: test\conformance_test.dart: Cell.id Cell.state has no id parameter (compile-time fact, recorded)
+SEAM|Cell.state-id-parameter|absent|the caller cannot pass id
+00:00 +10: test\deputy_test.dart: deputy a read-only deputy cannot mutate; the principal still can
+00:00 +10: test\apply_transaction_test.dart: Cell.transaction on a foreign implementer records what commit actually invokes
+SEAM|transaction-foreign-commit|observed|NoSuchMethodError: NoSuchMethodError: Class 'StubCell' has no instance getter '_nucleus'.
+Receiver: Instance of 'StubCell'
+Tried calling: _nucleus
+SEAM|transaction-foreign-apply-calls|observed|0 (Cell.apply is not the commit path)
+00:00 +11: test\deputy_test.dart: deputy a read-only deputy cannot mutate; the principal still can
+SEAM|deputy-read-only|pass|deputy apply rejected, principal update accepted
+00:00 +12: test\link_test.dart: seam 4.3: link delivers into an implemented Cell record: link accepts an `implements Cell` downstream, delivery throws
+00:00 +12: test\deputy_test.dart: deputy deputy and principal share one value
+SEAM|deputy-shared-state|pass|one state, not a copy
+00:00 +13: test\link_test.dart: seam 4.3: link delivers into an implemented Cell record: link accepts an `implements Cell` downstream, delivery throws
+SEAM|link-into-implementer|link-result|true
+00:00 +13: test\deputy_test.dart: deputy a deputy context not based on the principal context is rejected
+SEAM|deputy-wrong-base|observed|StateError: Bad state: Causal Integrity Violation: The new DeputyContext must be a direct descendant of the current context.
+00:00 +14: test\link_test.dart: seam 4.3: link delivers into an implemented Cell record: link accepts an `implements Cell` downstream, delivery throws
+00:00 +14: test\deputy_test.dart: deputy deputy with arguments equal to the principal returns the principal
+SEAM|deputy-identity|pass|no narrowing returns the principal instance
+00:00 +15: test\link_test.dart: seam 4.3: link delivers into an implemented Cell record: link accepts an `implements Cell` downstream, delivery throws
+00:00 +15: test\pulse_members_test.dart: Pulse conformance the 50-member stub satisfies Pulse
+SEAM|Pulse-members|50|Iterable (30) + Comparable (1) + Pulse own (19); full list in README
+00:00 +16: test\link_test.dart: seam 4.3: link delivers into an implemented Cell record: link accepts an `implements Cell` downstream, delivery throws
+SEAM|link-into-implementer|stop|delivery throws NoSuchMethodError on private _nucleus
+00:00 +17: test\pulse_members_test.dart: Pulse conformance payload is P? and source is Cell?
+00:00 +17: test\link_test.dart: seam 4.3: link delivers into an implemented Cell record: OpenCell.link accepts the stub, emit throws
+SEAM|open-cell-link|link-result|unlink=true
+SEAM|open-cell-link|stop|emit throws NoSuchMethodError on private _nucleus
+00:00 +18: test\pulse_members_test.dart: Pulse conformance payload is P? and source is Cell?
+00:00 +18: test\link_test.dart: seam 4.3: link delivers into an implemented Cell an `implements Cell` source cannot link downstream (egress)
+SEAM|link-from-implementer|observed|NoSuchMethodError expected: private _nucleus is un-implementable
+00:00 +19: test\pulse_members_test.dart: Pulse conformance payload is P? and source is Cell?
+00:00 +19: test\link_test.dart: seam 4.3: link delivers into an implemented Cell a framework cell bound to an `implements Cell` upstream fails on first use
+SEAM|bind-from-implementer|observed|construction ok; first use throws NoSuchMethodError: bind reads private _nucleus
+00:00 +20: test\pulse_members_test.dart: Pulse conformance payload is P? and source is Cell?
+00:00 +20: test\replay_flag_test.dart: ReplayEngine.replay exists and takes a CellGraph target
+SEAM|replay-entry|ReplayEngine.replay({ledger, target, ...})|exists
+00:00 +20: test\pulse_members_test.dart: Pulse conformance payload is P? and source is Cell?
+SEAM|Pulse-types|payload:P? source:Cell?|payload null on a null-valued pulse
+00:00 +20: test\link_test.dart: seam 4.3: link delivers into an implemented Cell control: an `extends CellBase` downstream receives the pulse
+SEAM|link-into-CellBase|pass|delivery works only for CellBase subclasses; payload 7 has runtime type int
+00:00 +21: test\pulse_members_test.dart: Pulse conformance payload is P? and source is Cell?
+00:00 +22: test\pulse_members_test.dart: Pulse conformance payload is P? and source is Cell?
+00:00 +23: test\replay_flag_test.dart: no public isReplaying flag exists (recorded from source search)
+SEAM|replay-flag|none|callers must pass MemoryWritePolicy.replay; the package must not sniff a flag
+00:00 +24: test\link_test.dart: seam 4.3: link delivers into an implemented Cell control: OpenCell delivers into an `extends CellBase` downstream
+00:00 +24: test\pulse_members_test.dart: Pulse conformance a narrower source override compiles and is legal
+SEAM|Pulse-source-narrowing|legal|MemoryPulse may override source as MemoryCell<T>?
+00:00 +25: test\link_test.dart: seam 4.3: link delivers into an implemented Cell control: OpenCell delivers into an `extends CellBase` downstream
+SEAM|open-cell-into-CellBase|pass|OpenCell emit delivers into a CellBase subclass
+00:00 +25: test\replay_flag_test.dart: no MemoryWritePolicy equivalent exists in package:cell
+SEAM|write-policy-equivalent|none|cell_memory owns the policy type
+00:00 +26: test\replay_flag_test.dart: no MemoryWritePolicy equivalent exists in package:cell
+00:00 +27: test\pulse_members_test.dart: Pulse conformance a real emitted pulse payload is the retained value, not a wrapper
+00:00 +27: test\link_test.dart: seam 4.3: link delivers into an implemented Cell control: Cell.observe is the public ingress for a Cell.state source
+SEAM|observe-ingress|pass|Cell.observe(source: stateCell) delivers payloads; stop() detaches
+00:00 +28: test\pulse_members_test.dart: Pulse conformance a real emitted pulse payload is the retained value, not a wrapper
+00:00 +28: test\link_test.dart: seam 4.3: link delivers into an implemented Cell control: a framework cell can bind an `extends CellBase` source
+SEAM|bind-CellBase-upstream|pass|Cell(bind: CellBaseSubclass) constructs and first use does not throw
+00:00 +29: test\pulse_members_test.dart: Pulse conformance a real emitted pulse payload is the retained value, not a wrapper
+00:00 +29: test\link_test.dart: seam 4.3: link delivers into an implemented Cell control: a CellBase subclass can be a link source via the synapses it was constructed with
+SEAM|link-from-CellBase|pass|a CellBase subclass with an explicit Synapses links downstream and re-emits
+00:00 +30: test\pulse_members_test.dart: Pulse conformance a real emitted pulse payload is the retained value, not a wrapper
+SEAM|payload-shape|retained value|payload is int, not a wrapper envelope
+00:00 +31: test\link_test.dart: seam 4.3: link delivers into an implemented Cell control: Cell.transaction commits a CellBase participant through its receptor
+SEAM|transaction-CellBase|pass|commit delivers the staged value into the CellBase receptor (payload 42)
+00:00 +32: test\link_test.dart: seam 4.4: link rejection disabled synapses reject the link with false
+SEAM|link-rejection|disabled|returns false, does not throw
+00:00 +33: test\tissue_snapshot_test.dart: tissue snapshot encodeTissue returns Map<String, dynamic>
+00:00 +33: test\link_test.dart: seam 4.4: link rejection a rejecting TestCell on the source returns false
+SEAM|link-rejection|testRule|returns false, does not throw
+00:00 +34: test\tissue_snapshot_test.dart: tissue snapshot encodeTissue returns Map<String, dynamic>
+00:00 +34: test\link_test.dart: seam 4.4: link rejection linking the same downstream twice returns false the second time
+SEAM|link-duplicate|returns-false|one delivery path, length 1
+00:00 +35: test\tissue_snapshot_test.dart: tissue snapshot encodeTissue returns Map<String, dynamic>
+00:00 +35: test\link_test.dart: seam 4.5: detach Synapses.unlink removes the downstream; later pulses do not arrive
+SEAM|detach|Synapses.unlink(cell, downstreamCell:)|second update does not arrive
+00:00 +36: test\tissue_snapshot_test.dart: tissue snapshot encodeTissue returns Map<String, dynamic>
+SEAM|encodeTissue|Map<String, dynamic> encodeTissue(Tissue<dynamic>, {bool lenient = false, TestTissue lenientFallbackTestRule})|present
+00:00 +37: test\tissue_snapshot_test.dart: tissue snapshot decodeTissue rebuilds a new tissue from the map
+SEAM|decodeTissue|returns a new TissueBase, does not fill an existing tissue|present
+00:00 +38: test\tissue_snapshot_test.dart: tissue snapshot TissueList supports List mutation API (clear + addAll)
+SEAM|TissueList-replace|clear + addAll public (List<E> interface)|restore via List API
+00:00 +39: All tests passed!

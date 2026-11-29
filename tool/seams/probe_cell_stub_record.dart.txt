@@ -1,0 +1,58 @@
+// Copyright (c) 2025-Present Lee Man Hoi Simon. See the AUTHORS file
+// for details. Use of this source code is governed by a MIT or
+// Apache-2.0 license that can be found in the LICENSE file.
+//
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//
+// TRANSient probe, deleted after Phase 0 capture:
+// iterative capture of every member `implements Cell` requires.
+
+import 'dart:async';
+
+import 'package:cell/cell.dart';
+
+/// Iterative probe. Members are added in the order the analyzer names them.
+final class ProbeEmptyCell implements Cell {
+  @override
+  FutureOr<ApplyOutcome<R>> apply<R>(
+    ApplyCommand command, {
+    ApplyTransactionScope? tx,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  FutureOr<Cell> deputy({
+    DeputyContext context = DeputyContext.system,
+    TestCell testRule = TestCell.allowAll,
+    EphemeralPolicy? ephemeralPolicy,
+    Synapses synapses = Synapses.enabled,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  ModifiableAsync<Cell> get async => throw UnimplementedError();
+
+  @override
+  Context get context => throw UnimplementedError();
+
+  @override
+  String get id => throw UnimplementedError();
+
+  @override
+  bool get isGoverned => throw UnimplementedError();
+
+  @override
+  bool get isInvalidated => throw UnimplementedError();
+
+  @override
+  bool get isTerminal => throw UnimplementedError();
+
+  @override
+  Iterable<Function> get modifiable => throw UnimplementedError();
+
+  @override
+  Cell get unmodifiable => throw UnimplementedError();
+
+  @override
+  TestCell get validate => throw UnimplementedError();
+}
