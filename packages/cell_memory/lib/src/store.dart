@@ -83,7 +83,7 @@ import 'envelope.dart';
 ///   - when the write needs to be visible on another process — the port is
 ///     in-process and does not carry a cross-process lock.
 /// **Live signature:** `abstract interface class MemoryStore` — pinned at
-/// `cell_memory: 0.1.0`.
+/// `cell_memory: 1.1.0`.
 /// **Do NOT confuse with:** [MemoryCell] (the Cell wrapper that consumes a
 /// store) or the core `cell` package (reactive graph, no persistence).
 /// **Guide:** see the memory HowTo for "writing a new MemoryStore backend".
@@ -182,7 +182,7 @@ abstract interface class MemoryStore {
 /// **When NOT to use:** `catch (e)` on raw `Object` — the sealed hierarchy
 /// exists so every store failure is one of exactly three shapes.
 /// **Live signature:** `sealed class MemoryStoreException implements
-/// Exception` — pinned at `cell_memory: 0.1.0`.
+/// Exception` — pinned at `cell_memory: 1.1.0`.
 /// **Do NOT confuse with:** `StateError` from a closed store (that is a
 /// lifecycle error, not a store failure), or `ArgumentError` from
 /// [MemoryIdGrammar.check] (invalid input, not corrupt data).
@@ -213,7 +213,7 @@ sealed class MemoryStoreException implements Exception {
 /// that is [MemoryIoException]; or to a lost CAS race — that is
 /// [MemoryConflict].
 /// **Live signature:** `const MemoryCorrupt(String message)` — pinned at
-/// `cell_memory: 0.1.0`.
+/// `cell_memory: 1.1.0`.
 /// **Do NOT confuse with:** [MemoryIoException] (IO failed; bytes may
 /// still be recoverable) or [MemoryConflict] (CAS loser; data is intact).
 /// **Minimal compilable example**
@@ -247,7 +247,7 @@ final class MemoryCorrupt extends MemoryStoreException {
 /// a CAS loser — that is [MemoryConflict]. An IO error means the IO failed,
 /// not that the data is wrong.
 /// **Live signature:** `MemoryIoException(String message, {String? path,
-/// Object? cause})` — pinned at `cell_memory: 0.1.0`.
+/// Object? cause})` — pinned at `cell_memory: 1.1.0`.
 /// **Do NOT confuse with:** [MemoryCorrupt] (data is wrong) or
 /// [MemoryConflict] (concurrent writer won).
 /// **Minimal compilable example**
@@ -293,7 +293,7 @@ final class MemoryIoException extends MemoryStoreException {
 /// **When NOT to use:** as the reaction to an idempotent retry — those are
 /// no-ops ([MemoryStoreCas.isIdempotentRetry]) and never raise a conflict.
 /// **Live signature:** `MemoryConflict({required int expected, required
-/// int actual, MemoryEnvelope? stored})` — pinned at `cell_memory: 0.1.0`.
+/// int actual, MemoryEnvelope? stored})` — pinned at `cell_memory: 1.1.0`.
 /// **Do NOT confuse with:** [MemoryCorrupt] (data is wrong) or
 /// [MemoryIoException] (IO failed). A conflict means the data is intact and
 /// the writer is stale.
@@ -345,8 +345,7 @@ final class MemoryConflict extends MemoryStoreException {
 /// 1. [isIdempotentRetry]: an envelope that repeats the record the store
 ///    already holds — either at the expected revision (a plain retry) or at
 ///    `expected + 1` (the lost-response case: the write already committed
-///    and the caller retried) — is a successful no-op. [MemoryEnvelope
-///    .sameContent] includes the generation, so a retry with a new
+///    and the caller retried) — is a successful no-op. [MemoryEnvelope.sameContent] includes the generation, so a retry with a new
 ///    generation is not a no-op.
 /// 2. [checkRevision]: otherwise the stored revision must equal
 ///    `expectedRevision`, or [MemoryConflict] is thrown and nothing is
@@ -385,7 +384,7 @@ final class MemoryConflict extends MemoryStoreException {
 /// **When NOT to use:** from application code — a backend calls these;
 /// a caller goes through [MemoryCell].
 /// **Live signature:** `abstract final class MemoryStoreCas` — pinned at
-/// `cell_memory: 0.1.0`.
+/// `cell_memory: 1.1.0`.
 /// **Do NOT confuse with:** [MemoryCell.save] (encodes the current value
 /// and calls a store; the store calls these checks).
 /// **Minimal compilable example**
@@ -444,8 +443,7 @@ abstract final class MemoryStoreCas {
   ///
   /// **Call second** (after [isIdempotentRetry] returns `false`). The
   /// conflict's [MemoryConflict.actual] carries the stored revision; the
-  /// recovery path can retry from there without a second [MemoryStore
-  /// .read].
+  /// recovery path can retry from there without a second [MemoryStore.read].
   static void checkRevision(
       int storedRevision,
       int expectedRevision, {

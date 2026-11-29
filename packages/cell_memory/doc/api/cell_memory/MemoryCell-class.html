@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MemoryCell class from the cell_memory library, for the Dart programming language.">
+  <title>MemoryCell class - cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory.dart</a></li>
+    <li class="self-crumb">MemoryCell<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class</li>
+  </ol>
+  <div class="self-name">MemoryCell</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory&#47;cell_memory-library-sidebar.html"
+    data-below-sidebar="cell_memory&#47;MemoryCell-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">MemoryCell&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class 
+    <a href="https://dart.dev/language/class-modifiers#final" class="feature feature-final" title="This class can neither be extended, implemented, nor mixed in.">final</a>
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>A durable <code>Cell</code> implementation that persists its state to a <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>.</p>
+<p><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> acts as a managed wrapper around an in-memory state, ensuring
+that transitions are recorded and can be recovered across application
+restarts. It provides integrated support for optimistic concurrency
+control using revision tracking and unique generation identifiers.</p>
+<p>Accepted ingress (synapse delivery, a transaction commit, or an attached
+upstream via <a href="../cell_memory/MemoryCell/attach.html">attach</a>) adopts the pulse payload as the retained value,
+emits a <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a> of <a href="../cell_memory/MemoryEvent.html">MemoryEvent.applied</a>, and schedules a store
+write per <a href="../cell_memory/MemoryCell/policy.html">policy</a>. <a href="../cell_memory/MemoryCell/load.html">load</a> and <a href="../cell_memory/MemoryCell/unload.html">unload</a> are the public durability
+surface. A rejected pulse emits nothing and writes nothing.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Use <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> when a reactive value must survive a process restart:
+remembered settings, a last-known selection, a persisted counter, an
+offline-tolerant cache of the latest read from a remote source.</p>
+<p>Open it with <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a>. For the two-cell shape — a domain cell
+whose accepted pulses should be persisted — use <code>remember</code>, which calls
+<a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> followed by <a href="../cell_memory/MemoryCell/attach.html">attach</a> with an optional <code>seed</code> step in
+between.</p>
+<p>Do <strong>not</strong> use <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> as a general-purpose <code>Cell</code> subclass.
+<a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> carries durability semantics (a store, a codec, a write
+policy, a lifecycle) that a plain <code>Cell</code> does not have. Reach for
+<code>Cell.state</code> or <code>Cell.ingress</code> first; reach for <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> only when
+the durability is the point.</p>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li><strong><a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a></strong> — allocates one runtime per open, builds the
+one-stage dispatcher receptor chain, and (unless <code>loadOnOpen</code> is
+<code>false</code>) calls <a href="../cell_memory/MemoryCell/load.html">load</a>.</li>
+<li><strong>Ingress</strong> — an accepted pulse (from a synapse, a transaction
+commit, an attached upstream, or the runtime's own recovery paths)
+is encoded, adopted as the retained value, marked dirty when the
+encoded payload changed, and a write is scheduled per <a href="../cell_memory/MemoryCell/policy.html">policy</a>.</li>
+<li><strong>Write</strong> — a scheduled write captures the current value and calls
+<a href="../cell_memory/MemoryStore/write.html">MemoryStore.write</a> under compare-and-swap. A successful write
+advances <a href="../cell_memory/MemoryCell/revision.html">revision</a> and emits <a href="../cell_memory/MemoryEvent.html">MemoryEvent.stored</a>; a failed write
+reports on <a href="../cell_memory/MemoryCell/errors.html">errors</a> and leaves <a href="../cell_memory/MemoryCell/dirty.html">dirty</a> true.</li>
+<li><strong>Durability surface</strong> — <a href="../cell_memory/MemoryCell/load.html">load</a>, <a href="../cell_memory/MemoryCell/save.html">save</a>, <a href="../cell_memory/MemoryCell/unload.html">unload</a>, <a href="../cell_memory/MemoryCell/remove.html">remove</a>, and
+<a href="../cell_memory/MemoryCell/close.html">close</a> are the public methods a caller uses to drive the lifecycle
+explicitly; <a href="../cell_memory/MemoryCell/attach.html">attach</a> and <a href="../cell_memory/MemoryCell/detach.html">detach</a> wire and unwire an upstream cell.</li>
+</ol>
+<h3 id="non-obvious">Non-obvious</h3>
+<ul>
+<li><strong>The public methods route through <code>Cell.apply</code>, not around it.</strong>
+Each public method builds a command pulse and hands it to the
+framework; the receptor chain dispatches it to the matching action
+body. That is what makes the <code>TestCell</code> gate apply to every
+durability operation and what lets a deputy narrow which actions are
+allowed. A caller that wants to bypass the gate must not — the
+durability surface is deliberately gated.</li>
+<li><strong>The deputy's actions are mirrored to the principal's registry.</strong>
+When a public method is called through a context-only deputy, the
+result pulse reaches the principal's registry <em>first</em> and the
+deputy's <em>second</em>. Two registries, one callback each — never a
+second delivery on the same registry.</li>
+<li><strong>The receptor chain is one dispatcher stage, no strategy.</strong> The
+chain returns <code>null</code> so the framework never broadcasts a second
+time; the action body forwards the pulse through the receptor
+continuation instead. A drop calls the continuation never.</li>
+<li><strong>Ingress is adopted by the codec, not by <code>T.==</code>.</strong> Two domain
+objects that compare equal as Dart values can still differ once
+encoded, or the reverse. <code>dirty</code> reflects the encoded comparison.</li>
+<li><strong><a href="../cell_memory/MemoryCell/value.html">value</a> after <a href="../cell_memory/MemoryCell/unload.html">unload</a></strong> is <code>null</code>. Read <a href="../cell_memory/MemoryCell/loaded.html">loaded</a> before trusting
+it: the durable record, not the in-memory value, is the retained
+copy.</li>
+<li><strong>The public methods return futures, not outcomes.</strong> A <code>Cell.apply</code>
+rejection surfaces as a <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> from the returned future; a
+failure inside the action body (<code>MemoryCorrupt</code>, <code>MemoryConflict</code>,
+<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>) travels on the reply untouched. There is no
+<code>ApplyOutcome</code> returned to the caller of a durability method.</li>
+</ul>
+<h3 id="see-also">See also</h3>
+<ul>
+<li><a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> — the primary construction path.</li>
+<li><a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a> — the durability signal this cell emits.</li>
+<li><a href="../cell_memory/MemoryEvent.html">MemoryEvent</a> — the five event kinds those pulses report.</li>
+<li><a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> — the backend contract this cell consumes.</li>
+<li><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> — the write-through configuration.</li>
+<li><a href="../cell_memory/remember.html">remember</a> — one-call sugar for open + attach + seed.</li>
+</ul>
+<h3 id="ai-agent-guide">AI Agent Guide</h3>
+<p><strong>Layer:</strong> Memory — this is the durable Cell. Not a <code>Flow</code> operator,
+not a <code>Tissue</code> book. Memory retains the <strong>latest</strong> value; the ledger
+retains the <strong>causality</strong>; this class durably persists that latest
+value and emits it as a reactive signal.
+<strong>When to use:</strong> a BRD says "remember this across restarts", "persist
+this setting", or "load the last known value on boot", and a domain
+cell needs to follow it.
+<strong>When NOT to use:</strong></p>
+<ul>
+<li>for causal history (that is the ledger);</li>
+<li>when the value is genuinely ephemeral — a <code>Cell.state</code> with no
+durability requirement is simpler;</li>
+<li>as a substitute for a <code>cell_tissue</code> book — memory stores one value
+per id, not a collection;</li>
+<li>as a general-purpose <code>Cell</code> subclass — the durability surface is
+the point, not a side effect.
+<strong>Live signature:</strong> <code>final class MemoryCell&lt;T&gt; extends CellBase</code> —
+pinned at <code>cell_memory: 1.1.0</code>.
+<strong>Do NOT confuse with:</strong> <code>Cell.state</code> (ephemeral state, no durability)
+or <code>TissueValue</code> (governed reserve book). <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> is durable
+state, one record per id.
+<strong>Guide:</strong> see the memory HowTo for "remembering a <code>Cell.state</code>" and
+"the two-holds split" (a cell has one immutable configuration and one
+mutable runtime).
+<strong>Example:</strong> <code>example/memory_example.dart</code>.
+<strong>Cross-layer:</strong> a <code>Cell.observe</code> effect that writes into a
+<a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> is the Flow → Memory glue for persistence; the <em>decision</em>
+about what to persist stays in a <code>cell_flow</code> instruction upstream.
+<strong>Minimal compilable example</strong></li>
+</ul>
+<pre class="language-dart"><code class="language-dart">final store = InMemoryMemoryStore();
+final counter = await MemoryCell.open&lt;int&gt;(
+  id: 'counter',
+  store: store,
+  codec: JsonMemoryCodec&lt;int&gt;.identity(),
+  initial: 0,
+);
+print(counter.value); // 0
+await counter.close();
+await store.close();
+</code></pre>
+</section>
+
+
+    <section>
+      <dl class="dl-horizontal">
+        
+  <dt>Inheritance</dt>
+  <dd>
+    <ul class="gt-separated dark clazz-relationships">
+      <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
+        <li>CellBase</li>
+      <li>MemoryCell</li>
+    </ul>
+  </dd>
+
+        
+        
+
+
+        
+        
+
+
+      </dl>
+    </section>
+
+    
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="async" class="property inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/async.html">async</a></span>
+  <span class="signature">&#8594; ModifiableAsync<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  Provides a high-level, asynchronous interface for interacting with this
+<code>Cell</code> node.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="attached" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/attached.html">attached</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether <a href="../cell_memory/MemoryCell/attach.html">attach</a> currently wires an upstream cell.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="closed" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/closed.html">closed</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether the cell has been closed by <a href="../cell_memory/MemoryCell/unload.html">unload</a> or <a href="../cell_memory/MemoryCell/close.html">close</a>.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="codec" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/codec.html">codec</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The value codec.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="context" class="property inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/context.html">context</a></span>
+  <span class="signature">&#8594; Context</span>
+  
+
+</dt>
+<dd class="inherited">
+  The operational <code>Context</code> defining the forensic identity, administrative
+authority, and causal lineage of this specific <code>Cell</code> handle.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="dirty" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/dirty.html">dirty</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether a newer in-memory value is still unwritten. This is the only
+way a caller can see that <a href="../cell_memory/MemoryCell/save.html">save</a> persisted an older value and left a
+newer one pending.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="errors" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/errors.html">errors</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Stream-class.html">Stream</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Broadcast stream of write failures and ingress encoding failures.
+Neither rolls back <a href="../cell_memory/MemoryCell/value.html">value</a>.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Returns a hash code for this <code>Cell</code> derived from its <strong>Root Genotypic Identity</strong>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="id" class="property inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/id.html">id</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Wire identity. Delegates to the nucleus so deputies and their principal
+share one id unless a graph registration overrides it.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isGoverned" class="property inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/isGoverned.html">isGoverned</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Indicates whether this node is subject to active <strong>Administrative Oversight</strong>
+or specialized <strong>Lifecycle Governance</strong>.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isInvalidated" class="property inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/isInvalidated.html">isInvalidated</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  Indicates whether this <code>Cell</code> has initiated its <strong>Automatic Termination</strong>
+sequence and is currently in the process of being neutralized.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="isTerminal" class="property inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/isTerminal.html">isTerminal</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A boolean indicator identifying whether this <code>Cell</code> acts as a
+<strong>Processing Sink</strong> within the reactive topology.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="lastError" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/lastError.html">lastError</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>
+  
+
+</dt>
+<dd>
+  The last failed write or failed ingress encoding, or <code>null</code> after a
+success.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="loaded" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/loaded.html">loaded</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether a load has finished (hit or miss). <code>false</code> before the first
+load and after <a href="../cell_memory/MemoryCell/unload.html">unload</a>.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="lock" class="property inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/lock.html">lock</a></span>
+  <span class="signature">&#8594; <a href="https://pub.dev/documentation/synchronized/3.4.0+1/synchronized/Lock-class.html">Lock</a>?</span>
+  
+
+</dt>
+<dd class="inherited">
+  The synchronization <a href="https://pub.dev/documentation/synchronized/3.4.0+1/synchronized/Lock-class.html">Lock</a> owned by this cell's nucleus.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="memoryId" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/memoryId.html">memoryId</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  The stable memory id. Names the record; never equals a <code>Cell.id</code>
+unless the caller chose one that happens to match.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="modifiable" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/modifiable.html">modifiable</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Defines the exhaustive whitelist of functions and commands authorized for
+execution on this node via the dynamic <a href="../cell_memory/MemoryCell/apply.html">apply</a> method.
+  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="nucleusForTest" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/nucleusForTest.html">nucleusForTest</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryCellNucleus-class.html">MemoryCellNucleus</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The nucleus of this cell — the test seam for identity tests
+(<code>clone</code> / <code>evolve</code> sharing).
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="ownsStore" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/ownsStore.html">ownsStore</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether <a href="../cell_memory/MemoryCell/close.html">close</a> closes <a href="../cell_memory/MemoryCell/store.html">store</a>.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="policy" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/policy.html">policy</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a></span>
+  
+
+</dt>
+<dd>
+  The write-through configuration.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="revision" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/revision.html">revision</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  The revision of the last successful store write; 0 when nothing has
+been stored. It advances only when a write succeeds, not when an
+ingress pulse is accepted.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="runtimeForTest" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/runtimeForTest.html">runtimeForTest</a></span>
+  <span class="signature">&#8594; MemoryRuntime<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The mutable runtime of this cell — the test seam for identity tests
+(two opens, distinct runtimes).
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="scheduler" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/scheduler.html">scheduler</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a></span>
+  
+
+</dt>
+<dd>
+  The debounce scheduler (injected for deterministic tests).
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="store" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/store.html">store</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a></span>
+  
+
+</dt>
+<dd>
+  The durable backend.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="synapses" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/synapses.html">synapses</a></span>
+  <span class="signature">&#8594; Synapses<span class="signature">&lt;<wbr><span class="type-parameter">Pulse</span>, <span class="type-parameter">Cell</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The cell's egress registry.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="unmodifiable" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/unmodifiable.html">unmodifiable</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The cached read-only view. Sealed methods throw before <code>apply</code>, so the
+store is never touched through this projection.
+  <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="validate" class="property inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/validate.html">validate</a></span>
+  <span class="signature">&#8594; TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span>
+  
+
+</dt>
+<dd class="inherited">
+  The authoritative <strong>Integrity Gate</strong> governing this node's structural
+boundaries and operational authority.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="value" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCell/value.html">value</a></span>
+  <span class="signature">&#8594; T?</span>
+  
+
+</dt>
+<dd>
+  The committed in-process value, or <code>null</code> before the first load and
+after <a href="../cell_memory/MemoryCell/unload.html">unload</a>. After <a href="../cell_memory/MemoryCell/unload.html">unload</a>, read <a href="../cell_memory/MemoryCell/loaded.html">loaded</a> before trusting <a href="../cell_memory/MemoryCell/value.html">value</a>:
+the durable record, not the in-memory value, is the retained copy.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="actionOf" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCell/actionOf.html">actionOf</a></span><span class="signature">(<wbr><span class="parameter" id="actionOf-param-fn"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a></span> <span class="parameter-name">fn</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryAction.html">MemoryAction</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  The durability action <code>fn</code> tears off, or <code>null</code> when <code>fn</code> is not one
+of this cell's action tear-offs (including <code>Cell.apply</code>).
+  
+
+</dd>
+
+        <dt id="apply" class="callable inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/apply.html">apply</a></span><span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="apply-param-command"><span class="type-annotation">ApplyCommand</span> <span class="parameter-name">command</span>, {</span><span class="parameter" id="apply-param-tx"><span class="type-annotation">ApplyTransactionScope?</span> <span class="parameter-name">tx</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter">ApplyOutcome<span class="signature">&lt;<wbr><span class="type-parameter">R</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Submits an <code>ApplyCommand</code> to trigger a state change or an action within this cell.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="attach" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCell/attach.html">attach</a></span><span class="signature">(<wbr><span class="parameter" id="attach-param-upstream"><span class="type-annotation">Cell</span> <span class="parameter-name">upstream</span>, {</span><span class="parameter" id="attach-param-project"><span class="type-annotation">T?</span> <span class="parameter-name">project</span>(<span class="parameter" id="param-pulse"><span class="type-annotation">Pulse</span> <span class="parameter-name">pulse</span></span>)?, </span><span class="parameter" id="attach-param-saveOnUpdate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">saveOnUpdate</span> = <span class="default-value">false</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Wires <code>upstream</code> into this cell through the framework's public
+observer binding — the seam Phase 0 verified for sources whose
+synapses are not publicly reachable (a <code>Cell.state</code>).
+  
+
+</dd>
+
+        <dt id="close" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCell/close.html">close</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Flushes if loaded, detaches, closes the errors stream, and closes the
+store only when <a href="../cell_memory/MemoryCell/ownsStore.html">ownsStore</a> is <code>true</code>. Idempotent, including two calls
+made before the first turn runs.
+  
+
+</dd>
+
+        <dt id="deputy" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCell/deputy.html">deputy</a></span><span class="signature">(<wbr>{<span class="parameter" id="deputy-param-ephemeralPolicy"><span class="type-annotation">EphemeralPolicy<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span>?</span> <span class="parameter-name">ephemeralPolicy</span>, </span><span class="parameter" id="deputy-param-context"><span>covariant</span> <span class="type-annotation">DeputyContext</span> <span class="parameter-name">context</span> = <span class="default-value">DeputyContext.system</span>, </span><span class="parameter" id="deputy-param-testRule"><span>covariant</span> <span class="type-annotation">TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span> <span class="parameter-name">testRule</span> = <span class="default-value">TestCell.allowAll</span>, </span><span class="parameter" id="deputy-param-synapses"><span class="type-annotation">Synapses<span class="signature">&lt;<wbr><span class="type-parameter">Pulse</span>, <span class="type-parameter">Cell</span>&gt;</span></span> <span class="parameter-name">synapses</span> = <span class="default-value">Synapses.enabled</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a governed, memory-typed projection of this cell that shares
+its runtime.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="detach" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCell/detach.html">detach</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Stops the upstream wiring created by <a href="../cell_memory/MemoryCell/attach.html">attach</a>. Idempotent.
+  
+
+</dd>
+
+        <dt id="load" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCell/load.html">load</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T?</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Reads the store. If an envelope exists, decodes it, adopts its
+revision, and emits one <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a> of <a href="../cell_memory/MemoryEvent.html">MemoryEvent.loaded</a>. If
+absent, keeps <code>initial</code>, emits nothing, and does not write.
+  
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="remove" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCell/remove.html">remove</a></span><span class="signature">(<wbr>{<span class="parameter" id="remove-param-detach"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">detach</span> = <span class="default-value">true</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Deletes the durable record and clears memory. Does not close the cell;
+<a href="../cell_memory/MemoryCell/load.html">load</a> may hydrate it again. Detaches the upstream unless <code>detach</code> is
+<code>false</code>.
+  
+
+</dd>
+
+        <dt id="save" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCell/save.html">save</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>?</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Encodes the current value and writes one envelope at
+<code>revision + 1</code>. Returns <code>null</code> without writing when the value is
+unchanged since the last successful write, and when
+<a href="../cell_memory/MemoryWritePolicy/enabled.html">MemoryWritePolicy.enabled</a> is <code>false</code>.
+  
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="unload" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCell/unload.html">unload</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  <code>save()</code> if dirty, then detaches from the upstream cell <a href="../cell_memory/MemoryCell/attach.html">attach</a>
+created, drops the in-memory value, and stops emitting. The durable
+record remains — <a href="../cell_memory/MemoryCell/unload.html">unload</a> is not <a href="../cell_memory/MemoryCell/remove.html">remove</a>.
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="../cell_memory/MemoryCell/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Determines logical identity between two <code>Cell</code> nodes within the reactive graph.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+  <section class="summary offset-anchor" id="static-methods">
+    <h2>Static Methods</h2>
+    <dl class="callables">
+        <dt id="allow" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCell/allow.html">allow</a></span><span class="signature">(<wbr><span class="parameter" id="allow-param-allow"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>&gt;</span></span> <span class="parameter-name">allow</span></span>)
+    <span class="returntype parameter">&#8594; TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  A <code>TestCell</code> that allows only the durability actions in <code>allow</code>.
+  
+
+</dd>
+
+        <dt id="open" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCell/open.html">open</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="open-param-id"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, </span><span class="parameter" id="open-param-store"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryStore-class.html">MemoryStore</a></span> <span class="parameter-name">store</span>, </span><span class="parameter" id="open-param-codec"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">codec</span>, </span><span class="parameter" id="open-param-initial"><span class="type-annotation">T?</span> <span class="parameter-name">initial</span>, </span><span class="parameter" id="open-param-context"><span class="type-annotation">Context</span> <span class="parameter-name">context</span> = <span class="default-value">Context.system</span>, </span><span class="parameter" id="open-param-policy"><span class="type-annotation"><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a></span> <span class="parameter-name">policy</span> = <span class="default-value">const MemoryWritePolicy()</span>, </span><span class="parameter" id="open-param-loadOnOpen"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">loadOnOpen</span> = <span class="default-value">true</span>, </span><span class="parameter" id="open-param-scheduler"><span class="type-annotation"><a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a>?</span> <span class="parameter-name">scheduler</span>, </span><span class="parameter" id="open-param-ownsStore"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">ownsStore</span> = <span class="default-value">false</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Opens a memory cell.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory</a></li>
+    <li class="self-crumb">MemoryCell<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class</li>
+</ol>
+
+    <h5>cell_memory library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.1.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

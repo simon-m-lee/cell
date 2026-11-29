@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MemoryAction enum from the cell_memory library, for the Dart programming language.">
+  <title>MemoryAction enum - cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory.dart</a></li>
+    <li class="self-crumb">MemoryAction enum</li>
+  </ol>
+  <div class="self-name">MemoryAction</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory&#47;cell_memory-library-sidebar.html"
+    data-below-sidebar="cell_memory&#47;MemoryAction-enum-sidebar.html">
+    <div>
+
+      <h1>
+        <span class="kind-enum">MemoryAction</span>
+        enum 
+ 
+
+      </h1>
+    </div>
+
+    
+<section class="desc markdown">
+  <p>The durability actions a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> routes through its receptor chain.</p>
+<p>One instruction per action. <code>apply</code> is the synchronous adopt; the other
+seven are <code>Instruction.future</code> bodies that serialize on the runtime's
+turn chain and resume the receptor continuation exactly once.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Read <a href="../cell_memory/MemoryAction.html">MemoryAction</a> when inspecting a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>'s receptor chain to
+understand which action a pulse selects, or when writing a custom
+dispatcher for a memory cell variant. The public surface of a
+<a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> has one method per action; each method tears off its own
+command and routes it through this catalog.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>The eight values are the eight durability actions a memory cell
+performs, in roughly the order a typical call site exercises them:</p>
+<ol>
+<li><strong><a href="../cell_memory/MemoryAction.html">apply</a></strong> — adopt an incoming pulse's payload as the retained
+value.</li>
+<li><strong><a href="../cell_memory/MemoryAction.html">load</a></strong> — read the store and hydrate the cell.</li>
+<li><strong><a href="../cell_memory/MemoryAction.html">save</a></strong> — write the current value with one compare-and-swap
+attempt.</li>
+<li><strong><a href="../cell_memory/MemoryAction.html">unload</a></strong> — flush, detach, drop the in-memory value, and stop
+emitting.</li>
+<li><strong><a href="../cell_memory/MemoryAction.html">attach</a></strong> — wire an upstream cell through <code>Cell.observe</code>.</li>
+<li><strong><a href="../cell_memory/MemoryAction.html">detach</a></strong> — stop the upstream wiring created by <a href="../cell_memory/MemoryAction.html">attach</a>.</li>
+<li><strong><a href="../cell_memory/MemoryAction.html">close</a></strong> — flush once and release the store.</li>
+<li><strong><a href="../cell_memory/MemoryAction.html">remove</a></strong> — delete the durable record and clear memory.</li>
+</ol>
+<p><a href="../cell_memory/MemoryAction/of.html">of</a> classifies a pulse into one of these values; the dispatcher then
+invokes the matching instruction.</p>
+<h3 id="non-obvious">Non-obvious</h3>
+<ul>
+<li><strong><a href="../cell_memory/MemoryAction.html">apply</a> is the only synchronous action.</strong> The other seven are
+asynchronous (<code>Instruction.future</code> bodies); they serialize on the
+runtime's turn chain and resume the receptor continuation once,
+when their turn finishes.</li>
+<li><strong>A drop calls the continuation never.</strong> An action may decide to
+drop a pulse (a rejected adopt, a failed attach precondition, a
+closed cell); in that case the continuation is not resumed and no
+downstream broadcast happens.</li>
+<li><strong>The eight values are not a bitmask.</strong> One pulse selects exactly
+one action, and the catalog maps each to one instruction.</li>
+</ul>
+<h3 id="see-also">See also</h3>
+<ul>
+<li><code>MemoryCommand</code> — the pulse that carries an action.</li>
+<li><a href="../cell_memory/MemoryEvent.html">MemoryEvent</a> — what a completed action reports downstream.</li>
+<li><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> — the cell that routes actions through this catalog.</li>
+</ul>
+<h3 id="ai-agent-guide">AI Agent Guide</h3>
+<p><strong>Layer:</strong> Memory — action routing. Not a Cell, not a Flow, not a
+Tissue book.
+<strong>When to use:</strong> inspect a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>'s receptor chain to understand
+which action a pulse selects, or write a custom dispatcher for a memory
+cell variant.
+<strong>When NOT to use:</strong> application code — every action has a public
+method on <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> that routes to it.
+<strong>Live signature:</strong> <code>enum MemoryAction</code> — pinned at
+<code>cell_memory: 1.1.0</code>.
+<strong>Do NOT confuse with:</strong> <a href="../cell_memory/MemoryEvent.html">MemoryEvent</a> (the durability event a
+completed action reports) or <code>MemoryCommand</code> (the pulse that carries an
+action).
+<strong>Guide:</strong> see the memory HowTo for "the receptor dispatcher chain".
+<strong>Cross-layer:</strong> none — memory-internal. A Cell or Flow never sees a
+<a href="../cell_memory/MemoryAction.html">MemoryAction</a> directly.</p>
+</section>
+
+
+      <section>
+        <dl class="dl-horizontal">
+          
+  <dt>Inheritance</dt>
+  <dd>
+    <ul class="gt-separated dark eNum-relationships">
+      <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
+        <li><a href="https://api.flutter.dev/flutter/dart-core/Enum-class.html">Enum</a></li>
+      <li>MemoryAction</li>
+    </ul>
+  </dd>
+
+          
+          
+          
+  <dt>Available extensions</dt>
+  <dd><ul class="comma-separated clazz-relationships">
+      <li><a href="https://api.flutter.dev/flutter/dart-core/EnumName.html">EnumName</a></li>
+  </ul></dd>
+          
+
+
+        </dl>
+      </section>
+
+      <section class="summary offset-anchor" id="values">
+        <h2>Values</h2>
+        <dl class="properties">
+            <dt id="apply" class="constant">
+    <span class="name ">apply</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>
+  
+
+</dt>
+<dd>
+  <p>Adopt the pulse payload as the retained value.</p>
+<p>The synchronous action. The body encodes the value, commits it as
+the in-memory value, marks the cell dirty when the encoded payload
+differs from the last stored payload, and schedules a write per the
+cell's policy. Emits one <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a> of <a href="../cell_memory/MemoryEvent.html">MemoryEvent.applied</a> on
+the event stream, unless the pulse is an echo of the cell's own last
+emission.</p>
+  
+
+</dd>
+
+            <dt id="load" class="constant">
+    <span class="name ">load</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>
+  
+
+</dt>
+<dd>
+  <p>Read the store and hydrate the cell.</p>
+<p>Asynchronous: serializes on the runtime's turn chain. If the store
+returns an envelope, decodes it, adopts its revision and generation,
+and emits one <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a> of <a href="../cell_memory/MemoryEvent.html">MemoryEvent.loaded</a>. If the store is
+empty, keeps the cell's initial value and emits nothing.</p>
+  
+
+</dd>
+
+            <dt id="save" class="constant">
+    <span class="name ">save</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>
+  
+
+</dt>
+<dd>
+  <p>Write the current value with one compare-and-swap attempt.</p>
+<p>Asynchronous. No-ops when the cell is not dirty or the policy is
+disabled. A successful write emits <a href="../cell_memory/MemoryEvent.html">MemoryEvent.stored</a>; a failed
+write reports on the cell's error stream and leaves the cell dirty.</p>
+  
+
+</dd>
+
+            <dt id="unload" class="constant">
+    <span class="name ">unload</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>
+  
+
+</dt>
+<dd>
+  <p>Flush, detach, drop the in-memory value, and stop emitting.</p>
+<p>Asynchronous. Waits for any in-flight write, issues one final write
+if still dirty, emits <a href="../cell_memory/MemoryEvent.html">MemoryEvent.unloaded</a>, detaches the upstream,
+and closes the cell. The durable record remains; <code>unload</code> is not
+<a href="../cell_memory/MemoryAction.html">remove</a>.</p>
+  
+
+</dd>
+
+            <dt id="attach" class="constant">
+    <span class="name ">attach</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>
+  
+
+</dt>
+<dd>
+  <p>Wire an upstream cell through <code>Cell.observe</code>.</p>
+<p>Asynchronous. Installs an observer on the upstream cell; every
+accepted upstream pulse is projected and adopted. Throws when the
+cell is already attached; call <a href="../cell_memory/MemoryAction.html">detach</a> first.</p>
+  
+
+</dd>
+
+            <dt id="detach" class="constant">
+    <span class="name ">detach</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>
+  
+
+</dt>
+<dd>
+  <p>Stop the upstream wiring created by <code>attach</code>.</p>
+<p>Asynchronous. Idempotent — detaching a cell that is not attached is
+a no-op.</p>
+  
+
+</dd>
+
+            <dt id="close" class="constant">
+    <span class="name ">close</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>
+  
+
+</dt>
+<dd>
+  <p>Flush once and release the store.</p>
+<p>Asynchronous. Flushes if the cell is loaded, detaches, closes the
+cell's error stream, and closes the store when the cell owns it.
+Idempotent, including two calls made before the first one runs.</p>
+  
+
+</dd>
+
+            <dt id="remove" class="constant">
+    <span class="name ">remove</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>
+  
+
+</dt>
+<dd>
+  <p>Delete the durable record and clear memory.</p>
+<p>Asynchronous. Drains in-flight writes, fences them, deletes the
+store's record, clears the in-memory value, and emits
+<a href="../cell_memory/MemoryEvent.html">MemoryEvent.removed</a>. Does not close the cell — <a href="../cell_memory/MemoryAction.html">load</a> may hydrate
+it again.</p>
+  
+
+</dd>
+
+        </dl>
+      </section>
+
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="index" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Enum/index.html">index</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A numeric identifier for the enumerated value.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="name" class="property">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/EnumName/name.html">name</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Enum-class.html">Enum</a>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-core/EnumName.html">EnumName</a> extension</span>
+      </p>
+  The name of the enum value.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+  <section class="summary offset-anchor" id="static-methods">
+    <h2>Static Methods</h2>
+    <dl class="callables">
+        <dt id="of" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryAction/of.html">of</a></span><span class="signature">(<wbr><span class="parameter" id="of-param-pulse"><span class="type-annotation">Pulse</span> <span class="parameter-name">pulse</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  The action an incoming pulse selects.
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+
+  <section class="summary offset-anchor" id="constants">
+    <h2>Constants</h2>
+    <dl class="properties">
+        <dt id="values" class="constant">
+    <span class="name "><a href="../cell_memory/MemoryAction/values-constant.html">values</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  A constant List of the values in this enum, in order of their declaration.
+  
+
+</dd>
+
+    </dl>
+  </section>
+</div><!-- /.main-content -->
+<div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+  <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory</a></li>
+    <li class="self-crumb">MemoryAction enum</li>
+</ol>
+
+  <h5>cell_memory library</h5>
+  <div id="dartdoc-sidebar-left-content"></div>
+</div>
+<div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!-- /.sidebar-offcanvas -->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.1.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

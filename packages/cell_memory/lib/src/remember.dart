@@ -22,7 +22,7 @@ import 'store.dart';
 ///
 /// The returned cell retains the domain's accepted pulses through the
 /// framework's public observer binding (see the README "Verified against"
-/// block for why at cell 2.1.0 a `Cell.state` cannot be linked from
+/// block for why at cell 2.2.0 a `Cell.state` cannot be linked from
 /// directly).
 ///
 /// [seed] is the supported way to push a loaded value into the domain
@@ -62,7 +62,9 @@ import 'store.dart';
 ///    into the memory cell because the observer is not installed yet.
 /// 3. **[MemoryCell.attach]** installs the observer. Every accepted domain
 ///    pulse is projected with [project] and adopted as the retained value,
-///    subject to the memory cell's write policy.
+///    subject to the memory cell's write policy. A pulse that passes the
+///    memory cell's [TestCell] gate and whose payload projects and encodes
+///    also calls [MemoryCell.save], unless [skipSaveOnUpdate] is true.
 /// 4. **Return** — the returned [MemoryCell] is the same one opened in
 ///    step 1, now wired to the domain. Its [MemoryCell.loaded],
 ///    [MemoryCell.value], [MemoryCell.dirty], and other public state are
@@ -85,6 +87,13 @@ import 'store.dart';
 ///   cell does not emit on its own initial value, the memory cell starts
 ///   with [initial] (or the loaded value when [loadOnOpen] is true), and
 ///   stays there until the domain changes.
+/// - **An accepted upstream pulse calls [MemoryCell.save] by default.**
+///   The domain cell is the upstream this memory cell is bound to. After
+///   the memory cell's [TestCell] accepts the pulse and the payload
+///   projects and encodes, [MemoryCell.save] runs. `save` cancels a
+///   pending debounce and writes now; a disabled policy still writes
+///   nothing. Pass [skipSaveOnUpdate] to adopt the value and leave the
+///   write to [policy] alone — including [MemoryWriteMode.explicit].
 /// - **`seed` sees the loaded value, not [initial].** On the first run,
 ///   [seed] is called with whatever the store returned — the loaded value
 ///   on a hit, [initial] on a miss. After a hit, [initial] is unused; on a
@@ -123,12 +132,17 @@ import 'store.dart';
 /// * [seed]: Optional callback invoked with the loaded value before the
 ///   domain observer is installed. Use it to push the loaded value back
 ///   into the domain cell.
+/// * [skipSaveOnUpdate]: When `true`, an accepted domain pulse is adopted
+///   but does not call [MemoryCell.save]. Writes then follow [policy]
+///   only. Defaults to `false`: a pulse that passes the memory cell's
+///   [TestCell] and whose payload is valid is persisted with `save`.
 ///
 /// ### Returns:
 /// The opened [MemoryCell] attached to [domain]. Its loaded value (if
 /// any) has already been applied and, when [seed] was provided, also
-/// pushed into [domain]. Future domain pulses are persisted according to
-/// [policy].
+/// pushed into [domain]. Later domain pulses that pass the [TestCell]
+/// gate and validate are persisted with [MemoryCell.save], unless
+/// [skipSaveOnUpdate] is true — then only [policy] writes.
 ///
 /// ### Example: Persist a `Cell.state` across restarts
 /// ```dart
@@ -145,8 +159,8 @@ import 'store.dart';
 ///   },
 /// );
 ///
-/// counter.update(41);      // persisted on the next write
-/// await memory.save();     // forced write; emits MemoryEvent.stored
+/// counter.update(41);      // gate and payload ok → save()
+/// // skipSaveOnUpdate: true adopts the value and leaves it dirty
 /// await memory.close();
 /// ```
 ///
@@ -175,8 +189,9 @@ import 'store.dart';
 /// MemoryCodec<T> codec, required T? Function(Pulse) project, T? initial,
 /// Context context = Context.system, MemoryWritePolicy policy =
 /// const MemoryWritePolicy(), bool loadOnOpen = true, MemoryScheduler?
-/// scheduler, bool ownsStore = false, void Function(T?)? seed})` — pinned
-/// at `cell_memory: 0.1.0`.
+/// scheduler, bool ownsStore = false, void Function(T?)? seed,
+/// bool skipSaveOnUpdate = false})` — pinned
+/// at `cell_memory: 1.1.0`.
 /// **Do NOT confuse with:** [MemoryCell.open] (opens without attaching)
 /// or [MemoryCell.attach] (attaches without opening). [remember] is the
 /// two together, plus the optional [seed] step between them.
@@ -210,13 +225,17 @@ Future<MemoryCell<T>> remember<T>(
       required MemoryStore store,
       required MemoryCodec<T> codec,
       required T? Function(Pulse pulse) project,
+
       T? initial,
+
       Context context = Context.system,
+
       MemoryWritePolicy policy = const MemoryWritePolicy(),
       bool loadOnOpen = true,
       MemoryScheduler? scheduler,
       bool ownsStore = false,
       void Function(T? loaded)? seed,
+      bool skipSaveOnUpdate = false,
     }) async {
   final memory = await MemoryCell.open<T>(
     id: id,
@@ -231,7 +250,11 @@ Future<MemoryCell<T>> remember<T>(
   );
   try {
     if (seed != null) seed(memory.value);
-    await memory.attach(domain, project: project);
+    await memory.attach(
+      domain,
+      project: project,
+      saveOnUpdate: !skipSaveOnUpdate,
+    );
   } catch (_) {
     await memory.close();
     rethrow;

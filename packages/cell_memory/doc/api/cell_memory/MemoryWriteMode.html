@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MemoryWriteMode enum from the cell_memory library, for the Dart programming language.">
+  <title>MemoryWriteMode enum - cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory.dart</a></li>
+    <li class="self-crumb">MemoryWriteMode enum</li>
+  </ol>
+  <div class="self-name">MemoryWriteMode</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory&#47;cell_memory-library-sidebar.html"
+    data-below-sidebar="cell_memory&#47;MemoryWriteMode-enum-sidebar.html">
+    <div>
+
+      <h1>
+        <span class="kind-enum">MemoryWriteMode</span>
+        enum 
+ 
+
+      </h1>
+    </div>
+
+    
+<section class="desc markdown">
+  <p>When an accepted pulse schedules its store write.</p>
+<p>Three modes, each with a distinct contract: <a href="../cell_memory/MemoryWriteMode.html">immediate</a> writes on every
+accepted pulse; <a href="../cell_memory/MemoryWriteMode.html">debounced</a> coalesces bursts behind a quiet period;
+<a href="../cell_memory/MemoryWriteMode.html">explicit</a> writes only on <a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> or <a href="../cell_memory/MemoryCell/unload.html">MemoryCell.unload</a>.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Read <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a> when deciding how a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> should write:</p>
+<ul>
+<li><strong>immediate</strong> — the value must be durable the moment the pulse
+lands. Suitable for a low-frequency setting or a state the app must
+never lose on a crash.</li>
+<li><strong>debounced</strong> — the value changes in bursts and only the settled
+value needs to survive. The default for interactive state (search
+input, form fields, sliders).</li>
+<li><strong>explicit</strong> — the app decides when persistence happens (e.g. a
+"Save" button). Suitable for form drafts where the user expects
+control over when the change is durable.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<p>Each mode governs the write scheduling of an accepted pulse. The pulse
+itself is always adopted as the in-memory value first; the mode only
+decides whether, and when, a store write follows. In all three modes,
+<a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> forces a write if the cell is dirty, and
+<a href="../cell_memory/MemoryCell/unload.html">MemoryCell.unload</a> flushes one last write if the policy allows it.</p>
+<h3 id="non-obvious">Non-obvious</h3>
+<ul>
+<li><strong>The 300 ms default is not the Flutter default.</strong> The Flutter
+<code>cell_memory</code> package uses a 1 s debounce; this package uses 300 ms
+so a single write reaches disk well within a typical frame budget
+on the platforms this package targets. The two packages must not be
+confused — pass an explicit <code>debounce</code> to match the other's default
+if porting a policy between them.</li>
+<li><strong>A rejected pulse does not write in any mode.</strong> The mode governs
+the write of an <em>accepted</em> pulse; a pulse rejected by the memory
+cell's ingress validation writes nothing regardless of mode.</li>
+<li><strong><code>enabled: false</code> overrides every mode.</strong> A policy with
+<code>enabled: false</code> (such as <a href="../cell_memory/MemoryWritePolicy/replay-constant.html">MemoryWritePolicy.replay</a>) never writes,
+even <a href="../cell_memory/MemoryWriteMode.html">immediate</a>. That is the point — see the <code>enabled</code> field on
+<a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a>.</li>
+</ul>
+<h3 id="see-also">See also</h3>
+<ul>
+<li><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> — the configuration that carries a mode.</li>
+<li><a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> — forces a write regardless of mode.</li>
+<li><a href="../cell_memory/MemoryCell/unload.html">MemoryCell.unload</a> — flushes a final write if the policy allows.</li>
+</ul>
+<h3 id="ai-agent-guide">AI Agent Guide</h3>
+<p><strong>Layer:</strong> Memory — write-timing decision. Not a Cell, not a Flow.
+<strong>When to use:</strong> pick the mode when constructing a <a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a>
+for a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>. Default to <a href="../cell_memory/MemoryWriteMode.html">debounced</a> for interactive state;
+<a href="../cell_memory/MemoryWriteMode.html">immediate</a> when durability on every pulse is the point; <a href="../cell_memory/MemoryWriteMode.html">explicit</a>
+when the app must control the moment of persistence.
+<strong>When NOT to use:</strong> as a runtime switch — a mode is fixed at policy
+construction; a cell is opened with one policy. Changing the mode means
+opening a new cell.
+<strong>Live signature:</strong> <code>enum MemoryWriteMode</code> — pinned at
+<code>cell_memory: 1.1.0</code>.
+<strong>Do NOT confuse with:</strong> <a href="../cell_memory/MemoryWritePolicy/enabled.html">MemoryWritePolicy.enabled</a> (a global off
+switch that overrides the mode) or <a href="../cell_memory/MemoryWritePolicy/debounce.html">MemoryWritePolicy.debounce</a> (the
+quiet period used only by <a href="../cell_memory/MemoryWriteMode.html">debounced</a>).
+<strong>Guide:</strong> see the memory HowTo for "choosing a write mode".
+<strong>Example:</strong> <code>example/memory_example.dart</code>.
+<strong>Cross-layer:</strong> the mode is a persistence policy; the <em>business</em> rule
+for when a value changes is a <code>cell_flow</code> instruction on the upstream
+domain cell.</p>
+</section>
+
+
+      <section>
+        <dl class="dl-horizontal">
+          
+  <dt>Inheritance</dt>
+  <dd>
+    <ul class="gt-separated dark eNum-relationships">
+      <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
+        <li><a href="https://api.flutter.dev/flutter/dart-core/Enum-class.html">Enum</a></li>
+      <li>MemoryWriteMode</li>
+    </ul>
+  </dd>
+
+          
+          
+          
+  <dt>Available extensions</dt>
+  <dd><ul class="comma-separated clazz-relationships">
+      <li><a href="https://api.flutter.dev/flutter/dart-core/EnumName.html">EnumName</a></li>
+  </ul></dd>
+          
+
+
+        </dl>
+      </section>
+
+      <section class="summary offset-anchor" id="values">
+        <h2>Values</h2>
+        <dl class="properties">
+            <dt id="immediate" class="constant">
+    <span class="name ">immediate</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a></span>
+  
+
+</dt>
+<dd>
+  <p>Persist on every accepted pulse.</p>
+<p>A write is scheduled the moment an accepted pulse is adopted. There
+is no coalescing: a burst of N accepted pulses schedules N writes,
+each capturing the value current at its turn. Use when the
+durability of every pulse matters more than write volume.</p>
+  
+
+</dd>
+
+            <dt id="debounced" class="constant">
+    <span class="name ">debounced</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a></span>
+  
+
+</dt>
+<dd>
+  <p>Coalesce bursts. Default quiet period: 300 ms (shorter than the
+Flutter package's 1 s default; the two packages must not be
+confused).</p>
+<p>A write is scheduled after the cell has been quiet for
+<a href="../cell_memory/MemoryWritePolicy/debounce.html">MemoryWritePolicy.debounce</a>. A new accepted pulse inside the quiet
+window restarts the timer, so only the settled value is written.
+This is the default mode.</p>
+  
+
+</dd>
+
+            <dt id="explicit" class="constant">
+    <span class="name ">explicit</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a></span>
+  
+
+</dt>
+<dd>
+  <p>Only <code>save()</code> and <code>unload()</code> write. Link still delivers pulses into
+the memory cell's in-memory value.</p>
+<p>No write is scheduled by ingress. The in-memory value still updates
+on every accepted pulse (the cell is "dirty"), but persistence
+happens only when <a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> is called or
+<a href="../cell_memory/MemoryCell/unload.html">MemoryCell.unload</a> flushes. Use when the user expects an explicit
+save action.</p>
+  
+
+</dd>
+
+        </dl>
+      </section>
+
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="index" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Enum/index.html">index</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A numeric identifier for the enumerated value.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="name" class="property">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/EnumName/name.html">name</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/dart-core/Enum-class.html">Enum</a>,
+        provided by the <a href="https://api.flutter.dev/flutter/dart-core/EnumName.html">EnumName</a> extension</span>
+      </p>
+  The name of the enum value.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  <section class="summary offset-anchor" id="constants">
+    <h2>Constants</h2>
+    <dl class="properties">
+        <dt id="values" class="constant">
+    <span class="name "><a href="../cell_memory/MemoryWriteMode/values-constant.html">values</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  A constant List of the values in this enum, in order of their declaration.
+  
+
+</dd>
+
+    </dl>
+  </section>
+</div><!-- /.main-content -->
+<div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+  <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory</a></li>
+    <li class="self-crumb">MemoryWriteMode enum</li>
+</ol>
+
+  <h5>cell_memory library</h5>
+  <div id="dartdoc-sidebar-left-content"></div>
+</div>
+<div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!-- /.sidebar-offcanvas -->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.1.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

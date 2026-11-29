@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the close method from the MemoryCell class, for the Dart programming language.">
+  <title>close method - MemoryCell class - cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_memory</a></li>
+    <li><a href="../../cell_memory/">cell_memory.dart</a></li>
+    <li><a href="../../cell_memory/MemoryCell-class.html">MemoryCell<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">close method</li>
+  </ol>
+  <div class="self-name">close</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory&#47;MemoryCell-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">close</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+<span class="name ">close</span>(<wbr>)
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Flushes if loaded, detaches, closes the errors stream, and closes the
+store only when <a href="../../cell_memory/MemoryCell/ownsStore.html">ownsStore</a> is <code>true</code>. Idempotent, including two calls
+made before the first turn runs.</p>
+<p>Ingress latches the moment this method returns its future. A failed
+flush still closes the cell; the error is rethrown and the owned
+store is still asked to close. <a href="../../cell_memory/MemoryCell/close.html">close</a> after <a href="../../cell_memory/MemoryCell/unload.html">unload</a> does not flush
+again — it releases the owned store the failed flush did not.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Use <a href="../../cell_memory/MemoryCell/close.html">close</a> when the caller is done with the cell for the lifetime
+of the process: a shutdown handler, a test teardown, a route
+disposal that will not re-open the same cell. The cell becomes
+terminal; every subsequent operation throws <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.</p>
+<p>Do <strong>not</strong> use <a href="../../cell_memory/MemoryCell/close.html">close</a> to pause or unload — that is <a href="../../cell_memory/MemoryCell/unload.html">unload</a>. Do not
+use <a href="../../cell_memory/MemoryCell/close.html">close</a> to delete the record — that is <a href="../../cell_memory/MemoryCell/remove.html">remove</a>. Do not use
+<a href="../../cell_memory/MemoryCell/close.html">close</a> to close a store shared with another cell — call the store's
+own <code>close()</code> from the composition root instead.</p>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li><strong>Latch ingress</strong> — the cell stops accepting new pulses.</li>
+<li><strong>Flush</strong> — if the cell was loaded, a final flush runs: the
+in-flight write is awaited; if still dirty, one more write is
+attempted.</li>
+<li><strong>Emit</strong> — on a clean flush, <a href="../../cell_memory/MemoryEvent.html">MemoryEvent.unloaded</a> is emitted
+with the last value.</li>
+<li><strong>Drop runtime state</strong> — the observer is detached, <a href="../../cell_memory/MemoryCell/value.html">value</a> is
+cleared, every flag resets.</li>
+<li><strong>Close the errors stream</strong> — <a href="../../cell_memory/MemoryCell/errors.html">errors</a> completes; no further
+errors can be reported.</li>
+<li><strong>Close the store (conditional)</strong> — when <a href="../../cell_memory/MemoryCell/ownsStore.html">ownsStore</a> is <code>true</code>,
+the store is closed exactly once. A store-close error does not
+replace the flush error the caller already owns.</li>
+</ol>
+<h3 id="returns">Returns:</h3>
+<p>A future that completes when the cell is fully closed and the owned
+store (if any) is closed, or with the failure on an error. The cell
+is closed even on failure.</p>
+<h3 id="non-obvious">Non-obvious</h3>
+<ul>
+<li><strong><code>close</code> is idempotent up to the completion.</strong> Two calls made
+before the first one finishes both return futures that complete
+successfully; a call made after the first one completes throws
+<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.</li>
+<li><strong><code>close</code> after <a href="../../cell_memory/MemoryCell/unload.html">unload</a> does not re-flush.</strong> The cell is already
+unloaded; <a href="../../cell_memory/MemoryCell/close.html">close</a> only releases the owned store (which <a href="../../cell_memory/MemoryCell/unload.html">unload</a>
+deliberately did not do). A caller that unloaded and then closed
+pays no second flush.</li>
+<li><strong><code>ownsStore</code> is the gate.</strong> A cell opened with <code>ownsStore: false</code>
+(the default) leaves the store open. The composition root owns the
+store's lifetime in that case.</li>
+<li><strong>The store closes even when the flush threw.</strong> The store-close
+error is held on <a href="../../cell_memory/MemoryCell/lastError.html">lastError</a>; the caller's original flush error is
+preserved on the returned future.</li>
+</ul>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">Future&lt;void&gt; close() {
+  final reply = Completer&lt;void&gt;();
+  final ApplyCommand command = (
+  function: _close,
+  arguments: (
+  positionalArguments: null,
+  namedArguments: &lt;Symbol, Object?&gt;{#reply: reply},
+  ),
+  compensation: null,
+  );
+  return _submit(command, reply, &#39;close&#39;);
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_memory</a></li>
+    <li><a href="../../cell_memory/">cell_memory</a></li>
+    <li><a href="../../cell_memory/MemoryCell-class.html">MemoryCell<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">close method</li>
+</ol>
+
+    <h5>MemoryCell class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.1.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

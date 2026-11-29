@@ -139,6 +139,47 @@ void main() {
       expect(memory.value, 2);
       expect(store.writes, 0);
     });
+
+    test('saveOnUpdate writes a gate-accepted payload and skips a rejected '
+        'one', () async {
+      final store = _CountingStore(InMemoryMemoryStore());
+      final upstream = Cell.state<int>(initial: 0);
+      final memory = await MemoryCell.open<int>(
+        id: 'counter',
+        store: store,
+        codec: JsonMemoryCodec<int>.identity(),
+        initial: 0,
+        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+      );
+      final deputy = await memory.deputy(
+        testRule: TestCell<Cell>((object, {host, arguments, user}) {
+          // Gate upstream ints only. Commands and memory events carry a
+          // null or already-accepted payload and must still pass.
+          if (object is Pulse) {
+            final value = object.payload;
+            if (value is! int) return true;
+            return value >= 0;
+          }
+          return true;
+        }),
+      );
+      await deputy.attach(upstream.cell, saveOnUpdate: true);
+
+      upstream.update(3);
+      await _flushMicrotasks();
+      expect(memory.value, 3);
+      expect(memory.dirty, isFalse);
+      expect(store.writes, 1);
+      expect((await store.read('counter'))?.payload, 3);
+
+      upstream.update(-1);
+      await _flushMicrotasks();
+      expect(store.writes, 1, reason: 'TestCell rejected the pulse');
+      expect(memory.value, 3);
+      expect(memory.dirty, isFalse);
+
+      await memory.close();
+    });
   });
 
   group('remember', () {
@@ -228,7 +269,92 @@ void main() {
       );
       await expectLater(inner.read('counter'), throwsA(isA<StateError>()));
     });
+
+    test('an accepted domain pulse is saved without an explicit save',
+        () async {
+      final store = _CountingStore(InMemoryMemoryStore());
+      final domain = Cell.state<int>(initial: 0);
+      final memory = await remember<int>(
+        domain.cell,
+        id: 'counter',
+        store: store,
+        codec: JsonMemoryCodec<int>.identity(),
+        project: (pulse) => pulse.payload as int? ?? 0,
+        initial: 0,
+        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+      );
+      final recorder = PulseRecorder();
+      await linkRecorder(memory, recorder);
+
+      domain.update(4);
+      await _flushMicrotasks();
+
+      expect(memory.value, 4);
+      expect(memory.dirty, isFalse);
+      expect(store.writes, 1);
+      expect((await store.read('counter'))?.payload, 4);
+      expect(
+        recorder.memory<int>().where((p) => p.event == MemoryEvent.stored),
+        hasLength(1),
+      );
+      await memory.close();
+    });
+
+    test('skipSaveOnUpdate adopts the domain pulse and does not save',
+        () async {
+      final store = _CountingStore(InMemoryMemoryStore());
+      final domain = Cell.state<int>(initial: 0);
+      final memory = await remember<int>(
+        domain.cell,
+        id: 'counter',
+        store: store,
+        codec: JsonMemoryCodec<int>.identity(),
+        project: (pulse) => pulse.payload as int? ?? 0,
+        initial: 0,
+        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        skipSaveOnUpdate: true,
+      );
+
+      domain.update(4);
+      expect(memory.value, 4);
+      expect(memory.dirty, isTrue);
+      await _flushMicrotasks();
+      expect(store.writes, 0, reason: 'opt-out leaves the write to policy');
+
+      await memory.save();
+      expect(store.writes, 1);
+      expect((await store.read('counter'))?.payload, 4);
+      await memory.close();
+    });
+
+    test('a payload the projector rejects is not saved', () async {
+      final store = _CountingStore(InMemoryMemoryStore());
+      final domain = Cell.state<int>(initial: 0);
+      final memory = await remember<int>(
+        domain.cell,
+        id: 'counter',
+        store: store,
+        codec: JsonMemoryCodec<int>.identity(),
+        project: (_) => throw StateError('bad payload'),
+        initial: 0,
+        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+      );
+
+      domain.update(1);
+      await _flushMicrotasks();
+      expect(memory.value, 0);
+      expect(memory.lastError, isA<MemoryCorrupt>());
+      expect(store.writes, 0);
+      await memory.close();
+    });
   });
+}
+
+/// Drains the auto-save turn and the in-memory store's per-id chain.
+Future<void> _flushMicrotasks() async {
+  for (var i = 0; i < 20; i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
 }
 
 class _CountingStore implements MemoryStore {

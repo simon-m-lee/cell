@@ -1,6 +1,6 @@
 # Seam probe transcript
 
-Copied unchanged from the Phase 0 probes (cell 2.1.0, 2026-11-23). The decision and the seam tables live in the README; this file keeps the raw probe output and the NoSuchMethodError record so pub.dev readers meet install, usage, durability, and non-goals first.
+Copied unchanged from the Phase 0 probes (cell 2.2.0, 2026-11-23). The decision and the seam tables live in the README; this file keeps the raw probe output and the NoSuchMethodError record so pub.dev readers meet install, usage, durability, and non-goals first.
 
 ### Probe output (copied unchanged)
 

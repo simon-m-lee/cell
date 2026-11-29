@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MemoryStoreCas class from the cell_memory library, for the Dart programming language.">
+  <title>MemoryStoreCas class - cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory.dart</a></li>
+    <li class="self-crumb">MemoryStoreCas class</li>
+  </ol>
+  <div class="self-name">MemoryStoreCas</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory&#47;cell_memory-library-sidebar.html"
+    data-below-sidebar="cell_memory&#47;MemoryStoreCas-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">MemoryStoreCas</span> class 
+    <a href="https://dart.dev/language/class-modifiers#abstract" class="feature feature-abstract" title="This type can not be directly constructed.">abstract</a>
+    <a href="https://dart.dev/language/class-modifiers#final" class="feature feature-final" title="This class can neither be extended, implemented, nor mixed in.">final</a>
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>Validates the store-side compare-and-swap bookkeeping shared by every
+backend before any bytes move.</p>
+<p>Backend implementations use this so the CAS contract cannot drift
+between them.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Use <a href="../cell_memory/MemoryStoreCas-class.html">MemoryStoreCas</a> when implementing a new <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> backend: call
+<a href="../cell_memory/MemoryStoreCas/isIdempotentRetry.html">isIdempotentRetry</a> first, then <a href="../cell_memory/MemoryStoreCas/checkRevision.html">checkRevision</a>, <a href="../cell_memory/MemoryStoreCas/checkGeneration.html">checkGeneration</a>, and
+<a href="../cell_memory/MemoryStoreCas/checkNumbering.html">checkNumbering</a> in that order, before any bytes move.</p>
+<p>Do <strong>not</strong> use <a href="../cell_memory/MemoryStoreCas-class.html">MemoryStoreCas</a> from application code. Application code
+goes through <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>, which calls the store; the store calls these
+checks.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>The call order in every store is:</p>
+<ol>
+<li><a href="../cell_memory/MemoryStoreCas/isIdempotentRetry.html">isIdempotentRetry</a>: an envelope that repeats the record the store
+already holds — either at the expected revision (a plain retry) or at
+<code>expected + 1</code> (the lost-response case: the write already committed
+and the caller retried) — is a successful no-op. <a href="../cell_memory/MemoryEnvelope/sameContent.html">MemoryEnvelope.sameContent</a> includes the generation, so a retry with a new
+generation is not a no-op.</li>
+<li><a href="../cell_memory/MemoryStoreCas/checkRevision.html">checkRevision</a>: otherwise the stored revision must equal
+<code>expectedRevision</code>, or <a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a> is thrown and nothing is
+written.</li>
+<li><a href="../cell_memory/MemoryStoreCas/checkGeneration.html">checkGeneration</a>: the stored row's generation must equal the
+envelope's — a stale generation after a delete-and-recreate is a
+conflict, closing the revision-number ABA hole.</li>
+<li><a href="../cell_memory/MemoryStoreCas/checkNumbering.html">checkNumbering</a>: the envelope must be numbered <code>expectedRevision + 1</code>.</li>
+</ol>
+<h3 id="non-obvious">Non-obvious</h3>
+<ul>
+<li><strong>The four calls are one decision.</strong> A backend that runs them out of
+order, or skips one, breaks the contract for every other backend.
+<a href="../cell_memory/MemoryStoreCas/isIdempotentRetry.html">isIdempotentRetry</a> must run first (it short-circuits);
+<a href="../cell_memory/MemoryStoreCas/checkNumbering.html">checkNumbering</a> last (it is a bug in the <em>caller</em>, not a race).</li>
+<li><strong><code>stored</code> rides on the conflict.</strong> <a href="../cell_memory/MemoryStoreCas/checkRevision.html">checkRevision</a> and
+<a href="../cell_memory/MemoryStoreCas/checkGeneration.html">checkGeneration</a> pass the stored row to <a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a> when the
+caller has it in hand, so the recovery path does not need a second
+<a href="../cell_memory/MemoryStore/read.html">MemoryStore.read</a>.</li>
+<li><strong>Null <code>existing</code> means "absent".</strong> <a href="../cell_memory/MemoryStoreCas/checkGeneration.html">checkGeneration</a> treats a null
+row as "nothing to compare" and returns; the caller has already
+required <code>expectedRevision == 0</code> (asserted by <a href="../cell_memory/MemoryStoreCas/checkRevision.html">checkRevision</a>).</li>
+</ul>
+<p>See also:</p>
+<ul>
+<li><a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> — the contract these checks implement.</li>
+<li><a href="../cell_memory/MemoryEnvelope/sameContent.html">MemoryEnvelope.sameContent</a> — the equality used by
+<a href="../cell_memory/MemoryStoreCas/isIdempotentRetry.html">isIdempotentRetry</a>.</li>
+<li><a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a> — the exception thrown by <a href="../cell_memory/MemoryStoreCas/checkRevision.html">checkRevision</a> and
+<a href="../cell_memory/MemoryStoreCas/checkGeneration.html">checkGeneration</a>.</li>
+</ul>
+<h3 id="ai-agent-guide">AI Agent Guide</h3>
+<p><strong>Layer:</strong> Memory — the CAS rule engine. Not a Cell, not a Flow.
+<strong>When to use:</strong> implement a new <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> backend; call
+<a href="../cell_memory/MemoryStoreCas/isIdempotentRetry.html">isIdempotentRetry</a> then the three checks in order before any bytes
+move.
+<strong>When NOT to use:</strong> from application code — a backend calls these;
+a caller goes through <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>.
+<strong>Live signature:</strong> <code>abstract final class MemoryStoreCas</code> — pinned at
+<code>cell_memory: 1.1.0</code>.
+<strong>Do NOT confuse with:</strong> <a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> (encodes the current value
+and calls a store; the store calls these checks).
+<strong>Minimal compilable example</strong></p>
+<pre class="language-dart"><code class="language-dart">final env = MemoryEnvelope(
+  id: 'x',
+  revision: 2,
+  generation: MemoryEnvelope.mintGeneration(),
+  payload: 42,
+);
+MemoryStoreCas.checkRevision(1, 1);              // ok
+MemoryStoreCas.checkNumbering(env, 1);           // ok
+MemoryStoreCas.checkGeneration(null, env, 1);    // ok
+</code></pre>
+</section>
+
+
+
+    
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+  <section class="summary offset-anchor" id="static-methods">
+    <h2>Static Methods</h2>
+    <dl class="callables">
+        <dt id="checkGeneration" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryStoreCas/checkGeneration.html">checkGeneration</a></span><span class="signature">(<wbr><span class="parameter" id="checkGeneration-param-existing"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>?</span> <span class="parameter-name">existing</span>, </span><span class="parameter" id="checkGeneration-param-envelope"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span> <span class="parameter-name">envelope</span>, </span><span class="parameter" id="checkGeneration-param-expectedRevision"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expectedRevision</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Compares the stored row's generation against the envelope's.
+  
+
+</dd>
+
+        <dt id="checkNumbering" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryStoreCas/checkNumbering.html">checkNumbering</a></span><span class="signature">(<wbr><span class="parameter" id="checkNumbering-param-envelope"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span> <span class="parameter-name">envelope</span>, </span><span class="parameter" id="checkNumbering-param-expectedRevision"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expectedRevision</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Checks <code>envelope</code> numbering against <code>expectedRevision</code>.
+  
+
+</dd>
+
+        <dt id="checkRevision" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryStoreCas/checkRevision.html">checkRevision</a></span><span class="signature">(<wbr><span class="parameter" id="checkRevision-param-storedRevision"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">storedRevision</span>, </span><span class="parameter" id="checkRevision-param-expectedRevision"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expectedRevision</span>, {</span><span class="parameter" id="checkRevision-param-stored"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>?</span> <span class="parameter-name">stored</span></span>})
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Compares <code>storedRevision</code> against <code>expectedRevision</code>, throwing
+<a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a> on a mismatch. <code>stored</code> rides on the conflict when
+the caller has the row in hand.
+  
+
+</dd>
+
+        <dt id="isIdempotentRetry" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryStoreCas/isIdempotentRetry.html">isIdempotentRetry</a></span><span class="signature">(<wbr><span class="parameter" id="isIdempotentRetry-param-existing"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>?</span> <span class="parameter-name">existing</span>, </span><span class="parameter" id="isIdempotentRetry-param-envelope"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span> <span class="parameter-name">envelope</span>, </span><span class="parameter" id="isIdempotentRetry-param-expectedRevision"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expectedRevision</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Whether writing <code>envelope</code> with <code>expectedRevision</code> repeats a record
+the store already holds, and is therefore a successful no-op.
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory</a></li>
+    <li class="self-crumb">MemoryStoreCas class</li>
+</ol>
+
+    <h5>cell_memory library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.1.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -2,6 +2,13 @@
 
 ## Memory (1.1.0)
 
+- **remember/attach save-on-update:** `remember` calls `MemoryCell.save`
+  after an upstream pulse passes the memory cell's `TestCell` gate and
+  the payload projects and encodes. Pass `skipSaveOnUpdate: true` to
+  adopt the value and leave writes to the policy.
+  `attach(saveOnUpdate: true)` is the same opt-in for a cell opened by
+  hand. A disabled (replay) policy still does not write.
+
 `MemoryCell` becomes a full `CellBase` citizen: one nucleus
 (`MemoryCellNucleus`, exported), one mutable runtime per `open`, and every
 durability operation routed through the same `apply`, `validate`, and

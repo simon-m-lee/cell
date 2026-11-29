@@ -8,94 +8,129 @@ import 'dart:convert';
 
 import 'store.dart';
 
-/// The value the codec refused to serialise.
+/// An exception thrown when a value cannot be serialized into a JSON-compatible
+/// format.
 ///
-/// Closures, receptors, and live cell instances are not payloads. The codec
-/// throws this before the store is called, so nothing is written.
+/// This exception ensures that non-serializable objects—such as closures,
+/// live cell instances, or database connections—are caught before they are
+/// passed to a [MemoryStore]. This prevents storage backends from writing
+/// corrupted or useless data (like the string `"Instance of '...'"`).
+///
+/// ### When to use
+/// - **Validation**: Throw this inside [MemoryCodec.encode] if the input
+///   cannot be safely represented in the target storage format.
+/// - **Pre-flight Checks**: Use this to stop the storage pipeline before
+///   any I/O operations are initiated.
 final class MemoryNotSerializable implements Exception {
-  /// Creates a serialisation refusal.
+  /// Creates a serialization refusal with a descriptive message.
   const MemoryNotSerializable(this.message);
 
-  /// Why the value cannot be serialised.
+  /// The reason why the value cannot be serialized.
   final String message;
 
   @override
   String toString() => 'MemoryNotSerializable: $message';
 }
 
-/// Converts a retained value to and from the JSON-compatible form stored
-/// inside a [MemoryEnvelope].
+/// A translation layer that converts application types to and from the
+/// JSON-compatible formats stored in a `MemoryEnvelope`.
+///
+/// This interface decouples the high-level types used by a `Cell` from
+/// the low-level representation required by storage backends.
+///
+/// ### When to use
+/// - **Custom Types**: Implement this when a cell's state uses complex
+///   classes that need custom serialization logic.
+/// - **Backend Abstraction**: Use this to ensure that all backends
+///   (files, databases, memory) see the same data shape regardless of
+///   the original object's structure.
+///
+/// ### How it works
+/// 1. **Encoding**: [encode] transforms a type [T] into a plain JSON
+///    structure (null, bool, num, String, List, or Map).
+/// 2. **Decoding**: [decode] reconstructs [T] from the stored payload.
+/// 3. **Error Handling**: The codec is responsible for throwing
+///    [MemoryNotSerializable] during encoding and [MemoryCorrupt] during
+///    decoding if data integrity is compromised.
 abstract interface class MemoryCodec<T> {
-  /// The codec name recorded on the envelope (for example `json`).
+  /// The unique name of the codec (e.g., `json`).
+  ///
+  /// This name is recorded in the `MemoryEnvelope` metadata to ensure the
+  /// correct codec is used during subsequent reads.
   String get name;
 
-  /// Encodes [value] to a JSON-compatible form.
+  /// Encodes a value to a JSON-compatible format.
   ///
-  /// Must throw [MemoryNotSerializable] rather than writing
-  /// `"Instance of '…'"` for a non-serialisable value.
+  /// ### Errors
+  /// Must throw [MemoryNotSerializable] if the value contains types that
+  /// cannot be represented in JSON.
   Object? encode(T value);
 
-  /// Decodes a stored payload back to [T].
+  /// Decodes a stored payload back into the application type [T].
   ///
-  /// A payload that is not a valid [T] throws [MemoryCorrupt].
+  /// ### Errors
+  /// Throws [MemoryCorrupt] if the payload structure does not match
+  /// the expected format for [T].
   T decode(Object? payload);
 }
 
-/// A codec for values that are already JSON.
+/// A standard implementation of [MemoryCodec] for JSON data structures.
 ///
-/// Use [JsonMemoryCodec.identity] when [T] is `null`, `bool`, `num`,
-/// `String`, `List`, or `Map<String, Object?>`, and
-/// [JsonMemoryCodec.mapped] when a `toJson` / `fromJson` pair stands in.
+/// Provides built-in support for types that are already JSON-compatible
+/// or types that provide `toJson`/`fromJson` mapping methods.
 final class JsonMemoryCodec<T> implements MemoryCodec<T> {
   JsonMemoryCodec._(this._toJson, this._fromJson);
 
-  /// A codec whose [T] is already a JSON value.
+  /// Creates a codec for types that are natively JSON-compatible.
   ///
-  /// [encode] returns a JSON-decoded deep copy of the value, never the
-  /// value itself: mutations of the retained object cannot alias what was
-  /// stored, and every backend sees the same plain-JSON shape.
-  /// [decode] casts it and throws [MemoryCorrupt] when the cast fails.
-  /// Because `jsonDecode` produces `List<dynamic>` /
-  /// `Map<String, dynamic>`, the `is` check runs first so a decoded
-  /// `List<dynamic>` decodes as `List<int>` (Dart's `as` would reject it
-  /// where `is` accepts it).
+  /// ### When to use
+  /// Use this when [T] is one of: `null`, `bool`, `num`, `String`,
+  /// `List<dynamic>`, or `Map<String, dynamic>`.
+  ///
+  /// ### How it works
+  /// - **Encoding**: Returns the value as-is. The storage pipeline will
+  ///   typically deep-copy this to prevent memory aliasing.
+  /// - **Decoding**: Performs a type check and cast. It includes a
+  ///   fallback for cross-platform number semantics (e.g., a `double` stored
+  ///   as an `int` on the web is correctly cast back to `double`).
   factory JsonMemoryCodec.identity() => JsonMemoryCodec<T>._(
         (value) => value,
         (payload) {
-          if (payload is T) return payload;
-          // Cross-platform number semantics: the web encodes 1.0 as 1, so a
-          // VM decoding a web-written double sees an int. A num fallback
-          // lets `double` cells load both shapes; non-double Ts fall
-          // through to the strict cast.
-          if (payload is num) {
-            try {
-              return payload.toDouble() as T;
-            } catch (_) {
-              // Not a double cell; fall through to the strict error.
-            }
-          }
-          try {
-            return payload as T;
-          } catch (e) {
-            throw MemoryCorrupt(
-              'payload ${payload.runtimeType} cannot be decoded as $T',
-            );
-          }
-        },
-      );
+      if (payload is T) return payload;
 
-  /// A codec using a caller-supplied mapping pair.
+      if (payload is num) {
+        try {
+          return payload.toDouble() as T;
+        } catch (_) {}
+      }
+      try {
+        return payload as T;
+      } catch (e) {
+        throw MemoryCorrupt(
+          'payload ${payload.runtimeType} cannot be decoded as $T',
+        );
+      }
+    },
+  );
+
+  /// Creates a codec using custom mapping functions.
   ///
-  /// [toJson] produces the JSON form; [fromJson] rebuilds [T] and may throw
-  /// [MemoryCorrupt] for an invalid payload. [encode] verifies the result of
-  /// [toJson] is JSON-encodable.
+  /// ### When to use
+  /// Use this for domain objects that have explicit serialization
+  /// requirements but still target JSON storage.
+  ///
+  /// ### How it works
+  /// - **toJson**: Converts the object to a JSON-compatible Map or List.
+  /// - **fromJson**: Reconstructs the object from the JSON payload.
+  /// - **Validation**: During [encode], the result of [toJson] is
+  ///   verified to be strictly JSON-encodable.
   factory JsonMemoryCodec.mapped({
     required Object? Function(T value) toJson,
     required T Function(Object? payload) fromJson,
   }) =>
       JsonMemoryCodec<T>._(
         toJson,
-        (payload) {
+            (payload) {
           try {
             return fromJson(payload);
           } on MemoryCorrupt {
@@ -119,14 +154,14 @@ final class JsonMemoryCodec<T> implements MemoryCodec<T> {
   Object? encode(T value) {
     final mapped = _toJson(value);
     try {
-      // Validates, deep-copies, and normalises to plain JSON in one step:
-      // the returned value never aliases [value], and every backend sees
-      // the same JSON-decoded shape instead of a `toJson()` object.
+      // Validates and deep-copies the object by passing it through
+      // a JSON encode/decode cycle. This ensures the stored data
+      // is a plain JSON structure and never aliases the original [value].
       return jsonDecode(jsonEncode(mapped));
     } on JsonUnsupportedObjectError catch (e) {
       throw MemoryNotSerializable(
         'value of type ${value.runtimeType} mapped to a payload that is '
-        'not JSON-encodable: $e',
+            'not JSON-encodable: $e',
       );
     }
   }

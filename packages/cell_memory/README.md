@@ -20,7 +20,7 @@ depends on Flutter, `sqflite`, or Firebase.
 
 Read this before opening any other page.
 
-1. **Version pin:** `cell 2.1.0`, `cell_memory 1.1.0`.
+1. **Version pin:** `cell 2.2.0`, `cell_memory 1.1.0`.
 2. **Entry points:** `MemoryCell.open`, `remember`, `MemoryWritePolicy`,
    `MemoryPulse`, `MemoryEnvelope`, `MemoryAction`, `MemoryCell.allow`.
 3. **Layer guides:** the umbrella pipeline is
@@ -152,7 +152,7 @@ Add `cell_memory` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  cell: ^2.1.0
+  cell: ^2.2.0
   cell_memory: ^1.1.0
 ```
 
@@ -355,6 +355,13 @@ Skipping `seed` leaves the domain at its own initial value; the next domain
 pulse overwrites memory. If `seed` or `attach` throws, the opened cell is
 closed before the error propagates — a failed `remember` leaks nothing.
 
+A domain pulse that passes the memory cell's `TestCell` gate and whose
+payload projects and encodes calls `save()` — that is the default. `save()`
+cancels a pending debounce and writes now. Pass `skipSaveOnUpdate: true`
+to adopt the value and leave the write to the policy (including `explicit`,
+which then waits for an explicit `save()`). A replay policy still writes
+nothing: `save()` returns without a store call when writes are disabled.
+
 Use `MemoryCell.open` + `MemoryCell.attach` yourself when code needs to run
 between open and attach (wiring downstream listeners, inspecting
 `lastError`).
@@ -481,7 +488,7 @@ rule above.
 ## Replay
 
 Pass `MemoryWritePolicy.replay` (and `loadOnOpen: false`) during Causal
-Replay. The package does not detect a replay on its own: cell 2.1.0 exposes
+Replay. The package does not detect a replay on its own: cell 2.2.0 exposes
 no public replay flag, and this package reads no private framework state.
 With the replay policy, no write is ever scheduled — not even by `save` or
 `unload` — and the tests use a store that fails if `write` is invoked.
@@ -582,8 +589,8 @@ Static frame (the zero-divergence beat):
 
 ## Status & Known Gaps
 
-**1.1.0**, verified against the published `cell 2.1.0` from pub.dev
-(2026-11-25). See
+**1.1.0**, verified against `cell 2.2.0`
+(2026-11-28). See
 [CHANGELOG.md](https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/CHANGELOG.md).
 
 - `test/` passes **166/166** tests plus one platform-dependent skip

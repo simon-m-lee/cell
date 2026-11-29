@@ -10,7 +10,12 @@ import 'dart:math' show Random;
 
 import 'store.dart';
 
-/// The document every [MemoryStore] backend persists.
+/// The standardized data container for all [MemoryStore] persistence operations.
+///
+/// This class defines the strict schema used to wrap application data before it is
+/// written to a storage backend. By using a unified envelope, the framework
+/// ensures that state remains portable across different storage providers
+/// (e.g., local files, databases, or cloud storage).
 ///
 /// Backends do not invent their own schema beyond how they persist this
 /// map. The envelope is schema 1: `schema`, `id`, `kind`, `revision`,
@@ -26,13 +31,31 @@ import 'store.dart';
 /// create mints a new one. A writer that carries a stale generation after
 /// a delete-and-recreate is a conflict, closing the revision-number ABA
 /// hole.
+///
+/// ### Serialized Structure
+/// To ensure deterministic output and stable file comparisons, the envelope
+/// follows a strict key order during serialization: `schema`, `id`, `kind`,
+/// `revision`, `generation`, `updatedAt`, `codec`, `sourceCellId`, and `payload`.
+///
+/// ### Concurrency and Versioning
+/// - **Revision**: A monotonic counter that increments with every update. It
+///   is used for optimistic concurrency control to prevent lost updates.
+/// - **Generation**: A unique identifier representing the specific "life" of
+///   a record. It is created when a record is first saved and remains the same
+///   across all updates. If a record is deleted and recreated, a new
+///   generation is assigned. This prevents "ABA" errors where a stale writer
+///   might accidentally update a newer record that happens to have the same
+///   revision number.
 final class MemoryEnvelope {
-  /// Creates an envelope.
+  /// Creates a new data envelope for persistent storage.
   ///
-  /// [updatedAt] defaults to the current UTC time. [schema] defaults to
-  /// [schemaVersion]. [kind] must be `value` (the only accepted kind).
-  /// [generation] must be 32 lowercase hex characters, as minted by
-  /// [mintGeneration].
+  /// ### How it works
+  /// Validates that the provided metadata satisfies the structural requirements
+  /// of the storage engine. It ensures the [revision] is positive, the [id]
+  /// is not empty, and the [generation] follows the required 32-character
+  /// hexadecimal format.
+  ///
+  /// Throws [MemoryCorrupt] if the envelope structure is invalid.
   MemoryEnvelope({
     required this.id,
     this.kind = 'value',
@@ -61,79 +84,77 @@ final class MemoryEnvelope {
     }
   }
 
-  /// The current envelope schema. Unknown schemas are a hard error, not a
-  /// best-effort decode.
+  /// The version of the envelope schema. Unknown versions result in a
+  /// decoding error.
   static const int schemaVersion = 1;
 
-  /// The envelope kinds accepted by [fromJson]. Only `value` exists;
-  /// the pulse / tissue / snapshot kinds were never published and no
-  /// longer decode.
+  /// The set of supported record types. Currently, only `value` is supported.
   static const Set<String> kinds = {'value'};
 
-  /// A generation is 32 lowercase hex characters: 16 bytes from
-  /// [Random.secure].
+  /// Validation pattern for record generations (16 bytes as a hex string).
   static final RegExp generationPattern = RegExp(r'^[0-9a-f]{32}$');
 
-  /// Mints a new record generation: 16 bytes from [Random.secure] rendered
-  /// as 32 lowercase hex characters. One value lives for the whole life of
-  /// a record.
+  /// Generates a new 128-bit random identifier (32 hex characters) to
+  /// identify a record's lifecycle.
   static String mintGeneration() {
     final random = Random.secure();
     final bytes = List<int>.generate(16, (_) => random.nextInt(256));
     return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
   }
 
-  /// Stable memory id. Not required to equal any `Cell.id`.
+  /// The stable identifier for the stored data.
   final String id;
 
-  /// `value` — the only accepted kind.
+  /// The record type; currently defaults to `value`.
   final String kind;
 
-  /// Monotonic per [id], starting at 1.
+  /// The monotonic version number for this record, starting at 1.
   final int revision;
 
-  /// The life of the record. Minted on create, copied on every update,
-  /// replaced by a fresh value after `remove`.
+  /// A unique ID representing the current "life" of the record.
   final String generation;
 
-  /// When this envelope was written, in UTC.
+  /// The UTC timestamp identifying when this record was committed to storage.
   final DateTime updatedAt;
 
-  /// Envelope schema version; currently 1.
+  /// The internal version of the envelope structure.
   final int schema;
 
-  /// JSON-compatible payload. `null` is a valid value.
+  /// The JSON-compatible application data.
   final Object? payload;
 
-  /// The codec's `name`, or `null` when the envelope does not record one.
+  /// Optional name of the codec used to encode the payload.
   final String? codec;
 
-  /// Informational. Never used as an identity key.
+  /// Optional identifier for the component that produced this data.
   final String? sourceCellId;
 
-  /// Serialises this envelope with a stable key order so file diffs stay
-  /// stable: `schema`, `id`, `kind`, `revision`, `generation`, `updatedAt`,
-  /// `codec`, `sourceCellId`, `payload`. Null optionals are omitted.
-  /// [payload] is stored through [JsonPayloadKey.canonical], so nested map
-  /// key order cannot drift between file bytes and Firestore bytes.
-  Map<String, Object?> toJson() => {
-        'schema': schema,
-        'id': id,
-        'kind': kind,
-        'revision': revision,
-        'generation': generation,
-        'updatedAt': updatedAt.toUtc().toIso8601String(),
-        if (codec != null) 'codec': codec,
-        if (sourceCellId != null) 'sourceCellId': sourceCellId,
-        'payload': JsonPayloadKey.canonical(payload),
-      };
-
-  /// Decodes an envelope strictly.
+  /// Converts the envelope to a JSON map with a deterministic key order.
   ///
-  /// Unknown keys, a missing required key, an unknown [schema], an unknown
-  /// [kind], a non-positive [revision], a malformed [generation], or a
-  /// malformed [updatedAt] throw [MemoryCorrupt]. There is no best-effort
-  /// decode, and a 0.1.0 document without `generation` does not decode.
+  /// ### How it works
+  /// To ensure that the generated JSON is consistent across different platforms
+  /// (critical for digital signatures and byte-level comparisons), this method:
+  /// 1. Orders keys strictly: `schema`, `id`, `kind`, `revision`, etc.
+  /// 2. Canonicalizes the [payload] using [JsonPayloadKey.canonical],
+  ///    ensuring nested Map keys are sorted alphabetically.
+  Map<String, Object?> toJson() => {
+    'schema': schema,
+    'id': id,
+    'kind': kind,
+    'revision': revision,
+    'generation': generation,
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+    if (codec != null) 'codec': codec,
+    if (sourceCellId != null) 'sourceCellId': sourceCellId,
+    'payload': JsonPayloadKey.canonical(payload),
+  };
+
+  /// Decodes a JSON map into a [MemoryEnvelope] with strict validation.
+  ///
+  /// ### How it works
+  /// This method performs a "fail-fast" validation. It throws [MemoryCorrupt] if
+  /// any required keys are missing, if unknown keys are present, or if values
+  /// (like revision numbers or timestamps) do not meet the schema requirements.
   static MemoryEnvelope fromJson(Map<String, Object?> json) {
     const required = {
       'schema',
@@ -210,19 +231,23 @@ final class MemoryEnvelope {
     );
   }
 
-  /// Whether [other] carries the same
-  /// `(id, kind, revision, generation, codec, payload)`.
+  /// Compares the core contents of two envelopes to determine if they
+  /// represent the same state.
   ///
-  /// `updatedAt` and `sourceCellId` are intentionally not compared; this is
-  /// the idempotent-retry comparison. A retry with the same payload but a
-  /// different generation is a conflict, not a no-op.
+  /// ### When to use
+  /// Used for idempotent retries. This ignores informational metadata
+  /// like `updatedAt` and `sourceCellId`.
+  ///
+  /// ### How it works
+  /// If the `generation` or `revision` differs, the envelopes are considered
+  /// different even if the payloads are identical.
   bool sameContent(MemoryEnvelope other) =>
       other.id == id &&
-      other.kind == kind &&
-      other.revision == revision &&
-      other.generation == generation &&
-      other.codec == codec &&
-      _payloadKey(other.payload) == _payloadKey(payload);
+          other.kind == kind &&
+          other.revision == revision &&
+          other.generation == generation &&
+          other.codec == codec &&
+          _payloadKey(other.payload) == _payloadKey(payload);
 
   static String _payloadKey(Object? payload) =>
       const JsonPayloadKey().keyOf(payload);
@@ -230,20 +255,24 @@ final class MemoryEnvelope {
   @override
   String toString() =>
       'MemoryEnvelope(id: $id, kind: $kind, revision: $revision, '
-      'generation: $generation, schema: $schema)';
+          'generation: $generation, schema: $schema)';
 }
 
-/// Stable payload comparison for the store's no-op rule and the cell's
-/// dirty detection.
+/// A utility for consistent payload comparison and serialization.
 ///
-/// Two payloads are equal when their canonical JSON encodings are equal,
-/// not when their Dart `==` says so. Map keys are sorted recursively, so
-/// key order cannot cause a spurious mismatch.
+/// Because standard Dart Map equality is based on insertion order or
+/// object identity, this class provides a way to treat two JSON payloads as
+/// equal if their data structure is identical.
 final class JsonPayloadKey {
-  /// Creates a payload-key computer.
+  /// Creates a utility instance.
   const JsonPayloadKey();
 
-  /// Returns a canonical JSON string for [payload].
+  /// Returns a canonical JSON string representation of the [payload].
+  ///
+  /// ### How it works
+  /// Converts the payload to a canonical form (sorting Map keys) and then
+  /// encodes it to a JSON string. This string is suitable for use as a
+  /// cache key or for detecting changes in state.
   String keyOf(Object? payload) {
     try {
       return const JsonEncoder().convert(canonical(payload));
@@ -252,12 +281,15 @@ final class JsonPayloadKey {
     }
   }
 
-  /// Returns the canonical JSON structure for [payload]: `Map` keys sorted
-  /// recursively, `List`s walked element by element.
+  /// Recursively transforms a value into a canonical JSON structure.
   ///
-  /// A `Set` is returned unchanged — `toJson` must not silently start
-  /// encoding sets, and serialising one fails with
-  /// [JsonUnsupportedObjectError] as before.
+  /// ### How it works
+  /// 1. **Maps**: Converted to [SplayTreeMap], which sorts keys alphabetically.
+  /// 2. **Lists**: Elements are recursively processed.
+  /// 3. **Prinitives**: Returned as-is.
+  ///
+  /// This ensures that `{ "a": 1, "b": 2 }` and `{ "b": 2, "a": 1 }` result
+  /// in the same output.
   static Object? canonical(Object? value) {
     if (value is Map) {
       final sorted = SplayTreeMap<String, Object?>();

@@ -61,7 +61,7 @@ import 'dart:async';
 /// `Stream.periodic`. This interface exists only to make the debounced
 /// memory write testable.
 /// **Live signature:** `abstract interface class MemoryScheduler` —
-/// pinned at `cell_memory: 0.1.0`.
+/// pinned at `cell_memory: 1.1.0`.
 /// **Do NOT confuse with:** `Timer` (Dart's timer) or `Stream.periodic`
 /// (recurring). [MemoryScheduler] is a one-shot replace-or-fire scheduler
 /// for the memory write path.

@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="cell_memory API docs, for the Dart programming language.">
+  <title>cell_memory - Dart API docs</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="static-assets/github.css?v1">
+  <link rel="stylesheet" href="static-assets/styles.css?v1">
+  <link rel="icon" href="static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li class="self-crumb">cell_memory package</li>
+  </ol>
+  <div class="self-name">cell_memory</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div id="dartdoc-main-content" class="main-content">
+      
+<section class="desc markdown">
+  <h1 id="cell_memory">cell_memory</h1>
+<h2 id="install-and-import">Install and import</h2>
+<pre class="language-bash"><code class="language-bash">dart pub add cell cell_memory
+</code></pre>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';             // the reactive core
+import 'package:cell_memory/cell_memory.dart';    // pure Dart, web-safe
+import 'package:cell_memory/cell_memory_io.dart'; // FileMemoryStore (dart:io)
+</code></pre>
+<p>The core library is pure Dart and web-safe. The <code>dart:io</code> file store lives in
+<code>cell_memory_io.dart</code>, so a web build never pulls <code>dart:io</code>. Neither library
+depends on Flutter, <code>sqflite</code>, or Firebase.</p>
+<h2 id="ai-agents-start-here">AI agents start here</h2>
+<p>Read this before opening any other page.</p>
+<ol>
+<li><strong>Version pin:</strong> <code>cell 2.2.0</code>, <code>cell_memory 1.1.0</code>.</li>
+<li><strong>Entry points:</strong> <code>MemoryCell.open</code>, <code>remember</code>, <code>MemoryWritePolicy</code>,
+<code>MemoryPulse</code>, <code>MemoryEnvelope</code>, <code>MemoryAction</code>, <code>MemoryCell.allow</code>.</li>
+<li><strong>Layer guides:</strong> the umbrella pipeline is
+<a href="https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md"><code>guide/HowTo-Mitose.md</code></a>;
+the Cell-layer choices live in
+<a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell/guide/HowTo-Mitose-Cell.md"><code>packages/cell/guide/HowTo-Mitose-Cell.md</code></a>.</li>
+<li><strong>The seam sentence:</strong> <em>The instruction decides, the chain assembles, the
+observer glues.</em> Memory is the durable trace that sentence leaves behind.</li>
+<li>Every public symbol carries a machine-readable <code>### AI Agent Guide</code> block;
+<code>MemoryCell</code>'s block states the live signature and the "when NOT to use"
+list (no causal history — that is the ledger; no collections — that is
+<code>cell_tissue</code>).</li>
+</ol>
+<h2 id="if-you-have-a-brd-sentence-that-says">If you have a BRD sentence that says…</h2>
+<table>
+<thead>
+<tr>
+<th>BRD sentence</th>
+<th>First choice</th>
+<th>Do NOT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"remember the last settings across restarts"</td>
+<td><code>remember</code></td>
+<td>hand-rolled file reads</td>
+</tr>
+<tr>
+<td>"persist a counter / last-known value"</td>
+<td><code>MemoryCell.open</code> + <code>save()</code></td>
+<td><code>Cell.state</code> alone</td>
+</tr>
+<tr>
+<td>"follow a domain cell and persist its accepted pulses"</td>
+<td><code>remember(domain, ...)</code></td>
+<td><code>Cell.observe</code> + manual file writes</td>
+</tr>
+<tr>
+<td>"replay history without writing it back"</td>
+<td><code>MemoryWritePolicy.replay</code> + <code>loadOnOpen: false</code></td>
+<td>a hand-rolled "replay" flag</td>
+</tr>
+<tr>
+<td>"UI gets a read-only handle"</td>
+<td><code>.unmodifiable</code></td>
+<td>the mutable cell</td>
+</tr>
+<tr>
+<td>"only loading is allowed"</td>
+<td><code>.deputy(testRule: MemoryCell.allow({MemoryAction.load}))</code></td>
+<td>the mutable cell</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<blockquote>
+<p><strong>Durable Memory for the Cell Framework</strong> — the Hippocampus where a
+reactive value becomes a stable, replayable record: compare-and-swap
+revisions, generation-guarded record lives, codec-owned equality,
+immediate/debounced/explicit write-through, zero-copy deputies, and a
+sealed read-only view — all through the same <code>Cell</code> graph you already
+use.</p>
+</blockquote>
+<p><a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-%3E%3D3.5-blue.svg" alt="Dart"></a>
+<a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green.svg" alt="License"></a></p>
+<hr>
+<h2 id="overview">Overview</h2>
+<p>Memory retains the latest value; the ledger retains causality. The
+framework's <code>Ledger</code> records <em>why</em> a change happened and can replay it.
+<code>cell_memory</code> records <em>what the value is right now</em> so the next process can
+restore it. A <code>MemoryCell</code> is itself a <code>Cell</code>:</p>
+<ul>
+<li><strong>One value, durably</strong> — a <code>MemoryCell</code> retains the latest accepted value
+under a stable id and writes it to a <code>MemoryStore</code> backend (in-memory,
+file, or Firestore).</li>
+<li><strong>A Cell, for real</strong> — it extends the framework's <code>CellBase</code> seam: it
+observes and links, joins <code>Cell.transaction</code>, runs every durability
+operation through the same <code>apply</code> + <code>TestCell</code> gate as the rest of the
+graph, and its deputies share one runtime.</li>
+<li><strong>Compare-and-swap revisions</strong> — every write declares the revision it
+expects; the store refuses anything else.</li>
+<li><strong>Generation-guarded lives</strong> — each record life carries a generation
+minted once and copied on every update, so a stale writer from a previous
+life can never win a revision after a delete-and-recreate.</li>
+<li><strong>Codec-owned equality</strong> — the cell is <code>dirty</code> when the <em>encoded</em> payload
+differs from the stored one, not when <code>T.==</code> says so.</li>
+<li><strong>Write modes</strong> — <code>immediate</code>, <code>debounced</code> (300 ms quiet period), or
+<code>explicit</code> (<code>save()</code> / <code>unload()</code> only); <code>save()</code> is one write, no loop.</li>
+<li><strong>Replay-safe</strong> — <code>MemoryWritePolicy.replay</code> performs zero writes, so a
+Causal Replay host can run historical pulses without touching the store.</li>
+<li><strong>Honest about failure</strong> — a failed write leaves the value in place, sets
+<code>lastError</code>, and reports on <code>errors</code>; see <a href="#honest-caveats">Honest Caveats</a>.</li>
+</ul>
+<p>Where hand-rolled persistence gives you a file, <code>cell_memory</code> gives you a
+file <strong>with a governance contract</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Hand-rolled persistence</th>
+<th><code>cell_memory</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Survive a restart</td>
+<td>if you write the code</td>
+<td>built-in <code>load</code> / <code>save</code></td>
+</tr>
+<tr>
+<td>CAS revision checks</td>
+<td>manual</td>
+<td>built-in per-id CAS</td>
+</tr>
+<tr>
+<td>ABA across delete-and-recreate</td>
+<td>unresolved</td>
+<td>generation guard</td>
+</tr>
+<tr>
+<td>Reactive observation</td>
+<td>manual plumbing</td>
+<td><code>MemoryPulse</code> + <code>synapses</code></td>
+</tr>
+<tr>
+<td>Read-only sharing</td>
+<td>copy the value</td>
+<td>zero-copy, live <code>.unmodifiable</code></td>
+</tr>
+<tr>
+<td>Restricted proxies</td>
+<td>none</td>
+<td><code>.deputy(testRule: MemoryCell.allow(...))</code></td>
+</tr>
+<tr>
+<td>Replay discipline</td>
+<td>ad hoc</td>
+<td><code>MemoryWritePolicy.replay</code></td>
+</tr>
+<tr>
+<td>Failure semantics</td>
+<td>ad hoc</td>
+<td><code>lastError</code> + <code>errors</code>, <code>dirty</code> stays true</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Durable memory, in one breath:</strong></p>
+<pre class="language-dart"><code class="language-dart">final counter = Cell.state&lt;int&gt;(initial: 0);
+
+final memory = await remember&lt;int&gt;(
+  counter.cell,
+  id: 'counter',
+  store: InMemoryMemoryStore(),
+  codec: JsonMemoryCodec&lt;int&gt;.identity(),
+  project: (pulse) =&gt; pulse.payload as int? ?? 0,
+  seed: (loaded) =&gt; counter.update(loaded ?? 0),
+);
+
+counter.update(41);    // accepted pulse → written through per policy
+await memory.save();   // settle the scheduled write
+await memory.close();  // flush once and release the cell
+</code></pre>
+</blockquote>
+<hr>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#quick-start">Quick Start</a></li>
+<li><a href="#the-memory-cell">The Memory Cell</a></li>
+<li><a href="#observability">Observability</a></li>
+<li><a href="#write-modes--concurrency">Write Modes &amp; Concurrency</a></li>
+<li><a href="#remember--attach"><code>remember</code> &amp; <code>attach</code></a></li>
+<li><a href="#validation--the-integrity-gate">Validation &amp; the Integrity Gate</a></li>
+<li><a href="#deputies--read-only-views">Deputies &amp; Read-Only Views</a></li>
+<li><a href="#protocol--versioning">Protocol &amp; Versioning</a></li>
+<li><a href="#null-and-the-codec">Null and the Codec</a></li>
+<li><a href="#replay">Replay</a></li>
+<li><a href="#other-backends">Other Backends</a></li>
+<li><a href="#honest-caveats">Honest Caveats</a></li>
+<li><a href="#live-demo">Live Demo</a></li>
+<li><a href="#status--known-gaps">Status &amp; Known Gaps</a></li>
+<li><a href="#testing">Testing</a></li>
+<li><a href="#related-packages">Related Packages</a></li>
+<li><a href="#contributing">Contributing</a></li>
+<li><a href="#license">License</a></li>
+</ul>
+<hr>
+<h2 id="installation">Installation</h2>
+<p>Add <code>cell_memory</code> to your <code>pubspec.yaml</code>:</p>
+<pre class="language-yaml"><code class="language-yaml">dependencies:
+  cell: ^2.2.0
+  cell_memory: ^1.1.0
+</code></pre>
+<p>Then run:</p>
+<pre class="language-bash"><code class="language-bash">dart pub get
+</code></pre>
+<hr>
+<h2 id="quick-start">Quick Start</h2>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';
+import 'package:cell_memory/cell_memory.dart';
+
+Future&lt;void&gt; main() async {
+  final store = InMemoryMemoryStore();
+  final memory = await MemoryCell.open&lt;int&gt;(
+    id: 'counter',
+    store: store,
+    codec: JsonMemoryCodec&lt;int&gt;.identity(),
+    initial: 0,
+  );
+  print(memory.value);   // 0 — loaded or initial
+  print(memory.loaded);  // true
+
+  // An accepted pulse becomes the retained value.
+  memory.apply((
+    function: () =&gt; Pulse(1),
+    arguments: (positionalArguments: null, namedArguments: null),
+    compensation: null,
+  ));
+
+  await memory.save();   // one compare-and-swap write
+  await memory.close();  // flush once; release the cell
+  await store.close();
+}
+</code></pre>
+<p>For a value that survives process restarts through a JSON file, see the
+file-backed version in <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/example/file_counter.dart"><code>example/file_counter.dart</code></a> —
+run it twice and the second run prints the counter restored from the
+previous process.</p>
+<hr>
+<h2 id="the-memory-cell">The Memory Cell</h2>
+<p><code>MemoryCell.open&lt;T&gt;</code> takes a stable <strong>memory id</strong> (the file name or document
+id), a <code>MemoryStore</code>, and a <code>MemoryCodec&lt;T&gt;</code>:</p>
+<pre class="language-dart"><code class="language-dart">final memory = await MemoryCell.open&lt;int&gt;(
+  id: 'settings.theme',          // stable across processes
+  store: InMemoryMemoryStore(),
+  codec: JsonMemoryCodec&lt;int&gt;.identity(),
+  initial: 0,                    // used when the store is empty
+  policy: const MemoryWritePolicy(mode: MemoryWriteMode.immediate),
+);
+</code></pre>
+<p>The two ids are deliberately different namespaces: <code>memoryId</code> names the
+record and never changes across restarts; <code>Cell.id</code> is assigned per process
+by the framework. Nothing ever writes one into the other.</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>value</code></td>
+<td>the committed in-process value (the accepted latest, even before it is written)</td>
+</tr>
+<tr>
+<td><code>revision</code></td>
+<td>the last successful store revision; 0 until a write lands</td>
+</tr>
+<tr>
+<td><code>loaded</code></td>
+<td>whether a load has finished (hit or miss)</td>
+</tr>
+<tr>
+<td><code>dirty</code></td>
+<td>whether a newer in-memory value is still unwritten</td>
+</tr>
+<tr>
+<td><code>closed</code></td>
+<td>whether <code>unload</code> / <code>close</code> has closed the cell</td>
+</tr>
+<tr>
+<td><code>lastError</code> / <code>errors</code></td>
+<td>the last failed write or ingress encoding, and their broadcast stream</td>
+</tr>
+<tr>
+<td><code>load()</code></td>
+<td>read the store and hydrate; emits one <code>MemoryEvent.loaded</code> on a hit</td>
+</tr>
+<tr>
+<td><code>save()</code></td>
+<td>one write of the current value; <code>null</code> when nothing changed</td>
+</tr>
+<tr>
+<td><code>unload()</code></td>
+<td>flush if dirty, detach, drop the value, stop emitting — the record stays</td>
+</tr>
+<tr>
+<td><code>close()</code></td>
+<td>flush once, then release the cell (and an owned store, exactly once)</td>
+</tr>
+<tr>
+<td><code>remove()</code></td>
+<td>delete the durable record and clear memory; the cell stays open</td>
+</tr>
+</tbody>
+</table>
+<p><code>open(initial:)</code> on an empty store keeps <code>initial</code> in memory and does <strong>not</strong>
+persist it; <code>save()</code> returns <code>null</code> and the store stays empty until a pulse
+arrives.</p>
+<hr>
+<h2 id="observability">Observability</h2>
+<p>Every value movement is broadcast as a <code>MemoryPulse</code> — a <code>Pulse</code> whose
+payload is the retained value itself:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Emitted when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>loaded</code></td>
+<td><code>load()</code> restored an envelope</td>
+</tr>
+<tr>
+<td><code>applied</code></td>
+<td>a pulse was accepted and became the retained value</td>
+</tr>
+<tr>
+<td><code>stored</code></td>
+<td><code>save()</code> (or a policy write) succeeded</td>
+</tr>
+<tr>
+<td><code>unloaded</code></td>
+<td><code>unload()</code> / <code>close()</code> flushed and stopped emitting</td>
+</tr>
+<tr>
+<td><code>removed</code></td>
+<td><code>remove()</code> deleted the durable record</td>
+</tr>
+</tbody>
+</table>
+<p>Link downstream listeners through the cell's public egress registry:</p>
+<pre class="language-dart"><code class="language-dart">final memory = await MemoryCell.open&lt;int&gt;(...);
+
+Cell.observe&lt;Pulse&gt;(
+  source: memory,
+  effect: (Pulse pulse) {
+    final event = (pulse as MemoryPulse).event;
+    print('memory $event: ${pulse.payload}');
+  },
+);
+
+// Or link a custom CellBase subclass through the registry:
+await memory.synapses.link(memory, downstreamCell: myListenerCell);
+</code></pre>
+<p><code>Cell.observe(source: memory, ...)</code> works the same way. One event means one
+callback per registry — an action that also called <code>synapses</code> itself would
+deliver twice, and no instruction in this package does that.</p>
+<p><strong>Registry direction.</strong> Deputies and the <code>unmodifiable</code> view have their own
+registries. Actions run <em>through</em> a deputy are mirrored to the principal's
+registry (so principal observers hear a deputy's <code>save</code>), but the
+principal's own emissions do <strong>not</strong> reach the deputy's or the view's
+observers. Observe the principal when you want the live total.</p>
+<hr>
+<h2 id="write-modes--concurrency">Write Modes &amp; Concurrency</h2>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>When a write is scheduled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>immediate</code></td>
+<td>end of the accepted pulse</td>
+</tr>
+<tr>
+<td><code>debounced</code></td>
+<td>after a 300 ms quiet period (a newer pulse resets the timer)</td>
+</tr>
+<tr>
+<td><code>explicit</code></td>
+<td>only <code>save()</code> and <code>unload()</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>revision</code> advances only when a store write succeeds. While a debounced or
+explicit write is pending, <code>value</code> is the accepted in-process value and the
+store still holds the previous revision. <code>save()</code> returns <code>null</code> when the
+value is unchanged since the last successful write. A failed write leaves
+the value in place, sets <code>lastError</code>, reports on <code>errors</code>, and never rolls
+back the domain cell — persistence failure is an effect failure, not a
+validation failure.</p>
+<p>Concurrency rules (locked by tests):</p>
+<ul>
+<li><code>save()</code> issues <strong>one</strong> write, no loop: it awaits the in-flight chain,
+then writes the value that is current when that write starts. If a newer
+pulse arrived during the <code>await</code>, <code>save()</code> returns the envelope of the
+value it captured and leaves the public <code>dirty</code> flag <code>true</code> — a later
+<code>save()</code> (or the next policy write) persists the newer value. There is no
+convergence <code>StateError</code>.</li>
+<li><code>unload()</code> and <code>close()</code> latch ingress <strong>synchronously</strong>, the moment they
+return their future. A pulse that arrives after the call is not a value:
+it is dropped before projection or encoding, silently. The flush then
+waits for the in-flight write and issues at most one more write of the
+latched value; it never reports success while that value is unwritten.</li>
+<li>A write queued behind a newer one re-checks the dirty flag at execution
+time, so identical values cannot inflate revisions.</li>
+<li><code>remove</code> / <code>unload</code> / <code>close</code> fence the write epoch: a write queued before
+them is discarded after them. <code>remove</code> cannot be resurrected by a late
+write; it is not a flush and never latches ingress.</li>
+<li>A <code>MemoryConflict</code> that turns out to be this writer's own payload already
+stored (the lost-response shape) is recovered: the stored revision is
+adopted, <code>lastError</code> clears, and — only when that row is still the
+current value — a <code>stored</code> pulse is emitted. A real conflict stays
+failed: the cell does not reschedule on its own (no hot loop); the caller
+re-reads, re-applies, or retries <code>save()</code>.</li>
+<li><code>close()</code> is idempotent, including two calls made before the first turn
+runs; <code>unload()</code> after <code>close()</code> throws. <code>close()</code> releases an owned
+store exactly once, even when the cell was already unloaded or the flush
+threw; <code>unload()</code> never closes the store.</li>
+</ul>
+<hr>
+<h2 id="remember--attach"><code>remember</code> &amp; <code>attach</code></h2>
+<p><code>remember</code> is the one-call sugar for <code>open</code> + <code>attach</code>:</p>
+<pre class="language-dart"><code class="language-dart">final counter = Cell.state&lt;int&gt;(initial: 0);
+
+final memory = await remember&lt;int&gt;(
+  counter.cell,
+  id: 'counter',
+  store: FileMemoryStore.directory(Directory('memory')),
+  codec: JsonMemoryCodec&lt;int&gt;.identity(),
+  project: (pulse) =&gt; pulse.payload as int? ?? 0,
+  seed: (loaded) =&gt; counter.update(loaded ?? 0),
+);
+</code></pre>
+<p><code>attach</code> wires the domain cell through the framework's public observer
+binding (<code>Cell.observe</code>), and <code>detach</code> / <code>unload</code> undo it. <code>remember</code>'s
+<code>seed</code> callback is the supported way to push the loaded value into the
+domain cell: it runs after <code>open</code> returns and <strong>before</strong> <code>attach</code> installs
+the observer, so a domain update inside it is not echoed back into memory.
+Skipping <code>seed</code> leaves the domain at its own initial value; the next domain
+pulse overwrites memory. If <code>seed</code> or <code>attach</code> throws, the opened cell is
+closed before the error propagates — a failed <code>remember</code> leaks nothing.</p>
+<p>A domain pulse that passes the memory cell's <code>TestCell</code> gate and whose
+payload projects and encodes calls <code>save()</code> — that is the default. <code>save()</code>
+cancels a pending debounce and writes now. Pass <code>skipSaveOnUpdate: true</code>
+to adopt the value and leave the write to the policy (including <code>explicit</code>,
+which then waits for an explicit <code>save()</code>). A replay policy still writes
+nothing: <code>save()</code> returns without a store call when writes are disabled.</p>
+<p>Use <code>MemoryCell.open</code> + <code>MemoryCell.attach</code> yourself when code needs to run
+between open and attach (wiring downstream listeners, inspecting
+<code>lastError</code>).</p>
+<hr>
+<h2 id="validation--the-integrity-gate">Validation &amp; the Integrity Gate</h2>
+<p>Every durability operation — <code>load</code>, <code>save</code>, <code>unload</code>, <code>attach</code>, <code>detach</code>,
+<code>close</code>, and <code>remove</code> — goes through <code>Cell.apply</code>. The capability manifest
+is public:</p>
+<pre class="language-dart"><code class="language-dart">print(memory.modifiable); // {apply, _load, _save, _unload, _attach, _detach, _close, _remove}
+</code></pre>
+<p>The cell's <code>TestCell</code> gate vets the tear-off before any I/O runs:</p>
+<ul>
+<li>A rejected action surfaces as <code>StateError('&lt;action&gt; rejected')</code> and
+performs no store read or write.</li>
+<li>Instruction failures keep their original shape: a corrupt record is still
+<code>MemoryCorrupt</code>, a lost CAS race is still <code>MemoryConflict</code>, a closed cell
+is still <code>StateError</code>.</li>
+<li>Default constructors are unchanged (<code>TestCell.allowAll</code>), so a cell built
+the ordinary way never sees a rejection.</li>
+</ul>
+<p><code>MemoryCell.open</code> itself takes no <code>testRule</code> — narrowing is a deputy
+concern. <code>MemoryAction</code> (exported) names the eight actions, and
+<code>MemoryCell.allow(...)</code> builds a rule from an action set:</p>
+<pre class="language-dart"><code class="language-dart">final reader = memory.deputy(
+  testRule: MemoryCell.allow({MemoryAction.load}),
+);
+</code></pre>
+<p>See the next section for what that buys you.</p>
+<hr>
+<h2 id="deputies--read-only-views">Deputies &amp; Read-Only Views</h2>
+<p><code>deputy()</code> returns a memory-typed <code>MemoryCell&lt;T&gt;</code> that shares the
+principal's runtime, store, and codec:</p>
+<pre class="language-dart"><code class="language-dart">final memory = await MemoryCell.open&lt;int&gt;(...);
+
+// Default arguments return the same instance — no proxy at all.
+assert(identical(await memory.deputy(), memory));
+
+// A load-only handle: load works, save is rejected, adopts are blocked.
+final reader = await memory.deputy(
+  testRule: MemoryCell.allow({MemoryAction.load}),
+);
+await reader.load();          // the principal's value
+await reader.save();          // StateError: 'save rejected' — no write
+</code></pre>
+<p>Deputies:</p>
+<ul>
+<li>Share the same runtime — <code>value</code>, <code>revision</code>, <code>dirty</code>, and every write
+queue are the principal's.</li>
+<li>Layer <code>testRule</code>s additively — a deputy of a deputy can only narrow.</li>
+<li>Are logically equal to their principal (<code>deputy == principal</code> is <code>true</code>;
+same <code>hashCode</code> and <code>Cell.id</code>) while <code>memoryId</code> stays the store key.</li>
+<li>Have their own receptor and observer registry, with no link back to the
+principal (a link would re-adopt every principal pulse).</li>
+<li>Throw the framework's causal-integrity <code>StateError</code> when the new
+<code>DeputyContext</code> is not descended from the current context.</li>
+</ul>
+<p><code>unmodifiable</code> returns a cached read-only view:</p>
+<pre class="language-dart"><code class="language-dart">final view = memory.unmodifiable;
+print(view.value);       // live — reads the shared runtime
+view.save();             // UnsupportedError — sealed before apply
+view.load();             // UnsupportedError
+view.deputy(...);        // the view itself — no mutable escape hatch
+</code></pre>
+<p>The view's <code>validate</code> chains the principal's rule, <code>TestCell.readOnly</code>, and
+a rule that drops every adopt pulse, so a <code>Cell.transaction</code> commit through
+it changes nothing. <code>close()</code> on the principal does not set
+<code>isInvalidated</code>; lifecycle invalidation is the <code>EphemeralPolicy</code>'s job.</p>
+<hr>
+<h2 id="protocol--versioning">Protocol &amp; Versioning</h2>
+<p>The envelope is strict: unknown keys, unknown schemas, and wrong kinds are
+<code>MemoryCorrupt</code>, fail-closed, and never delete or repair data on their own.
+Schema 1's keys are <code>schema</code>, <code>id</code>, <code>kind</code>, <code>revision</code>, <code>generation</code>,
+<code>updatedAt</code>, optional <code>codec</code> and <code>sourceCellId</code>, and <code>payload</code>.
+<code>sourceCellId</code> is an optional frozen annotation — the cell does not set it,
+and it is not a writer id. A missing or malformed <code>generation</code> (32
+lowercase hex characters) is <code>MemoryCorrupt</code> — a 0.1.0 document without one
+does not decode, in either direction. <code>kind</code> is <code>value</code> only; the pulse /
+tissue / snapshot kinds were never published. A writer must not add an
+optional field to schema 1 — that breaks every older reader by design. New
+fields ship as schema 2 with a migration, not as schema-1 extras.</p>
+<p><code>generation</code> is the life of a record: minted once on the create
+(<code>MemoryEnvelope.mintGeneration()</code>, 16 bytes from <code>Random.secure</code>) and
+copied on every later revision. <code>remove</code> ends the life; the next create
+mints a new one. Every store rejects a write whose generation differs from
+the stored row's, closing the revision-number ABA hole: a stale writer that
+still carries the previous life's generation can never install a revision
+into the recreated history.</p>
+<hr>
+<h2 id="null-and-the-codec">Null and the Codec</h2>
+<p><code>null</code> is the durable <em>absence</em> of a value, not a value: <code>encode</code> is never
+called for <code>null</code>, and a codec that maps absence to a sentinel cannot
+observe it. Envelopes may carry a <code>null</code> payload, and it round-trips
+verbatim. <code>initial</code> and the first accepted value are encoded the same way
+as every later value — through the codec — but see the <code>open(initial:)</code>
+rule above.</p>
+<hr>
+<h2 id="replay">Replay</h2>
+<p>Pass <code>MemoryWritePolicy.replay</code> (and <code>loadOnOpen: false</code>) during Causal
+Replay. The package does not detect a replay on its own: cell 2.2.0 exposes
+no public replay flag, and this package reads no private framework state.
+With the replay policy, no write is ever scheduled — not even by <code>save</code> or
+<code>unload</code> — and the tests use a store that fails if <code>write</code> is invoked.
+Replay rebuilds state from the ledger; hydrating from memory would mix two
+histories.</p>
+<hr>
+<h2 id="other-backends">Other Backends</h2>
+<p><code>cell_memory_firebase</code> ships in a separate package (<code>FirebaseMemoryStore</code>,
+Firestore rules included). The envelope, the codec, and the synapse attach
+stay the same; only the <code>store</code> argument changes. <code>cell_memory_sqlite</code> is
+not in this release.</p>
+<hr>
+<h2 id="honest-caveats">Honest Caveats</h2>
+<p>What this package is — and, in plain terms, what it is not:</p>
+<ul>
+<li><strong>One cell stores one latest value.</strong> No collections, no history, no
+multi-record queries. For a book of rows use <code>cell_tissue</code>; for <em>why</em> a
+change happened use the framework's <code>Ledger</code>.</li>
+<li><strong>Memory can run ahead of the store.</strong> <code>value</code> is the latest <em>accepted</em>
+value; until a write succeeds, the store may hold an older one. <code>dirty</code>
+is the only signal, and a failed write leaves the newer value in memory,
+reported on <code>errors</code>, and never rolls the domain cell back.</li>
+<li><strong>A debounced write can be lost by a crash.</strong> The write is <em>scheduled</em>,
+not done; if the process dies inside the 300 ms quiet window, the last
+value dies with it. Use <code>immediate</code>, or call <code>save()</code> at real boundaries,
+when that matters.</li>
+<li><strong><code>open(initial:)</code> is not persisted by itself.</strong> The initial value stays
+in memory until a pulse arrives or a flush (<code>save</code> / <code>unload</code> / <code>close</code>)
+writes it.</li>
+<li><strong>The lock is per isolate, not per machine.</strong> Two processes writing the
+same file id can both pass the read-compare-rename, and the last rename
+wins. For cross-process writers to one id, use <code>FirebaseMemoryStore</code>,
+where the transaction is the lock.</li>
+<li><strong>No power-loss guarantee.</strong> The file backend writes and flushes the
+temporary file before the rename but does not fsync the parent directory.
+A partial file is never promoted (reads fail closed), but the strongest
+crash-consistency claim is deliberately not made.</li>
+<li><strong><code>null</code> means "no value", not a value.</strong> A codec cannot map absence to a
+sentinel; envelopes carry the absence verbatim.</li>
+<li><strong>The envelope is strict and versioned.</strong> Unknown fields and kinds fail
+closed as <code>MemoryCorrupt</code>, and schema 1 cannot gain optional fields —
+new fields need schema 2.</li>
+<li><strong>Narrowing happens through deputies.</strong> <code>MemoryCell.open</code> takes no
+<code>testRule</code>; restrict actions with
+<code>deputy(testRule: MemoryCell.allow(...))</code> or <code>.unmodifiable</code>. A rejected
+action throws <code>StateError('&lt;action&gt; rejected')</code> and does no I/O.</li>
+<li><strong>Deputy observation is directional.</strong> Actions run through a deputy are
+mirrored to the principal's observers, but the principal's own emissions
+do not reach the deputy's or the view's observers. Observe the principal
+for the live total.</li>
+<li><strong>An expired governed cell drops commands.</strong> A deputy whose
+<code>EphemeralPolicy</code> is already invalidated rejects the next command before
+it runs — a pending <code>load()</code> future simply never completes, and nothing
+is read or written. Check <code>isInvalidated</code> before driving a governed
+handle.</li>
+<li><strong>Transactions validate before they commit.</strong> Committing a value into a
+narrowed deputy (or the <code>unmodifiable</code> view) raises
+<code>TransactionValidationException</code> and rolls back — the store and the value
+are unchanged, but the caller must handle the exception.</li>
+</ul>
+<hr>
+<h2 id="live-demo">Live Demo</h2>
+<p><strong>Kiosk Twins</strong> — the full-stack demo where this package is the boundary
+layer of the Mitosis stack: two kiosks, one shared stock book, real
+governance, real receipts, and a generation protocol that closes the
+cross-process ABA race. Live:</p>
+<p><strong><a href="https://simon-m-lee.github.io/cell/kiosk-twins/">https://simon-m-lee.github.io/cell/kiosk-twins/</a></strong></p>
+<p>Source and runbook:
+<a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_memory_live_demo"><code>packages/cell_memory_live_demo</code></a>
+(mirrored under <code>cell_flutter/example/kiosk_twins</code>).</p>
+<p>The full design and assembly story — how each layer is built from the
+Mitosis packages and how the causal chain runs from an MCP tool call to a
+memory revision, a receipt, and a replayable ledger entry — is the
+<a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory_live_demo/ARCHITECTURE.md"><strong>Architecture Guide</strong></a>.</p>
+<p>Recorded against DEMO_MODE — an ~18-second self-playing run: cold boot →
+Mock MCP script with a governance denial → sync → verify &amp; replay (zero
+divergences) → receipts finale. 960 px, 12 fps, 243 KB.</p>
+<p><img src="doc/live-demo.gif" alt="Kiosk Twins live demo"></p>
+<p>Static frame (the zero-divergence beat):</p>
+<p><img src="doc/live-demo.png" alt="Kiosk Twins — zero divergence"></p>
+<hr>
+<h2 id="status--known-gaps">Status &amp; Known Gaps</h2>
+<p><strong>1.1.0</strong>, verified against <code>cell 2.2.0</code>
+(2026-11-28). See
+<a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/CHANGELOG.md">CHANGELOG.md</a>.</p>
+<ul>
+<li><code>test/</code> passes <strong>166/166</strong> tests plus one platform-dependent skip
+(case-sensitivity); <code>dart analyze</code> is clean apart from three doc-comment
+HTML infos in <code>remember.dart</code>.</li>
+<li><code>example/counter.dart</code> and <code>example/file_counter.dart</code> run unchanged.</li>
+<li>The package is a <code>cell_memory</code> citizen, not a fork of the framework: it
+extends the public <code>CellBase</code> seam and reads no private framework state.</li>
+<li>A mirror that rebroadcasts principal pulses to deputy observers is not
+implemented; deputies have their own registries (see
+<a href="#honest-caveats">Honest Caveats</a>).</li>
+<li>The file backend's power-loss and cross-process limits are stated above,
+not hidden.</li>
+</ul>
+<p>If you rely on a guarantee here, verify it against the current source and
+the headers of the tests that pin it.</p>
+<hr>
+<h2 id="testing">Testing</h2>
+<pre class="language-bash"><code class="language-bash">dart test
+</code></pre>
+<p>The three behavior suites pin the contracts this README promises:
+<code>memory_cell_nucleus_test</code> (runtime sharing and identity),
+<code>memory_cell_chain_test</code> (one broadcast, CAS, seed-before-attach,
+single-flush, rejection), and <code>memory_cell_deputy_test</code> (narrowing,
+read-only sealing, registry direction, lifecycle).</p>
+<hr>
+<h2 id="related-packages">Related Packages</h2>
+<ul>
+<li><strong><code>cell</code></strong> — the core reactive framework (<code>Cell</code>, <code>Pulse</code>, <code>Receptor</code>,
+<code>Synapses</code>, <code>TestCell</code>) that <code>cell_memory</code> extends and re-exports through
+its dependencies.</li>
+<li><strong><code>cell_tissue</code></strong> — governed collections and books; the "what happened
+and why" ledger-shaped layer that pairs with memory's "what the value is
+right now".</li>
+<li><strong><code>cell_memory_firebase</code></strong> — <code>FirebaseMemoryStore</code> with Firestore rules,
+for cross-process writers.</li>
+<li><strong><code>cell_memory_io</code></strong> (in-package library) — the <code>dart:io</code> file store.</li>
+</ul>
+<hr>
+<h2 id="contributing">Contributing</h2>
+<p>Contributions are welcome! Please:</p>
+<ol>
+<li>Fork the repository and create a topic branch.</li>
+<li>Run <code>dart analyze</code> and <code>dart test</code> locally.</li>
+<li>Add tests for new behavior.</li>
+<li>Submit a pull request with a clear description.</li>
+</ol>
+<p>See <code>CONTRIBUTING.md</code> for details.</p>
+<hr>
+<h2 id="license">License</h2>
+<p>Released under the terms of either:</p>
+<ul>
+<li><strong>MIT License</strong></li>
+<li><strong>Apache License 2.0</strong></li>
+</ul>
+<p>See <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/LICENSE">LICENSE</a> for the full text.</p>
+<hr>
+<h2 id="author">Author</h2>
+<p><strong>Lee Man Hoi Simon</strong> — see <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/AUTHORS">AUTHORS</a> for details.</p>
+<hr>
+<p><em><code>cell_memory</code> is part of the Cell Framework — the Hippocampus where a
+reactive signal becomes a stable, replayable record.</em></p>
+</section>
+
+
+      <section class="summary">
+          <h2>Libraries</h2>
+        <dl>
+          <dt id="cell_memory">
+  <span class="name"><a href="cell_memory/">cell_memory</a></span> 
+
+</dt>
+<dd>The <strong>Durable Memory Surface</strong> of the Cell framework — the
+<strong>Hippocampus</strong> where a reactive signal becomes a stable, replayable
+record.
+</dd>
+
+          <dt id="cell_memory_io">
+  <span class="name"><a href="cell_memory_io/">cell_memory_io</a></span> 
+
+</dt>
+<dd>The <strong>Local Disk Sub-cortex</strong> of <code>cell_memory</code> — the <code>dart:io</code> backend
+that turns a memory id into a JSON file on the host filesystem.
+</dd>
+
+        </dl>
+      </section>
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li class="self-crumb">cell_memory package</li>
+</ol>
+
+    <h5 class="hidden-xs"><span class="package-name">cell_memory</span> <span class="package-kind">package</span></h5>
+    <ol>
+      <li class="section-title">Libraries</li>
+      <li><a href="cell_memory/">cell_memory</a></li>
+      <li><a href="cell_memory_io/">cell_memory_io</a></li>
+</ol>
+
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div>
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.1.0
+  </span>
+  
+</footer>
+
+
+<script src="static-assets/highlight.pack.js?v1"></script>
+<script src="static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

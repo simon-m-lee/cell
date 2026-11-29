@@ -1,0 +1,10 @@
+{
+  "open_close_round_trip": {
+    "ceilingMicros": 377,
+    "allowance": 2.5
+  },
+  "store_cas_write": {
+    "ceilingMicros": 92,
+    "allowance": 2.5
+  }
+}

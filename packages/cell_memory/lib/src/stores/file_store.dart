@@ -12,43 +12,56 @@ import '../id.dart';
 import '../store.dart';
 import '../store_lifecycle.dart';
 
-/// A [MemoryStore] over JSON files. Pure `dart:io`; no Flutter.
+/// A persistent implementation of [MemoryStore] that stores data as JSON files
+/// using `dart:io`.
 ///
-/// Directory mode (the default for an app):
+/// This store provides atomic-style file updates and optimistic concurrency
+/// control for local filesystems. It supports two modes: a directory-based
+/// store where each record is its own file, and a single-file store for
+/// managing a specific record.
 ///
-/// ```text
-/// <root>/
-///   <id>.json          # current envelope
-///   <id>.json.tmp      # write in progress
-/// ```
+/// ### When to use
+/// - **Local Persistence**: The standard choice for mobile applications,
+///   desktop tools, or server-side state that must survive process restarts.
+/// - **Human-Readable Storage**: Use this when you want the underlying data
+///   to be inspectable or editable using standard text editors.
 ///
-/// Write protocol: encode pretty JSON, write `<id>.json.tmp`, `flush`
-/// through a [RandomAccessFile] (so the bytes reach the OS before the
-/// rename), rename over `<id>.json`. `File.rename` replaces an existing
-/// target on Windows as well as POSIX, so no delete-then-rename fallback
-/// exists: a failed rename leaves the last good record untouched. A failed
-/// write leaves the `.tmp` for the next open to clean up.
+/// ### How it works
+/// - **Atomic Write Protocol**: To prevent data corruption during crashes,
+///   the store writes to a `.tmp` file first. It then flushes the buffer to
+///   ensure the OS has received the bytes before renaming the `.tmp` file
+///   to the final `.json` name.
+/// - **Conflict Resolution**: It performs a read-compare-write cycle using
+///   the [MemoryStoreCas] utility to ensure that updates are only applied
+///   if the record's revision matches the expected version.
+/// - **Case Sensitivity Handling**: On case-insensitive filesystems (like
+///   Windows or macOS), the store uses lowercased keys for its internal
+///   locks to prevent two different ID cases from modifying the same
+///   physical file simultaneously.
 ///
-/// On read: `.json` + `.tmp` → delete `.tmp`, read `.json`.
-/// `.tmp` only → [MemoryCorrupt]; a partial file is never promoted to a
-/// record. On write, a stale lone `.tmp` is discarded — no record was ever
-/// committed, and the write would overwrite the tmp anyway.
-///
-/// The per-id lock is in-process: two isolates or two processes sharing a
-/// directory can both pass the read-compare-rename, and the last rename
-/// wins. v1 therefore guarantees revision-linearised writes for one writer
-/// process per id; cross-process writes to one id need a later file lock
-/// (or the Firestore backend, where the transaction is the lock).
+/// ### Constraints
+/// - **In-Process Locking**: Concurrency is managed within the current Dart
+///   process. If two different processes or containers access the same
+///   directory, the last rename operation will win, potentially overwriting
+///   changes. For multi-process locking, a different backend (like Firestore)
+///   is recommended.
 final class FileMemoryStore implements MemoryStore {
-  /// Opens a directory store: `<root>/<id>.json` per memory id.
+  /// Opens a directory-based store where each record is stored as
+  /// `<root>/<id>.json`.
+  ///
+  /// ### When to use
+  /// Use this for collections of data where IDs are mapped to filenames.
   FileMemoryStore.directory(Directory root) : _root = root, _singleFile = null;
 
-  /// Opens a single-file store: one envelope in [file].
+  /// Opens a store that manages exactly one record in the specified [file].
   ///
-  /// The file holds exactly one record. `write` requires the envelope's id
-  /// to match the stored record's id (or the file to be absent); `read(id)`
-  /// returns the record only when its id equals [id], and `null` otherwise.
-  /// `unload` does not delete the file.
+  /// ### When to use
+  /// Use this for singleton configuration files or single-record caches.
+  ///
+  /// ### How it works
+  /// The `write` operation requires the envelope's ID to match the existing
+  /// record's ID (if present). `read(id)` returns data only if the provided
+  /// [id] matches the ID stored inside the file.
   FileMemoryStore.file(File file) : _root = null, _singleFile = file;
 
   final Directory? _root;
@@ -59,9 +72,12 @@ final class FileMemoryStore implements MemoryStore {
 
   final StoreLifecycle _lifecycle = StoreLifecycle('FileMemoryStore is closed');
 
-  /// Validates a memory id for directory mode: the shared
-  /// [MemoryIdGrammar] plus the Windows reserved device names, rejected
-  /// with an [ArgumentError] before any IO.
+  /// Validates an ID for compatibility with the filesystem.
+  ///
+  /// ### How it works
+  /// Checks the ID against [MemoryIdGrammar] and explicitly rejects
+  /// Windows-reserved device names (e.g., `CON`, `NUL`) to prevent
+  /// I/O failures on Windows hosts.
   static void checkId(String id) {
     MemoryIdGrammar.check(id, rejectWindowsReservedNames: true);
   }
@@ -86,31 +102,20 @@ final class FileMemoryStore implements MemoryStore {
     return File('${root.path}${Platform.pathSeparator}$id.json.tmp');
   }
 
-  /// The chain key. Lowercased so ids that collide on a case-insensitive
-  /// filesystem share one lock; over-serialising on case-sensitive
-  /// filesystems is harmless.
   String _chainKey(String id) => id.toLowerCase();
 
   Future<T> _perId<T>(String id, Future<T> Function() run) {
     final key = _chainKey(id);
     final previous = _chains[key] ?? Future<void>.value();
     final completer = previous.then((_) => run());
-    // The chain itself must never reject or later work on the id would be
-    // skipped; the returned future carries the error to the caller.
     final chain = completer.then<void>((_) {}, onError: (_) {});
     _chains[key] = chain;
-    // Drop the entry once this link is the tail, so long-lived stores do
-    // not grow a map entry per id touched.
     chain.whenComplete(() {
       if (identical(_chains[key], chain)) _chains.remove(key);
     });
     return completer;
   }
 
-  /// Fails closed on two directory files that differ only by case:
-  /// on case-insensitive filesystems they are one file with two names,
-  /// and the per-id chains (lowercased) would otherwise serialise two
-  /// histories onto one record. Neither file is deleted.
   Future<void> _checkCaseCollision(String id) async {
     final root = _root;
     if (root == null || !await root.exists()) return;
@@ -145,8 +150,6 @@ final class FileMemoryStore implements MemoryStore {
     final hasJson = await file.exists();
     final hasTmp = await tmp.exists();
     if (hasJson && hasTmp) {
-      // The previous write failed between tmp and rename; the json is the
-      // last good record. Delete the tmp and read on.
       await _deleteQuietly(tmp);
     } else if (!hasJson && hasTmp) {
       throw MemoryCorrupt(
@@ -156,7 +159,6 @@ final class FileMemoryStore implements MemoryStore {
     }
     final envelope = await _readFile(file);
     if (envelope != null && envelope.id != id) {
-      // Fail closed: the file is left in place, including a sibling tmp.
       throw MemoryCorrupt(
           'envelope id "${envelope.id}" does not match file "$id"');
     }
@@ -194,25 +196,19 @@ final class FileMemoryStore implements MemoryStore {
     try {
       if (await file.exists()) await file.delete();
     } on FileSystemException {
-      // Leftover tmp files are cleaned on the next open; a failed cleanup
-      // must not mask the read result.
+      // Ignored: cleanup errors should not block primary operations.
     }
   }
 
   static const JsonEncoder _pretty = JsonEncoder.withIndent('  ');
 
-  /// The shared read-compare-rename commit for both modes.
-  ///
-  /// [file] is the record and [tmp] its write-in-progress sibling. On
-  /// write, a stale lone tmp is discarded before the compare; on read it
-  /// remains a [MemoryCorrupt] (see [_readById]).
   Future<void> _commit(
-    File file,
-    File tmp,
-    MemoryEnvelope envelope,
-    int expectedRevision, {
-    required bool singleFile,
-  }) async {
+      File file,
+      File tmp,
+      MemoryEnvelope envelope,
+      int expectedRevision, {
+        required bool singleFile,
+      }) async {
     await file.parent.create(recursive: true);
     if (!singleFile) {
       await _checkCaseCollision(envelope.id);
@@ -225,15 +221,12 @@ final class FileMemoryStore implements MemoryStore {
     if (hasJson) {
       existing = await _readFile(file);
     } else if (hasTmp) {
-      // No record was ever committed for this id; the tmp is debris from
-      // a crashed first write. The write would overwrite it anyway, so
-      // discard it instead of bricking the id forever.
       await _deleteQuietly(tmp);
     }
     if (singleFile && existing != null && existing.id != envelope.id) {
       throw MemoryCorrupt(
           'single-file store already holds "${existing.id}"; cannot '
-          'write "${envelope.id}" into the same file');
+              'write "${envelope.id}" into the same file');
     }
     final storedRevision = existing?.revision ?? 0;
     if (MemoryStoreCas.isIdempotentRetry(existing, envelope, expectedRevision)) {
@@ -247,21 +240,15 @@ final class FileMemoryStore implements MemoryStore {
     try {
       await tmp.rename(file.path);
     } on FileSystemException catch (e) {
-      // No delete-then-rename fallback: File.rename replaces an existing
-      // target on Windows as well as POSIX, and deleting the target first
-      // could destroy the last good record on a second failure.
       throw MemoryIoException('cannot rename ${tmp.path} over ${file.path}',
           path: file.path, cause: e);
     }
-    // POSIX rename consumes the tmp; delete any leftover.
     await _deleteQuietly(tmp);
   }
 
   Future<void> _writeJsonFile(File file, MemoryEnvelope envelope) async {
     final json = _pretty.convert(envelope.toJson());
     try {
-      // `flush` forces the bytes to the OS, so the rename that follows
-      // never promotes an unflushed buffer.
       final raf = await file.open(mode: FileMode.write);
       try {
         await raf.writeFrom(utf8.encode(json));
@@ -275,91 +262,117 @@ final class FileMemoryStore implements MemoryStore {
     }
   }
 
+  /// Reads a record from the file system.
+  ///
+  /// ### How it works
+  /// In directory mode, it resolves the file path from the ID and reads the
+  /// JSON. If a `.tmp` file is found alongside a valid `.json` file, the
+  /// `.tmp` file is deleted as it represents a failed previous write.
   @override
   Future<MemoryEnvelope?> read(String id) async {
     return _lifecycle.run(() => _perId(id, () {
-          final single = _singleFile;
-          if (single != null) {
-            return _readSingle(id);
-          }
-          return _readById(id);
-        }));
+      final single = _singleFile;
+      if (single != null) {
+        return _readSingle(id);
+      }
+      return _readById(id);
+    }));
   }
 
   Future<MemoryEnvelope?> _readSingle(String id) async {
     final envelope = await _readFile(_singleFile!);
     if (envelope == null || envelope.id == id) return envelope;
-    // The file holds a different record: it is not the id the caller asked
-    // for.
     return null;
   }
 
+  /// Writes a record to the file system using atomic replacement.
+  ///
+  /// ### How it works
+  /// 1. Compares the current file revision with [expectedRevision].
+  /// 2. Serializes the [envelope] to a `.tmp` file and flushes it to disk.
+  /// 3. Renames the `.tmp` file to the target `.json` name.
+  ///
+  /// ### Errors
+  /// Throws [MemoryConflict] if the revision check fails.
+  /// Throws [MemoryIoException] if filesystem permissions or hardware issues
+  /// prevent the write or rename.
   @override
   Future<void> write(MemoryEnvelope envelope,
       {required int expectedRevision}) async {
     return _lifecycle.run(() => _perId(envelope.id, () {
-          final single = _singleFile;
-          if (single != null) {
-            return _commit(
-              single,
-              File('${single.path}.tmp'),
-              envelope,
-              expectedRevision,
-              singleFile: true,
-            );
-          }
-          return _commit(
-            _fileFor(envelope.id),
-            _tmpFor(envelope.id),
-            envelope,
-            expectedRevision,
-            singleFile: false,
-          );
-        }));
+      final single = _singleFile;
+      if (single != null) {
+        return _commit(
+          single,
+          File('${single.path}.tmp'),
+          envelope,
+          expectedRevision,
+          singleFile: true,
+        );
+      }
+      return _commit(
+        _fileFor(envelope.id),
+        _tmpFor(envelope.id),
+        envelope,
+        expectedRevision,
+        singleFile: false,
+      );
+    }));
   }
 
+  /// Deletes a record file from the storage directory.
+  ///
+  /// ### How it works
+  /// Deletes both the primary `.json` file and any associated `.tmp` file
+  /// for the given [id]. This operation is idempotent; it succeeds if the
+  /// files do not exist.
   @override
   Future<void> remove(String id) async {
     return _lifecycle.run(() => _perId(id, () async {
-          final single = _singleFile;
-        if (single != null) {
-          final envelope = await _readSingle(id);
-          if (envelope == null) return;
-          try {
-            if (await single.exists()) await single.delete();
-          } on FileSystemException catch (e) {
-            throw MemoryIoException('cannot delete ${single.path}',
-                path: single.path, cause: e);
-          }
-          await _deleteQuietly(File('${single.path}.tmp'));
-          return;
-        }
-        final file = _fileFor(id);
-        final tmp = _tmpFor(id);
+      final single = _singleFile;
+      if (single != null) {
+        final envelope = await _readSingle(id);
+        if (envelope == null) return;
         try {
-          if (await file.exists()) await file.delete();
-          if (await tmp.exists()) await tmp.delete();
+          if (await single.exists()) await single.delete();
         } on FileSystemException catch (e) {
-          throw MemoryIoException('cannot delete ${file.path}',
-              path: file.path, cause: e);
+          throw MemoryIoException('cannot delete ${single.path}',
+              path: single.path, cause: e);
         }
-        }));
+        await _deleteQuietly(File('${single.path}.tmp'));
+        return;
+      }
+      final file = _fileFor(id);
+      final tmp = _tmpFor(id);
+      try {
+        if (await file.exists()) await file.delete();
+        if (await tmp.exists()) await tmp.delete();
+      } on FileSystemException catch (e) {
+        throw MemoryIoException('cannot delete ${file.path}',
+            path: file.path, cause: e);
+      }
+    }));
   }
 
+  /// Lists all record IDs currently stored in the directory.
+  ///
+  /// ### How it works
+  /// Scans the directory for files ending in `.json`. It waits for any
+  /// in-flight writes to finish before performing the scan to ensure a
+  /// settled snapshot of the storage state.
+  ///
+  /// ### Errors
+  /// Throws [MemoryCorrupt] if it encounters a file with an invalid ID
+  /// or a case-sensitivity collision.
   @override
   Future<List<String>> list() async {
     final prior = _lifecycle.inflight;
     return _lifecycle.run(() async {
-      // A settled snapshot: operations that entered before list() finish
-      // first, so records are included or excluded as whole writes.
       await Future.wait(prior);
       return _listBody();
     });
   }
 
-  /// Fail-closed list body: one bad id or a case collision fails the whole
-  /// call and deletes nothing. `*.json.tmp` is not an id and is ignored;
-  /// a file named `.json` is an empty id and fails the call.
   Future<List<String>> _listBody() async {
     final single = _singleFile;
     if (single != null) {
@@ -392,8 +405,6 @@ final class FileMemoryStore implements MemoryStore {
       throw MemoryIoException('cannot list ${root.path}',
           path: root.path, cause: e);
     }
-    // One scan collects both: case-distinct names that collapse on a
-    // case-insensitive filesystem are reported like a bad id.
     final seen = <String, String>{};
     for (final id in List<String>.of(ids)) {
       final key = id.toLowerCase();
@@ -412,6 +423,7 @@ final class FileMemoryStore implements MemoryStore {
     return ids;
   }
 
+  /// Closes the store and prevents further I/O.
   @override
   Future<void> close() async => _lifecycle.close();
 }

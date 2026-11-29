@@ -21,20 +21,129 @@ part 'memory_cell_nucleus.dart';
 part 'memory_cell_chain.dart';
 part 'memory_cell_deputy.dart';
 
-/// A [Cell] that retains its value in a [MemoryStore].
+/// A durable [Cell] implementation that persists its state to a [MemoryStore].
 ///
-/// [MemoryCell] extends the framework's public `CellBase` extension seam —
-/// see the README "Verified against" block: at cell 2.1.0 `implements Cell`
-/// compiles but cannot receive synapse delivery because the framework reads
-/// library-private members. `CellBase` receives delivery, can be `bind`-ed,
-/// can be a link source through its [synapses], and joins `Cell.transaction`
-/// through its receptor.
+/// [MemoryCell] acts as a managed wrapper around an in-memory state, ensuring
+/// that transitions are recorded and can be recovered across application
+/// restarts. It provides integrated support for optimistic concurrency
+/// control using revision tracking and unique generation identifiers.
 ///
 /// Accepted ingress (synapse delivery, a transaction commit, or an attached
 /// upstream via [attach]) adopts the pulse payload as the retained value,
 /// emits a [MemoryPulse] of [MemoryEvent.applied], and schedules a store
 /// write per [policy]. [load] and [unload] are the public durability
 /// surface. A rejected pulse emits nothing and writes nothing.
+///
+/// ### When to use
+/// Use [MemoryCell] when a reactive value must survive a process restart:
+/// remembered settings, a last-known selection, a persisted counter, an
+/// offline-tolerant cache of the latest read from a remote source.
+///
+/// Open it with [MemoryCell.open]. For the two-cell shape — a domain cell
+/// whose accepted pulses should be persisted — use `remember`, which calls
+/// [MemoryCell.open] followed by [attach] with an optional `seed` step in
+/// between.
+///
+/// Do **not** use [MemoryCell] as a general-purpose `Cell` subclass.
+/// [MemoryCell] carries durability semantics (a store, a codec, a write
+/// policy, a lifecycle) that a plain [Cell] does not have. Reach for
+/// `Cell.state` or `Cell.ingress` first; reach for [MemoryCell] only when
+/// the durability is the point.
+///
+/// ### How it works
+/// 1. **[MemoryCell.open]** — allocates one runtime per open, builds the
+///    one-stage dispatcher receptor chain, and (unless `loadOnOpen` is
+///    `false`) calls [load].
+/// 2. **Ingress** — an accepted pulse (from a synapse, a transaction
+///    commit, an attached upstream, or the runtime's own recovery paths)
+///    is encoded, adopted as the retained value, marked dirty when the
+///    encoded payload changed, and a write is scheduled per [policy].
+/// 3. **Write** — a scheduled write captures the current value and calls
+///    [MemoryStore.write] under compare-and-swap. A successful write
+///    advances [revision] and emits [MemoryEvent.stored]; a failed write
+///    reports on [errors] and leaves [dirty] true.
+/// 4. **Durability surface** — [load], [save], [unload], [remove], and
+///    [close] are the public methods a caller uses to drive the lifecycle
+///    explicitly; [attach] and [detach] wire and unwire an upstream cell.
+///
+/// ### Non-obvious
+/// - **The public methods route through `Cell.apply`, not around it.**
+///   Each public method builds a command pulse and hands it to the
+///   framework; the receptor chain dispatches it to the matching action
+///   body. That is what makes the [TestCell] gate apply to every
+///   durability operation and what lets a deputy narrow which actions are
+///   allowed. A caller that wants to bypass the gate must not — the
+///   durability surface is deliberately gated.
+/// - **The deputy's actions are mirrored to the principal's registry.**
+///   When a public method is called through a context-only deputy, the
+///   result pulse reaches the principal's registry *first* and the
+///   deputy's *second*. Two registries, one callback each — never a
+///   second delivery on the same registry.
+/// - **The receptor chain is one dispatcher stage, no strategy.** The
+///   chain returns `null` so the framework never broadcasts a second
+///   time; the action body forwards the pulse through the receptor
+///   continuation instead. A drop calls the continuation never.
+/// - **Ingress is adopted by the codec, not by `T.==`.** Two domain
+///   objects that compare equal as Dart values can still differ once
+///   encoded, or the reverse. `dirty` reflects the encoded comparison.
+/// - **[value] after [unload]** is `null`. Read [loaded] before trusting
+///   it: the durable record, not the in-memory value, is the retained
+///   copy.
+/// - **The public methods return futures, not outcomes.** A [Cell.apply]
+///   rejection surfaces as a [StateError] from the returned future; a
+///   failure inside the action body (`MemoryCorrupt`, `MemoryConflict`,
+///   [StateError]) travels on the reply untouched. There is no
+///   [ApplyOutcome] returned to the caller of a durability method.
+///
+/// ### See also
+/// - [MemoryCell.open] — the primary construction path.
+/// - [MemoryPulse] — the durability signal this cell emits.
+/// - [MemoryEvent] — the five event kinds those pulses report.
+/// - [MemoryStore] — the backend contract this cell consumes.
+/// - [MemoryWritePolicy] — the write-through configuration.
+/// - [remember] — one-call sugar for open + attach + seed.
+///
+/// ### AI Agent Guide
+/// **Layer:** Memory — this is the durable Cell. Not a `Flow` operator,
+/// not a `Tissue` book. Memory retains the **latest** value; the ledger
+/// retains the **causality**; this class durably persists that latest
+/// value and emits it as a reactive signal.
+/// **When to use:** a BRD says "remember this across restarts", "persist
+/// this setting", or "load the last known value on boot", and a domain
+/// cell needs to follow it.
+/// **When NOT to use:**
+///   - for causal history (that is the ledger);
+///   - when the value is genuinely ephemeral — a `Cell.state` with no
+///     durability requirement is simpler;
+///   - as a substitute for a `cell_tissue` book — memory stores one value
+///     per id, not a collection;
+///   - as a general-purpose `Cell` subclass — the durability surface is
+///     the point, not a side effect.
+/// **Live signature:** `final class MemoryCell<T> extends CellBase` —
+/// pinned at `cell_memory: 1.1.0`.
+/// **Do NOT confuse with:** `Cell.state` (ephemeral state, no durability)
+/// or `TissueValue` (governed reserve book). [MemoryCell] is durable
+/// state, one record per id.
+/// **Guide:** see the memory HowTo for "remembering a `Cell.state`" and
+/// "the two-holds split" (a cell has one immutable configuration and one
+/// mutable runtime).
+/// **Example:** `example/memory_example.dart`.
+/// **Cross-layer:** a `Cell.observe` effect that writes into a
+/// [MemoryCell] is the Flow → Memory glue for persistence; the *decision*
+/// about what to persist stays in a `cell_flow` instruction upstream.
+/// **Minimal compilable example**
+/// ```dart
+/// final store = InMemoryMemoryStore();
+/// final counter = await MemoryCell.open<int>(
+///   id: 'counter',
+///   store: store,
+///   codec: JsonMemoryCodec<int>.identity(),
+///   initial: 0,
+/// );
+/// print(counter.value); // 0
+/// await counter.close();
+/// await store.close();
+/// ```
 final class MemoryCell<T> extends CellBase {
 
   MemoryCell._(MemoryCellNucleus<T> super.nucleus)
@@ -43,12 +152,12 @@ final class MemoryCell<T> extends CellBase {
 
   /// The typed view of the cell's nucleus.
   ///
-  /// `CellBase._nucleus` is private to the framework library, so this is a
+  /// The framework's own nucleus accessor is library-private, so this is a
   /// *shadow*, not an override: both fields point at the same nucleus, each
   /// under its own library-private name. It is initialized in the
-  /// initializer list — before `CellBase.fromNucleus` runs its body — which
-  /// is exactly what avoids the `late` shadow trap `cell_tissue` hit. Do not
-  /// turn this into a `late` field set in a constructor body.
+  /// initializer list — before the base nucleus setup runs its body — which
+  /// is exactly what avoids a `late` shadow trap. Do not turn this into a
+  /// `late` field set in a constructor body.
   final MemoryCellNucleus<T> _nucleus;
 
   /// Opens a memory cell.
@@ -59,7 +168,145 @@ final class MemoryCell<T> extends CellBase {
   /// [MemoryWritePolicy.replay] during Causal Replay.
   ///
   /// [ownsStore] is `false` by default: [close] only closes [store] when
-  /// this cell opened it (for example a single-cell [FileMemoryStore.file]).
+  /// this cell opened it (for example a single-cell `FileMemoryStore.file`).
+  ///
+  /// ### When to use
+  /// Use [MemoryCell.open] when the caller needs a durable cell that is
+  /// **not** following an upstream domain cell. The canonical uses are:
+  /// - a memory cell driven by direct ingress (a save button, a network
+  ///   response);
+  /// - a memory cell that downstream cells are bound to (the memory cell
+  ///   is the source of truth, not the follower);
+  /// - a memory cell that is opened, inspected, and then attached to a
+  ///   domain in a second step (the `remember` shape, unwound).
+  ///
+  /// For the two-cell shape — a domain cell whose accepted pulses are
+  /// persisted — prefer `remember`, which calls [MemoryCell.open],
+  /// optionally seeds the domain with the loaded value, and then attaches.
+  ///
+  /// ### How it works
+  /// 1. **Validate the id** — the shared grammar is checked before any IO,
+  ///    so an illegal id is an [ArgumentError] in the caller's frame.
+  /// 2. **Allocate the runtime** — one per open. A clone or deputy walks
+  ///    the principal chain back to exactly this runtime; two opens never
+  ///    share one.
+  /// 3. **Build the receptor chain** — the one-stage dispatcher chain that
+  ///    maps action pulses to action bodies. The receptor is not activated
+  ///    here; the base nucleus construction activates it.
+  /// 4. **Construct the nucleus and cell** — the slots, receptor, and
+  ///    synapses are folded into a nucleus; the cell wraps it.
+  /// 5. **Load (unless `loadOnOpen: false`)** — [MemoryCell.load] runs,
+  ///    which reads the store, decodes the payload, and emits one
+  ///    [MemoryEvent.loaded] pulse on a hit.
+  /// 6. **Return the cell** — [MemoryCell.loaded], [MemoryCell.value], and
+  ///    every other public state getter are correct before the caller
+  ///    receives it.
+  ///
+  /// ### Non-obvious
+  /// - **`loadOnOpen: false` is not "skip the load forever".** The cell
+  ///   still has a store and a policy; a later [MemoryCell.load] will
+  ///   hydrate it. The flag exists for the Causal Replay case, where the
+  ///   historical pulses should be replayed on top of `initial`, not on
+  ///   top of the current durable value.
+  /// - **A failed load does not leave a half-open cell.** If
+  ///   [MemoryCell.load] throws (a [MemoryCorrupt] envelope, a
+  ///   [MemoryIoException], a codec mismatch), the cell is closed before
+  ///   the error propagates. A caller that catches the open error does not
+  ///   leak a listener or a store.
+  /// - **The receptor host is `Cell`, not `MemoryCell<T>`.** The
+  ///   inherited `_CellDeputy` type would fail activation if the receptor
+  ///   were narrowed to `MemoryCell<T>`; the dispatcher chain handles the
+  ///   host dynamically. This is not visible to the caller but it is why
+  ///   the receptor is built as `Receptor<Cell>.instruction(...)` rather
+  ///   than as a typed memory receptor.
+  /// - **`scheduler` defaults to `TimerScheduler`.** Tests pass a
+  ///   `ManualScheduler` so no test waits out the debounce window on a
+  ///   real timer.
+  ///
+  /// ### Parameters:
+  /// * [id]: The stable memory id — the file name or document id. Must
+  ///   satisfy [MemoryIdGrammar]. Required.
+  /// * [store]: The durable backend. Required. Use [InMemoryMemoryStore]
+  ///   for tests and replay hosts, `FileMemoryStore` for local disk, or a
+  ///   cloud backend.
+  /// * [codec]: How a value of type [T] is encoded and decoded. Required.
+  ///   Use [JsonMemoryCodec.identity] for JSON-shaped values,
+  ///   [JsonMemoryCodec.mapped] for a `toJson` / `fromJson` pair.
+  /// * [initial]: The value used before a load hit and after an unload.
+  ///   Optional; `null` is a valid initial value.
+  /// * [context]: The [Context] the cell runs under. Defaults to
+  ///   [Context.system].
+  /// * [policy]: The write-through configuration. Defaults to a debounced
+  ///   300 ms policy. Pass [MemoryWritePolicy.replay] for Causal Replay.
+  /// * [loadOnOpen]: Whether to load the stored value on open. Defaults to
+  ///   `true`. Pass `false` with [MemoryWritePolicy.replay] during replay.
+  /// * [scheduler]: The debounce scheduler. Defaults to `TimerScheduler`;
+  ///   tests pass a `ManualScheduler` for determinism.
+  /// * [ownsStore]: Whether closing the cell closes [store]. Defaults to
+  ///   `false`. Pass `true` only when the store was opened for this cell
+  ///   alone.
+  ///
+  /// ### Returns:
+  /// The opened [MemoryCell]. Its loaded value (if any) has already been
+  /// applied; future ingress is routed through the receptor chain.
+  ///
+  /// ### Example: A persisted counter
+  /// ```dart
+  /// final store = InMemoryMemoryStore();
+  /// final counter = await MemoryCell.open<int>(
+  ///   id: 'counter',
+  ///   store: store,
+  ///   codec: JsonMemoryCodec<int>.identity(),
+  ///   initial: 0,
+  /// );
+  ///
+  /// print(counter.value);  // 0 on a fresh store, loaded value otherwise
+  /// print(counter.loaded); // true
+  ///
+  /// await counter.close();
+  /// await store.close();
+  /// ```
+  ///
+  /// ### See also
+  /// - [MemoryCell.load] — what open calls by default.
+  /// - [MemoryCell.attach] — the second step of the `remember` shape.
+  /// - [MemoryIdGrammar] — the id grammar every open must satisfy.
+  /// - [MemoryWritePolicy] — the write configuration.
+  ///
+  /// ### AI Agent Guide
+  /// **Layer:** Memory — the primary constructor. Not a Cell factory, not
+  /// a Flow operator. A store persists one record; a cell wraps one
+  /// store record.
+  /// **When to use:** open a durable cell. The default constructor of the
+  /// memory package; the one-call `remember` wraps it plus `attach`.
+  /// **When NOT to use:** the two-cell shape — use `remember` (which calls
+  /// this); a plain `Cell.state` when durability is not required.
+  /// **Live signature:** `static Future<MemoryCell<T>> open<T>({required
+  /// String id, required MemoryStore store, required MemoryCodec<T>
+  /// codec, T? initial, Context context = Context.system,
+  /// MemoryWritePolicy policy = const MemoryWritePolicy(), bool
+  /// loadOnOpen = true, MemoryScheduler? scheduler, bool ownsStore =
+  /// false})` — pinned at `cell_memory: 1.1.0`.
+  /// **Do NOT confuse with:** `MemoryCell.open` vs `remember` — `remember`
+  /// is open + attach; `open` is only the open half.
+  /// **Guide:** see the memory HowTo for "choosing a store backend" and
+  /// "open vs remember".
+  /// **Example:** `example/memory_example.dart`.
+  /// **Cross-layer:** the id passed here is a durable name; `Cell.id` is a
+  /// per-process identity. The two namespaces are unrelated.
+  /// **Minimal compilable example**
+  /// ```dart
+  /// final store = InMemoryMemoryStore();
+  /// final counter = await MemoryCell.open<int>(
+  ///   id: 'counter',
+  ///   store: store,
+  ///   codec: JsonMemoryCodec<int>.identity(),
+  ///   initial: 0,
+  /// );
+  /// print(counter.loaded); // true
+  /// await counter.close();
+  /// await store.close();
+  /// ```
   static Future<MemoryCell<T>> open<T>({
     required String id,
     required MemoryStore store,
@@ -81,13 +328,13 @@ final class MemoryCell<T> extends CellBase {
     // deputy must always walk back to exactly this holder.
     final runtime = MemoryRuntime<T>(initial);
     final MemoryCellSlots<T> slots = (
-      memoryId: id,
-      store: store,
-      codec: codec,
-      policy: policy,
-      scheduler: scheduler ?? TimerScheduler(),
-      ownsStore: ownsStore,
-      runtime: runtime,
+    memoryId: id,
+    store: store,
+    codec: codec,
+    policy: policy,
+    scheduler: scheduler ?? TimerScheduler(),
+    ownsStore: ownsStore,
+    runtime: runtime,
     );
     // The receptor is the one-stage dispatcher chain (Fork Dispatcher, the
     // Phase 1 spike's verdict): one `Instruction.future` stage, no strategy.
@@ -152,21 +399,24 @@ final class MemoryCell<T> extends CellBase {
       MemoryCommand<T>(MemoryAction.unload, reply: reply);
 
   late final Pulse Function({
-    required Completer<void> reply,
-    required Cell source,
-    T? Function(Pulse pulse)? project,
+  required Completer<void> reply,
+  required Cell source,
+  T? Function(Pulse pulse)? project,
+  bool saveOnUpdate,
   }) _attach = _attachCommand;
 
   Pulse _attachCommand({
     required Completer<void> reply,
     required Cell source,
     T? Function(Pulse pulse)? project,
+    bool saveOnUpdate = false,
   }) =>
       MemoryCommand<T>(
         MemoryAction.attach,
         reply: reply,
         source: source,
         project: project,
+        saveOnUpdate: saveOnUpdate,
       );
 
   late final Pulse Function({required Completer<void> reply}) _detach =
@@ -182,7 +432,7 @@ final class MemoryCell<T> extends CellBase {
       MemoryCommand<T>(MemoryAction.close, reply: reply);
 
   late final Pulse Function({required Completer<void> reply, bool detach})
-      _remove = _removeCommand;
+  _remove = _removeCommand;
 
   Pulse _removeCommand({required Completer<void> reply, bool detach = true}) =>
       MemoryCommand<T>(MemoryAction.remove, reply: reply, detach: detach);
@@ -219,7 +469,24 @@ final class MemoryCell<T> extends CellBase {
   /// of this cell's action tear-offs (including `Cell.apply`).
   ///
   /// Tear-offs are per instance, so identity — not equality — is the test:
-  /// `identical(deputy._save, principal._save)` is false by construction.
+  /// a deputy's save tear-off is never identical to the principal's, by
+  /// construction.
+  ///
+  /// ### Parameters:
+  /// * [fn]: The function to classify. Typically a tear-off submitted to a
+  ///   cell's `apply`.
+  ///
+  /// ### Returns:
+  /// The matching [MemoryAction], or `null` when [fn] is not one of this
+  /// cell's action tear-offs.
+  ///
+  /// ### Non-obvious
+  /// - **The comparison is by identity, not by equality.** Two
+  ///   tear-offs that call the same method are not equal under `==`;
+  ///   identity is the only test that catches the deputy case, where the
+  ///   tear-off is a distinct object on a distinct cell instance.
+  /// - **`Cell.apply` itself returns `null`.** It is not a durability
+  ///   action; it is the framework method that submits commands.
   MemoryAction? actionOf(Function fn) {
     if (identical(fn, _load)) return MemoryAction.load;
     if (identical(fn, _save)) return MemoryAction.save;
@@ -240,6 +507,43 @@ final class MemoryCell<T> extends CellBase {
   /// [MemoryAction.apply] is allowed; everything else (arguments, link
   /// objects) passes. Installed through [TestCell.chain] — a plain
   /// `TestCell(rule)` never consults its rule for the action function.
+  ///
+  /// ### When to use
+  /// Use [allow] when building a [TestCell] that should narrow a memory
+  /// cell to a subset of durability actions — for example a "read-only"
+  /// rule that permits [MemoryAction.load] but not [MemoryAction.save].
+  ///
+  /// Do **not** use [allow] for a plain action rule. The chained structure
+  /// it produces is specifically what makes the gate read the action
+  /// function; a bare `TestCell(rule)` is fine for non-memory cells.
+  ///
+  /// ### How it works
+  /// The returned [TestCell] is a single-element [TestCell.chain] whose
+  /// rule branches on the object's runtime type:
+  /// 1. A [MemoryCommand] always passes — the tear-off that built it was
+  ///    already gated by [Cell.apply], and re-rejecting here would leave
+  ///    the public method waiting on its reply completer forever.
+  /// 2. A bare [Pulse] passes only when [MemoryAction.apply] is in
+  ///    [allow] — the pulse will reach the adopt path.
+  /// 3. A [Function] passes only when [actionOf] maps it to an allowed
+  ///    action. Any function not recognized by [actionOf] is rejected.
+  /// 4. Everything else (arguments, link objects, user data) passes.
+  ///
+  /// ### Parameters:
+  /// * [allow]: The set of [MemoryAction]s to permit. Required.
+  ///
+  /// ### Returns:
+  /// A [TestCell] that narrows a memory cell to [allow].
+  ///
+  /// ### Non-obvious
+  /// - **The [MemoryCommand] branch is not the caller's gate.** By the
+  ///   time a command reaches the chain, its tear-off has already been
+  ///   vetted by [Cell.apply]. Rejecting the command here would be
+  ///   redundant for the tear-off and destructive for the reply — the
+  ///   caller would hang waiting for a completer that never completes.
+  /// - **`allow: {}` does not make a cell unmodifiable.** It narrows
+  ///   the durability actions but does not seal the methods themselves; a
+  ///   caller that wants a sealed view uses [unmodifiable] instead.
   static TestCell<Cell> allow(Set<MemoryAction> allow) =>
       TestCell<Cell>.chain([
         TestCell<Cell>((object, {host, arguments, user}) {
@@ -262,6 +566,64 @@ final class MemoryCell<T> extends CellBase {
   ///
   /// The returned deputy's rule is chained additively on top of this cell's
   /// rule — permissions can only narrow. Default arguments return `this`.
+  ///
+  /// ### When to use
+  /// Use [deputy] when handing a memory cell to a consumer that should
+  /// observe the value but be allowed only a subset of durability
+  /// actions — typically a UI listener that may read but not write, or a
+  /// module that may save but not remove.
+  ///
+  /// Do **not** use [deputy] when the caller needs the full durability
+  /// surface. Pass the principal cell instead. Do not use it as a security
+  /// boundary against a trusted caller — that is not its purpose. A
+  /// [deputy] narrows the actions; it does not seal the methods.
+  ///
+  /// ### How it works
+  /// 1. **Causal check** — a new [DeputyContext] must be a direct
+  ///    descendant of the current one, otherwise the call throws a
+  ///    [StateError]. That is the same check the framework's own deputy
+  ///    performs; it uses the published [Context.lineage] surface because
+  ///    the framework's own ancestry check reads a private field.
+  /// 2. **Identity preservation** — when no attenuation is requested
+  ///    (`ephemeralPolicy` is null, `context` and `testRule` are the
+  ///    defaults, `synapses` is default), [deputy] returns `this`. A
+  ///    no-op deputy is not created.
+  /// 3. **Deputy construction** — otherwise a memory-typed deputy is
+  ///    returned. It shares the principal's runtime, store, and codec,
+  ///    narrows the actions via the caller's `testRule` (chained on top of
+  ///    the principal's), and mirrors its result pulses to the principal's
+  ///    registry.
+  ///
+  /// ### Parameters:
+  /// * [ephemeralPolicy]: An optional lifecycle policy on the deputy.
+  ///   Defaults to `null`.
+  /// * [context]: The deputy's [DeputyContext]. Must be a direct
+  ///   descendant of this cell's context when both are non-system.
+  ///   Defaults to [DeputyContext.system] (no escalation check).
+  /// * [testRule]: The narrowing rule. Chained additively on top of the
+  ///   principal's rule. Defaults to [TestCell.allowAll] (no narrowing).
+  /// * [synapses]: The deputy's egress configuration. Defaults to
+  ///   [Synapses.enabled].
+  ///
+  /// ### Returns:
+  /// `this` when no attenuation is requested, otherwise a memory-typed
+  /// deputy sharing the principal's runtime.
+  ///
+  /// ### Non-obvious
+  /// - **Escalation is impossible by construction.** The context check
+  ///   runs before any deputy is built; a caller cannot construct a
+  ///   deputy with a broader context than the principal's. A testRule is
+  ///   chained additively; a caller cannot widen permissions by passing
+  ///   a permissive rule.
+  /// - **No-op deputy returns `this`, not a copy.** Identity preservation
+  ///   is the default: a caller that does not attenuate gets back the
+  ///   principal, not a peer. That keeps `identical(deputy, principal)`
+  ///   true for the common case and avoids an unnecessary allocation per
+  ///   deputy.
+  /// - **The mirror is per-callback, not per-pulse.** A pulse resumed on
+  ///   a deputy reaches the principal's registry first and the deputy's
+  ///   second. Each registry receives exactly one callback for the pulse;
+  ///   no observer sees the same pulse twice.
   @override
   FutureOr<MemoryCell<T>> deputy({
     EphemeralPolicy? ephemeralPolicy,
@@ -280,7 +642,7 @@ final class MemoryCell<T> extends CellBase {
         !_isDirectDescendant(context, this.context)) {
       throw StateError(
         'Causal Integrity Violation: The new DeputyContext must be a direct '
-        'descendant of the current context.',
+            'descendant of the current context.',
       );
     }
 
@@ -305,6 +667,15 @@ final class MemoryCell<T> extends CellBase {
 
   /// The cached read-only view. Sealed methods throw before `apply`, so the
   /// store is never touched through this projection.
+  ///
+  /// ### Non-obvious
+  /// - **The view is cached.** Repeated reads return the same
+  ///   [UnmodifiableMemoryCell] instance; calling [unmodifiable] twice
+  ///   does not allocate twice.
+  /// - **The seals are on the method, not on the gate.** A
+  ///   read-only view rejects every durability method before the framework
+  ///   action path runs, so a caller that bypasses the gate cannot write
+  ///   through the view. See [UnmodifiableMemoryCell] for the seal list.
   @override
   late final MemoryCell<T> unmodifiable = UnmodifiableMemoryCell<T>._(this);
 
@@ -318,15 +689,15 @@ final class MemoryCell<T> extends CellBase {
   }
 
   /// Whether [child] descends from [base], using the published lineage
-  /// surface (the framework's own check reads its private `_parent`, which
-  /// cross-package code cannot).
+  /// surface (the framework's own ancestry check reads a private field
+  /// that cross-package code cannot reach).
   ///
   /// A [DeputyContext] contributes no [Ontology] entries of its own, so a
   /// descendant shares the base's identity lineage exactly; an unrelated
   /// mandate built on a differently-identified base diverges. Depth
   /// (grandchild vs. direct child) is not observable from outside the
   /// framework package, so the check guards lineage membership — the
-  /// escalation risk the StateError exists to stop — while the additive
+  /// escalation risk the [StateError] exists to stop — while the additive
   /// testRule chain keeps permissions narrowing-only.
   bool _isDirectDescendant(DeputyContext child, Context base) {
     final childIdentity = child.lineage(Ontology.identity);
@@ -424,6 +795,9 @@ final class MemoryCell<T> extends CellBase {
   Object? get _attachToken => _nucleus.runtime.attachToken;
   set _attachToken(Object? next) => _nucleus.runtime.attachToken = next;
 
+  bool get _saveOnUpdate => _nucleus.runtime.saveOnUpdate;
+  set _saveOnUpdate(bool next) => _nucleus.runtime.saveOnUpdate = next;
+
   StreamController<Object> get _errors => _nucleus.runtime.errors;
 
   Future<void> get _turnChain => _nucleus.runtime.turnChain;
@@ -468,13 +842,13 @@ final class MemoryCell<T> extends CellBase {
   /// Neither rolls back [value].
   Stream<Object> get errors => _nucleus.runtime.errors.stream;
 
-  /// The nucleus of this cell — the test seam for the Phase 2 identity
-  /// tests (`clone` / `evolve` sharing).
+  /// The nucleus of this cell — the test seam for identity tests
+  /// (`clone` / `evolve` sharing).
   @visibleForTesting
   MemoryCellNucleus<T> get nucleusForTest => _nucleus;
 
-  /// The mutable runtime of this cell — the test seam for the Phase 2
-  /// identity tests (two opens, distinct runtimes).
+  /// The mutable runtime of this cell — the test seam for identity tests
+  /// (two opens, distinct runtimes).
   @visibleForTesting
   MemoryRuntime<T> get runtimeForTest => _nucleus.runtime;
 
@@ -514,7 +888,7 @@ final class MemoryCell<T> extends CellBase {
     } catch (e) {
       throw MemoryCorrupt(
         'incoming payload ${pulse.payload.runtimeType} cannot be retained '
-        'as $T',
+            'as $T',
       );
     }
   }
@@ -561,7 +935,7 @@ final class MemoryCell<T> extends CellBase {
           MemoryCorrupt('incoming pulse cannot be retained as $T: $e'));
       return null;
     }
-    // Encode before committing: a non-serialisable value must be rejected
+    // Encode before committing: a non-serializable value must be rejected
     // without touching `_value` or the generation, and the failure belongs
     // on `errors`, not in the framework's delivery path.
     final Object? encoded;
@@ -588,6 +962,23 @@ final class MemoryCell<T> extends CellBase {
     _lastEmitted = emitted;
     _scheduleWrite();
     return emitted;
+  }
+
+  /// Calls [save] after an upstream pulse was accepted.
+  ///
+  /// No-op unless the current [attach] wiring asked for it. Store failures
+  /// are already reported inside the write. A [TestCell] rejection of the
+  /// save tear-off never enters the action body, so that [StateError] is
+  /// reported here. The future is not awaited: delivery stays synchronous,
+  /// the same way [MemoryWriteMode.immediate] schedules its write.
+  void _saveAfterAcceptedUpdate() {
+    if (!_saveOnUpdate || _closed || _closing) return;
+    unawaited(save().then<void>(
+      (_) {},
+      onError: (Object error, StackTrace _) {
+        if (error is StateError) _reportError(error);
+      },
+    ));
   }
 
   Object? _encodeValue(T? current) =>
@@ -799,21 +1190,70 @@ final class MemoryCell<T> extends CellBase {
   /// A corrupt envelope — bad bytes, an unknown schema, a non-`value`
   /// kind, or a codec mismatch — throws [MemoryCorrupt] and leaves the
   /// previous value untouched. [load] runs through [Cell.apply]: the
-  /// [TestCell] gate vets the `_load` tear-off before the instruction
-  /// reads the store, and a rejected tear-off surfaces as a [StateError].
+  /// [TestCell] gate vets the load tear-off before the instruction reads
+  /// the store, and a rejected tear-off surfaces as a [StateError].
   ///
   /// If a pulse is accepted while the read is in flight, the loaded value
   /// is dropped but the envelope's revision and payload are still adopted:
   /// the store holds them, and every later write must count from there.
+  ///
+  /// ### When to use
+  /// Use [load] to re-hydrate a cell that was [unload]ed (after a
+  /// [close], the cell is terminal and cannot be reloaded). Use it after
+  /// opening with `loadOnOpen: false` when the caller wants to inspect the
+  /// open path before loading. Use it in a Causal Replay host when the
+  /// first pass must not read the store.
+  ///
+  /// Do **not** use [load] to detect whether a record exists — a missing
+  /// record is a successful load with no emission, not an error. Read
+  /// [loaded] after the future completes for a hit-or-miss signal.
+  ///
+  /// ### How it works
+  /// 1. **Gate** — `Cell.apply` runs the [TestCell] gate against the load
+  ///    tear-off. A rejected tear-off surfaces as a [StateError] on the
+  ///    returned future.
+  /// 2. **Dispatch** — the receptor chain routes the load command to the
+  ///    load action body.
+  /// 3. **Enqueue** — the action body enqueues on the turn chain, so a
+  ///    concurrent save, unload, or close is ordered relative to the
+  ///    load.
+  /// 4. **Read** — the store is read. A miss (`null`) sets [loaded] and
+  ///    returns without emitting. A hit decodes and adopts the envelope.
+  /// 5. **Emit** — on a hit with no intervening commit, [MemoryEvent.loaded] is emitted with the decoded value and the envelope's
+  ///    revision.
+  /// 6. **Reply** — the returned future completes with the loaded value
+  ///    (or the current [value] on a miss).
+  ///
+  /// ### Returns:
+  /// A future that completes with the loaded value on a hit, with the
+  /// current [value] on a miss, or with the failure on an error.
+  ///
+  /// ### Non-obvious
+  /// - **A pulse accepted during the read wins the value.** The store's
+  ///   revision and payload are still adopted, but the loaded value is
+  ///   dropped — a concurrent ingress pulse already updated the cell, and
+  ///   the in-memory value must not be replaced by an older read.
+  /// - **The read does not adopt a generation for a fresh record.** The
+  ///   generation is only populated by a hit; a miss leaves [revision] at
+  ///   0 and [loaded] at `true` without a create attempt.
+  /// - **Codec mismatch is a [MemoryCorrupt].** A record written by one
+  ///   codec and read through another is an error, not a silent
+  ///   reinterpretation. The cell's codec name is recorded on the
+  ///   envelope; a mismatch is caught before the payload is decoded.
+  /// - **`load` never calls `Cell.apply` for the *value*.** The loaded
+  ///   value is adopted directly; the framework gate only vets the load
+  ///   *operation*. That is deliberate — the store is already the retained
+  ///   record; a second gate over the value would reject records a
+  ///   previous run accepted.
   Future<T?> load() {
     final reply = Completer<T?>();
     final ApplyCommand command = (
-      function: _load,
-      arguments: (
-        positionalArguments: null,
-        namedArguments: <Symbol, Object?>{#reply: reply},
-      ),
-      compensation: null,
+    function: _load,
+    arguments: (
+    positionalArguments: null,
+    namedArguments: <Symbol, Object?>{#reply: reply},
+    ),
+    compensation: null,
     );
     return _submit(command, reply, 'load');
   }
@@ -822,10 +1262,10 @@ final class MemoryCell<T> extends CellBase {
   /// the receptor continuation with the loaded pulse — exactly one
   /// broadcast — and completes the command's reply with the return value.
   void _loadAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
+      Pulse pulse,
+      void Function({required Pulse? result, required dynamic token})? future,
+      dynamic token,
+      ) {
     final command = pulse.type as MemoryCommand<T>;
     final reply = command.reply as Completer<T?>;
     _enqueue(() async {
@@ -846,17 +1286,17 @@ final class MemoryCell<T> extends CellBase {
       if (envelope.kind != 'value') {
         throw MemoryCorrupt(
             'envelope for "$memoryId" has kind "${envelope.kind}"; a '
-            'value cell can only load kind "value"');
+                'value cell can only load kind "value"');
       }
       if (envelope.id != memoryId) {
         throw MemoryCorrupt(
             'envelope id "${envelope.id}" does not match cell '
-            '"$memoryId"');
+                '"$memoryId"');
       }
       if (envelope.codec != null && envelope.codec != codec.name) {
         throw MemoryCorrupt(
             'envelope for "$memoryId" was written by codec '
-            '"${envelope.codec}" but this cell uses "${codec.name}"');
+                '"${envelope.codec}" but this cell uses "${codec.name}"');
       }
       final T restored;
       try {
@@ -889,7 +1329,7 @@ final class MemoryCell<T> extends CellBase {
       _lastEmitted = emitted;
       return emitted;
     }).then<void>(
-      (emitted) {
+          (emitted) {
         if (emitted != null) {
           reply.complete(emitted.payload);
           future?.call(result: emitted, token: token);
@@ -918,15 +1358,64 @@ final class MemoryCell<T> extends CellBase {
   /// broadcast by ingress or [load] before this runs. A failed write
   /// surfaces the error, reports it on [errors], and leaves the value
   /// dirty.
+  ///
+  /// ### When to use
+  /// Use [save] to force a write of the current value. The canonical uses
+  /// are:
+  /// - flushing on an explicit user action (a "Save" button) under
+  ///   [MemoryWriteMode.explicit];
+  /// - forcing a write in a test that asserts an envelope's revision
+  ///   without waiting for the debounce timer;
+  /// - forcing a write immediately before a destructive operation.
+  ///
+  /// Do **not** use [save] as the primary write path. Under
+  /// [MemoryWriteMode.immediate] or [MemoryWriteMode.debounced] the policy
+  /// already writes; a bare [save] adds a redundant call. Reach for [save]
+  /// only when the caller needs to control the write moment.
+  ///
+  /// ### How it works
+  /// 1. **Gate** — the framework's integrity check runs against the save
+  ///    tear-off.
+  /// 2. **Dispatch** — the receptor chain routes the save command to the
+  ///    save action body.
+  /// 3. **Cancel pending debounce** — a scheduled debounce is cancelled,
+  ///    so the save call decides the write moment, not the timer.
+  /// 4. **Wait for in-flight write** — the write chain is awaited, so a
+  ///    save never races a queued write.
+  /// 5. **Dirty check** — a clean cell returns `null` without touching the
+  ///    store.
+  /// 6. **Write** — one `store.write` attempt. A successful write emits
+  ///    [MemoryEvent.stored]; a conflict throws [MemoryConflict] on the
+  ///    reply channel.
+  ///
+  /// ### Returns:
+  /// A future that completes with the envelope the store accepted, or
+  /// `null` when the cell was clean or the policy was disabled, or with
+  /// the failure on an error.
+  ///
+  /// ### Non-obvious
+  /// - **One attempt, no loop.** If a newer value arrived during the
+  ///   `await`, [save] returns the envelope of the value it captured and
+  ///   leaves [dirty] true. A later [save] (or the next policy write)
+  ///   persists the newer value. A caller that needs a loop must build
+  ///   one.
+  /// - **`save` does not write when the policy is disabled.** A cell
+  ///   opened with [MemoryWritePolicy.replay] returns `null` from [save]
+  ///   — the policy short-circuits before any store call.
+  /// - **A successful write emits [MemoryEvent.stored] but does not
+  ///   re-emit the value.** The value was already broadcast by ingress or
+  ///   [load]; [save] only reports the persistence event.
+  /// - **A failed write leaves the cell dirty.** The next scheduled write
+  ///   (or a retried [save]) can complete; nothing is silently discarded.
   Future<MemoryEnvelope?> save() {
     final reply = Completer<MemoryEnvelope?>();
     final ApplyCommand command = (
-      function: _save,
-      arguments: (
-        positionalArguments: null,
-        namedArguments: <Symbol, Object?>{#reply: reply},
-      ),
-      compensation: null,
+    function: _save,
+    arguments: (
+    positionalArguments: null,
+    namedArguments: <Symbol, Object?>{#reply: reply},
+    ),
+    compensation: null,
     );
     return _submit(command, reply, 'save');
   }
@@ -935,10 +1424,10 @@ final class MemoryCell<T> extends CellBase {
   /// compare-and-swap attempt; a conflict throws [MemoryConflict] from the
   /// reply channel, and a partial `.tmp` throws [MemoryCorrupt].
   void _saveAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
+      Pulse pulse,
+      void Function({required Pulse? result, required dynamic token})? future,
+      dynamic token,
+      ) {
     final command = pulse.type as MemoryCommand<T>;
     final reply = command.reply as Completer<MemoryEnvelope?>;
     _enqueue(() async {
@@ -950,7 +1439,7 @@ final class MemoryCell<T> extends CellBase {
       if (!_dirty) return null;
       return _runWrite(detached: false);
     }).then<void>(
-      (envelope) => reply.complete(envelope),
+          (envelope) => reply.complete(envelope),
       onError: (Object error, StackTrace stackTrace) {
         reply.completeError(error, stackTrace);
       },
@@ -967,15 +1456,63 @@ final class MemoryCell<T> extends CellBase {
   /// the cell. A failed flush still closes and detaches; the error is
   /// rethrown and remains on [lastError]. [unload] does not close the
   /// store — [close] does, once, when [ownsStore] is set.
+  ///
+  /// ### When to use
+  /// Use [unload] to release the cell's runtime resources (the upstream
+  /// observer, the in-memory value, the error stream) without deleting
+  /// the durable record. The canonical use is a screen that persists a
+  /// setting while the user navigates: on leaving, [unload] flushes and
+  /// releases; on returning, [load] re-hydrates.
+  ///
+  /// Do **not** use [unload] when the caller wants to delete the record —
+  /// that is [remove]. Do not use it when the caller wants to close the
+  /// store — that is [close] (with [ownsStore]) or an explicit
+  /// `store.close()`.
+  ///
+  /// ### How it works
+  /// 1. **Latch ingress** — the cell stops accepting new pulses the
+  ///    moment [unload] returns its future. No pulse that arrives after
+  ///    the call is a value.
+  /// 2. **Cancel pending debounce** — a scheduled debounce is cancelled;
+  ///    the flush owns the last write.
+  /// 3. **Flush** — the in-flight write is awaited; if still dirty, one
+  ///    more write is attempted.
+  /// 4. **Emit** — on a clean flush, [MemoryEvent.unloaded] is emitted
+  ///    with the last value.
+  /// 5. **Drop runtime state** — the observer is detached, [value] is
+  ///    cleared, [loaded] flips to `false`, [dirty] to `false`, and the
+  ///    error stream is closed.
+  /// 6. **Close the cell** — [closed] flips to `true`.
+  ///
+  /// ### Returns:
+  /// A future that completes when the flush settles and the cell is
+  /// closed. It completes with an error when the flush left the cell
+  /// dirty or the store write failed; the cell is still closed in that
+  /// case.
+  ///
+  /// ### Non-obvious
+  /// - **`unload` does not close the store.** The record remains. Read
+  ///   [value] after an [unload] and it is `null`; read [revision] and it
+  ///   is 0. [load] can hydrate the cell again.
+  /// - **A failed flush still closes the cell.** The error is rethrown
+  ///   and remains on [lastError]; [closed] is still `true`. The caller
+  ///   cannot retry via another [unload] — a closed cell rejects every
+  ///   operation.
+  /// - **`unload` after [close] throws [StateError].** The cell is
+  ///   already terminal; there is nothing to unload.
+  /// - **`unload` is idempotent only up to the latch.** The first call
+  ///   latches and proceeds; a second call before the first completes
+  ///   throws [StateError]. Two calls after the first completes both
+  ///   throw [StateError].
   Future<void> unload() {
     final reply = Completer<void>();
     final ApplyCommand command = (
-      function: _unload,
-      arguments: (
-        positionalArguments: null,
-        namedArguments: <Symbol, Object?>{#reply: reply},
-      ),
-      compensation: null,
+    function: _unload,
+    arguments: (
+    positionalArguments: null,
+    namedArguments: <Symbol, Object?>{#reply: reply},
+    ),
+    compensation: null,
     );
     return _submit(command, reply, 'unload');
   }
@@ -985,17 +1522,17 @@ final class MemoryCell<T> extends CellBase {
   /// future reaches the caller), then runs the old `unload()` turn and
   /// resumes the continuation with the unloaded pulse.
   void _unloadAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
+      Pulse pulse,
+      void Function({required Pulse? result, required dynamic token})? future,
+      dynamic token,
+      ) {
     final command = pulse.type as MemoryCommand<T>;
     final reply = command.reply as Completer<void>;
     if (_closed || _closing) {
       _enqueue(() async {
         throw StateError('MemoryCell "$memoryId" is closed');
       }).then<void>(
-        (_) {},
+            (_) {},
         onError: (Object error, StackTrace stackTrace) {
           reply.completeError(error, stackTrace);
         },
@@ -1014,7 +1551,7 @@ final class MemoryCell<T> extends CellBase {
       }
       return emitted;
     }).then<void>(
-      (emitted) {
+          (emitted) {
         reply.complete(null);
         if (emitted != null) future?.call(result: emitted, token: token);
       },
@@ -1033,15 +1570,70 @@ final class MemoryCell<T> extends CellBase {
   /// still inside `store.write` when remove wins — cannot resurrect the
   /// record or publish a revision for a record that no longer exists.
   /// `remove` is not a flush and never latches ingress.
+  ///
+  /// ### When to use
+  /// Use [remove] when the caller wants the durable record gone — a
+  /// "forget" action, a logout that clears the user's saved preferences,
+  /// a migration that supersedes the record. The cell stays open; a later
+  /// [load] can hydrate it from a new record.
+  ///
+  /// Do **not** use [remove] when the caller only wants to free memory —
+  /// that is [unload]. Do not use it when the caller wants to close the
+  /// store — that is [close].
+  ///
+  /// ### How it works
+  /// 1. **Gate** — the framework's integrity check runs against the
+  ///    remove tear-off. A rejected tear-off surfaces as a [StateError].
+  /// 2. **Drain writes** — the in-flight write is awaited, so no write is
+  ///    in progress when the delete runs.
+  /// 3. **Fence** — the write epoch is advanced, so a write that was
+  ///    queued before the drain but has not run yet is discarded.
+  /// 4. **Delete** — `store.remove(memoryId)` runs. A missing record
+  ///    succeeds (matching the store contract).
+  /// 5. **Detach** — the upstream observer is detached (unless
+  ///    `detach: false` was passed).
+  /// 6. **Clear runtime state** — [value] is cleared, [revision] resets to
+  ///    0, [dirty] to `false`, [loaded] to `false`. The error stream
+  ///    stays open; the cell is still open.
+  /// 7. **Emit** — [MemoryEvent.removed] is emitted with the last value
+  ///    and revision 0.
+  ///
+  /// ### Parameters:
+  /// * [detach]: Whether to detach the upstream observer. Defaults to
+  ///   `true`. Pass `false` when the caller wants to keep the observer
+  ///   installed across a remove (rare; the next upstream pulse will
+  ///   re-adopt and, under a write policy, start a new record).
+  ///
+  /// ### Returns:
+  /// A future that completes when the delete and every cleanup step
+  /// settle, or with the failure on an error.
+  ///
+  /// ### Non-obvious
+  /// - **`remove` does not close the cell.** [closed] stays `false`;
+  ///   [load] can hydrate the cell again (a fresh record with a new
+  ///   generation). If the caller wants the cell gone, [close] it.
+  /// - **`remove` is not a flush.** A dirty cell loses its unwritten
+  ///   value when [remove] runs; nothing is written first. If the caller
+  ///   wants the value written and then deleted, call [save] first (a
+  ///   pointless round-trip, but the honest one).
+  /// - **A queued write that runs during the drain can still be in
+  ///   flight.** The fence discards it after it lands, but a caller
+  ///   watching [errors] may briefly see the write's conflict before the
+  ///   discard. This is the fence's job: no resurrection, but not
+  ///   invisibility.
+  /// - **`detach: false` is rare.** Most callers want the observer
+  ///   detached when the record goes away. Passing `false` is useful only
+  ///   when the caller is about to re-open the same memory id and wants
+  ///   the observer preserved across the gap.
   Future<void> remove({bool detach = true}) {
     final reply = Completer<void>();
     final ApplyCommand command = (
-      function: _remove,
-      arguments: (
-        positionalArguments: null,
-        namedArguments: <Symbol, Object?>{#reply: reply, #detach: detach},
-      ),
-      compensation: null,
+    function: _remove,
+    arguments: (
+    positionalArguments: null,
+    namedArguments: <Symbol, Object?>{#reply: reply, #detach: detach},
+    ),
+    compensation: null,
     );
     return _submit(command, reply, 'remove');
   }
@@ -1049,10 +1641,10 @@ final class MemoryCell<T> extends CellBase {
   /// The [MemoryAction.remove] body: the old `remove()` turn, moved.
   /// Resumes the continuation with the removed pulse.
   void _removeAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
+      Pulse pulse,
+      void Function({required Pulse? result, required dynamic token})? future,
+      dynamic token,
+      ) {
     final command = pulse.type as MemoryCommand<T>;
     final reply = command.reply as Completer<void>;
     final detach = command.detach;
@@ -1077,7 +1669,7 @@ final class MemoryCell<T> extends CellBase {
       _lastEmitted = emitted;
       return emitted;
     }).then<void>(
-      (emitted) {
+          (emitted) {
         reply.complete(null);
         future?.call(result: emitted, token: token);
       },
@@ -1095,15 +1687,62 @@ final class MemoryCell<T> extends CellBase {
   /// flush still closes the cell; the error is rethrown and the owned
   /// store is still asked to close. [close] after [unload] does not flush
   /// again — it releases the owned store the failed flush did not.
+  ///
+  /// ### When to use
+  /// Use [close] when the caller is done with the cell for the lifetime
+  /// of the process: a shutdown handler, a test teardown, a route
+  /// disposal that will not re-open the same cell. The cell becomes
+  /// terminal; every subsequent operation throws [StateError].
+  ///
+  /// Do **not** use [close] to pause or unload — that is [unload]. Do not
+  /// use [close] to delete the record — that is [remove]. Do not use
+  /// [close] to close a store shared with another cell — call the store's
+  /// own `close()` from the composition root instead.
+  ///
+  /// ### How it works
+  /// 1. **Latch ingress** — the cell stops accepting new pulses.
+  /// 2. **Flush** — if the cell was loaded, a final flush runs: the
+  ///    in-flight write is awaited; if still dirty, one more write is
+  ///    attempted.
+  /// 3. **Emit** — on a clean flush, [MemoryEvent.unloaded] is emitted
+  ///    with the last value.
+  /// 4. **Drop runtime state** — the observer is detached, [value] is
+  ///    cleared, every flag resets.
+  /// 5. **Close the errors stream** — [errors] completes; no further
+  ///    errors can be reported.
+  /// 6. **Close the store (conditional)** — when [ownsStore] is `true`,
+  ///    the store is closed exactly once. A store-close error does not
+  ///    replace the flush error the caller already owns.
+  ///
+  /// ### Returns:
+  /// A future that completes when the cell is fully closed and the owned
+  /// store (if any) is closed, or with the failure on an error. The cell
+  /// is closed even on failure.
+  ///
+  /// ### Non-obvious
+  /// - **`close` is idempotent up to the completion.** Two calls made
+  ///   before the first one finishes both return futures that complete
+  ///   successfully; a call made after the first one completes throws
+  ///   [StateError].
+  /// - **`close` after [unload] does not re-flush.** The cell is already
+  ///   unloaded; [close] only releases the owned store (which [unload]
+  ///   deliberately did not do). A caller that unloaded and then closed
+  ///   pays no second flush.
+  /// - **`ownsStore` is the gate.** A cell opened with `ownsStore: false`
+  ///   (the default) leaves the store open. The composition root owns the
+  ///   store's lifetime in that case.
+  /// - **The store closes even when the flush threw.** The store-close
+  ///   error is held on [lastError]; the caller's original flush error is
+  ///   preserved on the returned future.
   Future<void> close() {
     final reply = Completer<void>();
     final ApplyCommand command = (
-      function: _close,
-      arguments: (
-        positionalArguments: null,
-        namedArguments: <Symbol, Object?>{#reply: reply},
-      ),
-      compensation: null,
+    function: _close,
+    arguments: (
+    positionalArguments: null,
+    namedArguments: <Symbol, Object?>{#reply: reply},
+    ),
+    compensation: null,
     );
     return _submit(command, reply, 'close');
   }
@@ -1113,10 +1752,10 @@ final class MemoryCell<T> extends CellBase {
   /// its future); the turn flushes once, releases the owned store, and
   /// resumes the continuation with the unloaded pulse.
   void _closeAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
+      Pulse pulse,
+      void Function({required Pulse? result, required dynamic token})? future,
+      dynamic token,
+      ) {
     final command = pulse.type as MemoryCommand<T>;
     final reply = command.reply as Completer<void>;
     final startFlush = !_closed && !_closing;
@@ -1138,7 +1777,7 @@ final class MemoryCell<T> extends CellBase {
       }
       return emitted;
     }).then<void>(
-      (emitted) {
+          (emitted) {
         reply.complete(null);
         if (emitted != null) future?.call(result: emitted, token: token);
       },
@@ -1224,19 +1863,93 @@ final class MemoryCell<T> extends CellBase {
   /// asynchronous validators are serialised on a FIFO chain so pulses are
   /// adopted in arrival order, never completion order, and a rejecting
   /// validator reports on [errors].
-  Future<void> attach(Cell upstream, {T? Function(Pulse pulse)? project}) {
+  ///
+  /// ### When to use
+  /// Use [attach] to make this memory cell follow an upstream domain
+  /// cell. Every accepted upstream pulse is projected and persisted per
+  /// the write policy. The canonical use is `remember`, which calls
+  /// [attach] after [MemoryCell.open].
+  ///
+  /// Do **not** use [attach] when the caller wants to bind the memory
+  /// cell as a *source* — that is `Cell.state`'s `bind` parameter on the
+  /// downstream cell, not [attach]. Do not use [attach] when the memory
+  /// cell is already attached — [detach] first.
+  ///
+  /// ### How it works
+  /// 1. **Gate** — the framework's integrity check runs against the
+  ///    attach tear-off.
+  /// 2. **Dispatch** — the receptor chain routes the attach command to
+  ///    the attach action body.
+  /// 3. **Enqueue** — the action body enqueues on the turn chain.
+  /// 4. **Already-attached check** — an already-attached cell throws
+  ///    [StateError] from the reply channel.
+  /// 5. **Install observer** — a `Cell.observe` effect is installed on
+  ///    [upstream]. The effect runs the cell's [TestCell] against each
+  ///    pulse; a synchronous validator adopts inline, an asynchronous
+  ///    one is serialised on the ingress chain. A pulse that passes the
+  ///    gate and whose payload projects and encodes is retained. When
+  ///    [saveOnUpdate] is true, that acceptance also calls [save].
+  /// 6. **Return** — the returned future completes when the observer is
+  ///    installed.
+  ///
+  /// ### Parameters:
+  /// * [upstream]: The cell to observe. Required. Its accepted pulses
+  ///   become this memory cell's ingress. This is the upstream the cell
+  ///   is bound to for durability — not the nucleus `bind`, which is a
+  ///   separate secondary upstream.
+  /// * [project]: How to pull a value of type [T] out of an upstream
+  ///   pulse. Defaults to `pulse.payload as T?`. A failed projection is
+  ///   reported on [errors] and does not write.
+  /// * [saveOnUpdate]: When true, a pulse that passes this cell's
+  ///   [TestCell] and whose payload is valid calls [save]. Defaults to
+  ///   `false`, so an attached cell still writes only according to
+  ///   [policy]. [remember] passes true unless `skipSaveOnUpdate` is set.
+  ///
+  /// ### Returns:
+  /// A future that completes when the observer is installed, or with the
+  /// failure on an error.
+  ///
+  /// ### Non-obvious
+  /// - **Asynchronous validators are serialised.** A [TestCell] that
+  ///   returns a `Future<bool>` (rare) does not race other pulses; the
+  ///   ingress chain ensures adoption in arrival order, not completion
+  ///   order. A rejecting async validator reports on [errors] without
+  ///   adopting.
+  /// - **The observer is not attached during the open path.** [attach]
+  ///   is a separate call; the memory cell is not implicitly attached to
+  ///   anything. `remember` calls [attach] explicitly.
+  /// - **`project` is not called on the open path.** The loaded value
+  ///   from [load] bypasses `project`; `project` is only for pulses
+  ///   delivered through the observer. A caller whose projection is
+  ///   required for every pulse must arrange for a second `project`
+  ///   application where the value is consumed (typically by making the
+  ///   downstream cell re-project through `Cell.derive`).
+  /// - **A detached observer's in-flight async validation is dropped.**
+  ///   The attach token is compared before the validation result is
+  ///   adopted; a detach during a slow async validation discards the
+  ///   result.
+  /// - **[saveOnUpdate] does not replace the policy.** [save] cancels a
+  ///   pending debounce and writes the accepted value now. With the flag
+  ///   off, only [policy] writes. A disabled policy (`replay`) makes
+  ///   [save] return without a store call.
+  Future<void> attach(
+    Cell upstream, {
+    T? Function(Pulse pulse)? project,
+    bool saveOnUpdate = false,
+  }) {
     final reply = Completer<void>();
     final ApplyCommand command = (
-      function: _attach,
-      arguments: (
-        positionalArguments: null,
-        namedArguments: <Symbol, Object?>{
-          #reply: reply,
-          #source: upstream,
-          #project: project,
-        },
-      ),
-      compensation: null,
+    function: _attach,
+    arguments: (
+    positionalArguments: null,
+    namedArguments: <Symbol, Object?>{
+      #reply: reply,
+      #source: upstream,
+      #project: project,
+      #saveOnUpdate: saveOnUpdate,
+    },
+    ),
+    compensation: null,
     );
     return _submit(command, reply, 'attach');
   }
@@ -1246,10 +1959,10 @@ final class MemoryCell<T> extends CellBase {
   /// `Cell.observe`, not through the dispatcher, so the continuation has
   /// no part in their delivery.
   void _attachAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
+      Pulse pulse,
+      void Function({required Pulse? result, required dynamic token})? future,
+      dynamic token,
+      ) {
     final command = pulse.type as MemoryCommand<T>;
     final reply = command.reply as Completer<void>;
     final upstream = command.source!;
@@ -1262,6 +1975,7 @@ final class MemoryCell<T> extends CellBase {
       final proj = command.project ?? _defaultProject;
       final attachToken = Object();
       _attachToken = attachToken;
+      _saveOnUpdate = command.saveOnUpdate;
       final observer = Cell.observe<Pulse>(
         source: upstream,
         effect: (pulse) {
@@ -1280,20 +1994,26 @@ final class MemoryCell<T> extends CellBase {
               }
               if (passed) {
                 final emitted = _adopt(pulse, proj);
-                if (emitted != null) _emit(emitted);
+                if (emitted != null) {
+                  _emit(emitted);
+                  _saveAfterAcceptedUpdate();
+                }
               }
             });
             return;
           }
           if (validation == true) {
             final emitted = _adopt(pulse, proj);
-            if (emitted != null) _emit(emitted);
+            if (emitted != null) {
+              _emit(emitted);
+              _saveAfterAcceptedUpdate();
+            }
           }
         },
       );
       _observer = observer;
     }).then<void>(
-      (_) => reply.complete(null),
+          (_) => reply.complete(null),
       onError: (Object error, StackTrace stackTrace) {
         reply.completeError(error, stackTrace);
       },
@@ -1301,32 +2021,63 @@ final class MemoryCell<T> extends CellBase {
   }
 
   /// Stops the upstream wiring created by [attach]. Idempotent.
+  ///
+  /// ### When to use
+  /// Use [detach] when the caller wants to stop the memory cell from
+  /// following an upstream cell without unloading the memory cell itself
+  /// — for example a temporary pause where the memory cell keeps its
+  /// current value but stops accepting new ones.
+  ///
+  /// Do **not** use [detach] when the caller wants to dispose the memory
+  /// cell — that is [unload] or [close]. Do not use it to detach a cell
+  /// that was never attached — a no-op is fine, but a caller that
+  /// expected a change should check [attached] first.
+  ///
+  /// ### How it works
+  /// 1. **Gate** — the framework's integrity check runs against the
+  ///    detach tear-off.
+  /// 2. **Enqueue** — the action body enqueues on the turn chain.
+  /// 3. **Close check** — a closed cell throws [StateError].
+  /// 4. **Detach** — the observer is stopped and cleared; an in-flight
+  ///    async validation is invalidated.
+  ///
+  /// ### Returns:
+  /// A future that completes when the observer is stopped.
+  ///
+  /// ### Non-obvious
+  /// - **Idempotent.** Detaching a cell that is not attached is a no-op;
+  ///   the future still completes successfully.
+  /// - **A detached cell keeps its value.** The current [value] remains;
+  ///   only future pulses from the (former) upstream are dropped.
+  /// - **In-flight async validations are discarded.** The attach token is
+  ///   cleared, so a slow validator's result cannot adopt after the
+  ///   detach.
   Future<void> detach() {
     final reply = Completer<void>();
     final ApplyCommand command = (
-      function: _detach,
-      arguments: (
-        positionalArguments: null,
-        namedArguments: <Symbol, Object?>{#reply: reply},
-      ),
-      compensation: null,
+    function: _detach,
+    arguments: (
+    positionalArguments: null,
+    namedArguments: <Symbol, Object?>{#reply: reply},
+    ),
+    compensation: null,
     );
     return _submit(command, reply, 'detach');
   }
 
   /// The [MemoryAction.detach] body: the old `detach()` turn, moved.
   void _detachAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
+      Pulse pulse,
+      void Function({required Pulse? result, required dynamic token})? future,
+      dynamic token,
+      ) {
     final command = pulse.type as MemoryCommand<T>;
     final reply = command.reply as Completer<void>;
     _enqueue(() async {
       _checkOpen();
       _detachUpstream();
     }).then<void>(
-      (_) => reply.complete(null),
+          (_) => reply.complete(null),
       onError: (Object error, StackTrace stackTrace) {
         reply.completeError(error, stackTrace);
       },
@@ -1335,6 +2086,7 @@ final class MemoryCell<T> extends CellBase {
 
   void _detachUpstream() {
     _attachToken = null;
+    _saveOnUpdate = false;
     _observer?.stop();
     _observer = null;
   }
