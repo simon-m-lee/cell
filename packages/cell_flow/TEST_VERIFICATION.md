@@ -1,7 +1,7 @@
 # cell_flow package - Test Verification Report
 
-**Generated:** 2026-11-22
-**Package:** cell_flow (v1.2.0)
+**Generated:** 2026-11-29
+**Package:** cell_flow (v1.3.0)
 **Test Files Analyzed:** 47
 **Total Tests:** 1092 (0 skipped)
 
@@ -2196,7 +2196,7 @@ Status: **green**.
 
 ```
 bodies from_stream                                                                                                   
-00:08 +1089: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_stream                                                                                                   
+00:10 +1089: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_stream                                                                                                   
 â”€â”€ FromStream Operators Demo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 1. FromStream
@@ -2221,9 +2221,9 @@ bodies from_stream
 
 â”€â”€ finished â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-00:08 +1090: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_stream                                                                                                   
-00:08 +1090: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                          
-00:08 +1090: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                          
+00:10 +1090: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_stream                                                                                                   
+00:10 +1090: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                          
+00:10 +1090: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                          
 â”€â”€ Race Operators Demo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 1. Race - fastest future
@@ -2244,9 +2244,9 @@ bodies from_stream
 
 â”€â”€ finished â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-00:09 +1091: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                          
-00:09 +1091: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                   
-00:09 +1091: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                   
+00:10 +1091: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                          
+00:10 +1091: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                   
+00:10 +1091: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                   
 â”€â”€ FromFuture Operators Demo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 1. FromFuture - One-shot load
@@ -2287,8 +2287,8 @@ bodies from_stream
 
 â”€â”€ finished â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-00:10 +1092: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                   
-00:10 +1092: All tests passed!
+00:11 +1092: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                   
+00:11 +1092: All tests passed!
 ```
 
 </details>
@@ -2409,4 +2409,4 @@ test/
 
 **Total lines of test code:** 16,807
 
-*Generated 2026-11-22 by generate_test_verification.py*
+*Generated 2026-11-29 by generate_test_verification.py*

@@ -66,16 +66,9 @@
 <li><span class="parameter" id="fromJson-param-source"><span class="type-annotation"><a href="../../cell_flow/Cell-class.html">Cell</a>?</span> <span class="parameter-name">source</span>, </span></li>
 <li><span class="parameter" id="fromJson-param-step"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">step</span>, </span></li>
 <li><span class="parameter" id="fromJson-param-priority"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">priority</span>, </span></li>
-<li><span class="parameter" id="fromJson-param-onComplete"><span class="type-annotation">void</span> <span class="parameter-name">onComplete</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-pulse"><span class="type-annotation"><a href="../../cell_flow/Pulse-class.html">Pulse</a></span> <span class="parameter-name">pulse</span></span></li>
+<li><span class="parameter" id="fromJson-param-onObservation"><span class="type-annotation">void</span> <span class="parameter-name">onObservation</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-pulse"><span class="type-annotation"><a href="../../cell_flow/Pulse-class.html">Pulse</a></span> <span class="parameter-name">pulse</span>, </span></li>
+<li><span class="parameter" id="param-observation"><span class="type-annotation"><a href="../../cell_flow/PulseObservation-class.html">PulseObservation</a></span> <span class="parameter-name">observation</span></span></li>
 </ol>)?, </span></li>
-<li><span class="parameter" id="fromJson-param-onError"><span class="type-annotation">void</span> <span class="parameter-name">onError</span>(<ol class="parameter-list"> <li><span class="parameter" id="param-pulse"><span class="type-annotation"><a href="../../cell_flow/Pulse-class.html">Pulse</a></span> <span class="parameter-name">pulse</span>, </span></li>
-<li><span class="parameter" id="param-error"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">error</span>, {</span></li>
-<li><span class="parameter" id="param-stackTrace"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/StackTrace-class.html">StackTrace</a>?</span> <span class="parameter-name">stackTrace</span>, </span></li>
-</ol>})?, </span></li>
-<li><span class="parameter" id="fromJson-param-onProgress"><span class="type-annotation">void</span> <span class="parameter-name">onProgress</span>(<ol class="parameter-list"> <li><span class="parameter" id="param-pulse"><span class="type-annotation"><a href="../../cell_flow/Pulse-class.html">Pulse</a></span> <span class="parameter-name">pulse</span>, </span></li>
-<li><span class="parameter" id="param-cell"><span class="type-annotation"><a href="../../cell_flow/Cell-class.html">Cell</a></span> <span class="parameter-name">cell</span>, {</span></li>
-<li><span class="parameter" id="param-message"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">message</span>, </span></li>
-</ol>})?, </span></li>
 </ol>})
     </section>
     
@@ -100,7 +93,7 @@ structure is compatible with the current library version.</li>
 instances in the local environment that match the IDs stored in the JSON.</li>
 <li><strong>Override Application</strong>: Merges the JSON data with any optional
 parameters provided to the factory. This is useful for attaching
-local callbacks (<code>onComplete</code>, <code>onError</code>) or security context that
+a local observer (<code>onObservation</code>) or security context that
 cannot be serialized.</li>
 <li><strong>Link Preservation</strong>: Restores the original timestamp and
 causal metadata to maintain the trace history across serialization
@@ -180,21 +173,9 @@ override to null."</p>
 <td>— (<code>null</code> means "use JSON")</td>
 </tr>
 <tr>
-<td><code>onComplete</code></td>
+<td><code>onObservation</code></td>
 <td><code>null</code></td>
-<td>the given callback</td>
-<td>— (<code>null</code> means "use JSON", i.e., none)</td>
-</tr>
-<tr>
-<td><code>onError</code></td>
-<td><code>null</code></td>
-<td>the given callback</td>
-<td>— (<code>null</code> means "use JSON", i.e., none)</td>
-</tr>
-<tr>
-<td><code>onProgress</code></td>
-<td><code>null</code></td>
-<td>the given callback</td>
+<td>the given observer</td>
 <td>— (<code>null</code> means "use JSON", i.e., none)</td>
 </tr>
 </tbody>
@@ -211,16 +192,15 @@ resolution fails (a context codec mismatch), a safe default is
 substituted (<a href="../../cell_flow/PulseContext/system-constant.html">PulseContext.system</a>) and the field is recorded.
 <code>onSkipped</code> is invoked once after decoding with the aggregated
 skip list — qualified paths for parent/child levels
-(<code>'parent.onComplete'</code>). Structural corruption still throws, and
-an override always wins over the lenient fallback and is never
+(<code>'parent.onObservation'</code>). Structural corruption still throws,
+and an override always wins over the lenient fallback and is never
 counted as skipped.</p>
 <h2 id="re-encodability">Re-encodability</h2>
-<p>A pulse with an overridden <code>onComplete</code>, <code>onError</code>, <code>onProgress</code>, or
-<code>policy</code> cannot be re-encoded strictly. <code>Pulse.toJson</code> on the
-result throws the corresponding <a href="../../cell_flow/PulseNotSerializable-class.html">PulseNotSerializable</a>; pass
-<code>lenient: true</code> to substitute and record instead. This is the
-honest answer: the caller chose to attach a non-serializable
-field.</p>
+<p>A pulse with an overridden <code>onObservation</code> or <code>policy</code> cannot be
+re-encoded strictly. <code>Pulse.toJson</code> on the result throws the
+corresponding <a href="../../cell_flow/PulseNotSerializable-class.html">PulseNotSerializable</a>; pass <code>lenient: true</code> to
+substitute and record instead. This is the honest answer: the
+caller chose to attach a non-serializable field.</p>
 <h2 id="errors">Errors</h2>
 <ul>
 <li><a href="../../cell_flow/PulseDecodeError-class.html">PulseDecodeError</a> if the JSON is malformed, the version is
@@ -247,7 +227,7 @@ validation fails.</li>
 <p><strong>Layer:</strong> Skin/Membrane — this is where the wire becomes a pulse.
 <strong>Integrity:</strong> Use overrides to inject identity context from <code>SkinAuth</code>.
 <strong>Constraint:</strong> Never override the payload of a collective pulse.
-<strong>Live signature:</strong> <code>Pulse&lt;P&gt;.fromJson(Map&lt;String, dynamic&gt; json, {PulseResolver? resolver, bool lenient = false, P? payload, String? type, Cell? source, String? step, ...})</code> — pinned at <code>cell: 2.2.0</code></p>
+<strong>Live signature:</strong> <code>Pulse&lt;P&gt;.fromJson(Map&lt;String, dynamic&gt; json, {PulseResolver? resolver, bool lenient = false, P? payload, String? type, Cell? source, String? step, ...})</code> — pinned at <code>cell: 3.0.0</code></p>
 </section>
 
 
@@ -266,9 +246,7 @@ validation fails.</li>
   Cell? source,
   String? step,
   int? priority,
-  void Function(Pulse pulse)? onComplete,
-  void Function(Pulse pulse, Object error, {StackTrace? stackTrace})? onError,
-  void Function(Pulse pulse, Cell cell, {String? message})? onProgress,
+  void Function(Pulse pulse, PulseObservation observation)? onObservation,
 }) {
   &#47;&#47; 1. Reject an invalid override before any decoding work.
   if (json[&#39;isComposite&#39;] == true &amp;&amp; payload != null) {
@@ -326,9 +304,7 @@ validation fails.</li>
     priority: effectivePriority,
     policy: effectivePolicy,
     parent: effectiveParent,
-    onComplete: onComplete,
-    onError: onError,
-    onProgress: onProgress,
+    onObservation: onObservation,
   );
 }</code></pre>
 </section>
@@ -358,7 +334,7 @@ validation fails.</li>
 <footer>
   <span class="no-break">
     cell_flow
-      1.2.0
+      1.3.0
   </span>
   
 </footer>

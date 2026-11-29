@@ -27,7 +27,7 @@ carries a machine-readable `### AI Agent Guide` block, and the surfaces below
 let an agent reliably pick the right operator and generate code that compiles
 against the live API.
 
-1. **Version pin:** `cell 2.2.0`, `cell_flow 1.2.0`, `cell_tissue 2.0.0`.
+1. **Version pin:** `cell 3.0.0`, `cell_flow 1.3.0`, `cell_tissue 3.0.0`.
 2. **Preflight:** `dart run tool/ai_preflight.dart` — prints the resolved versions and any stale pins.
 3. **API chooser:** `lib/doc/api_chooser.dart` (generated from the `### AI Agent Guide` doc blocks; the same matrix ships inside the package skill at `skills/cell-flow-operators/references/api_chooser.md`).
 4. **Layer guides:**
@@ -71,8 +71,8 @@ Add both packages to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  cell: ^2.2.0     # the stable versions on pub.dev
-  cell_flow: ^1.2.0
+  cell: ^3.0.0     # the stable versions on pub.dev
+  cell_flow: ^1.3.0
 ```
 
 > ℹ️ The stable releases (`cell` `2.2.0`, `cell_flow` `1.2.0`) are published on pub.dev (see [CHANGELOG.md](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/CHANGELOG.md)).
@@ -542,8 +542,8 @@ dart run example/filter_data_quality_demo.dart
 
 | Package | Version | Status |
 |---|---|---|
-| `cell` | `2.2.0` | Stable — on pub.dev |
-| `cell_flow` | `1.2.0` | Stable — on pub.dev |
+| `cell` | `3.0.0` | Stable — on pub.dev |
+| `cell_flow` | `1.3.0` | Stable — on pub.dev |
 
 The stable releases — `cell` `2.2.0` and `cell_flow` `1.2.0` — are published on pub.dev (see [CHANGELOG.md](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/CHANGELOG.md)).
 

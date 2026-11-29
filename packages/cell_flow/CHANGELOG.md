@@ -6,6 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Version numbers follow [SemVer](https://semver.org/). **Flow** is the
 release codename; it is not part of the SemVer string.
 
+## Flow (1.3.0) - Cell 3.0.0 Dependency
+
+### Changed
+
+- **Dependency floor.** `cell` is now required as `^3.0.0`, the
+  PulseObservation release. No `cell_flow` API changes: Flow's own
+  `*ErrorHandler` parameters are unchanged, and its operators do not
+  consume the pulse-level callbacks that were removed upstream.
+  Consumers who govern pulses on Flow-built cells should migrate to
+  `onObservation` (see the `cell` migration guide).
+
+### Verification
+
+- Full suite green (1092 tests, `TEST_VERIFICATION.md` regenerated);
+  `dart analyze` clean; `dart doc` reports 0 warnings and 0 errors;
+  API chooser, skill matrix, and AI-guide examples regenerated. The
+  benchmark PR suite ran; the compare gate flags the pre-existing
+  Windows-environment offsets on the combine/zip family recorded in the
+  umbrella `3.2.0` entry (the operator paths are unchanged in this
+  release).
+
 ## Flow (1.2.0) - Agent Skills
 
 - **Official package skill** (`skills/cell-flow-operators/`): an Agent

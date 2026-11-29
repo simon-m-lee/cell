@@ -115,11 +115,11 @@ to enable asynchronous continuation.</li>
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
 O? call(
-  I pulse, {
-  C? cell,
-  void Function({required Pulse? result, required dynamic token})? future,
-  dynamic token,
-}) {
+    I pulse, {
+      C? cell,
+      void Function({required Pulse? result, required dynamic token})? future,
+      dynamic token,
+    }) {
   void future_({required Pulse? result, required dynamic token}) {
     future?.call(result: result, token: token);
   }
@@ -127,7 +127,7 @@ O? call(
   try {
     Pulse? result;
     final custom =
-        get&lt;Function?&gt;(() =&gt; _record.instruction, orElse: null);
+    get&lt;Function?&gt;(() =&gt; _record.instruction, orElse: null);
     if (custom != null) {
       &#47;&#47; User-provided strategy: its documented type is
       &#47;&#47; `O? Function(I, {cell, user})` — it has no `future` parameter.
@@ -173,7 +173,7 @@ O? call(
 <footer>
   <span class="no-break">
     cell_flow
-      1.2.0
+      1.3.0
   </span>
   
 </footer>
