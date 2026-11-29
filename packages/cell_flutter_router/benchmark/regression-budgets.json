@@ -1,0 +1,10 @@
+{
+  "state_json_round_trip": {
+    "ceilingMicros": 2,
+    "allowance": 2.5
+  },
+  "state_from_json": {
+    "ceilingMicros": 1,
+    "allowance": 2.5
+  }
+}
