@@ -6,7 +6,7 @@ environment:
   sdk: '>=3.5.0 <4.0.0'
 
 dependencies:
-  cell: ^2.0.0
+  cell: ^2.2.0
 
 dev_dependencies:
   lints: ^4.0.0

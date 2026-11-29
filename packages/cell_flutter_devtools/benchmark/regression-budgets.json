@@ -1,0 +1,14 @@
+{
+  "serialize_receipt": {
+    "ceilingMicros": 7,
+    "allowance": 2.5
+  },
+  "serialize_rejection": {
+    "ceilingMicros": 8,
+    "allowance": 2.5
+  },
+  "ledger_response_100": {
+    "ceilingMicros": 499,
+    "allowance": 2.5
+  }
+}
