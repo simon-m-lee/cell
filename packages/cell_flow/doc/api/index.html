@@ -61,14 +61,14 @@ carries a machine-readable <code>### AI Agent Guide</code> block, and the surfac
 let an agent reliably pick the right operator and generate code that compiles
 against the live API.</p>
 <ol>
-<li><strong>Version pin:</strong> <code>cell 2.1.0</code>, <code>cell_flow 1.2.0</code>, <code>cell_tissue 1.2.0</code>.</li>
+<li><strong>Version pin:</strong> <code>cell 2.2.0</code>, <code>cell_flow 1.2.0</code>, <code>cell_tissue 2.0.0</code>.</li>
 <li><strong>Preflight:</strong> <code>dart run tool/ai_preflight.dart</code> — prints the resolved versions and any stale pins.</li>
 <li><strong>API chooser:</strong> <code>lib/doc/api_chooser.dart</code> (generated from the <code>### AI Agent Guide</code> doc blocks; the same matrix ships inside the package skill at <code>skills/cell-flow-operators/references/api_chooser.md</code>).</li>
 <li><strong>Layer guides:</strong>
 <ul>
-<li><code>guide/HowTo-Mitose-Flow.md</code> — Flow operator choices</li>
-<li><code>guide/HowTo-Mitose-Cell.md</code> — Cell factory choices</li>
-<li><code>guide/HowTo-Mitose-Tissue.md</code> — Tissue collection choices</li>
+<li><code>guide/mitose/HowTo-Mitose-Flow.md</code> — Flow operator choices</li>
+<li><code>guide/mitose/HowTo-Mitose-Cell.md</code> — Cell factory choices</li>
+<li><code>guide/mitose/HowTo-Mitose-Tissue.md</code> — Tissue collection choices</li>
 </ul>
 </li>
 <li><strong>The seam sentence:</strong> <em>The instruction decides, the chain assembles, the observer glues.</em></li>
@@ -123,18 +123,18 @@ against the live API.</p>
 <a href="#versioning"><img src="https://img.shields.io/badge/Status-RC%20on%20pub.dev-yellow.svg" alt="Status"></a></p>
 <p><strong>100 Rx-shaped operators for the <a href="https://github.com/simon-m-lee/cell">Cell</a> framework.</strong> Debounce, switchMap, zip, retry, buffer, and the complete reactive stream vocabulary — implemented as <code>FlowInstruction</code>s on the <strong>same graph</strong> as <code>package:cell</code>, with forensic pulse provenance on every hop.</p>
 <blockquote>
-<p><strong>Mitose pipeline — the umbrella feature.</strong> The root repository ships an AI-executable pipeline that turns a business requirement into a working Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. An AI prompt agent follows <a href="https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md"><code>guide/HowTo-Mitose.md</code></a>; this package supplies the <strong>Flow layer</strong> rules via <a href="https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Flow.md"><code>guide/HowTo-Mitose-Flow.md</code></a>. See the <a href="https://github.com/simon-m-lee/cell#readme">root README</a>.</p>
+<p><strong>Mitose pipeline — the umbrella feature.</strong> The root repository ships an AI-executable pipeline that turns a business requirement into a working Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. An AI prompt agent follows <a href="https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose.md"><code>guide/mitose/HowTo-Mitose.md</code></a>; this package supplies the <strong>Flow layer</strong> rules via <a href="https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Flow.md"><code>guide/mitose/HowTo-Mitose-Flow.md</code></a>. See the <a href="https://github.com/simon-m-lee/cell#readme">root README</a>.</p>
 </blockquote>
 <hr>
 <h2 id="-quick-start">🚀 Quick Start</h2>
 <h3 id="installation">Installation</h3>
 <p>Add both packages to your <code>pubspec.yaml</code>:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
-  cell: ^2.0.0     # the stable versions on pub.dev
-  cell_flow: ^1.0.0
+  cell: ^2.2.0     # the stable versions on pub.dev
+  cell_flow: ^1.2.0
 </code></pre>
 <blockquote>
-<p>ℹ️ The stable releases (<code>cell</code> <code>2.0.0</code>, <code>cell_flow</code> <code>1.1.0</code>) are published on pub.dev (see <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/CHANGELOG.md">CHANGELOG.md</a>).</p>
+<p>ℹ️ The stable releases (<code>cell</code> <code>2.2.0</code>, <code>cell_flow</code> <code>1.2.0</code>) are published on pub.dev (see <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/CHANGELOG.md">CHANGELOG.md</a>).</p>
 </blockquote>
 <p>Import once in your Dart file:</p>
 <pre class="language-dart"><code class="language-dart">import 'package:cell_flow/cell_flow.dart'; // re-exports package:cell
@@ -732,17 +732,17 @@ dart run example/filter_data_quality_demo.dart
 <tbody>
 <tr>
 <td><code>cell</code></td>
-<td><code>2.0.0</code></td>
+<td><code>2.2.0</code></td>
 <td>Stable — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_flow</code></td>
-<td><code>1.1.0</code></td>
+<td><code>1.2.0</code></td>
 <td>Stable — on pub.dev</td>
 </tr>
 </tbody>
 </table>
-<p>The stable releases — <code>cell</code> <code>2.0.0</code> and <code>cell_flow</code> <code>1.1.0</code> — are published on pub.dev (see <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/CHANGELOG.md">CHANGELOG.md</a>).</p>
+<p>The stable releases — <code>cell</code> <code>2.2.0</code> and <code>cell_flow</code> <code>1.2.0</code> — are published on pub.dev (see <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/CHANGELOG.md">CHANGELOG.md</a>).</p>
 <p><strong>Mitosis</strong> is the release codename (like an Android Studio animal); it is not part of the SemVer string.</p>
 <hr>
 <h2 id="-license">📄 License</h2>

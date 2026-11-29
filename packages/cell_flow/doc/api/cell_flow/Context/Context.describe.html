@@ -59,31 +59,45 @@
     </section>
     
 <section class="desc markdown">
-  <p>Creates a <a href="../../cell_flow/Context-class.html">Context</a> derived from a natural language <code>description</code>, enabling
-<strong>Semantic Hydration</strong> of the node's governance model.</p>
-<p>This factory serves as the primary entry point for <strong>Intent-Based
-Configuration</strong>. It is specifically designed to be utilized by orchestration
-tools or <strong>Autonomous Agents</strong> (Managed Nodes) to perform <strong>Semantic
-Synthesis</strong>, converting high-level natural language specifications or
-agentic objectives into a structured, machine-readable <a href="../../cell_flow/Ontology.html">Ontology</a>.</p>
+  <p>Defines the cell's governance through a natural language imprint,
+primarily intended for <strong>Somatic Blueprinting</strong> (Code Generation).</p>
+<p>In the framework's biological metaphor, <a href="../../cell_flow/Context/Context.describe.html">Context.describe</a> acts as a
+<strong>Genetic Annotation</strong>. It allows developers to specify the semantic
+intent of a cell in prose, which is then parsed by the Mitosis build
+pipeline to hydrate the cell's physical <a href="../../cell_flow/Ontology.html">Ontology</a> during the
+synthesis phase.</p>
 <h3 id="when-to-use">When to use</h3>
-<p>This is primarily for AI agents and automated tooling. For most
-application code, using the named factories like <code>Context.module</code> is
-simpler and clearer.</p>
+<ul>
+<li><strong>Codegen Annotation</strong>: Apply this to cell classes or definitions
+to trigger <strong>Semantic Hydration</strong>. The build runner will extract
+this prose to generate structured governance metadata.</li>
+<li><strong>Intent-Based Mapping</strong>: Use when the cell's role is best described
+via objectives (e.g., "A secure ledger for HIPAA-compliant finance")
+rather than manual coordinate mapping.</li>
+</ul>
 <h3 id="how-it-works">How it works</h3>
-<p>The framework parses the description and extracts relevant ontology
-dimensions. The result is a high-performance record that can be used
-like any other context.</p>
-<h3 id="example">Example</h3>
-<pre class="language-dart"><code class="language-dart">final context = Context.describe(
-  'A secure audit log for the Healthcare domain compliant with HIPAA'
-);
+<ol>
+<li><strong>Genetic Imprinting</strong>: You annotate a cell with this constant factory.</li>
+<li><strong>Somatic Synthesis</strong>: During the build process, the generator
+analyzes the <code>description</code>.</li>
+<li><strong>Ontology Hydration</strong>: The prose is mapped to internal pillars
+(domains, stakeholders, constraints), producing a finalized
+<a href="../../cell_flow/Context-class.html">Context</a> used at runtime.</li>
+</ol>
+<h3 id="example-annotation">Example (Annotation)</h3>
+<pre class="language-dart"><code class="language-dart">@Context.describe('Secure audit log for Finance domain with high priority')
+class AuditCell extends ValueCell&lt;String&gt; {
+  // The build runner will synthesize the appropriate GovernanceEntries.
+}
 </code></pre>
 <h3 id="parameters">Parameters:</h3>
 <ul>
-<li><code>description</code>: A prose string (e.g., "A secure audit log for the
-Healthcare domain compliant with HIPAA") used to generate the
-context's ontological dimensions.</li>
+<li><code>description</code>: The prose string representing the cell's <strong>Somatic Intent</strong>.</li>
+</ul>
+<h3 id="see-also">See also</h3>
+<ul>
+<li><a href="../../cell_flow/Ontology.html">Ontology</a>: The structured dimensions synthesized from this description.</li>
+<li><a href="../../cell_flow/Context/system-constant.html">Context.system</a>: The root authority if no description is provided.</li>
 </ul>
 </section>
 

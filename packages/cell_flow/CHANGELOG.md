@@ -109,7 +109,7 @@ Docs release for the umbrella **Mitose pipeline**. No public API changes.
 
 ### Docs
 
-- **Mitose pipeline**: Added a prominent README callout for the umbrella **Mitose pipeline** — the AI-executable orchestration in the root [`guide/`](https://github.com/simon-m-lee/cell/tree/master/guide) that turns a business requirement into a Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. This package contributes the **Flow-layer** rules via [`guide/HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Flow.md).
+- **Mitose pipeline**: Added a prominent README callout for the umbrella **Mitose pipeline** — the AI-executable orchestration in the root [`guide/`](https://github.com/simon-m-lee/cell/tree/master/guide) that turns a business requirement into a Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. This package contributes the **Flow-layer** rules via [`guide/mitose/HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Flow.md).
 
 
 ## Flow (1.0.0-rc.6) - Release Candidate

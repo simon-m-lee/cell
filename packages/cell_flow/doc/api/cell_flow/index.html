@@ -338,6 +338,23 @@ framework.
   A serialisable snapshot of an entire cell graph.
 </dd>
 
+          <dt id="CellNucleusGovernanceRegistry">
+  <span class="name "><a href="../cell_flow/CellNucleusGovernanceRegistry-class.html">CellNucleusGovernanceRegistry</a></span> 
+
+</dt>
+<dd>
+  An in-process registry mapping governance tags (<code>registered:&lt;key&gt;</code>) to
+<a href="../cell_flow/TestCell-class.html">TestCell</a> instances.
+</dd>
+
+          <dt id="CellResolver">
+  <span class="name "><a href="../cell_flow/CellResolver-class.html">CellResolver</a></span> 
+
+</dt>
+<dd>
+  Resolves a <a href="../cell_flow/Cell-class.html">Cell</a> id to a live <a href="../cell_flow/Cell-class.html">Cell</a>.
+</dd>
+
           <dt id="CellSnapshot">
   <span class="name "><a href="../cell_flow/CellSnapshot-class.html">CellSnapshot</a></span> 
 
@@ -588,6 +605,14 @@ at seq 0.
 </dt>
 <dd>
   The genesis record of a fork ledger.
+</dd>
+
+          <dt id="FunctionCellResolver">
+  <span class="name "><a href="../cell_flow/FunctionCellResolver-class.html">FunctionCellResolver</a></span> 
+
+</dt>
+<dd>
+  Adapter that wraps a bare <code>Cell? Function(String)</code> as a <a href="../cell_flow/CellResolver-class.html">CellResolver</a>.
 </dd>
 
           <dt id="FunctionObject">
@@ -1859,18 +1884,6 @@ applying a <a href="../cell_flow/Mutation.html">Mutation</a> to each entry.
     <section class="summary offset-anchor" id="constants">
       <h2>Constants</h2>
       <dl class="properties">
-          <dt id="pulseNullPayload" class="constant">
-    <span class="name "><a href="../cell_flow/pulseNullPayload-constant.html">pulseNullPayload</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  Explicitly override <code>payload</code> to <code>null</code> in <a href="../cell_flow/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
-  
-
-</dd>
-
           <dt id="pulseNullPolicy" class="constant">
     <span class="name "><a href="../cell_flow/pulseNullPolicy-constant.html">pulseNullPolicy</a></span>
   <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
@@ -1885,36 +1898,12 @@ applying a <a href="../cell_flow/Mutation.html">Mutation</a> to each entry.
 
           <dt id="pulseNullSource" class="constant">
     <span class="name "><a href="../cell_flow/pulseNullSource-constant.html">pulseNullSource</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
+  <span class="signature">&#8594; const <a href="../cell_flow/Cell-class.html">Cell</a></span>
   
 
 </dt>
 <dd>
   Explicitly override <code>source</code> to <code>null</code> in <a href="../cell_flow/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
-  
-
-</dd>
-
-          <dt id="pulseNullStep" class="constant">
-    <span class="name "><a href="../cell_flow/pulseNullStep-constant.html">pulseNullStep</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  Explicitly override <code>step</code> to <code>null</code> in <a href="../cell_flow/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
-  
-
-</dd>
-
-          <dt id="pulseNullType" class="constant">
-    <span class="name "><a href="../cell_flow/pulseNullType-constant.html">pulseNullType</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  Explicitly override <code>type</code> to <code>null</code> in <a href="../cell_flow/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
   
 
 </dd>
@@ -2126,6 +2115,20 @@ Used when validating or processing function applications in cells.
 
 </dd>
 
+
+          
+  <dt id="CellNucleusGovernanceResolver" class="callable">
+    <span class="name"><a href="../cell_flow/CellNucleusGovernanceResolver.html">CellNucleusGovernanceResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../cell_flow/TestCell-class.html">TestCell</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flow/Cell-class.html">Cell</a></span>&gt;</span>? Function<span class="signature">(<span class="parameter" id="param-tag"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">tag</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Resolves a governance tag (<code>registered:&lt;key&gt;</code>) to a <a href="../cell_flow/TestCell-class.html">TestCell</a>.
+    
+
+  </dd>
 
           
   <dt id="EgressHandle" class="">
@@ -2349,6 +2352,14 @@ functions — the standard way to create and interact with a state atom.
     <section class="summary offset-anchor" id="exceptions">
       <h2>Exceptions / Errors</h2>
       <dl>
+          <dt id="CellDecodeError">
+  <span class="name "><a href="../cell_flow/CellDecodeError-class.html">CellDecodeError</a></span> 
+
+</dt>
+<dd>
+  A <a href="../cell_flow/Cell-class.html">Cell</a> JSON record cannot be decoded.
+</dd>
+
           <dt id="ForkIntegrityException">
   <span class="name "><a href="../cell_flow/ForkIntegrityException-class.html">ForkIntegrityException</a></span> 
 

@@ -14,7 +14,7 @@ Flow-specific content below).
    (e.g. `ExhaustMap` busy-flag race, `Distinct` custom-comparator O(n²)) must
    be stated explicitly in the `When NOT to use` line until the code fix lands.
 3. **Live signature pins against `cell_flow:`** — e.g.
-   `` `Flow.map<S, T>(...)` — pinned at `cell_flow: 1.0.0` ``.
+   `` `Flow.map<S, T>(...)` — pinned at `cell_flow: 1.2.0` ``.
 4. **Guide pointers** use `HowTo-Mitose-Flow.md` §3.x with the stable anchor
    added in the anchor update (`#flow-create`, `#flow-transform`, `#flow-filter-take-skip`,
    `#flow-flatten`, `#flow-combine`, `#flow-time`, `#flow-collect-control`).

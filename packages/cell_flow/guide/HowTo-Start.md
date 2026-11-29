@@ -42,8 +42,8 @@ Add both packages to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  cell: ^1.0.0-rc.8
-  cell_flow: ^1.0.0-rc.9
+  cell: ^2.2.0
+  cell_flow: ^1.2.0
 ```
 
 Import once in your Dart file:

@@ -27,13 +27,13 @@ carries a machine-readable `### AI Agent Guide` block, and the surfaces below
 let an agent reliably pick the right operator and generate code that compiles
 against the live API.
 
-1. **Version pin:** `cell 2.1.0`, `cell_flow 1.2.0`, `cell_tissue 1.2.0`.
+1. **Version pin:** `cell 2.2.0`, `cell_flow 1.2.0`, `cell_tissue 2.0.0`.
 2. **Preflight:** `dart run tool/ai_preflight.dart` — prints the resolved versions and any stale pins.
 3. **API chooser:** `lib/doc/api_chooser.dart` (generated from the `### AI Agent Guide` doc blocks; the same matrix ships inside the package skill at `skills/cell-flow-operators/references/api_chooser.md`).
 4. **Layer guides:**
-    - `guide/HowTo-Mitose-Flow.md` — Flow operator choices
-    - `guide/HowTo-Mitose-Cell.md` — Cell factory choices
-    - `guide/HowTo-Mitose-Tissue.md` — Tissue collection choices
+    - `guide/mitose/HowTo-Mitose-Flow.md` — Flow operator choices
+    - `guide/mitose/HowTo-Mitose-Cell.md` — Cell factory choices
+    - `guide/mitose/HowTo-Mitose-Tissue.md` — Tissue collection choices
 5. **The seam sentence:** *The instruction decides, the chain assembles, the observer glues.*
 
 ## If you have a BRD sentence that says…
@@ -59,7 +59,7 @@ against the live API.
 
 **100 Rx-shaped operators for the [Cell](https://github.com/simon-m-lee/cell) framework.** Debounce, switchMap, zip, retry, buffer, and the complete reactive stream vocabulary — implemented as `FlowInstruction`s on the **same graph** as `package:cell`, with forensic pulse provenance on every hop.
 
-> **Mitose pipeline — the umbrella feature.** The root repository ships an AI-executable pipeline that turns a business requirement into a working Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. An AI prompt agent follows [`guide/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md); this package supplies the **Flow layer** rules via [`guide/HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Flow.md). See the [root README](https://github.com/simon-m-lee/cell#readme).
+> **Mitose pipeline — the umbrella feature.** The root repository ships an AI-executable pipeline that turns a business requirement into a working Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. An AI prompt agent follows [`guide/mitose/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose.md); this package supplies the **Flow layer** rules via [`guide/mitose/HowTo-Mitose-Flow.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Flow.md). See the [root README](https://github.com/simon-m-lee/cell#readme).
 
 ---
 
@@ -71,11 +71,11 @@ Add both packages to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  cell: ^2.0.0     # the stable versions on pub.dev
-  cell_flow: ^1.0.0
+  cell: ^2.2.0     # the stable versions on pub.dev
+  cell_flow: ^1.2.0
 ```
 
-> ℹ️ The stable releases (`cell` `2.0.0`, `cell_flow` `1.1.0`) are published on pub.dev (see [CHANGELOG.md](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/CHANGELOG.md)).
+> ℹ️ The stable releases (`cell` `2.2.0`, `cell_flow` `1.2.0`) are published on pub.dev (see [CHANGELOG.md](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/CHANGELOG.md)).
 
 Import once in your Dart file:
 
@@ -542,10 +542,10 @@ dart run example/filter_data_quality_demo.dart
 
 | Package | Version | Status |
 |---|---|---|
-| `cell` | `2.0.0` | Stable — on pub.dev |
-| `cell_flow` | `1.1.0` | Stable — on pub.dev |
+| `cell` | `2.2.0` | Stable — on pub.dev |
+| `cell_flow` | `1.2.0` | Stable — on pub.dev |
 
-The stable releases — `cell` `2.0.0` and `cell_flow` `1.1.0` — are published on pub.dev (see [CHANGELOG.md](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/CHANGELOG.md)).
+The stable releases — `cell` `2.2.0` and `cell_flow` `1.2.0` — are published on pub.dev (see [CHANGELOG.md](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/CHANGELOG.md)).
 
 **Mitosis** is the release codename (like an Android Studio animal); it is not part of the SemVer string.
 

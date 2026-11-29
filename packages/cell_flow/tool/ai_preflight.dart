@@ -54,7 +54,7 @@ Future<int> runPreflight({String? cwd}) async {
   }
 
   final howToDir = findHowToDir(root);
-  out.writeln('  HowTo pins (from guide/HowTo-Mitose-*.md):');
+  out.writeln('  HowTo pins (from guide/mitose/HowTo-Mitose-*.md):');
   if (howToDir == null) {
     out.writeln('    guide/ not found — skipped');
   } else {
@@ -169,7 +169,8 @@ String? pubspecVersion(String content) {
 Directory? findHowToDir(String root) {
   var dir = Directory(root);
   while (true) {
-    final candidate = Directory('${dir.path}${Platform.pathSeparator}guide');
+    final candidate = Directory('${dir.path}${Platform.pathSeparator}guide'
+        '${Platform.pathSeparator}mitose');
     if (candidate.existsSync() &&
         candidate
             .listSync()
