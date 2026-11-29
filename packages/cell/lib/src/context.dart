@@ -355,7 +355,7 @@ enum Ontology<V> with GovernanceMixin<Ontology<V>, V> implements Governance<V> {
   ///
   /// ### Example
   /// ```dart
-  /// // Version: '2.1.0'
+  /// // Version: '2.2.0'
   /// if (context.version?.startsWith('2') ?? false) {
   ///   processV2Payload(pulse);
   /// }
@@ -793,36 +793,45 @@ abstract interface class Context {
   /// * [Ontology]: For the underlying metadata dimensions.
   static const system = _ContextSystem();
 
-  /// Creates a [Context] derived from a natural language [description], enabling
-  /// **Semantic Hydration** of the node's governance model.
+  /// Defines the cell's governance through a natural language imprint,
+  /// primarily intended for **Somatic Blueprinting** (Code Generation).
   ///
-  /// This factory serves as the primary entry point for **Intent-Based
-  /// Configuration**. It is specifically designed to be utilized by orchestration
-  /// tools or **Autonomous Agents** (Managed Nodes) to perform **Semantic
-  /// Synthesis**, converting high-level natural language specifications or
-  /// agentic objectives into a structured, machine-readable [Ontology].
+  /// In the framework's biological metaphor, [Context.describe] acts as a
+  /// **Genetic Annotation**. It allows developers to specify the semantic
+  /// intent of a cell in prose, which is then parsed by the Mitosis build
+  /// pipeline to hydrate the cell's physical [Ontology] during the
+  /// synthesis phase.
   ///
   /// ### When to use
-  /// This is primarily for AI agents and automated tooling. For most
-  /// application code, using the named factories like `Context.module` is
-  /// simpler and clearer.
+  /// - **Codegen Annotation**: Apply this to cell classes or definitions
+  ///   to trigger **Semantic Hydration**. The build runner will extract
+  ///   this prose to generate structured governance metadata.
+  /// - **Intent-Based Mapping**: Use when the cell's role is best described
+  ///   via objectives (e.g., "A secure ledger for HIPAA-compliant finance")
+  ///   rather than manual coordinate mapping.
   ///
   /// ### How it works
-  /// The framework parses the description and extracts relevant ontology
-  /// dimensions. The result is a high-performance record that can be used
-  /// like any other context.
+  /// 1. **Genetic Imprinting**: You annotate a cell with this constant factory.
+  /// 2. **Somatic Synthesis**: During the build process, the generator
+  ///    analyzes the [description].
+  /// 3. **Ontology Hydration**: The prose is mapped to internal pillars
+  ///    (domains, stakeholders, constraints), producing a finalized
+  ///    [Context] used at runtime.
   ///
-  /// ### Example
+  /// ### Example (Annotation)
   /// ```dart
-  /// final context = Context.describe(
-  ///   'A secure audit log for the Healthcare domain compliant with HIPAA'
-  /// );
+  /// @Context.describe('Secure audit log for Finance domain with high priority')
+  /// class AuditCell extends ValueCell<String> {
+  ///   // The build runner will synthesize the appropriate GovernanceEntries.
+  /// }
   /// ```
   ///
   /// ### Parameters:
-  /// - [description]: A prose string (e.g., "A secure audit log for the
-  ///   Healthcare domain compliant with HIPAA") used to generate the
-  ///   context's ontological dimensions.
+  /// - [description]: The prose string representing the cell's **Somatic Intent**.
+  ///
+  /// ### See also
+  /// - [Ontology]: The structured dimensions synthesized from this description.
+  /// - [Context.system]: The root authority if no description is provided.
   const factory Context.describe(String description) = _ContextDescribe;
 
   /// Primary constructor for building a [Context] from explicit ontological dimensions,

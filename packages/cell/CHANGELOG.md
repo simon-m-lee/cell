@@ -1,3 +1,46 @@
+## Cell (2.2.0) - Cell Serialization (Cell.fromJson demotion)
+
+The cell-side serialization surface: a resolver hierarchy shared with
+`cell_tissue`, a decode error type, a governance registry, and
+`Cell.fromJson` accepting the tissue wire format.
+
+- Add `CellResolver` — abstract resolver class for `Cell` ids, with a
+  concrete `call` that delegates to `resolveCell`, so `resolver(id)`
+  and `resolver.call(id)` are interchangeable.
+- Add `FunctionCellResolver` — `final` adapter wrapping a bare
+  `Cell? Function(String id)` as a `CellResolver`.
+- Add `CellDecodeError` — the single exception type for every
+  `Cell.fromJson` failure. Structural corruption throws in both strict
+  and lenient modes; `TypeError` is never leaked.
+- Add `CellNucleusGovernanceResolver` — typedef for resolving a
+  `registered:<key>` tag to a `TestCell`.
+- Add `CellNucleusGovernanceRegistry` — in-process registry for
+  `registered:<key>` governance tags. Not isolate-shared.
+- Add `Cell.fromJson` — decodes a `Cell` from JSON produced by
+  `cell_tissue`'s `Tissue.toJson` / `encodeTissueNucleus`, **demoting** the
+  collection to a plain `Cell` while preserving governance (`testRule`,
+  `context`, `bind`, `synapses`, `user`). Collection facts (`kind`,
+  `elements`, `config.container`, `config.capacity`) and the tissue
+  receptor are **dropped** — see the doc comment for the full contract.
+  The reconstructed cell uses `Receptor.passThrough`.
+
+### Documentation
+
+- Added the `Cell.fromJson` demotion guide sections
+  (`guide/mitose/HowTo-Mitose-Cell.md#cell-fromjson`,
+  `guide/mitose/HowTo-Mitose-Tissue.md#tissue-demotion`) and cross-references from
+  `Cell.fromNucleus`.
+
+### Changed — BREAKING
+
+- `Pulse.fromJson` override parameters now use their realistic slot types:
+  `P? payload`, `String? type`, `Cell? source`, `String? step`. A `null`
+  override means "use the JSON's value" for every slot.
+- Removed the `pulseNullPayload`, `pulseNullType`, and `pulseNullStep`
+  override sentinels — with the typed parameters they cannot be expressed.
+  `pulseNullSource` and `pulseNullPolicy` remain for the slots that still
+  support an explicit "override to null".
+
 ## Cell (2.1.0) - Pulse Serialization & Reconstruction
 
 The user-facing pulse serialization layer: a wire codec, an extended
@@ -58,6 +101,16 @@ sentinels.
   performance; the CI gate passes the file via `--budgets`.
 - **Docs**: README opens with the package-skill install command; AI-guide
   pins refreshed to `cell` 2.1.0; `Context` constructors reformatted.
+- **Docs**: new `guide/HowTo-extends-CellBase.md` — a dual-audience guide
+  (human + AI agent) to building a fully functional custom `Cell` on the
+  public `CellBase` seam: the ten laws of a true Cell, the conceptual
+  reference for each piece, and an eight-phase AI build pipeline (Phase 0
+  decision record through Phase 7 final audit) with per-phase entry gates,
+  tests, and exit gates, a phase-organized verification checklist, measured
+  failure modes, a compile-verified annotated skeleton, and pinned 2.1.0
+  signatures. `CellBase` is tagged `{@category CellBase Extension}` and the
+  guide is registered in `dartdoc_options.yaml` under
+  "Advanced · CellBase Extension".
 
 ## Cell (2.0.0) - Causal Replay
 
@@ -276,7 +329,7 @@ Docs release. No public API changes.
 
 ### Docs
 
-- **Mitose pipeline**: Added a prominent README callout for the umbrella **Mitose pipeline** — the AI-executable orchestration in the root [`guide/`](https://github.com/simon-m-lee/cell/tree/master/guide) that turns a business requirement into a Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. This package contributes the **Cell-layer** rules via [`guide/HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Cell.md).
+- **Mitose pipeline**: Added a prominent README callout for the umbrella **Mitose pipeline** — the AI-executable orchestration in the root [`guide/`](https://github.com/simon-m-lee/cell/tree/master/guide) that turns a business requirement into a Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. This package contributes the **Cell-layer** rules via [`guide/mitose/HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Cell.md).
 
 ---
 

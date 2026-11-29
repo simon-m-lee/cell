@@ -212,6 +212,9 @@ class _Cell extends CellBase {
 
 /// The foundational abstract implementation of the [Cell] interface.
 ///
+/// {@category Advanced}
+/// {@category CellBase Extension}
+///
 /// `CellBase` provides the essential plumbing for a reactive cell, handling
 /// state storage, graph connection initialization, and the command execution
 /// lifecycle. It serves as the backbone for concrete cell implementations,

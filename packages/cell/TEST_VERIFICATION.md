@@ -1,7 +1,7 @@
 # cell package - Test Verification Report
 
 **Generated:** 2026-11-22
-**Package:** cell (v2.1.0)
+**Package:** cell (v2.2.0)
 **Test Files Analyzed:** 79
 **Total Tests:** 1462 (0 skipped)
 

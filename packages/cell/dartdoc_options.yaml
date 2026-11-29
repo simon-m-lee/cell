@@ -70,6 +70,9 @@ dartdoc:
     "Nucleus":
       markdown: guide/HowTo-Nucleus.md
       displayName: "Advanced · Nucleus"
+    "CellBase Extension":
+      markdown: guide/HowTo-extends-CellBase.md
+      displayName: "Advanced · CellBase Extension"
     "Propagation Policy":
       markdown: guide/HowTo-PropagationPolicy.md
       displayName: "Advanced · Propagation Policy"
@@ -97,5 +100,6 @@ dartdoc:
     - "Context"
     - "Deputy Context"
     - "Nucleus"
+    - "CellBase Extension"
     - "Propagation Policy"
     - "Ephemeral Policy"

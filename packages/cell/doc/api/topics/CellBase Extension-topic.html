@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="Advanced · CellBase Extension topic docs, for the Dart programming language.">
+  <title>Advanced · CellBase Extension topic - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell</a></li>
+    <li class="self-crumb">Advanced · CellBase Extension topic</li>
+  </ol>
+  <div class="self-name">Advanced · CellBase Extension</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div id="dartdoc-main-content" class="main-content">
+  <h1><span class="kind-category">Advanced · CellBase Extension</span> topic</h1>
+  
+<section class="desc markdown">
+  <h1 id="howto-extends-cellbasemd">HowTo-extends-CellBase.md</h1>
+<p><em>A dual-audience guide to extending <code>CellBase</code> to build a custom <code>Cell</code>
+that is a true, fully functional citizen of the Cell framework.</em></p>
+<ul>
+<li><strong>Humans</strong> read <a href="#0-how-to-read-this-guide">§0</a> → <a href="#1-when-to-extend-cellbase--and-when-not">§1</a> → <a href="#2-the-ten-laws-of-a-true-cell">§2</a> → <a href="#3-the-reference-how-each-piece-works">§3</a>, then audit the pipeline phases in <a href="#4-the-ai-build-pipeline--pipeline-rules">§5–§12</a> and the references in <a href="#13-verification-checklist-by-phase">§13–§17</a>.</li>
+<li><strong>AI agents</strong> execute <a href="#4-the-ai-build-pipeline--pipeline-rules">§5–§12</a> <strong>phase by phase</strong>. Every phase has an entry gate, work items, tests to add, and an exit gate. <strong>Do not proceed to the next phase until the exit gate is green.</strong></li>
+</ul>
+<p>Verified against <code>cell 2.2.0</code>; the production reference implementation is
+<code>cell_memory</code> 1.1.0 (<code>MemoryCell</code> + <code>MemoryCellNucleus</code>), whose three
+behavior suites pin every rule below.</p>
+<hr>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol>
+<li><a href="#0-how-to-read-this-guide">How to read this guide</a></li>
+<li><a href="#1-when-to-extend-cellbase--and-when-not">When to extend CellBase — and when not</a></li>
+<li><a href="#2-the-ten-laws-of-a-true-cell">The ten laws of a true Cell</a></li>
+<li><a href="#3-the-reference-how-each-piece-works">The reference: how each piece works</a></li>
+<li><a href="#4-the-ai-build-pipeline--pipeline-rules">The AI build pipeline — pipeline rules</a></li>
+<li><a href="#5-phase-0--ground-truth-and-decision-record">Phase 0 — Ground truth and decision record</a></li>
+<li><a href="#6-phase-1--nucleus-and-runtime-holder">Phase 1 — Nucleus and runtime holder</a></li>
+<li><a href="#7-phase-2--cell-wiring-and-identity">Phase 2 — Cell wiring and identity</a></li>
+<li><a href="#8-phase-3--receptor-and-one-broadcast-discipline">Phase 3 — Receptor and one-broadcast discipline</a></li>
+<li><a href="#9-phase-4--the-apply-gateway">Phase 4 — The apply gateway</a></li>
+<li><a href="#10-phase-5--deputies-and-the-unmodifiable-view">Phase 5 — Deputies and the unmodifiable view</a></li>
+<li><a href="#11-phase-6--transactions-and-lifecycle">Phase 6 — Transactions and lifecycle</a></li>
+<li><a href="#12-phase-7--final-audit-and-release-docs">Phase 7 — Final audit and release docs</a></li>
+<li><a href="#13-verification-checklist-by-phase">Verification checklist (by phase)</a></li>
+<li><a href="#14-traps-and-failure-modes">Traps and failure modes</a></li>
+<li><a href="#15-complete-annotated-skeleton">Complete annotated skeleton</a></li>
+<li><a href="#16-pinned-live-signatures-cell-210">Pinned live signatures (cell 2.2.0)</a></li>
+<li><a href="#17-summary-and-key-rules">Summary and key rules</a></li>
+<li><a href="#18-ai-agent-guide">AI Agent Guide</a></li>
+</ol>
+<hr>
+<h2 id="0-how-to-read-this-guide">0. How to read this guide</h2>
+<table>
+<thead>
+<tr>
+<th>Audience</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Human — architect/reviewer</strong></td>
+<td>§1 → §2 → §3, then audit §5–§12 and §13–§17</td>
+</tr>
+<tr>
+<td><strong>Human — implementer</strong></td>
+<td>§3 as you reach each phase; the skeleton in §15 is the map</td>
+</tr>
+<tr>
+<td><strong>AI agent — implementer</strong></td>
+<td>§4 rules, then §5 → §6 → … → §12, one phase at a time</td>
+</tr>
+<tr>
+<td><strong>AI agent — reviewer</strong></td>
+<td>§2, §13 checklist, §14 traps, §18</td>
+</tr>
+</tbody>
+</table>
+<p>Pipeline rules that both audiences must honor:</p>
+<ol>
+<li><strong>Gates are hard.</strong> A phase's exit gate is a set of green tests plus
+specific structural checks. Nothing downstream starts before it.</li>
+<li><strong>Tests are part of the deliverable.</strong> Write them with the phase — the
+test list in each phase is the contract, not a suggestion.</li>
+<li><strong>Never paper over.</strong> If a test fails, fix the implementation or update
+the Phase 0 decision record — never edit the test to match the
+implementation, and never add an <code>// ignore</code> that changes meaning.</li>
+<li><strong>Re-run everything.</strong> Every phase ends with the <em>full</em> suite of all
+previous phases plus its own.</li>
+<li><strong>One seam per edit.</strong> Phases 2 and 3 each swap one architectural seam
+(constructor, receptor). Do not half-swap: a cell with both the old
+closure and the new chain delivers every pulse twice.</li>
+</ol>
+<hr>
+<h2 id="1-when-to-extend-cellbase--and-when-not">1. When to extend CellBase — and when not</h2>
+<p><code>CellBase</code> is the framework's public extension seam: the abstract base that
+implements <code>Cell</code> for concrete cell types (<code>_Cell</code>, <code>_OpenCell</code>,
+<code>SynthesisCell</code>, <code>ValueCell</code>, <code>MemoryCell</code>). It supplies the plumbing that
+makes a cell a cell — nucleus activation, <code>bind</code> linking, the
+<code>apply</code>/<code>validate</code> gateway, deputy identity — and expects you to supply the
+<em>distinctive</em> part: state, transformation, and egress discipline.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Cell.state</code> covers it</td>
+<td>do <strong>not</strong> extend — use the factory</td>
+</tr>
+<tr>
+<td><code>Cell.ingress</code> / <code>Cell.open</code> + operators cover it</td>
+<td>do <strong>not</strong> extend — compose</td>
+</tr>
+<tr>
+<td>You need a new kind of retained state (durable value, buffer, connection pool)</td>
+<td>extend <code>CellBase</code></td>
+</tr>
+<tr>
+<td>You need a cell type with its own commands and integrity rules</td>
+<td>extend <code>CellBase</code></td>
+</tr>
+<tr>
+<td>You need a deputy-aware, transaction-ready domain object</td>
+<td>extend <code>CellBase</code></td>
+</tr>
+<tr>
+<td>You can express it as a transform + <code>ValueCell</code></td>
+<td>do <strong>not</strong> extend</td>
+</tr>
+</tbody>
+</table>
+<p>Do <strong>not</strong> try <code>implements Cell</code>: it compiles (11 public members) but fails
+at runtime — the framework reads its library-private <code>Cell._nucleus</code> and
+<code>Cell._stepString</code> on every cell it touches, and a foreign implementer
+cannot provide them. <code>extends Cell</code> is illegal (<code>Cell</code> has only factory
+constructors). <code>extends CellBase</code> is the only seam that receives synapse
+delivery, works as a link source, can be <code>bind</code>-ed, and joins
+<code>Cell.transaction</code>.</p>
+<hr>
+<h2 id="2-the-ten-laws-of-a-true-cell">2. The ten laws of a true Cell</h2>
+<p>These are the acceptance criteria. If any law is violated, the cell <em>looks</em>
+like a cell but is not a fully functional one. Every phase below exists to
+satisfy one or more laws.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Law</th>
+<th>Meaning</th>
+<th>Phase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>One identity, one root</strong></td>
+<td><code>==</code>, <code>hashCode</code>, and <code>Cell.id</code> resolve to the root principal. A deputy equals its principal. Domain keys never share the framework id namespace.</td>
+<td>2, 5</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Blueprint immutable, state in one holder</strong></td>
+<td>Behavior lives on the nucleus record (immutable); mutable state lives in exactly one holder per <code>open</code>. <code>clone</code>/<code>evolve</code> share the principal's holder.</td>
+<td>1, 2</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Every mutation passes the gate</strong></td>
+<td>All public mutation entry points go through <code>apply</code> → <code>validate.action</code>. A "fast path" method that skips the gate is a hole.</td>
+<td>4</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>One instruction decides; one continuation delivers</strong></td>
+<td>Exactly one broadcast per event. An instruction returns or resumes a pulse; it never calls <code>synapses</code> itself.</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Adopt or project — never both</strong></td>
+<td>A cell either <em>adopts</em> ingress (a pulse writes state) or <em>projects</em> a bound upstream. A deputy of an adopt-cell must not <code>bind</code> the principal, or every principal pulse is re-adopted.</td>
+<td>5</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Echoes and cycles are silenced</strong></td>
+<td>Self-emitted pulses, removed/unloaded terminal events, and cycle-checker revisits are dropped without writes or broadcasts.</td>
+<td>3</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Deputies narrow, never widen</strong></td>
+<td>Additive <code>TestCell</code> chains only; default arguments return <code>this</code>; the unmodifiable view seals the mutation methods themselves.</td>
+<td>4, 5</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Transactions honor the gate</strong></td>
+<td>Governed commits reach the receptor and the same <code>validate</code>; rejections roll back loudly (<code>TransactionValidationException</code>).</td>
+<td>6</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Lifecycle is explicit</strong></td>
+<td><code>close</code>/<code>unload</code> latch, flush once, release once. Invalidation is the <code>EphemeralPolicy</code>'s job — <code>close()</code> does not set <code>isInvalidated</code>.</td>
+<td>6</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>The command is not the signal</strong></td>
+<td>Command pulses carry completers and are never broadcast; observers see only the resumed event pulses.</td>
+<td>3, 4</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="3-the-reference-how-each-piece-works">3. The reference: how each piece works</h2>
+<p>Read the subsection for the phase you are in. Everything here is a measured
+fact at cell 2.2.0, not folklore.</p>
+<h3 id="31-state-and-nucleus-phases-12">3.1 State and nucleus (Phases 1–2)</h3>
+<p>Dart records are immutable and <code>NucleusBase.record</code> is <code>final</code>, so a
+mutable field can never be a record field. <code>ValueNucleus</code> stores a
+<code>Box&lt;V&gt;</code> in the <code>others</code> overflow and walks <code>principal</code> when the local
+record has none; <code>MemoryCellNucleus</code> stores a <code>MemoryCellSlots&lt;T&gt;</code> record
+that points at one <code>MemoryRuntime&lt;T&gt;</code>. Copy that split:</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Where it lives</th>
+<th>Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Per-<code>open</code> configuration (id, store, codec, policy, …)</td>
+<td>immutable record fields on the nucleus</td>
+<td>never changes after <code>open</code></td>
+</tr>
+<tr>
+<td>Mutable state (value, flags, queues, error sink, attach wiring, …)</td>
+<td><strong>one</strong> runtime holder class, one instance per <code>open</code></td>
+<td>every cell-side field is a forwarding getter/setter</td>
+</tr>
+</tbody>
+</table>
+<p>The chains are created in the runtime <strong>constructor</strong> — a getter that did
+<code>..</code> would build a new queue on every read and serialize nothing.</p>
+<p>The nucleus:</p>
+<ul>
+<li><code>NucleusBase.mask(..., others: (slots: slots))</code> stores the slots in the
+overflow slot; the exported <code>get&lt;T&gt;(fn, {fallback, orElse})</code> helper reads
+them and falls back to <code>principal</code>. Do <strong>not</strong> put the runtime in <code>user</code>
+— <code>evolve</code> does not copy <code>others</code> the same way, and the deputy walk needs
+this slot.</li>
+<li><code>clone</code> allocates <strong>no</strong> runtime: its local record has no <code>others</code>, so
+<code>runtime</code> walks to the principal. It clones the receptor (unactivated)
+and materializes <code>Synapses()</code> unless the principal is terminal.</li>
+<li><code>evolve</code> is a <strong>named constructor, not a method</strong>. A redirecting <em>method</em>
+returning the class type (<code>TallyNucleus&lt;T&gt; evolve(...) : this._(...)</code>)
+is misparsed by Dart as a constructor declaration — use
+<code>TallyNucleus.evolve(...)</code> exactly like <code>ValueNucleus.evolve</code>.</li>
+<li><code>synapses ?? Synapses.enabled</code> in <code>evolve</code>: a <code>null</code> falls through the
+mask to <code>Synapses.disabled</code>, silently orphaning every observer linked to
+the derivative.</li>
+<li>Copy the constructor posture of the cell you are replacing (forceLock,
+context, testRule, ephemeralPolicy, bind). Do not silently change
+locking or gating while extracting.</li>
+</ul>
+<h3 id="32-the-cross-library-_nucleus-rule-phase-2">3.2 The cross-library <code>_nucleus</code> rule (Phase 2)</h3>
+<p><code>CellBase</code> declares a <code>final</code> library-private field <code>_nucleus</code>. Dart
+private names are library-scoped, so a cross-package subclass <strong>cannot
+override it</strong> — and <code>super._nucleus</code> is a compile error
+(<code>undefined_super_member</code>). The framework's own <code>fromNucleus</code> stores the
+nucleus under the framework-private name; your subclass needs its own typed
+handle. There is exactly one safe pattern:</p>
+<pre class="language-dart"><code class="language-dart">final class TallyCell&lt;T&gt; extends CellBase {
+  TallyCell._(TallyNucleus&lt;T&gt; super.nucleus)
+      : _nucleus = nucleus,     // runs BEFORE the super constructor body
+        super.fromNucleus();
+
+  final TallyNucleus&lt;T&gt; _nucleus; // shadow, not override, never late
+</code></pre>
+<ul>
+<li><code>super.nucleus</code> forwards the positional argument into
+<code>CellBase.fromNucleus(Nucleus nucleus)</code> — the framework stores its own
+copy.</li>
+<li><code>_nucleus = nucleus</code> in the <strong>initializer list</strong> runs before the super
+constructor body, so the field is ready when your code reads it and the
+framework's body never sees an uninitialized member.</li>
+<li>A <code>late</code> field set in a constructor body is the trap <code>cell_tissue</code> hit:
+the framework's super body runs first. Never declare
+<code>late final TallyNucleus _nucleus;</code> on the cell.</li>
+</ul>
+<p>Also know: <code>CellBase.fromNucleus</code> <strong>clones an already-activated nucleus</strong>
+(<code>nucleus.isActivated ? nucleus.clone : nucleus</code>). Because <code>isActivated</code>
+resolves the receptor through the principal chain, an evolved deputy
+nucleus whose receptor falls back to the principal's activated receptor
+reads as "activated" and gets cloned. Always build cells from <strong>fresh,
+unactivated</strong> nuclei; after a clone your typed field and the framework's
+stored nucleus would diverge.</p>
+<h3 id="33-the-receptor-phase-3">3.3 The receptor (Phase 3)</h3>
+<p>A closure <code>Receptor((cell, pulse, {user}) =&gt; ...)</code> is fine for a simple
+pass-through; a cell with more than one operation should use the
+<strong>one-stage dispatcher chain</strong>:</p>
+<pre class="language-dart"><code class="language-dart">final dispatcher = Instruction&lt;TallyCell&lt;T&gt;, Pulse, Pulse&gt;.future(
+  (pulse, {cell, user, future, token}) {
+    final host = cell!;
+    final chosen = catalog[TallyCommand.of(pulse)]!;
+    final out = chosen.call(pulse, cell: host, future: future, token: token);
+    if (out != null) future?.call(result: out, token: token);
+    return null; // the continuation owns the single broadcast
+  },
+);
+
+final receptor = Receptor&lt;Cell&gt;.instruction(
+  Instruction&lt;TallyCell&lt;T&gt;, Pulse, Pulse&gt;.chain([dispatcher]),
+);
+</code></pre>
+<p>Why this exact wiring (all measured):</p>
+<ul>
+<li><strong>A custom <code>strategy</code> never receives the continuation.</strong>
+<code>InstructionChain.call</code> invokes a strategy as
+<code>custom(pulse, cell: cell, user: _user)</code> — no <code>future</code> parameter — so an
+<code>Instruction.future</code> selected by a strategy has its resumed result
+silently dropped.</li>
+<li><strong><code>InstructionBase.call</code> passes <code>token: null</code> into every long function.</strong>
+A multi-stage chain therefore never resumes its <em>next</em> stage from an
+async instruction. One stage per chain; selection belongs in your own
+dispatcher.</li>
+<li><strong>The dispatcher returns <code>null</code> always.</strong> A non-null return would be
+broadcast by <code>_proceed</code>, and the continuation would broadcast again —
+the forbidden double delivery.</li>
+</ul>
+<p>The dispatcher receives the continuation and forwards it to the chosen
+action; a synchronous action's non-null result is forwarded through the
+same continuation; an asynchronous action calls it exactly once when its
+turn finishes; a drop never calls it.</p>
+<p><strong>Host type.</strong> Build the receptor as <code>Receptor&lt;Cell&gt;</code>, not
+<code>Receptor&lt;TallyCell&lt;T&gt;&gt;</code> (see the typed-receptor trap in §14). Action
+bodies are instance methods reached through the framework's <code>cell</code>
+argument — resolve the host there, never by capturing the constructor's
+runtime local.</p>
+<p><strong>The step wrapper.</strong> <code>ReceptorBase._proceed</code> wraps every non-composite
+incoming pulse:</p>
+<pre class="language-dart"><code class="language-dart">pulse = pulse.isComposite ? pulse : (pulse.withStep(step) as PulseBase);
+</code></pre>
+<p>Inside any instruction, <code>pulse is MyCommand</code> is therefore <strong>false</strong> — the
+runtime type is the framework's step wrapper. The wrapper delegates
+<code>payload</code>, <code>type</code>, <code>source</code>, <code>context</code>, <code>policy</code>, <code>isGoverned</code>, and <code>trace</code>
+through to the wrapped pulse. Consequences:</p>
+<ul>
+<li>Classify commands through <strong><code>pulse.type</code></strong> — have your command pulse
+report itself (or its action tag) as its own <code>type</code> tag.</li>
+<li>Read the wrapped payload through <strong><code>pulse.payload</code></strong>.</li>
+<li>Suppress echoes through <strong><code>pulse.source</code></strong> plus an event-kind check on
+<code>pulse.type</code> — never through <code>pulse is MemoryPulse</code>-style runtime checks.</li>
+<li>The base <code>Pulse</code> has no public <code>parent</code> getter; do not attempt to unwrap.</li>
+</ul>
+<p><strong>The one-broadcast rule.</strong> Exactly one of these may run per event:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Who broadcasts</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>synchronous action returns a pulse</td>
+<td>the framework's <code>_proceed</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>dispatcher returns <code>null</code>, action resumes <code>future(result:)</code></td>
+<td>the receptor continuation (<code>synapses.call</code> on the host nucleus)</td>
+<td>1</td>
+</tr>
+<tr>
+<td>action also calls <code>synapses.call</code> itself</td>
+<td>continuation plus the action</td>
+<td>2 — <strong>forbidden</strong></td>
+</tr>
+<tr>
+<td>dispatcher returns a pulse <em>and</em> resumes</td>
+<td><code>_proceed</code> plus the continuation</td>
+<td>2 — <strong>forbidden</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Two refinements:</p>
+<ul>
+<li>The pulse <strong>cycle checker</strong> is per-pulse and per-cell (identity-based):
+re-delivering the <em>same</em> pulse instance to the same registry is silently
+deduplicated. The forbidden pattern can appear to pass on one registry —
+it still completes the pulse early and double-delivers across
+registries. Write the two-observer test anyway.</li>
+<li>When the action is dropped at the dispatcher's synchronous <code>null</code>
+return, <code>_proceed</code> completes the <strong>command pulse</strong> immediately: the
+command's <code>onComplete</code> fires <em>before</em> any observer sees a resumed pulse.
+Public methods must await their own reply completer, never the command's
+<code>onComplete</code>.</li>
+</ul>
+<p>Emissions that do <strong>not</strong> travel through the dispatcher continuation (a
+write engine's late <code>stored</code> pulse, an attach observer's adopted pulse) are
+the only places your cell may call <code>synapses</code> directly — through one
+<code>_emit</code> helper — and that helper must mirror to the root cell's registry
+when the acting host is a deputy (law 4 with two registries, one callback
+each).</p>
+<h3 id="34-the-apply-gateway-phase-4">3.4 The apply gateway (Phase 4)</h3>
+<p>Stable tear-offs are the capability manifest:</p>
+<pre class="language-dart"><code class="language-dart">late final Pulse Function({required Completer&lt;void&gt; reply}) _reset =
+    _resetCommand;
+
+@override
+Iterable&lt;Function&gt; get modifiable =&gt; {apply&lt;dynamic&gt;, _set, _reset};
+</code></pre>
+<ul>
+<li>Tear-offs are <strong>per instance</strong>: <code>identical(deputy._load, principal._load)</code>
+is false by construction. Narrowing rules map a function back to its
+action through the <em>host's</em> tear-offs, never through cross-instance
+identity or <code>toString()</code>.</li>
+<li>Each tear-off only builds the command pulse and returns it — no I/O. The
+instruction does the work. <code>CellBase.apply</code> invokes the tear-off via
+<code>Function.apply</code>, so the tear-off's named parameters are the command
+arguments (<code>{#reply: reply, ...}</code>).</li>
+</ul>
+<p>What <code>validate.action</code> actually checks:</p>
+<ul>
+<li><code>TestCell.action</code> runs two phases: <strong>argument integrity</strong> (every
+positional and named argument through <code>call</code>) and <strong>action rules</strong>
+(<code>_checkActionRules</code>). The second phase iterates only the rules listed
+inside <code>TestCell.chain</code> — a plain <code>TestCell(rule)</code> <strong>never consults its
+rule for the action function</strong>. For an action gate, wrap the rule:
+<code>TestCell.chain([rule])</code>.</li>
+<li><code>TestCell.readOnly.action</code> returns <code>false</code> for every <code>Function</code> and
+<code>true</code> for pulses — read-only blocks actions, not observation.</li>
+<li><code>TestCell.chain</code> is <strong>conjunctive</strong> (every rule must pass; then the
+parent).</li>
+<li><code>CellBase.apply</code> consults the overridable <code>validate</code> getter — override
+<code>validate</code> (not <code>_nucleus.testRule</code>) when a subclass must layer rules on
+a shared nucleus.</li>
+</ul>
+<p>Rejection vs. failure:</p>
+<ul>
+<li><code>ApplyRejected</code> means the gate refused the tear-off; no instruction ran,
+no I/O happened. Surface it (the reference implementation throws
+<code>StateError('&lt;action&gt; rejected')</code>).</li>
+<li>Instruction failures (<code>MemoryCorrupt</code>, <code>MemoryConflict</code>, <code>StateError</code>)
+travel on the reply completer untouched — do not remap them onto
+<code>ApplyRejected</code>.</li>
+<li><code>ApplyStaged</code> only occurs when the caller passed <code>tx:</code>; plain methods do
+not stage.</li>
+<li>The dispatcher must <strong>not</strong> validate a second time — <code>apply</code> already ran
+the gate. (Pulses arriving through direct <code>receptor.call</code>, e.g.
+transaction commits, are gated by <code>ReceptorBase.call</code>'s pulse
+validation.)</li>
+</ul>
+<p><strong>Foreign hosts.</strong> Downstream terminals created by <code>Cell.observe</code> inherit
+the source cell's <code>testRule</code> through their <code>bind</code>, and they validate with
+<strong>themselves</strong> as host. A rule that casts <code>host</code> to your cell type throws
+a <code>TypeError</code> on the first broadcast to an observer. Action rules must be
+host-tolerant (the skeleton's <code>allow</code> shows the pattern).</p>
+<h3 id="35-identity-phases-2-5">3.5 Identity (Phases 2, 5)</h3>
+<p>Do not implement anything — verify that you did not break what
+<code>CellBase</code>/<code>NucleusBase</code> already provide: <code>==</code> and <code>hashCode</code> walk to the
+<strong>root principal</strong> and compare by identity, and <code>Cell.id</code> walks the same
+root. A deputy is therefore <code>==</code> its principal and shares its hash and id.
+Do <strong>not</strong> override <code>==</code>/<code>hashCode</code> with a domain key; keep the domain key
+as a plain public getter from the slots record.</p>
+<h3 id="36-deputies-and-the-unmodifiable-view-phase-5">3.6 Deputies and the unmodifiable view (Phase 5)</h3>
+<p><code>Cell.deputy</code>'s signature is fixed; override it with the same parameters
+and a covariant return type. The method:</p>
+<ol>
+<li>Checks <strong>causal integrity first</strong>: both contexts non-system and the new
+context not descended from the current one → the same
+<code>StateError('Causal Integrity Violation: ...')</code> as the framework
+deputies. The framework reads its library-private <code>Context._parent</code>;
+cross-package code cannot. The published surface exposes ancestry only
+through <code>lineage</code>/<code>[]</code> — the reference implementation compares identity
+lineages and documents the approximation.</li>
+<li>Returns <code>this</code> when every argument is at its default.</li>
+<li>Otherwise builds a typed deputy:</li>
+</ol>
+<pre class="language-dart"><code class="language-dart">super._(TallyNucleus.evolve(
+  principal: bind._nucleus,
+  bind: null,                       // law 5 for adopt-cells
+  receptor: bind._nucleus.receptor.clone, // unactivated; fromNucleus activates
+  testRule: identical(testRule, TestCell.allowAll)
+      ? null
+      : TestCell&lt;Cell&gt;.chain([bind._nucleus.testRule, testRule]),
+  context: identical(context, DeputyContext.system) ? null : context,
+  synapses: synapses,
+  ephemeralPolicy: ephemeralPolicy,
+));
+</code></pre>
+<p>Key rules:</p>
+<ul>
+<li><strong><code>bind: null</code> for adopt-cells.</strong> <code>ValueCell</code> deputies <em>do</em> bind, because
+<code>ValueCell.postProcessRule</code> projects the principal's pulse into the shared
+box. If your receptor <em>adopts</em> (a pulse writes state), a bind would
+re-adopt every principal emission — the echo guard cannot see it because
+the source is the principal. Bind only projection cells.</li>
+<li><strong><code>receptor.clone</code>, unactivated.</strong> <code>fromNucleus</code> activates it on the
+deputy. Never reuse the principal's activated receptor, and keep the
+receptor's host type <code>Cell</code> so the clone can activate on the deputy.</li>
+<li><strong>Deputy <code>modifiable</code></strong> = the principal's manifest plus this deputy's
+<code>apply</code> and its own tear-offs. Membership only sets the vetted bit; the
+deputy's chained rule is what narrows.</li>
+<li><strong><code>deputy()</code> on a deputy</strong> chains again — permissions can only shrink;
+default arguments return <em>that</em> deputy, not the principal.</li>
+<li><strong>A deputy's registry is its own.</strong> Pulse delivery goes to the host that
+ran the action; mirror deputy-produced pulses to the root registry once
+so principal observers are not blind to a context-only deputy's writes.</li>
+</ul>
+<p><strong>Action-set narrowing</strong> (the reference <code>MemoryCell.allow</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>your command pulse</td>
+<td><code>true</code> — the tear-off was already gated; rejecting here hangs the public method on its reply</td>
+</tr>
+<tr>
+<td>any other <code>Pulse</code></td>
+<td><code>true</code> only when the adopt/<code>apply</code> action is in the set</td>
+</tr>
+<tr>
+<td><code>Function</code></td>
+<td><code>true</code> only when <code>host.actionOf(fn)</code> is in the set; everything else (including <code>Cell.apply</code>) is <code>false</code></td>
+</tr>
+<tr>
+<td>anything else</td>
+<td><code>true</code> (arguments, link objects)</td>
+</tr>
+</tbody>
+</table>
+<p><code>actionOf</code> is an instance method comparing <code>identical(fn, _load)</code> etc.
+against the host's tear-off fields.</p>
+<p><strong>The unmodifiable view</strong> is a deputy with <code>testRule: TestCell.readOnly</code>, a
+<code>validate</code> override chaining <code>[principal.testRule, TestCell.readOnly, dropAdopts]</code> (where <code>dropAdopts</code> returns <code>false</code> for every pulse that is
+not a command), and <strong>sealed methods</strong>: every mutating public method throws
+<code>UnsupportedError</code> <em>before</em> <code>apply</code>. <code>TestCell.readOnly</code> alone is not
+enough — a method that forgot to call <code>apply</code> would skip <code>validate</code>
+entirely. The view's <code>unmodifiable</code> returns <code>this</code> and its <code>deputy(...)</code>
+returns <code>this</code> for every argument set. <code>value</code> still reads the shared
+runtime.</p>
+<h3 id="37-transactions-phase-6">3.7 Transactions (Phase 6)</h3>
+<p>A non-<code>ValueCell</code> participant is committed by the framework with a
+governed pulse:</p>
+<pre class="language-dart"><code class="language-dart">cell._nucleus.receptor.call(Pulse.governed(payload: value, source: cell));
+</code></pre>
+<p>Consequences:</p>
+<ul>
+<li>The classifier must map "governed, not a command" → the adopt action
+(the wrapper delegates <code>isGoverned</code> and <code>type</code>, so classify through
+those).</li>
+<li>Do <strong>not</strong> treat <code>source == this</code> as an echo for non-command pulses —
+the transaction's own commit pulse carries exactly that source.</li>
+<li><code>Cell.transaction</code> <strong>validates before commit</strong> through the cell's
+<code>validate</code>; a narrowed deputy or the unmodifiable view that refuses the
+governed value raises <code>TransactionValidationException</code> and rolls back —
+value and store unchanged, but the caller must handle the exception.</li>
+<li><code>CellBase.apply</code> is <em>not</em> called on the transaction path; the receptor is
+the seam. When a ledger is bound, <code>apply</code> records the <strong>command</strong> pulse
+while the graph observes the <strong>resumed</strong> pulse — keep those two objects
+distinct (law 10).</li>
+</ul>
+<h3 id="38-lifecycle-locking-and-governance-phase-6">3.8 Lifecycle, locking, and governance (Phase 6)</h3>
+<ul>
+<li><strong><code>close()</code> is not invalidation.</strong> <code>close</code>/<code>unload</code> latch ingress
+synchronously, flush once, detach, and release an owned store exactly
+once; <code>isInvalidated</code> stays the nucleus <code>EphemeralPolicy</code>'s flag.</li>
+<li><strong>An expired governed cell drops at <code>_proceed</code></strong>, before the dispatcher
+runs: <code>if (cell.isGoverned &amp;&amp; cell.isInvalidated) return null;</code>. A public
+method that awaits its reply completer will then <strong>never complete</strong>.
+Document this drop on your API, and have callers check <code>isInvalidated</code>
+before driving a governed handle.</li>
+<li><strong>Lock posture.</strong> <code>NucleusBase</code> defaults <code>forceLock: true</code> (reentrant);
+<code>Nucleus.evolve</code> omits the lock so deputies inherit the principal's.
+Keep one order and no inversion: if the nucleus lock is non-null, enter
+it before your runtime chains; the lock is reentrant because <code>apply</code> can
+run an instruction that waits on the same chain. <code>cell.async.apply</code> and
+your public methods should share one lock.</li>
+<li><strong>Async ingress ordering.</strong> Async validators belong on an ingress chain
+that is ordered after the turn that accepted the pulse, so pulses adopt
+in arrival order, never completion order, and a validator in flight must
+not adopt after detach/close.</li>
+</ul>
+<hr>
+<h2 id="4-the-ai-build-pipeline--pipeline-rules">4. The AI build pipeline — pipeline rules</h2>
+<p>The pipeline is seven phases plus a final audit. Each phase block has the
+same shape:</p>
+<ul>
+<li><strong>Laws covered</strong> — which of the ten laws this phase satisfies.</li>
+<li><strong>Entry gate</strong> — what must already be true (usually: the previous
+phase's exit gate, stated explicitly).</li>
+<li><strong>Work items</strong> — numbered, imperative, in order.</li>
+<li><strong>Tests to add</strong> — the test cases that pin this phase. All must pass.</li>
+<li><strong>Exit gate — do NOT proceed until</strong> — the hard conditions for the next
+phase.</li>
+<li><strong>If a gate fails</strong> — how to recover without papering over.</li>
+</ul>
+<p>Additional rules:</p>
+<ol>
+<li>Write the tests <strong>with</strong> the implementation, not after the whole cell
+compiles. A green gate is the definition of "done" for the phase.</li>
+<li>Every phase ends by running the <strong>entire</strong> suite accumulated so far.</li>
+<li>If a framework behavior contradicts an assumption, stop and record a
+spike probe (like the reference implementation's receptor probe): one
+throwaway test that measures the real behavior, with the verdict
+written into the test header. Update the Phase 0 decision record, then
+resume.</li>
+<li>Never start a phase from a failing tree.</li>
+</ol>
+<hr>
+<h2 id="5-phase-0--ground-truth-and-decision-record">5. Phase 0 — Ground truth and decision record</h2>
+<p><strong>Laws covered:</strong> all — this phase produces the design contract.</p>
+<p><strong>Entry gate:</strong> a requirement for a new cell type that §1 says warrants
+<code>extends CellBase</code>.</p>
+<p><strong>Work items:</strong></p>
+<ol>
+<li>Pin the framework version (<code>dart pub deps</code>, record <code>cell</code> exactly) and
+note it in the decision record.</li>
+<li>Read the five seam sources in the resolved package:
+<code>src/internal/cell.dart</code> (<code>CellBase</code>, <code>fromNucleus</code>, <code>apply</code>, the
+inherited <code>deputy</code>), <code>src/internal/nucleus.dart</code> (<code>NucleusBase</code>,
+<code>mask</code>, <code>get</code>), <code>src/receptor.dart</code> + <code>src/internal/receptor.dart</code>
+(<code>Instruction</code>, chains, <code>_proceed</code>, the continuation), and
+<code>src/test_cell.dart</code> + <code>src/internal/test_cell.dart</code> (<code>action</code>,
+<code>chain</code>, <code>readOnly</code>). Record file+line citations for every behavior the
+design relies on.</li>
+<li>Write the <strong>state inventory</strong>: every mutable field with its initializer
+→ one row per field, each marked "runtime holder".</li>
+<li>Decide <strong>adopt vs. project</strong> (§3.6) and write it down — this decision
+rules Phase 5's <code>bind</code>.</li>
+<li>List the <strong>commands</strong> (the action enum entries) and the public method
+that owns each.</li>
+<li>Scaffold an empty <code>class MyCell&lt;T&gt; extends CellBase {}</code> stub and make
+<code>dart analyze</code> clean.</li>
+</ol>
+<p><strong>Tests to add:</strong></p>
+<ul>
+<li>☐ a compile-check test that constructs the stub through
+<code>CellBase.fromNucleus</code> (red is fine at this phase only if the stub
+    is still empty — from Phase 1 onward the tree must be green).</li>
+<li>☐ any spike probes for uncertain framework behavior, with the measured
+verdict in the test header.</li>
+</ul>
+<p><strong>Exit gate — do NOT proceed to Phase 1 until:</strong></p>
+<ul>
+<li>the decision record contains: pinned version, adopt/project decision,
+state inventory, command list, and behavior citations;</li>
+<li>the stub compiles and analyze is clean;</li>
+<li>every uncertain framework behavior has either a citation or a green
+probe.</li>
+</ul>
+<p><strong>If a gate fails:</strong> resolve the uncertainty now. The cheapest bug is the
+one not built yet.</p>
+<hr>
+<h2 id="6-phase-1--nucleus-and-runtime-holder">6. Phase 1 — Nucleus and runtime holder</h2>
+<p><strong>Laws covered:</strong> 2.</p>
+<p><strong>Entry gate:</strong> Phase 0 exit.</p>
+<p><strong>Work items:</strong></p>
+<ol>
+<li>Create the runtime holder class (<code>MyRuntime&lt;T&gt;</code>): every field from the
+state inventory, <strong>same initializers</strong>, chains created in the
+constructor.</li>
+<li>Create the slots record typedef (<code>MySlots&lt;T&gt;</code>) with the immutable
+per-open configuration plus <code>runtime</code>.</li>
+<li>Create <code>MyNucleus&lt;T&gt; extends NucleusBase</code>:
+<ul>
+<li>private <code>fromRecord</code> constructor;</li>
+<li>public constructor mirroring the constructor posture of the cell
+being built (<code>forceLock</code>, <code>context</code>, <code>testRule</code>, <code>synapses</code>,
+<code>ephemeralPolicy</code>, <code>bind</code> — do not change defaults), with
+<code>others: (slots: slots)</code>;</li>
+<li><code>runtime</code>/<code>slots</code> getters using <code>get&lt;T&gt;(..., fallback: principal!)</code>;</li>
+<li>typed <code>principal</code> override;</li>
+<li><code>clone</code> — no <code>others</code>, <code>receptor.clone</code>,
+<code>Synapses()</code> unless the principal is disabled;</li>
+<li><code>MyNucleus.evolve</code> — a <strong>named constructor</strong>, no <code>others</code>,
+<code>synapses ?? Synapses.enabled</code>.</li>
+</ul>
+</li>
+<li>Do <strong>not</strong> touch the cell class yet — the nucleus is independently
+testable.</li>
+<li>Expose a <code>@visibleForTesting</code> seam for the runtime/nucleus if the
+nucleus type is not public.</li>
+</ol>
+<p><strong>Tests to add (all must pass):</strong></p>
+<ul>
+<li>☐ two constructions with different ids/slots → <code>!identical</code> runtimes.</li>
+<li>☐ <code>clone</code> and <code>evolve</code> → <code>identical</code> runtime with the principal;
+    identical chains (turn/write/ingress) and store/config references.</li>
+<li>☐ slots fields immutable and exactly the constructor arguments.</li>
+<li>☐ no second holder is allocated (a second read of <code>runtime</code> returns
+    the same instance).</li>
+</ul>
+<p><strong>Exit gate — do NOT proceed to Phase 2 until:</strong> all tests green; analyze
+clean; the cell class is still untouched (the nucleus stands alone).</p>
+<p><strong>If a gate fails:</strong> the holder or the walk is wrong — re-read §3.1.
+Common causes: putting the runtime in <code>user</code>, giving <code>clone</code> a local
+<code>others</code>, or making <code>evolve</code> a method.</p>
+<hr>
+<h2 id="7-phase-2--cell-wiring-and-identity">7. Phase 2 — Cell wiring and identity</h2>
+<p><strong>Laws covered:</strong> 1, 2.</p>
+<p><strong>Entry gate:</strong> Phase 1 exit.</p>
+<p><strong>Work items:</strong></p>
+<ol>
+<li>Give the cell the super-parameter constructor and the typed
+<code>_nucleus</code> shadow (§3.2). Never <code>late</code>; never <code>super._nucleus</code>.</li>
+<li>Replace every moved mutable field with a forwarding getter/setter of
+the same name; public getters read the runtime; public config members
+forward to <code>slots</code>.</li>
+<li>Build the factory (<code>open</code>-style): runtime → slots → <strong>fresh</strong> nucleus →
+<code>MyCell._(nucleus)</code>. Keep any constructor-body statements in the same
+order relative to <code>super</code> (e.g. an initial <code>load</code>) — a <code>late</code> field
+that throws when read early must still throw.</li>
+<li>Keep every method body <strong>unchanged</strong> — if a body must change, the
+extraction is wrong.</li>
+<li>Keep the domain key separate from <code>Cell.id</code>; nothing writes one into
+the other.</li>
+</ol>
+<p><strong>Tests to add (all must pass):</strong></p>
+<ul>
+<li>☐ two <code>open</code>s → <code>!identical</code> runtimes; setting one value leaves the
+    other unchanged.</li>
+<li>☐ <code>Cell.id != &lt;domain key&gt;</code> for two different keys.</li>
+<li>☐ if replacing an existing cell: its entire pre-existing test suite
+passes <strong>with no expectation edits</strong>.</li>
+<li>☐ inherited <code>deputy()</code> default still returns <code>identical(this)</code> (no
+    custom deputy yet).</li>
+</ul>
+<p><strong>Exit gate — do NOT proceed to Phase 3 until:</strong> all tests green; the only
+production diff is the nucleus type, the forwarders, and the constructor
+pointing at <code>fromNucleus</code>; analyze clean.</p>
+<p><strong>If a gate fails:</strong> a behavior changed — diff the method bodies against
+the pre-phase version and find the moved field that was not forwarded.</p>
+<hr>
+<h2 id="8-phase-3--receptor-and-one-broadcast-discipline">8. Phase 3 — Receptor and one-broadcast discipline</h2>
+<p><strong>Laws covered:</strong> 4, 6, 10.</p>
+<p><strong>Entry gate:</strong> Phase 2 exit.</p>
+<p><strong>Work items:</strong></p>
+<ol>
+<li>If the cell has more than one operation: create the command pulse class
+(action tag + reply completer; <strong>reports itself as its own <code>type</code></strong>;
+<code>iterator =&gt; [this]</code>; payload never carries the completer) and the
+action enum with the <code>of(pulse)</code> classifier — command → its action,
+governed/anything else → the adopt action.</li>
+<li>Build the catalog: the synchronous adopt instruction returns the event
+pulse; the other instructions are <code>Instruction.future</code> bodies that
+enqueue on the runtime's turn chain, complete the command reply, and
+then call <code>future(result: event, token: token)</code> exactly once. Drops
+never call <code>future</code>.</li>
+<li>Build the one-stage dispatcher chain (no <code>strategy</code>) and install it
+with <code>Receptor&lt;Cell&gt;.instruction(...)</code>. Delete the old closure <strong>in the
+same edit</strong> — a cell with both delivers every pulse twice.</li>
+<li>Echo/cycle suppression through the delegating <code>type</code>/<code>source</code> surface
+(§3.3) — never through runtime-type checks.</li>
+<li>No instruction may call <code>synapses</code> itself. Non-dispatcher emissions
+(write engine, attach observer) go through one <code>_emit</code> helper.</li>
+</ol>
+<p><strong>Tests to add (all must pass):</strong></p>
+<ul>
+<li>☐ one action + one observer → exactly one callback, carrying the
+<strong>resumed event pulse</strong> (never the command; assert the runtime type
+    and payload).</li>
+<li>☐ two observers → one callback each.</li>
+<li>☐ forbidden-pattern probe: an action that also calls <code>synapses.call</code>
+    delivers twice — the review marker (§3.3). Production never does.</li>
+<li>☐ echo of the cell's own emitted pulse back into the receptor → no
+re-adopt, no write, no broadcast.</li>
+<li>☐ <code>removed</code>/<code>unloaded</code> terminal events from a chained cell of the same
+    family → dropped.</li>
+<li>☐ a governed pulse → only the adopt action runs; exactly one write is
+scheduled.</li>
+<li>☐ two overlapping public operations → serialized on the turn chain;
+one compare-and-swap attempt; no hot loop.</li>
+<li>☐ a drop never calls the continuation, and the command's <code>onComplete</code>
+    fires before any observer sees a resumed pulse (assert the order);
+    the public method awaits its own reply completer.</li>
+</ul>
+<p><strong>Exit gate — do NOT proceed to Phase 4 until:</strong> all tests green; every
+pre-phase test green; a grep confirms no instruction body references
+<code>synapses.call</code>; the old closure is gone.</p>
+<p><strong>If a gate fails:</strong> isolate with a spike probe (Phase 0's rule 3). The
+usual suspects: classification through <code>pulse is MyCommand</code> (wrapper!),
+a <code>strategy</code> on the chain (no continuation), or the dispatcher returning a
+non-null result.</p>
+<hr>
+<h2 id="9-phase-4--the-apply-gateway">9. Phase 4 — The apply gateway</h2>
+<p><strong>Laws covered:</strong> 3, 7, 10.</p>
+<p><strong>Entry gate:</strong> Phase 3 exit.</p>
+<p><strong>Work items:</strong></p>
+<ol>
+<li>Stable tear-off fields, one per command; <code>modifiable</code> manifest
+<code>{apply&lt;dynamic&gt;, ...tear-offs}</code>. Tear-offs only build the command
+pulse.</li>
+<li>Rewrite public methods as the <code>apply</code> + <code>Completer</code> wrapper (§3.4):
+build the <code>ApplyCommand</code>, submit through <code>apply</code>, return the reply
+future; <code>ApplyRejected</code> → <code>StateError('&lt;name&gt; rejected')</code>; async
+outcomes handled; instruction errors travel on the reply untouched.</li>
+<li>Add <code>actionOf(Function)</code> — <code>identical</code> against the tear-off fields.</li>
+<li>Add the narrowing rule factory (<code>allow(Set&lt;MyAction&gt;)</code>) installed
+through <code>TestCell.chain</code>, host-tolerant (§3.4).</li>
+</ol>
+<p><strong>Tests to add (all must pass):</strong></p>
+<ul>
+<li>☐ every public mutating method's tear-off is in <code>modifiable</code>.</li>
+<li>☐ a tear-off rejected by a test rule → <code>ApplyRejected</code> from <code>apply</code>,
+    instruction count 0, no I/O; the public method surfaces the
+    rejection.</li>
+<li>☐ instruction failures keep their original types (corrupt / conflict /
+closed cell) — not remapped onto <code>ApplyRejected</code>.</li>
+<li>☐ the rule tolerates a foreign host (an observer terminal inherited
+the rule through its bind).</li>
+<li>☐ a command pulse is never broadcast — observers only ever see event
+pulses.</li>
+</ul>
+<p><strong>Exit gate — do NOT proceed to Phase 5 until:</strong> all tests green; every
+mutation path begins with <code>apply</code>; analyze clean.</p>
+<p><strong>If a gate fails:</strong> check whether the rule sits in <code>TestCell.chain</code>
+(plain rules do not gate actions), or whether a "fast path" method still
+bypasses <code>apply</code>.</p>
+<hr>
+<h2 id="10-phase-5--deputies-and-the-unmodifiable-view">10. Phase 5 — Deputies and the unmodifiable view</h2>
+<p><strong>Laws covered:</strong> 1, 5, 7.</p>
+<p><strong>Entry gate:</strong> Phase 4 exit.</p>
+<p><strong>Work items:</strong></p>
+<ol>
+<li>Override <code>deputy()</code> with the fixed <code>Cell.deputy</code> signature and a
+covariant return type: causal-integrity check (§3.6), default-arguments
+short-circuit returning <code>this</code>, then the typed deputy.</li>
+<li>Build <code>_MyDeputy&lt;T&gt; extends MyCell&lt;T&gt; with Deputy&lt;MyCell&lt;T&gt;&gt;</code> on
+<code>MyNucleus.evolve</code> (§3.6): <code>bind: null</code> for adopt-cells (<code>bind: bind</code>
+only for projection cells), <code>receptor.clone</code> unactivated, additive
+<code>TestCell.chain</code> rule, context/synapses/ephemeralPolicy as given.</li>
+<li>Deputy <code>modifiable</code> = principal's manifest + this deputy's <code>apply</code> +
+its own tear-offs; deputy <code>unmodifiable</code> delegates to the principal's
+cached view.</li>
+<li>Build <code>UnmodifiableMyCell</code>: <code>validate</code> chains
+<code>[principal.testRule, TestCell.readOnly, dropAdopts]</code>; <strong>seal every
+mutating method</strong> with <code>UnsupportedError</code> before <code>apply</code>; <code>deputy(...)</code>
+and <code>unmodifiable</code> return <code>this</code>; cache the view in a <code>late final</code> on
+the principal.</li>
+<li>Add the root-registry mirror (§3.3): when the acting host is not the
+root cell, the dispatcher continuation wrapper and the <code>_emit</code> helper
+deliver once to the root registry and once to the host registry.</li>
+</ol>
+<p><strong>Tests to add (all must pass):</strong></p>
+<ul>
+<li>☐ <code>deputy()</code> with default arguments → <code>identical</code> to the receiver, on
+    both the principal and a deputy.</li>
+<li>☐ context that is not a descendant of the current context →
+<code>StateError</code>, and no extra cell.</li>
+<li>☐ action-set deputy: allowed action works; disallowed action rejects
+and writes nothing; <code>identical</code> runtime with the principal;
+    <code>deputy == principal</code>, same <code>hashCode</code>, same <code>id</code>, <code>id != domain key</code>.</li>
+<li>☐ deputy of a deputy with a wider set → the disallowed action is still
+rejected (sets only shrink).</li>
+<li>☐ context-only deputy action → one write; principal observer called
+once; deputy observer called once; the same observer on both → two.</li>
+<li>☐ <code>unmodifiable</code> mutating methods → <code>UnsupportedError</code>, store
+    unchanged; <code>deputy(...)</code>/<code>unmodifiable</code> return the view itself.</li>
+<li>☐ <code>unmodifiable.value</code> reflects a principal save; observers of the
+    view do <strong>not</strong> hear principal emissions.</li>
+</ul>
+<p><strong>Exit gate — do NOT proceed to Phase 6 until:</strong> all tests green; a deputy
+nucleus has no <code>bind</code> (adopt-cells) and no local runtime; analyze clean.</p>
+<p><strong>If a gate fails:</strong> the three usual causes — deputy <code>bind</code>-ed when it
+adopts (re-adoption), receptor reuse instead of <code>receptor.clone</code>, or the
+missing root-registry mirror (principal observers silent).</p>
+<hr>
+<h2 id="11-phase-6--transactions-and-lifecycle">11. Phase 6 — Transactions and lifecycle</h2>
+<p><strong>Laws covered:</strong> 8, 9.</p>
+<p><strong>Entry gate:</strong> Phase 5 exit.</p>
+<p><strong>Work items:</strong></p>
+<ol>
+<li>Confirm the governed commit path (§3.7): the classifier routes it to
+the adopt action and the same <code>validate</code> applies. Do not treat the
+transaction's <code>source == this</code> as an echo.</li>
+<li>Confirm and pin the lifecycle contract (§3.8): latch at call time,
+flush once, release once, idempotent <code>close</code>, <code>close</code> never sets
+<code>isInvalidated</code>.</li>
+<li>Document the expired-governed-cell drop: <code>_proceed</code> rejects before the
+dispatcher, so reply-completer-based public methods never complete.
+State this on the affected APIs.</li>
+</ol>
+<p><strong>Tests to add (all must pass):</strong></p>
+<ul>
+<li>☐ <code>Cell.transaction</code> commit through the principal → adopts.</li>
+<li>☐ commit through a narrowed deputy and through <code>unmodifiable</code> →
+    <code>TransactionValidationException</code>, value and store unchanged.</li>
+<li>☐ <code>close()</code> twice is a no-op; an owned store closes exactly once;
+    <code>save</code>-after-<code>close</code> keeps its original error.</li>
+<li>☐ <code>close()</code> does not set <code>isInvalidated</code>.</li>
+<li>☐ a deputy whose <code>EphemeralPolicy</code> is already invalidated → the next
+    command is dropped before any store read or write (assert the
+    counters, and that the public future stays pending).</li>
+</ul>
+<p><strong>Exit gate — do NOT proceed to Phase 7 until:</strong> all tests green;
+lifecycle behavior is documented on the public API.</p>
+<p><strong>If a gate fails:</strong> re-read §3.7/§3.8 — transaction validation happens
+<em>before</em> commit, and the expired-cell drop happens at <code>_proceed</code>, not in
+your code.</p>
+<hr>
+<h2 id="12-phase-7--final-audit-and-release-docs">12. Phase 7 — Final audit and release docs</h2>
+<p><strong>Laws covered:</strong> all ten.</p>
+<p><strong>Entry gate:</strong> Phase 6 exit.</p>
+<p><strong>Work items:</strong></p>
+<ol>
+<li>Run the complete <a href="#13-verification-checklist-by-phase">verification checklist</a>
+top to bottom — every box checked.</li>
+<li>Run the full test suite plus <code>dart analyze</code>; both clean.</li>
+<li>Run or compile the package examples; they must be unchanged or
+intentionally updated.</li>
+<li>Update the README (capabilities, an honest-caveats section listing the
+package's real limitations in plain language) and the CHANGELOG
+(version bump, user-visible behavior, tests).</li>
+<li>Record the "verified against" line: framework version, resolved
+source, date.</li>
+</ol>
+<p><strong>Tests to add:</strong> none — this phase audits.</p>
+<p><strong>Exit gate — the work is DONE when:</strong> all checklist boxes are checked,
+the full suite is green, analyze is clean, and the docs describe the cell
+the tests proved.</p>
+<p><strong>If a gate fails:</strong> return to the failing phase, fix, and re-run the
+pipeline from that phase forward. Do not release a cell with an unchecked
+law.</p>
+<hr>
+<h2 id="13-verification-checklist-by-phase">13. Verification checklist (by phase)</h2>
+<p>Copy this into the PR description and check the boxes as the phases land.</p>
+<h3 id="phase-0--ground-truth">Phase 0 — Ground truth</h3>
+<ul>
+<li>☐ pinned <code>cell</code> version recorded; seam sources cited</li>
+<li>☐ decision record: adopt/project, state inventory, command list</li>
+<li>☐ stub compiles; analyze clean</li>
+</ul>
+<h3 id="phase-1--nucleus--runtime-law-2">Phase 1 — Nucleus &amp; runtime (law 2)</h3>
+<ul>
+<li>☐ two constructions → <code>!identical</code> runtimes</li>
+<li>☐ <code>clone</code>/<code>evolve</code> → <code>identical</code> runtime, chains, and config</li>
+<li>☐ cell has <strong>no</strong> mutable fields after the move</li>
+</ul>
+<h3 id="phase-2--cell-wiring--identity-laws-1-2">Phase 2 — Cell wiring &amp; identity (laws 1, 2)</h3>
+<ul>
+<li>☐ constructed only via <code>CellBase.fromNucleus</code>; <code>_nucleus</code> shadow in the
+    initializer list, never <code>late</code></li>
+<li>☐ two <code>open</code>s independent; <code>Cell.id != &lt;domain key&gt;</code></li>
+<li>☐ pre-existing suites green with no expectation edits</li>
+</ul>
+<h3 id="phase-3--receptor--broadcast-laws-4-6-10">Phase 3 — Receptor &amp; broadcast (laws 4, 6, 10)</h3>
+<ul>
+<li>☐ one action → one callback with the resumed event pulse</li>
+<li>☐ two observers → one callback each</li>
+<li>☐ forbidden double-delivery probe → two callbacks (review marker)</li>
+<li>☐ echo / removed / unloaded → dropped without write</li>
+<li>☐ governed pulse → adopt action only; one write scheduled</li>
+<li>☐ overlapping operations serialized; no hot loop</li>
+<li>☐ drop completes the command before any observer; public method awaits
+its own completer</li>
+</ul>
+<h3 id="phase-4--gate--manifest-laws-3-7-10">Phase 4 — Gate &amp; manifest (laws 3, 7, 10)</h3>
+<ul>
+<li>☐ every mutation in <code>modifiable</code>, through <code>validate.action</code></li>
+<li>☐ rejected tear-off → <code>ApplyRejected</code>, count 0, no I/O</li>
+<li>☐ instruction errors keep their original types</li>
+<li>☐ rule tolerates a foreign host</li>
+</ul>
+<h3 id="phase-5--deputy--unmodifiable-laws-1-5-7">Phase 5 — Deputy &amp; unmodifiable (laws 1, 5, 7)</h3>
+<ul>
+<li>☐ default deputy <code>identical</code> on principal and deputy</li>
+<li>☐ non-descendant context → <code>StateError</code>, no cell</li>
+<li>☐ narrowed deputy: allowed works, disallowed rejects, runtime shared,
+<code>==</code>/<code>hashCode</code>/<code>id</code> root-based</li>
+<li>☐ deputy-of-deputy only shrinks</li>
+<li>☐ deputy action mirrored: principal observer 1, deputy observer 1,
+both → 2</li>
+<li>☐ unmodifiable sealed (<code>UnsupportedError</code>), view returns itself, value
+    live, view observers do not hear principal emissions</li>
+</ul>
+<h3 id="phase-6--transactions--lifecycle-laws-8-9">Phase 6 — Transactions &amp; lifecycle (laws 8, 9)</h3>
+<ul>
+<li>☐ governed commit adopts on the principal</li>
+<li>☐ narrowed deputy / unmodifiable commit → <code>TransactionValidationException</code>,
+    unchanged</li>
+<li>☐ <code>close</code> idempotent; owned store released once; <code>close</code> ≠ invalidated</li>
+<li>☐ invalidated governed deputy → next command dropped before I/O</li>
+</ul>
+<h3 id="phase-7--release">Phase 7 — Release</h3>
+<ul>
+<li>☐ full suite green; analyze clean; examples run</li>
+<li>☐ README + CHANGELOG updated; verified-against line recorded</li>
+</ul>
+<hr>
+<h2 id="14-traps-and-failure-modes">14. Traps and failure modes</h2>
+<p>All measured at cell 2.2.0 (or fixed in the reference implementation).
+Read the symptoms first — each looks like an unrelated bug.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>super._nucleus</code> compile error; "undefined super member"</td>
+<td>cross-library private names cannot override</td>
+<td>super-parameter + initializer-list field (§3.2)</td>
+</tr>
+<tr>
+<td>First broadcast to an inherited <code>_CellDeputy</code> asserts <code>'isActivated'</code></td>
+<td>the cloned receptor's host type is your cell type; <code>late final C cell</code> can't hold the deputy, <code>activate</code> swallowed the <code>TypeError</code></td>
+<td>host the receptor as <code>Receptor&lt;Cell&gt;</code>; dispatch dynamically (§3.3)</td>
+</tr>
+<tr>
+<td>Instruction sees the wrapper; <code>pulse is MyCommand</code> always false; casts throw</td>
+<td><code>_proceed</code> wraps every non-composite pulse with <code>withStep</code></td>
+<td>classify via <code>pulse.type</code>, read <code>payload</code>/<code>source</code> (§3.3)</td>
+</tr>
+<tr>
+<td>Resumed async result never reaches observers</td>
+<td>a chain <code>strategy</code> never receives the continuation</td>
+<td>one-stage dispatcher chain, no strategy (§3.3)</td>
+</tr>
+<tr>
+<td>Second chain stage never runs after an <code>Instruction.future</code></td>
+<td><code>InstructionBase.call</code> passes <code>token: null</code> into long functions</td>
+<td>one stage per chain (§3.3)</td>
+</tr>
+<tr>
+<td>Action gate rule is never consulted; everything passes</td>
+<td>a plain <code>TestCell(rule)</code> gates arguments/pulses only</td>
+<td>wrap in <code>TestCell.chain([rule])</code> (§3.4)</td>
+</tr>
+<tr>
+<td>Observer terminal throws <code>TypeError</code> in your rule</td>
+<td>terminals inherit the source rule via <code>bind</code> and validate as themselves</td>
+<td>host-tolerant rules (§3.4)</td>
+</tr>
+<tr>
+<td>Two callbacks expected, one observed</td>
+<td>per-pulse cycle checker dedupes the same instance on one registry</td>
+<td>test with two registries; the pattern is still forbidden (§3.3)</td>
+</tr>
+<tr>
+<td><code>MySlots&lt;T&gt;(...)</code> "isn't a function"; record assignment type errors</td>
+<td>record typedefs are types, not constructors; literals must carry the <strong>exact</strong> field set</td>
+<td><code>final MySlots&lt;T&gt; slots = (a: ..., b: ...);</code> include every field (§3.1)</td>
+</tr>
+<tr>
+<td>Redirecting <code>MyNucleus&lt;T&gt; evolve(...) : this._()</code> misparses as a constructor</td>
+<td>method returning the class type + redirecting initializer is the constructor grammar</td>
+<td>declare <code>MyNucleus.evolve(...)</code> as a named constructor (§3.1)</td>
+</tr>
+<tr>
+<td><code>Instruction.chain&lt;C,I,O&gt;</code> / <code>Receptor.instruction&lt;C&gt;</code> syntax errors</td>
+<td>type arguments go on the class, before the named constructor</td>
+<td><code>Instruction&lt;C,I,O&gt;.chain(...)</code>, <code>Receptor&lt;Cell&gt;.instruction(...)</code></td>
+</tr>
+<tr>
+<td>Deputy re-adopts principal pulses; writes double</td>
+<td>adopt-cell deputy was <code>bind</code>-ed to the principal</td>
+<td><code>bind: null</code> for adopt-cells (§3.6)</td>
+</tr>
+<tr>
+<td><code>CellBase.fromNucleus</code> silently swaps your nucleus</td>
+<td>an "activated" nucleus (receptor resolved through principal) is cloned</td>
+<td>always build cells from fresh nuclei (§3.2)</td>
+</tr>
+<tr>
+<td><code>load()</code> future never completes on an expired governed deputy</td>
+<td><code>_proceed</code> drops before the dispatcher; the reply completer never runs</td>
+<td>document the drop; check <code>isInvalidated</code> (§3.8)</td>
+</tr>
+<tr>
+<td>Command's <code>onComplete</code> fires before the observer sees the result</td>
+<td>the dispatcher's synchronous <code>null</code> return completes the command at <code>_proceed</code></td>
+<td>public methods await the reply completer, never the command's <code>onComplete</code> (§3.3)</td>
+</tr>
+<tr>
+<td>Causal-integrity check can't read <code>context._parent</code></td>
+<td><code>_parent</code> is library-private to the framework</td>
+<td>use the published lineage surface and document the approximation (§3.6)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="15-complete-annotated-skeleton">15. Complete annotated skeleton</h2>
+<p>A minimal but complete adopt-style cell, phase-labeled: one value, one
+<code>set</code> command through the gate, a deputy, and an unmodifiable view. Every
+rule from the phases is applied; comments cite laws and phases. This
+skeleton compiles against cell 2.2.0.</p>
+<pre class="language-dart"><code class="language-dart">import 'dart:async';
+
+import 'package:cell/cell.dart';
+
+// ── Phase 1 · mutable holder (law 2) ─────────────────────────────────────
+class TallyRuntime&lt;T&gt; {
+  TallyRuntime(this.value);
+  T? value;
+}
+
+typedef TallySlots&lt;T&gt; = ({TallyRuntime&lt;T&gt; runtime});
+
+// ── Phase 1 · nucleus (law 2) ────────────────────────────────────────────
+class TallyNucleus&lt;T&gt; extends NucleusBase {
+  TallyNucleus._(super.record) : super.fromRecord();
+
+  TallyNucleus({
+    required TallySlots&lt;T&gt; slots,
+    Cell? bind,
+    Context context = Context.system,
+    Receptor receptor = Receptor.passThrough,
+    TestCell testRule = TestCell.allowAll,
+    Synapses synapses = Synapses.enabled,
+    EphemeralPolicy? ephemeralPolicy,
+    bool forceLock = true,
+  }) : this._((
+          local: NucleusBase.mask(
+            bind: bind,
+            context: context,
+            receptor: receptor,
+            testRule: testRule,
+            synapses: synapses,
+            ephemeralPolicy: ephemeralPolicy,
+            forceLock: forceLock,
+            others: (slots: slots),
+          ),
+        ));
+
+  TallyRuntime&lt;T&gt; get runtime =&gt; get&lt;TallyRuntime&lt;T&gt;&gt;(
+        () =&gt; record.local.others.slots.runtime,
+        fallback: () =&gt; principal!.runtime,
+      );
+
+  @override
+  TallyNucleus&lt;T&gt;? get principal =&gt;
+      super.principal as TallyNucleus&lt;T&gt;?;
+
+  @override
+  TallyNucleus&lt;T&gt; get clone {
+    final handle = inheritable;
+    return TallyNucleus&lt;T&gt;._((
+      local: NucleusBase.mask(
+        bind: handle.bind,
+        context: handle.context,
+        receptor: handle.receptor.clone,
+        testRule: handle.testRule,
+        ephemeralPolicy: handle.ephemeralPolicy,
+        synapses:
+            synapses != Synapses.disabled ? Synapses() : Synapses.disabled,
+        forceLock: lock != null,
+      ),
+      principal: this,
+    ));
+  }
+
+  TallyNucleus.evolve({
+    Cell? bind,
+    Context? context,
+    Receptor? receptor,
+    TestCell? testRule,
+    Synapses? synapses,
+    EphemeralPolicy? ephemeralPolicy,
+    required TallyNucleus&lt;T&gt; principal,
+  }) : this._((
+          local: NucleusBase.mask(
+            bind: bind,
+            context: context,
+            receptor: receptor,
+            testRule: testRule,
+            synapses: synapses ?? Synapses.enabled,
+            ephemeralPolicy: ephemeralPolicy,
+          ),
+          principal: principal,
+        ));
+}
+
+// ── Phase 3 · commands (laws 3, 10) ──────────────────────────────────────
+enum TallyAction { set, reset }
+
+final class TallyCommand&lt;T&gt; extends PulseBase&lt;T?&gt; {
+  TallyCommand(this.action, {this.reply, this.value})
+      : super(payload: null);
+
+  final TallyAction action;
+  final Completer&lt;void&gt;? reply;
+  final T? value;
+
+  /// The dispatcher classifies through `type`: the framework hands the
+  /// instruction a step wrapper whose runtime type is not this class.
+  @override
+  dynamic get type =&gt; this;
+
+  @override
+  Iterator&lt;PulseBase&gt; get iterator =&gt; [this].iterator;
+
+  static TallyAction of(Pulse pulse) {
+    final tag = pulse.type;
+    if (tag is TallyCommand) return tag.action;
+    return TallyAction.set; // governed commits and domain pulses adopt
+  }
+}
+
+// ── Phase 2 · the cell (laws 1–10) ───────────────────────────────────────
+final class TallyCell&lt;T&gt; extends CellBase {
+  TallyCell._(TallyNucleus&lt;T&gt; super.nucleus)
+      : _nucleus = nucleus,
+        super.fromNucleus();
+
+  final TallyNucleus&lt;T&gt; _nucleus; // shadow, initializer list, never late
+
+  static TallyCell&lt;T&gt; open&lt;T&gt;({required T initial}) {
+    final runtime = TallyRuntime&lt;T&gt;(initial);
+    final TallySlots&lt;T&gt; slots = (runtime: runtime);
+    final catalog = _catalog&lt;T&gt;();
+    final dispatcher = Instruction&lt;TallyCell&lt;T&gt;, Pulse, Pulse&gt;.future(
+      (pulse, {cell, user, future, token}) {
+        final host = cell!;
+        final chosen = catalog[TallyCommand.of(pulse)]!;
+        final out = chosen.call(pulse, cell: host, future: future, token: token);
+        if (out != null) future?.call(result: out, token: token);
+        return null; // law 4: the continuation owns the broadcast
+      },
+    );
+    return TallyCell&lt;T&gt;._(TallyNucleus&lt;T&gt;(
+      slots: slots,
+      receptor: Receptor&lt;Cell&gt;.instruction(
+        Instruction&lt;TallyCell&lt;T&gt;, Pulse, Pulse&gt;.chain([dispatcher]),
+      ),
+    ));
+  }
+
+  static Map&lt;TallyAction, Instruction&lt;TallyCell&lt;T&gt;, Pulse, Pulse&gt;&gt;
+      _catalog&lt;T&gt;() =&gt; {
+            TallyAction.set: Instruction&lt;TallyCell&lt;T&gt;, Pulse, Pulse&gt;(
+              (pulse, {cell, user}) =&gt; cell!._setAction(pulse),
+            ),
+            TallyAction.reset: Instruction&lt;TallyCell&lt;T&gt;, Pulse, Pulse&gt;(
+              (pulse, {cell, user}) =&gt; cell!._resetAction(pulse),
+            ),
+          };
+
+  T? get value =&gt; _nucleus.runtime.value;
+
+  // ── Phase 4 · stable tear-offs (law 3) ─────────────────────────────────
+  late final Pulse Function({required Completer&lt;void&gt; reply, required T value})
+      _set = _setCommand;
+
+  Pulse _setCommand({required Completer&lt;void&gt; reply, required T value}) =&gt;
+      TallyCommand&lt;T&gt;(TallyAction.set, reply: reply, value: value);
+
+  late final Pulse Function({required Completer&lt;void&gt; reply}) _reset =
+      _resetCommand;
+
+  Pulse _resetCommand({required Completer&lt;void&gt; reply}) =&gt;
+      TallyCommand&lt;T&gt;(TallyAction.reset, reply: reply);
+
+  @override
+  Iterable&lt;Function&gt; get modifiable =&gt; {apply&lt;dynamic&gt;, _set, _reset};
+
+  TallyAction? actionOf(Function fn) {
+    if (identical(fn, _set)) return TallyAction.set;
+    if (identical(fn, _reset)) return TallyAction.reset;
+    return null;
+  }
+
+  static TestCell&lt;Cell&gt; allow(Set&lt;TallyAction&gt; allow) =&gt;
+      TestCell&lt;Cell&gt;.chain([
+        TestCell&lt;Cell&gt;((object, {host, arguments, user}) {
+          if (object is TallyCommand) return true;
+          if (object is Pulse) return allow.contains(TallyAction.set);
+          if (object is Function) {
+            final h = host;
+            if (h is TallyCell) {
+              final action = h.actionOf(object);
+              if (action != null) return allow.contains(action);
+            }
+            return false;
+          }
+          return true;
+        }),
+      ]);
+
+  // ── Phase 3 · action bodies (laws 4, 6) ────────────────────────────────
+  Pulse? _setAction(Pulse pulse) {
+    // The wrapper hides the command's runtime type; `type` delegates to it.
+    final tag = pulse.type;
+    final T? next = tag is TallyCommand&lt;T&gt; ? tag.value : pulse.payload as T?;
+    _nucleus.runtime.value = next;
+    return Pulse&lt;T?&gt;(next); // the continuation owns the broadcast
+  }
+
+  Pulse? _resetAction(Pulse pulse) {
+    _nucleus.runtime.value = null;
+    return Pulse&lt;T?&gt;(null);
+  }
+
+  Future&lt;R&gt; _submit&lt;R&gt;(ApplyCommand command, Completer&lt;R&gt; reply, String name) {
+    final outcome = apply(command);
+    if (outcome is ApplyRejected) {
+      return Future.error(StateError('$name rejected'));
+    }
+    if (outcome is Future&lt;ApplyOutcome&gt;) {
+      return outcome.then((next) {
+        if (next is ApplyRejected) throw StateError('$name rejected');
+        return reply.future;
+      });
+    }
+    return reply.future;
+  }
+
+  Future&lt;void&gt; set(T value) {
+    final reply = Completer&lt;void&gt;();
+    final ApplyCommand command = (
+      function: _set,
+      arguments: (
+        positionalArguments: null,
+        namedArguments: &lt;Symbol, Object?&gt;{#reply: reply, #value: value},
+      ),
+      compensation: null,
+    );
+    return _submit(command, reply, 'set');
+  }
+
+  Future&lt;void&gt; reset() {
+    final reply = Completer&lt;void&gt;();
+    final ApplyCommand command = (
+      function: _reset,
+      arguments: (
+        positionalArguments: null,
+        namedArguments: &lt;Symbol, Object?&gt;{#reply: reply},
+      ),
+      compensation: null,
+    );
+    return _submit(command, reply, 'reset');
+  }
+
+  // ── Phase 5 · deputy (laws 1, 5, 7) ────────────────────────────────────
+  @override
+  FutureOr&lt;TallyCell&lt;T&gt;&gt; deputy({
+    EphemeralPolicy? ephemeralPolicy,
+    covariant DeputyContext context = DeputyContext.system,
+    covariant TestCell testRule = TestCell.allowAll,
+    Synapses synapses = Synapses.enabled,
+  }) {
+    final bool isAttenuationRequested = ephemeralPolicy != null ||
+        !identical(context, DeputyContext.system) ||
+        !identical(testRule, TestCell.allowAll) ||
+        !identical(synapses, Synapses.enabled);
+    if (!isAttenuationRequested) return this;
+    return _TallyDeputy&lt;T&gt;(
+      this,
+      context: context,
+      testRule: testRule,
+      ephemeralPolicy: ephemeralPolicy,
+      synapses: synapses,
+    );
+  }
+
+  @override
+  late final TallyCell&lt;T&gt; unmodifiable = UnmodifiableTallyCell&lt;T&gt;._(this);
+}
+
+final class _TallyDeputy&lt;T&gt; extends TallyCell&lt;T&gt; with Deputy&lt;TallyCell&lt;T&gt;&gt; {
+  _TallyDeputy(
+    TallyCell&lt;T&gt; bind, {
+    DeputyContext context = DeputyContext.system,
+    TestCell testRule = TestCell.allowAll,
+    EphemeralPolicy? ephemeralPolicy,
+    Synapses synapses = Synapses.enabled,
+  })  : _principal = bind,
+        super._(TallyNucleus.evolve(
+          principal: bind._nucleus,
+          bind: null, // law 5: adopt-cells must not bind the principal
+          receptor: bind._nucleus.receptor.clone,
+          testRule: identical(testRule, TestCell.allowAll)
+              ? null
+              : TestCell&lt;Cell&gt;.chain([bind._nucleus.testRule, testRule]),
+          context: identical(context, DeputyContext.system) ? null : context,
+          synapses: synapses,
+          ephemeralPolicy: ephemeralPolicy,
+        ));
+
+  final TallyCell&lt;T&gt; _principal;
+
+  @override
+  TallyCell&lt;T&gt; get unmodifiable =&gt; _principal.unmodifiable;
+
+  @override
+  Iterable&lt;Function&gt; get modifiable =&gt; {
+        ..._principal.modifiable,
+        apply&lt;dynamic&gt;,
+        _set,
+        _reset,
+      };
+}
+
+final class UnmodifiableTallyCell&lt;T&gt; extends _TallyDeputy&lt;T&gt; {
+  UnmodifiableTallyCell._(super.bind) : super(testRule: TestCell.readOnly);
+
+  @override
+  late final TestCell validate = TestCell&lt;Cell&gt;.chain([
+    _principal._nucleus.testRule,
+    TestCell.readOnly,
+    _dropAdopts,
+  ]);
+
+  static final TestCell&lt;Cell&gt; _dropAdopts = TestCell&lt;Cell&gt;(
+    (object, {host, arguments, user}) {
+      if (object is TallyCommand) return true;
+      return object is! Pulse;
+    },
+  );
+
+  @override
+  Future&lt;void&gt; set(T value) =&gt; throw UnsupportedError(
+      'TallyCell: cannot call set() on the read-only view.');
+
+  @override
+  Future&lt;void&gt; reset() =&gt; throw UnsupportedError(
+      'TallyCell: cannot call reset() on the read-only view.');
+
+  @override
+  TallyCell&lt;T&gt; get unmodifiable =&gt; this;
+
+  @override
+  FutureOr&lt;TallyCell&lt;T&gt;&gt; deputy({
+    EphemeralPolicy? ephemeralPolicy,
+    covariant DeputyContext context = DeputyContext.system,
+    covariant TestCell testRule = TestCell.allowAll,
+    Synapses synapses = Synapses.enabled,
+  }) =&gt;
+      this;
+}
+</code></pre>
+<p>What the skeleton deliberately omits so it stays readable — add these
+where the phases call for them:</p>
+<ul>
+<li>the causal-integrity context check (§3.6, Phase 5) — the framework reads
+its private <code>Context._parent</code>; use the lineage approximation;</li>
+<li>the async action pattern (§3.3, Phase 3) — <code>Instruction.future</code> plus a
+reply completer, as in the reference implementation's <code>load</code>;</li>
+<li>the deputy root-registry mirror (§3.3/§3.6, Phase 5) — wrap the
+continuation and <code>_emit</code> so principal observers hear deputy-performed
+actions.</li>
+</ul>
+<hr>
+<h2 id="16-pinned-live-signatures-cell-220">16. Pinned live signatures (cell 2.2.0)</h2>
+<pre class="language-dart"><code class="language-dart">// CellBase — the seam
+abstract class CellBase implements Cell {
+  CellBase({EphemeralPolicy? ephemeralPolicy, Cell? bind,
+      Context context = Context.system, Receptor receptor = Receptor.passThrough,
+      TestCell testRule = TestCell.allowAll, Synapses synapses = Synapses.enabled});
+  CellBase.fromNucleus(Nucleus nucleus); // clones when isActivated
+  // virtual members: apply, modifiable, validate, context, id, deputy,
+  // unmodifiable, async, isInvalidated, isGoverned, isTerminal, hashCode, ==
+}
+
+// NucleusBase — the blueprint base
+abstract class NucleusBase implements Nucleus {
+  final record; // record.local.{inheritable|synapses|lock|user|others|bind}
+  static Record mask({EphemeralPolicy? ephemeralPolicy, Cell? bind,
+      Context? context, Receptor? receptor, TestCell? testRule,
+      Synapses? synapses, bool forceLock = false, Record? user, dynamic others});
+}
+factory Nucleus({...}) = _Nucleus;
+factory Nucleus.evolve(Nucleus principal, {ephemeralPolicy, bind, context,
+    receptor, testRule, synapses, user, override}) = _Nucleus.fromRecord;
+
+// Exported helper for the others-walk
+T get&lt;T&gt;(Function fn, {Function? fallback, T? orElse});
+
+// Instruction — the dispatcher building blocks
+const factory Instruction(O? Function(I pulse, {C? cell, dynamic user}) fn,
+    {dynamic user}) = _Instruction;
+const factory Instruction.future(
+    O? Function(I pulse, {C? cell, dynamic user,
+        void Function({required Pulse? result, required dynamic token})? future,
+        dynamic token}) fn, {dynamic user}) = _Instruction.future;
+const factory Instruction.chain(Iterable&lt;Instruction&gt; instructions,
+    {dynamic user,
+     O? Function(I pulse, {C? cell, dynamic user})? strategy}) = InstructionChain;
+
+// Receptor
+factory Receptor(Pulse? Function(C cell, Pulse pulse, {dynamic user}) fn) = _Receptor;
+factory Receptor.instruction(Instruction&lt;C, Pulse, Pulse&gt; instruction, {user}) = _Receptor;
+Receptor&lt;C&gt; get clone; // shallow, unactivated
+FutureOr&lt;Pulse?&gt; call(Pulse pulse);
+
+// Apply
+typedef ApplyCommand = ({Function function, ApplyArguments arguments,
+    ApplyCompensation? compensation});
+typedef ApplyArguments = ({List&lt;Object?&gt;? positionalArguments,
+    Map&lt;Symbol, Object?&gt;? namedArguments});
+FutureOr&lt;ApplyOutcome&lt;R&gt;&gt; apply&lt;R&gt;(ApplyCommand command, {ApplyTransactionScope? tx});
+
+// Pulse — the wrapper reality
+abstract class PulseBase&lt;P&gt; with IterableMixin&lt;Pulse&gt; implements Pulse&lt;P&gt;;
+factory Pulse.governed({policy, context, P? payload, type, source, step,
+    priority, onComplete, onError, onProgress}) = _Pulse;
+
+// Observer / transaction seams
+static EgressHandle&lt;P&gt; observe&lt;P extends Pulse&gt;(
+    {required Cell source, required void Function(P) effect,
+     bool initiallyStarted = true});
+static TransactionScope transaction([...]);
+
+// Deputy — the fixed signature you must mirror
+FutureOr&lt;Cell&gt; deputy({DeputyContext context = DeputyContext.system,
+    TestCell testRule = TestCell.allowAll, EphemeralPolicy? ephemeralPolicy,
+    Synapses synapses = Synapses.enabled});
+</code></pre>
+<p>Cross-reference the companion guides for the detailed semantics of each
+seam: <code>HowTo-Nucleus.md</code>, <code>HowTo-Receptor.md</code>, <code>HowTo-Instruction.md</code>,
+<code>HowTo-TestCell.md</code>, <code>HowTo-Cell.apply.md</code>, <code>HowTo-Transaction.md</code>,
+<code>HowTo-DeputyContext.md</code>, <code>HowTo-EphemeralPolicy.md</code>.</p>
+<hr>
+<h2 id="17-summary-and-key-rules">17. Summary and key rules</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Delivers</th>
+<th>Law</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>decision record: adopt/project, state inventory, commands, citations</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>MyRuntime</code> + <code>MySlots</code> + <code>MyNucleus</code> (walk, clone, evolve)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>_nucleus</code> shadow, factory, forwarders, identity</td>
+<td>1, 2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>dispatcher chain, classifier, one broadcast, echo</td>
+<td>4, 6, 10</td>
+</tr>
+<tr>
+<td>4</td>
+<td>tear-offs, <code>modifiable</code>, apply wrapper, narrowing rule</td>
+<td>3, 7, 10</td>
+</tr>
+<tr>
+<td>5</td>
+<td>typed deputy (<code>bind</code> rule), allow sets, sealed unmodifiable, mirror</td>
+<td>1, 5, 7</td>
+</tr>
+<tr>
+<td>6</td>
+<td>governed commit, close/lifecycle, expired-cell drop</td>
+<td>8, 9</td>
+</tr>
+<tr>
+<td>7</td>
+<td>checklist, full suite, docs, version</td>
+<td>all</td>
+</tr>
+</tbody>
+</table>
+<p>The one-line version: <strong>one nucleus, one runtime, one gate, one broadcast,
+one identity, deputies narrow, transactions honor the gate, and the
+command is never the signal.</strong></p>
+<p>When in doubt, re-read the ten laws (§2). A cell that satisfies all ten —
+and passes every phase gate — is a true, fully functional citizen of the
+framework.</p>
+<hr>
+<h2 id="18-ai-agent-guide">18. AI Agent Guide</h2>
+<p><strong>Layer:</strong> Cell — the extension seam for custom reactive nodes. Not a Flow
+operator, not a Tissue book, not a value transform.</p>
+<p><strong>When to use:</strong> the BRD names a new kind of <em>retained state or command
+surface</em> that <code>Cell.state</code> / <code>Cell.ingress</code> / <code>Cell.open</code> cannot express.
+<strong>When NOT to use:</strong> anything expressible by composing the shipped
+factories and operators; collection history (<code>cell_tissue</code>); causal history
+(the <code>Ledger</code>).</p>
+<p><strong>Execution protocol (mandatory):</strong> run the pipeline in
+<a href="#4-the-ai-build-pipeline--pipeline-rules">§5–§12</a> strictly in order.</p>
+<ol>
+<li><strong>Phase 0</strong> — record the decision contract; cite or probe every
+framework behavior you rely on.</li>
+<li><strong>Phase 1</strong> — nucleus + runtime holder; green identity tests before the
+cell exists.</li>
+<li><strong>Phase 2</strong> — wire the cell through <code>fromNucleus</code> with the
+super-parameter <code>_nucleus</code> shadow; no method-body rewrites.</li>
+<li><strong>Phase 3</strong> — one-stage dispatcher receptor (no strategy), classify
+through <code>type</code>/<code>source</code>, exactly one broadcast per event.</li>
+<li><strong>Phase 4</strong> — every mutation through <code>apply</code> + stable tear-offs;
+<code>TestCell.chain</code> for action gates; host-tolerant rules.</li>
+<li><strong>Phase 5</strong> — deputies via <code>evolve</code> (no <code>bind</code> for adopt-cells),
+additive narrowing, sealed unmodifiable, root-registry mirror.</li>
+<li><strong>Phase 6</strong> — governed commits, lifecycle, expired-cell drop.</li>
+<li><strong>Phase 7</strong> — full checklist, full suite, analyze, docs, version.</li>
+</ol>
+<p><strong>Gates are hard:</strong> never start phase <em>N+1</em> while any phase-<em>N</em> test is
+red, and never edit a test to match wrong behavior — update the Phase 0
+decision record instead. Re-run the entire accumulated suite at the end of
+every phase.</p>
+<p><strong>Live signatures:</strong> pinned in §16 at <code>cell: 2.2.0</code>.</p>
+<p><strong>Reference implementation:</strong> <code>packages/cell_memory</code>
+(<code>MemoryCell</code> / <code>MemoryCellNucleus</code> / <code>MemoryCell.allow</code>), with its three
+behavior suites (<code>memory_cell_nucleus_test</code>, <code>memory_cell_chain_test</code>,
+<code>memory_cell_deputy_test</code>) mapping to phases 1–2, 3–4, and 5–6
+respectively.</p>
+<p><strong>Do NOT confuse with:</strong> <code>Nucleus</code> (the blueprint base — see
+<code>HowTo-Nucleus.md</code>), <code>implements Cell</code> (compiles, fails at runtime), or
+subclassing <code>ValueCell</code> when a transform plus <code>Cell.state</code> would do.</p>
+</section>
+
+
+
+  <section class="summary offset-anchor" id="classes">
+    <h2>Classes</h2>
+    <dl>
+      <dt id="CellBase">
+  <span class="name "><a href="../cell/CellBase-class.html">CellBase</a></span> 
+    <span class="category advanced cp-12 linked" title="This is part of the Advanced topic."><a href="../topics/Advanced-topic.html">Advanced</a></span>
+    <span class="category advanced-·-cellbase-extension cp-17 linked" title="This is part of the Advanced · CellBase Extension topic."><a href="../topics/CellBase Extension-topic.html">Advanced&nbsp;·&nbsp;CellBase&nbsp;Extension</a></span>
+
+</dt>
+<dd>
+  The foundational abstract implementation of the <a href="../cell/Cell-class.html">Cell</a> interface.
+</dd>
+
+    </dl>
+  </section>
+
+
+
+
+
+
+
+
+</div> <!-- /.main-content -->
+<div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+  <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell</a></li>
+    <li class="self-crumb">Advanced · CellBase Extension topic</li>
+</ol>
+
+  <h5><span class="package-name">cell</span> <span class="package-kind">package</span></h5>
+  <ol>
+      <li class="section-title">Topics</li>
+        <li><a href="../topics/Features-topic.html">Features</a></li>
+        <li><a href="../topics/Getting Started-topic.html">Getting&nbsp;Started</a></li>
+        <li><a href="../topics/Core 16 Operators-topic.html">Core&nbsp;16&nbsp;Operators</a></li>
+        <li><a href="../topics/Transactions-topic.html">Transactions</a></li>
+        <li><a href="../topics/Apply + Transactions-topic.html">Apply&nbsp;+&nbsp;Transactions</a></li>
+        <li><a href="../topics/Causal Replay-topic.html">Causal&nbsp;Replay</a></li>
+        <li><a href="../topics/Pulse-topic.html">Pulse</a></li>
+        <li><a href="../topics/Signals & Synapses-topic.html">Signals&nbsp;&&nbsp;Synapses</a></li>
+        <li><a href="../topics/Testing & Validation-topic.html">Testing&nbsp;&&nbsp;Validation</a></li>
+        <li><a href="../topics/Instructions-topic.html">Instructions</a></li>
+        <li><a href="../topics/Advanced-topic.html">Advanced</a></li>
+        <li><a href="../topics/Demo: aircraft-topic.html">Demo:aircraft</a></li>
+        <li><a href="../topics/Pipelines & Internal-topic.html">Pipelines&nbsp;&&nbsp;Receptors</a></li>
+        <li><a href="../topics/Pulse Context-topic.html">Advanced&nbsp;·&nbsp;Pulse&nbsp;Context</a></li>
+        <li><a href="../topics/Pulse Ephemeral Policy-topic.html">Advanced&nbsp;·&nbsp;Pulse&nbsp;Ephemeral&nbsp;Policy</a></li>
+        <li><a href="../topics/Context-topic.html">Advanced&nbsp;·&nbsp;Context</a></li>
+        <li><a href="../topics/Nucleus-topic.html">Advanced&nbsp;·&nbsp;Nucleus</a></li>
+        <li><a href="../topics/CellBase Extension-topic.html">Advanced&nbsp;·&nbsp;CellBase&nbsp;Extension</a></li>
+        <li><a href="../topics/Ephemeral Policy-topic.html">Advanced&nbsp;·&nbsp;Ephemeral&nbsp;Policy</a></li>
+      <li class="section-title">Libraries</li>
+      <li><a href="../cell_ai_anti_patterns/">doc\ai_anti_patterns</a></li>
+      <li><a href="../cell_api_chooser/">doc\api_chooser</a></li>
+      <li><a href="../replay_cli_cli/">replay\cli\cli</a></li>
+      <li><a href="../replay_codec_canonical_json/">replay\codec\canonical_json</a></li>
+      <li><a href="../replay_codec_fingerprint/">replay\codec\fingerprint</a></li>
+      <li><a href="../replay_ledger_file_store/">replay\ledger\file_store</a></li>
+      <li class="section-subtitle">Features</li>
+        <li class="section-subitem"><a href="../cell/">cell</a></li>
+      <li class="section-subtitle">Replay</li>
+        <li class="section-subitem"><a href="../replay/">replay</a></li>
+        <li class="section-subitem"><a href="../replay_replay/">replay\replay</a></li>
+</ol>
+
+</div>
+<div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  <h5>Advanced · CellBase Extension topic</h5>
+  <ol>
+
+    <li class="section-title"><a href="../topics/CellBase Extension-topic.html#classes">Classes</a></li>
+      <li><a href="../cell/CellBase-class.html">CellBase</a></li>
+
+
+
+
+
+
+
+
+
+</ol>
+
+</div>
+<!--/sidebar-offcanvas-right-->
+</main>
+<footer>
+  <span class="no-break">
+    cell
+      2.2.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

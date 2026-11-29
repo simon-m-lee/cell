@@ -121,20 +121,20 @@ void main() {
       );
     });
 
-    test('payload: pulseNullPayload overrides to null', () {
-      final decoded = Pulse.fromJson(baseJson(), payload: pulseNullPayload);
-      expect(decoded.payload, isNull);
+    test('payload: null keeps the decoded payload', () {
+      final decoded = Pulse<int>.fromJson(baseJson(), payload: null);
+      expect(decoded.payload, 42);
     });
 
-    test('type: pulseNullType overrides to null', () {
-      final decoded = Pulse.fromJson(baseJson(), type: pulseNullType);
-      expect(decoded.type, isNull);
+    test('type: null keeps the decoded type', () {
+      final decoded = Pulse<int>.fromJson(baseJson(), type: null);
+      expect(decoded.type, 't');
     });
 
-    test('step: pulseNullStep overrides to null', () {
+    test('step: null keeps the decoded step', () {
       final json = Pulse<int>(1, step: 'original').toJson();
-      final decoded = Pulse.fromJson(json, step: pulseNullStep);
-      expect(decoded.trace, isEmpty);
+      final decoded = Pulse<int>.fromJson(json, step: null);
+      expect(decoded.trace, contains('original'));
     });
 
     test('payload override on a collective JSON is rejected', () {

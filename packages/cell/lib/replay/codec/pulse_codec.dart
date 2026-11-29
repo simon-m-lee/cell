@@ -572,7 +572,7 @@ Map<String, dynamic> encodePulse(PulseBase pulse, {bool lenient = false}) {
       () => _requireNull(_ownScrutinize(node), 'scrutinize', node),
       null,
     );
-    guarded('policy', () => _requireNoPolicy(node), null);
+    guarded('policy', () => _requireNoPulsePolicy(node), null);
     final appended = node._pulse;
     if (appended != null) checkLifecycle(appended);
   }
@@ -801,7 +801,7 @@ PulseBase decodePulse(
     return result;
   }
 
-  final payload = _jsonDecodeValue(json['payload']);
+  final payload = _pulseJsonDecodeValue(json['payload']);
   // A locally-null payload over a non-null parent payload is a distinct
   // runtime state (_NullPayloadPulse pins the getter); plain _Pulse
   // records cannot express it.
@@ -906,7 +906,7 @@ Null _requireNull(Object? value, String field, PulseBase pulse) {
 
 /// Throws [PulseNotSerializable] when the pulse carries a lifecycle
 /// policy — policies carry closures and cannot be reconstructed.
-Null _requireNoPolicy(PulseBase pulse) {
+Null _requireNoPulsePolicy(PulseBase pulse) {
   if (pulse.policy != null) throw PulseNotSerializable('policy', pulse);
   return null;
 }
@@ -961,22 +961,22 @@ Object? _tryJsonEncode(
   required PulseBase pulse,
 }) {
   try {
-    return _jsonEncodeValue(value);
+    return _pulseJsonEncodeValue(value);
   } catch (_) {
     throw PulseNotSerializable(field, pulse);
   }
 }
 
-Object? _jsonEncodeValue(Object? value) {
+Object? _pulseJsonEncodeValue(Object? value) {
   if (value == null) return null;
   if (value is String || value is num || value is bool) return value;
   if (value is List) {
-    return [for (final item in value) _jsonEncodeValue(item)];
+    return [for (final item in value) _pulseJsonEncodeValue(item)];
   }
   if (value is Map) {
     return {
       for (final entry in value.entries)
-        '${entry.key}': _jsonEncodeValue(entry.value),
+        '${entry.key}': _pulseJsonEncodeValue(entry.value),
     };
   }
   if (value is DateTime) {
@@ -988,15 +988,15 @@ Object? _jsonEncodeValue(Object? value) {
   throw StateError('not JSON-encodable: ${value.runtimeType}');
 }
 
-Object? _jsonDecodeValue(Object? value) {
+Object? _pulseJsonDecodeValue(Object? value) {
   if (value is Map) {
     return {
       for (final entry in value.entries)
-        '${entry.key}': _jsonDecodeValue(entry.value),
+        '${entry.key}': _pulseJsonDecodeValue(entry.value),
     };
   }
   if (value is List) {
-    return [for (final item in value) _jsonDecodeValue(item)];
+    return [for (final item in value) _pulseJsonDecodeValue(item)];
   }
   return value;
 }

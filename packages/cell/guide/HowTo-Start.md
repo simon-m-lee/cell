@@ -568,6 +568,7 @@ See `ARCHITECTURE.md` for deputies, transactions, and isolation.
 | GitHub Repository | https://github.com/your-repo/cell |
 | Examples | `/examples/` directory |
 | Issue Tracker | https://github.com/your-repo/cell/issues |
+| Reconstructing a Cell from Tissue JSON | `guide/mitose/HowTo-Mitose-Cell.md#cell-fromjson` — `Cell.fromJson` demotes a tissue wire record to a plain `Cell` |
 
 ---
 

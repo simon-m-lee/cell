@@ -129,8 +129,7 @@ export 'package:synchronized/synchronized.dart';
 // need `fingerprint`; the canonical encoder/fingerprint are exported so
 // `package:cell/cell.dart` consumers get the full serialisation surface.
 import 'package:cell/replay/codec/fingerprint.dart';
-import 'package:cell/replay/codec/canonical_json.dart'
-    show canonicalJsonEncode;
+import 'package:cell/replay/codec/canonical_json.dart' show canonicalJsonEncode;
 export 'package:cell/replay/codec/canonical_json.dart'
     show canonicalJsonEncode, canonicalJsonDecode;
 export 'package:cell/replay/codec/fingerprint.dart' show fingerprint;
@@ -166,6 +165,14 @@ part 'src/test_cell.dart';
 part 'src/value.dart';
 part 'src/apply.dart';
 part 'src/context.dart';
+
+/// Serialisation support — the resolver hierarchy, governance registry, and
+/// decode error type that `Cell.fromJson` builds on. Additive; introduced in
+/// `cell 2.2.0`.
+part 'src/codec/cell_errors.dart';
+part 'src/codec/cell_resolvers.dart';
+part 'src/codec/cell_governance.dart';
+part 'src/codec/cell_codec.dart';
 
 /// Private implementations and internal management logic.
 /// These files contain the logic that powers the public interfaces defined above.

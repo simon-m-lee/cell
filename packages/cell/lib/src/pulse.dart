@@ -24,47 +24,32 @@ part of '../cell.dart';
 /// {@category Replay}
 typedef PulseResolver = Cell? Function(String id);
 
-// ── Override sentinels ──────────────────────────────────────────────────────
-//
-// `Pulse.fromJson` accepts an override for every constructor parameter.
-// A nullable parameter cannot distinguish "no override" (use the JSON's
-// value) from "explicitly override to null", so five `const` singletons
-// disambiguate the two. Identity (`identical`) is the only way to use a
-// sentinel: a user value that merely equals one by `==` is an override.
-
 /// Explicitly override `policy` to `null` in [Pulse.fromJson].
 const Object pulseNullPolicy = _PulseNullPolicy();
 
-/// Explicitly override `payload` to `null` in [Pulse.fromJson].
-const Object pulseNullPayload = _PulseNullPayload();
-
-/// Explicitly override `type` to `null` in [Pulse.fromJson].
-const Object pulseNullType = _PulseNullType();
-
 /// Explicitly override `source` to `null` in [Pulse.fromJson].
-const Object pulseNullSource = _PulseNullSource();
-
-/// Explicitly override `step` to `null` in [Pulse.fromJson].
-const Object pulseNullStep = _PulseNullStep();
+///
+/// An identity singleton whose static type is [Cell], so it fits the
+/// `source:` override slot directly. It is not a live cell: any real
+/// operation on it fails. The factory compares sentinels by identity —
+/// a real cell passed as `source:` is an override, never a sentinel.
+const Cell pulseNullSource = _PulseNullSource();
 
 class _PulseNullPolicy {
   const _PulseNullPolicy();
 }
 
-class _PulseNullPayload {
-  const _PulseNullPayload();
-}
-
-class _PulseNullType {
-  const _PulseNullType();
-}
-
-class _PulseNullSource {
+/// A [Cell]-shaped carrier for [pulseNullSource]. All members forward to
+/// [noSuchMethod] — the sentinel exists only to be recognised by identity
+/// inside [Pulse.fromJson], never to be used as a cell.
+class _PulseNullSource implements Cell {
   const _PulseNullSource();
-}
 
-class _PulseNullStep {
-  const _PulseNullStep();
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+
+  @override
+  String toString() => 'pulseNullSource';
 }
 
 /// An immutable signal derived from a previous pulse through a transformation
@@ -339,7 +324,7 @@ abstract interface class CollectivePulse<P>
 /// **Layer:** Cell — this is the graph's message, not an operator (Flow), not a book (Tissue).
 /// **When to use:** read `pulse.payload`, `pulse.source`, `pulse.type` in observers; create one for manual injection (`Pulse(value, type: '...')`).
 /// **When NOT to use:** as a storage unit — state lives in `Cell.state` / Tissue books; pulses are immutable signals.
-/// **Live signature:** `Pulse<P>(P? payload, {dynamic type, Cell? source, int? priority, String? step})` — pinned at `cell: 2.1.0`
+/// **Live signature:** `Pulse<P>(P? payload, {dynamic type, Cell? source, int? priority, String? step})` — pinned at `cell: 2.2.0`
 /// **Do NOT confuse with:** `TissuePulse` (the collection-event variant in `cell_tissue`).
 /// **Guide:** `guide/HowTo-Pulse.md` (pulse anatomy)
 /// **Example:** `example/ingress_demo.dart`
@@ -516,9 +501,31 @@ abstract interface class Pulse<P>
         onProgress: onProgress,
       );
 
-  /// Constructs a pulse from the canonical JSON produced by
-  /// `Pulse.toJson`, with optional overrides for every constructor
-  /// parameter.
+  /// Reconstructs a [Pulse] from a JSON map, typically produced by `Pulse.toJson`.
+  ///
+  /// Use this factory to deserialize pulses arriving from external sources or
+  /// stored history, allowing you to inject them back into a live [CellGraph].
+  ///
+  /// ### When to use
+  /// - **Network Ingress**: Deserializing requests arriving via HTTP,
+  ///   WebSockets, or other transport layers.
+  /// - **Audit Log Replay**: Reconstructing operations from a persistent
+  ///   storage (like a ledger or database) to restore past states.
+  /// - **Inter-process Communication**: Passing signals between separate
+  ///   application instances or microservices.
+  ///
+  /// ### How it works
+  /// 1. **Version Check**: Validates the `__pulse__` key to ensure the JSON
+  ///    structure is compatible with the current library version.
+  /// 2. **Cell Resolution**: Uses the [resolver] to find live [Cell]
+  ///    instances in the local environment that match the IDs stored in the JSON.
+  /// 3. **Override Application**: Merges the JSON data with any optional
+  ///    parameters provided to the factory. This is useful for attaching
+  ///    local callbacks (`onComplete`, `onError`) or security context that
+  ///    cannot be serialized.
+  /// 4. **Link Preservation**: Restores the original timestamp and
+  ///    causal metadata to maintain the trace history across serialization
+  ///    boundaries.
   ///
   /// The result is a **decoded pulse** — its `source` is resolved via
   /// [resolver] (or overridden by `source`), its `policy` and callbacks
@@ -544,18 +551,19 @@ abstract interface class Pulse<P>
   ///
   /// ## Overrides
   ///
-  /// Every override is optional. An absent override means "use the JSON's
-  /// value." A sentinel (`pulseNullX`) means "explicitly override to
-  /// null." Anything else is an override.
+  /// Every override is optional. An absent override (or `null`) means "use
+  /// the JSON's value." A present value is the override. The two remaining
+  /// sentinels — [pulseNullSource] and [pulseNullPolicy] — mean "explicitly
+  /// override to null."
   ///
   /// | Field | Absent override | Override | Sentinel |
   /// |---|---|---|---|
   /// | `policy` | `null` (a decoded pulse never has a policy) | the given policy | `pulseNullPolicy` (equivalent to absent) |
   /// | `context` | the JSON's context | the given context | — (`null` means "use JSON") |
-  /// | `payload` | the JSON's payload | the given payload | `pulseNullPayload` |
-  /// | `type` | the JSON's type (inheriting from parent) | the given type | `pulseNullType` |
+  /// | `payload` | the JSON's payload | the given payload | — (`null` means "use JSON") |
+  /// | `type` | the JSON's type (inheriting from parent) | the given type | — (`null` means "use JSON") |
   /// | `source` | the resolved source, or `null` | the given source | `pulseNullSource` |
-  /// | `step` | the JSON's step | the given step | `pulseNullStep` |
+  /// | `step` | the JSON's step | the given step | — (`null` means "use JSON") |
   /// | `priority` | the JSON's priority (inheriting from parent) | the given priority | — (`null` means "use JSON") |
   /// | `onComplete` | `null` | the given callback | — (`null` means "use JSON", i.e., none) |
   /// | `onError` | `null` | the given callback | — (`null` means "use JSON", i.e., none) |
@@ -595,20 +603,36 @@ abstract interface class Pulse<P>
   ///   unsupported, or an override is invalid for the JSON's shape.
   /// - [PulseNotSerializable] is **not** thrown by this factory; it is
   ///   thrown by `Pulse.toJson`.
+  ///
+  /// ### Parameters
+  /// * [json] — The serialized pulse data.
+  /// * [resolver] — A function that maps string IDs to live [Cell] objects.
+  /// * [lenient] — If `true`, avoids throwing exceptions for minor
+  ///   serialization mismatches.
+  /// * [onSkipped] — Invoked when fields are skipped due to resolution
+  ///   errors in lenient mode.
+  ///
+  /// ### See also
+  /// - `Pulse.toJson`: The standard method for serializing a pulse.
+  /// - [PulseDecodeError]: The exception thrown when structural
+  ///   validation fails.
+  ///
+  /// ### AI Agent Guide
+  /// **Layer:** Skin/Membrane — this is where the wire becomes a pulse.
+  /// **Integrity:** Use overrides to inject identity context from `SkinAuth`.
+  /// **Constraint:** Never override the payload of a collective pulse.
+  /// **Live signature:** `Pulse<P>.fromJson(Map<String, dynamic> json, {PulseResolver? resolver, bool lenient = false, P? payload, String? type, Cell? source, String? step, ...})` — pinned at `cell: 2.2.0`
   factory Pulse.fromJson(
     Map<String, dynamic> json, {
     PulseResolver? resolver,
     bool lenient = false,
     void Function(List<String> skipped)? onSkipped,
-
-    // Overrides. Absent or null means "use the JSON's value."
-    // Sentinels mean "explicitly override to null."
     Object? policy,
     PulseContext? context,
-    Object? payload,
-    Object? type,
-    Object? source,
-    Object? step,
+    P? payload,
+    String? type,
+    Cell? source,
+    String? step,
     int? priority,
     void Function(Pulse pulse)? onComplete,
     void Function(Pulse pulse, Object error, {StackTrace? stackTrace})? onError,
@@ -634,9 +658,10 @@ abstract interface class Pulse<P>
       onSkipped: onSkipped,
     );
 
-    // 3. Apply overrides. The helper implements the sentinel convention:
-    //    absent → JSON's value; sentinel → explicit null; present → the
-    //    override. Sentinels compare by identity — pass the sentinel
+    // 3. Apply overrides. `null` (or an absent override) means "use the
+    //    JSON's value"; a present value is the override. The two remaining
+    //    sentinels (`pulseNullSource`, `pulseNullPolicy`) mean "explicitly
+    //    override to null" and compare by identity — pass the sentinel
     //    itself, never a value that merely equals it.
     T? resolveOverride<T>(Object? override, Object sentinel, T? current) {
       if (identical(override, sentinel)) return null;
@@ -644,14 +669,11 @@ abstract interface class Pulse<P>
       return override as T;
     }
 
-    final effectivePayload =
-        resolveOverride<P>(payload, pulseNullPayload, decoded.payload as P?);
-    final effectiveType =
-        resolveOverride<Object?>(type, pulseNullType, decoded.type);
+    final effectivePayload = payload ?? (decoded.payload as P?);
+    final effectiveType = type ?? decoded.type;
     final effectiveSource =
         resolveOverride<Cell>(source, pulseNullSource, decoded.source);
-    final effectiveStep =
-        resolveOverride<String>(step, pulseNullStep, _localStepOf(decoded));
+    final effectiveStep = step ?? _localStepOf(decoded);
     final effectivePolicy = identical(policy, pulseNullPolicy)
         ? null
         : (policy as PulseEphemeralPolicy?);

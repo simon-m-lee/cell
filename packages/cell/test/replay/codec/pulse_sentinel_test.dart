@@ -9,21 +9,15 @@ import 'package:test/test.dart';
 
 void main() {
   group('override sentinels', () {
-    test('each sentinel is a const singleton (identical to itself)', () {
+    test('each sentinel is an identity singleton (identical to itself)', () {
       expect(identical(pulseNullPolicy, pulseNullPolicy), isTrue);
-      expect(identical(pulseNullPayload, pulseNullPayload), isTrue);
-      expect(identical(pulseNullType, pulseNullType), isTrue);
       expect(identical(pulseNullSource, pulseNullSource), isTrue);
-      expect(identical(pulseNullStep, pulseNullStep), isTrue);
     });
 
-    test('the five sentinels are distinct from each other', () {
+    test('the two sentinels are distinct from each other', () {
       final sentinels = [
         pulseNullPolicy,
-        pulseNullPayload,
-        pulseNullType,
         pulseNullSource,
-        pulseNullStep,
       ];
       for (var i = 0; i < sentinels.length; i++) {
         for (var j = i + 1; j < sentinels.length; j++) {

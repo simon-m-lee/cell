@@ -948,13 +948,13 @@ originating cell has been collected.</p>
 <td><code>payload</code></td>
 <td>the JSON's payload</td>
 <td>the given payload</td>
-<td><code>pulseNullPayload</code></td>
+<td>— (<code>null</code> = use JSON)</td>
 </tr>
 <tr>
 <td><code>type</code></td>
 <td>the JSON's type</td>
 <td>the given type</td>
-<td><code>pulseNullType</code></td>
+<td>— (<code>null</code> = use JSON)</td>
 </tr>
 <tr>
 <td><code>source</code></td>
@@ -966,7 +966,7 @@ originating cell has been collected.</p>
 <td><code>step</code></td>
 <td>the JSON's step</td>
 <td>the given step</td>
-<td><code>pulseNullStep</code></td>
+<td>— (<code>null</code> = use JSON)</td>
 </tr>
 <tr>
 <td><code>priority</code></td>
@@ -982,11 +982,14 @@ originating cell has been collected.</p>
 </tr>
 </tbody>
 </table>
-<p>A nullable parameter cannot distinguish "no override" from
-"explicitly override to null" — the five <code>const</code> sentinels
-disambiguate. Pass the sentinel <strong>itself</strong>; identity is the only way
-to use one. A user value that merely equals a sentinel by <code>==</code> is an
-override.</p>
+<p>The override parameters are typed to their slots — <code>P? payload</code>,
+<code>String? type</code>, <code>Cell? source</code>, <code>String? step</code> — so a <code>null</code> override means
+"use the JSON's value" and any present value is the override. The two
+remaining sentinels disambiguate "explicitly override to <code>null</code>" for the
+slots that can carry one: <code>pulseNullSource</code> strips the decoded source and
+<code>pulseNullPolicy</code> strips the decoded policy. Pass the sentinel <strong>itself</strong>;
+identity is the only way to use one. A user value that merely equals a
+sentinel by <code>==</code> is an override.</p>
 <p>The factory preserves the decoded pulse's <strong>parent chain by
 construction</strong> — a manual <code>Pulse(...)</code> reconstruction would silently
 drop the causal lineage.</p>
@@ -1253,6 +1256,7 @@ here.</li>
         <li><a href="../topics/Pulse Ephemeral Policy-topic.html">Advanced&nbsp;·&nbsp;Pulse&nbsp;Ephemeral&nbsp;Policy</a></li>
         <li><a href="../topics/Context-topic.html">Advanced&nbsp;·&nbsp;Context</a></li>
         <li><a href="../topics/Nucleus-topic.html">Advanced&nbsp;·&nbsp;Nucleus</a></li>
+        <li><a href="../topics/CellBase Extension-topic.html">Advanced&nbsp;·&nbsp;CellBase&nbsp;Extension</a></li>
         <li><a href="../topics/Ephemeral Policy-topic.html">Advanced&nbsp;·&nbsp;Ephemeral&nbsp;Policy</a></li>
       <li class="section-title">Libraries</li>
       <li><a href="../cell_ai_anti_patterns/">doc\ai_anti_patterns</a></li>
@@ -1292,7 +1296,7 @@ here.</li>
 <footer>
   <span class="no-break">
     cell
-      2.1.0
+      2.2.0
   </span>
   
 </footer>

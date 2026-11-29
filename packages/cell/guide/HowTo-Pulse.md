@@ -1080,18 +1080,21 @@ originating cell has been collected.
 |---|---|---|---|
 | `policy` | `null` (decoded pulses never have one) | the given policy | `pulseNullPolicy` |
 | `context` | the JSON's context | the given context | — (`null` = use JSON) |
-| `payload` | the JSON's payload | the given payload | `pulseNullPayload` |
-| `type` | the JSON's type | the given type | `pulseNullType` |
+| `payload` | the JSON's payload | the given payload | — (`null` = use JSON) |
+| `type` | the JSON's type | the given type | — (`null` = use JSON) |
 | `source` | the resolved source | the given source | `pulseNullSource` |
-| `step` | the JSON's step | the given step | `pulseNullStep` |
+| `step` | the JSON's step | the given step | — (`null` = use JSON) |
 | `priority` | the JSON's priority | the given priority | — (`null` = use JSON) |
 | `onComplete` / `onError` / `onProgress` | `null` | the given callback | — |
 
-A nullable parameter cannot distinguish "no override" from
-"explicitly override to null" — the five `const` sentinels
-disambiguate. Pass the sentinel **itself**; identity is the only way
-to use one. A user value that merely equals a sentinel by `==` is an
-override.
+The override parameters are typed to their slots — `P? payload`,
+`String? type`, `Cell? source`, `String? step` — so a `null` override means
+"use the JSON's value" and any present value is the override. The two
+remaining sentinels disambiguate "explicitly override to `null`" for the
+slots that can carry one: `pulseNullSource` strips the decoded source and
+`pulseNullPolicy` strips the decoded policy. Pass the sentinel **itself**;
+identity is the only way to use one. A user value that merely equals a
+sentinel by `==` is an override.
 
 The factory preserves the decoded pulse's **parent chain by
 construction** — a manual `Pulse(...)` reconstruction would silently

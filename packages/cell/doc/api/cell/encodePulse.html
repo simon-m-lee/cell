@@ -130,7 +130,7 @@ to the strict encoding.</p>
       () =&gt; _requireNull(_ownScrutinize(node), &#39;scrutinize&#39;, node),
       null,
     );
-    guarded(&#39;policy&#39;, () =&gt; _requireNoPolicy(node), null);
+    guarded(&#39;policy&#39;, () =&gt; _requireNoPulsePolicy(node), null);
     final appended = node._pulse;
     if (appended != null) checkLifecycle(appended);
   }
@@ -243,7 +243,7 @@ to the strict encoding.</p>
 <footer>
   <span class="no-break">
     cell
-      2.1.0
+      2.2.0
   </span>
   
 </footer>

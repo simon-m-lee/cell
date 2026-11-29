@@ -54,7 +54,7 @@
 
         <section class="multi-line-signature">
           
-          <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>
+          <a href="../cell/Cell-class.html">Cell</a>
           const <span class="name ">pulseNullSource</span>
           
 
@@ -62,12 +62,16 @@
         
 <section class="desc markdown">
   <p>Explicitly override <code>source</code> to <code>null</code> in <a href="../cell/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.</p>
+<p>An identity singleton whose static type is <a href="../cell/Cell-class.html">Cell</a>, so it fits the
+<code>source:</code> override slot directly. It is not a live cell: any real
+operation on it fails. The factory compares sentinels by identity —
+a real cell passed as <code>source:</code> is an override, never a sentinel.</p>
 </section>
 
         
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">const Object pulseNullSource = _PulseNullSource();</code></pre>
+  <pre class="language-dart"><code class="language-dart">const Cell pulseNullSource = _PulseNullSource();</code></pre>
 </section>
 
 
@@ -95,7 +99,7 @@
 <footer>
   <span class="no-break">
     cell
-      2.1.0
+      2.2.0
   </span>
   
 </footer>

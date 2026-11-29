@@ -397,6 +397,8 @@ whatever else is listening.
 
           <dt id="CellBase">
   <span class="name "><a href="../cell/CellBase-class.html">CellBase</a></span> 
+    <span class="category advanced cp-12 linked" title="This is part of the Advanced topic."><a href="../topics/Advanced-topic.html">Advanced</a></span>
+    <span class="category advanced-·-cellbase-extension cp-17 linked" title="This is part of the Advanced · CellBase Extension topic."><a href="../topics/CellBase Extension-topic.html">Advanced&nbsp;·&nbsp;CellBase&nbsp;Extension</a></span>
 
 </dt>
 <dd>
@@ -434,6 +436,23 @@ framework.
 </dt>
 <dd>
   A serialisable snapshot of an entire cell graph.
+</dd>
+
+          <dt id="CellNucleusGovernanceRegistry">
+  <span class="name "><a href="../cell/CellNucleusGovernanceRegistry-class.html">CellNucleusGovernanceRegistry</a></span> 
+
+</dt>
+<dd>
+  An in-process registry mapping governance tags (<code>registered:&lt;key&gt;</code>) to
+<a href="../cell/TestCell-class.html">TestCell</a> instances.
+</dd>
+
+          <dt id="CellResolver">
+  <span class="name "><a href="../cell/CellResolver-class.html">CellResolver</a></span> 
+
+</dt>
+<dd>
+  Resolves a <a href="../cell/Cell-class.html">Cell</a> id to a live <a href="../cell/Cell-class.html">Cell</a>.
 </dd>
 
           <dt id="CellSnapshot">
@@ -586,7 +605,7 @@ whether a string input matches a specific Regular Expression (<a href="https://a
           <dt id="EphemeralPolicy">
   <span class="name "><a href="../cell/EphemeralPolicy-class.html">EphemeralPolicy</a><span class="signature">&lt;<wbr><span class="type-parameter">C extends <a href="../cell/Cell-class.html">Cell</a></span>&gt;</span></span> 
     <span class="category advanced cp-12 linked" title="This is part of the Advanced topic."><a href="../topics/Advanced-topic.html">Advanced</a></span>
-    <span class="category advanced-·-ephemeral-policy cp-17 linked" title="This is part of the Advanced · Ephemeral Policy topic."><a href="../topics/Ephemeral Policy-topic.html">Advanced&nbsp;·&nbsp;Ephemeral&nbsp;Policy</a></span>
+    <span class="category advanced-·-ephemeral-policy cp-18 linked" title="This is part of the Advanced · Ephemeral Policy topic."><a href="../topics/Ephemeral Policy-topic.html">Advanced&nbsp;·&nbsp;Ephemeral&nbsp;Policy</a></span>
 
 </dt>
 <dd>
@@ -652,6 +671,14 @@ at seq 0.
 </dt>
 <dd>
   The genesis record of a fork ledger.
+</dd>
+
+          <dt id="FunctionCellResolver">
+  <span class="name "><a href="../cell/FunctionCellResolver-class.html">FunctionCellResolver</a></span> 
+
+</dt>
+<dd>
+  Adapter that wraps a bare <code>Cell? Function(String)</code> as a <a href="../cell/CellResolver-class.html">CellResolver</a>.
 </dd>
 
           <dt id="FunctionObject">
@@ -1909,18 +1936,6 @@ applying a <a href="../cell/Mutation.html">Mutation</a> to each entry.
     <section class="summary offset-anchor" id="constants">
       <h2>Constants</h2>
       <dl class="properties">
-          <dt id="pulseNullPayload" class="constant">
-    <span class="name "><a href="../cell/pulseNullPayload-constant.html">pulseNullPayload</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  Explicitly override <code>payload</code> to <code>null</code> in <a href="../cell/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
-  
-
-</dd>
-
           <dt id="pulseNullPolicy" class="constant">
     <span class="name "><a href="../cell/pulseNullPolicy-constant.html">pulseNullPolicy</a></span>
   <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
@@ -1935,36 +1950,12 @@ applying a <a href="../cell/Mutation.html">Mutation</a> to each entry.
 
           <dt id="pulseNullSource" class="constant">
     <span class="name "><a href="../cell/pulseNullSource-constant.html">pulseNullSource</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
+  <span class="signature">&#8594; const <a href="../cell/Cell-class.html">Cell</a></span>
   
 
 </dt>
 <dd>
   Explicitly override <code>source</code> to <code>null</code> in <a href="../cell/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
-  
-
-</dd>
-
-          <dt id="pulseNullStep" class="constant">
-    <span class="name "><a href="../cell/pulseNullStep-constant.html">pulseNullStep</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  Explicitly override <code>step</code> to <code>null</code> in <a href="../cell/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
-  
-
-</dd>
-
-          <dt id="pulseNullType" class="constant">
-    <span class="name "><a href="../cell/pulseNullType-constant.html">pulseNullType</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span>
-  
-
-</dt>
-<dd>
-  Explicitly override <code>type</code> to <code>null</code> in <a href="../cell/Pulse/Pulse.fromJson.html">Pulse.fromJson</a>.
   
 
 </dd>
@@ -2178,6 +2169,20 @@ Used when validating or processing function applications in cells.
 
 
           
+  <dt id="CellNucleusGovernanceResolver" class="callable">
+    <span class="name"><a href="../cell/CellNucleusGovernanceResolver.html">CellNucleusGovernanceResolver</a></span><span class="signature">
+      <span class="returntype parameter">= <a href="../cell/TestCell-class.html">TestCell</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell/Cell-class.html">Cell</a></span>&gt;</span>? Function<span class="signature">(<span class="parameter" id="param-tag"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">tag</span></span>)</span></span>
+    </span>
+    
+
+  </dt>
+  <dd>
+    Resolves a governance tag (<code>registered:&lt;key&gt;</code>) to a <a href="../cell/TestCell-class.html">TestCell</a>.
+    
+
+  </dd>
+
+          
   <dt id="EgressHandle" class="">
   <span class="name"><a href="../cell/EgressHandle.html">EgressHandle</a></span>&lt;<wbr><span class="type-parameter">S extends <a href="../cell/Pulse-class.html">Pulse</a></span>&gt;
     = (<span class="field">{<span class="type-annotation"><a href="../cell/Cell-class.html">Cell</a></span> <span class="field-name">cell</span>, </span><span class="field"><span class="type-annotation">void Function<span class="signature">()</span></span> <span class="field-name">start</span>, </span><span class="field"><span class="type-annotation">void Function<span class="signature">()</span></span> <span class="field-name">stop</span>}</span>)
@@ -2384,6 +2389,14 @@ functions — the standard way to create and interact with a state atom.
     <section class="summary offset-anchor" id="exceptions">
       <h2>Exceptions / Errors</h2>
       <dl>
+          <dt id="CellDecodeError">
+  <span class="name "><a href="../cell/CellDecodeError-class.html">CellDecodeError</a></span> 
+
+</dt>
+<dd>
+  A <a href="../cell/Cell-class.html">Cell</a> JSON record cannot be decoded.
+</dd>
+
           <dt id="ForkIntegrityException">
   <span class="name "><a href="../cell/ForkIntegrityException-class.html">ForkIntegrityException</a></span> 
 
@@ -2506,6 +2519,7 @@ participant cell, or a rejected command at commit time.
         <li><a href="../topics/Pulse Ephemeral Policy-topic.html">Advanced&nbsp;·&nbsp;Pulse&nbsp;Ephemeral&nbsp;Policy</a></li>
         <li><a href="../topics/Context-topic.html">Advanced&nbsp;·&nbsp;Context</a></li>
         <li><a href="../topics/Nucleus-topic.html">Advanced&nbsp;·&nbsp;Nucleus</a></li>
+        <li><a href="../topics/CellBase Extension-topic.html">Advanced&nbsp;·&nbsp;CellBase&nbsp;Extension</a></li>
         <li><a href="../topics/Ephemeral Policy-topic.html">Advanced&nbsp;·&nbsp;Ephemeral&nbsp;Policy</a></li>
       <li class="section-title">Libraries</li>
       <li><a href="../cell_ai_anti_patterns/">doc\ai_anti_patterns</a></li>
@@ -2529,7 +2543,7 @@ participant cell, or a rejected command at commit time.
 <footer>
   <span class="no-break">
     cell
-      2.1.0
+      2.2.0
   </span>
   
 </footer>

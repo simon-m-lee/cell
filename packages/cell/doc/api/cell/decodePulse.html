@@ -211,7 +211,7 @@ JSON or if the version discriminator is unsupported.</p>
     return result;
   }
 
-  final payload = _jsonDecodeValue(json[&#39;payload&#39;]);
+  final payload = _pulseJsonDecodeValue(json[&#39;payload&#39;]);
   &#47;&#47; A locally-null payload over a non-null parent payload is a distinct
   &#47;&#47; runtime state (_NullPayloadPulse pins the getter); plain _Pulse
   &#47;&#47; records cannot express it.
@@ -270,7 +270,7 @@ JSON or if the version discriminator is unsupported.</p>
 <footer>
   <span class="no-break">
     cell
-      2.1.0
+      2.2.0
   </span>
   
 </footer>

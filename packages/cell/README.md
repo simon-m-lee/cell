@@ -3,13 +3,17 @@
 ## Install and import
 
 ```bash
-dart pub add cell cell_flow cell_tissue
+dart pub add cell cell_flow cell_tissue cell_skin cell_memory
+# Flutter apps: flutter pub add cell_flutter
 ```
 
 ```dart
-import 'package:cell/cell.dart';                 // Cell layer only
-import 'package:cell_flow/cell_flow.dart';       // re-exports package:cell
-import 'package:cell_tissue/cell_tissue.dart';
+import 'package:cell/cell.dart';                 // core — state, events, governance
+import 'package:cell_flow/cell_flow.dart';       // orchestration — re-exports package:cell
+import 'package:cell_tissue/cell_tissue.dart';   // application collections
+import 'package:cell_skin/cell_skin.dart';       // network boundary — REST + MCP over the graph
+import 'package:cell_memory/cell_memory.dart';   // durable values across restarts
+// import 'package:cell_flutter/cell_flutter.dart'; // Flutter widgets, hooks, testing
 ```
 
 ## AI agents start here
@@ -28,13 +32,13 @@ carries a machine-readable `### AI Agent Guide` block, and the surfaces below
 let an agent reliably pick the right factory and generate code that compiles
 against the live API.
 
-1. **Version pin:** `cell 2.1.0`, `cell_flow 1.2.0`, `cell_tissue 1.2.0`.
+1. **Version pin:** `cell 2.2.0`, `cell_flow 1.2.0`, `cell_tissue 2.0.0`.
 2. **Preflight:** `dart run tool/ai_preflight.dart` — prints the resolved versions and any stale pins.
 3. **API chooser:** `lib/doc/api_chooser.dart` (generated from the `### AI Agent Guide` doc blocks; the same matrix ships inside the package skill at `skills/cell-core/references/api_chooser.md`).
 4. **Layer guides:**
-    - `guide/HowTo-Mitose-Cell.md` — Cell factory choices
-    - `guide/HowTo-Mitose-Flow.md` — Flow operator choices
-    - `guide/HowTo-Mitose-Tissue.md` — Tissue collection choices
+    - `guide/mitose/HowTo-Mitose-Cell.md` — Cell factory choices
+    - `guide/mitose/HowTo-Mitose-Flow.md` — Flow operator choices
+    - `guide/mitose/HowTo-Mitose-Tissue.md` — Tissue collection choices
 5. **The seam sentence:** *The instruction decides, the chain assembles, the observer glues.*
 
 ## If you have a BRD sentence that says…
@@ -58,12 +62,22 @@ against the live API.
 
 [![Dart](https://img.shields.io/badge/Dart-3.5%2B-blue.svg)](https://dart.dev)
 [![License](https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-blue.svg)](https://github.com/simon-m-lee/cell/blob/master/packages/cell/LICENSE)
-[![Version](https://img.shields.io/badge/cell-2.0.0-blue.svg)](#status)
+[![Version](https://img.shields.io/badge/cell-2.2.0-blue.svg)](#status)
 [![Status](https://img.shields.io/badge/Status-Stable-green.svg)](#status)
 
-This is the foundation package of the Cell Framework (Mitosis). Sibling packages add collections, relations, stream combinators, persistence, and codegen.
+`cell` is the **core foundation package** of the Cell Framework (Mitosis).
+Around it sits a small ecosystem of independent, interoperable packages:
+**cell_flow** (orchestration), **cell_tissue** (application collections),
+**cell_skin** (network boundary), **cell_memory** (durable state), and
+**cell_flutter** (Flutter bindings).
 
-> **Mitose pipeline — the umbrella feature.** The root repository ships an AI-executable pipeline that turns a business requirement into a working Cell + Flow + Tissue solution with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. An AI prompt agent follows [`guide/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose.md); this package supplies the **Cell layer** rules via [`guide/HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/HowTo-Mitose-Cell.md). See the [root README](https://github.com/simon-m-lee/cell#readme).
+Although `cell` is the foundation, the packages are **interchangeable
+building blocks** — each one is independent, each one composes with the
+others on the same graph, and you adopt only the ones your application
+needs: cell alone, cell + flow, cell + skin without tissue, or all of
+them together. See [The Cell ecosystem](#the-cell-ecosystem).
+
+> **Mitose pipeline — the umbrella feature.** The root repository ships an AI-executable pipeline that turns a business requirement into a working Cell + Flow + Tissue solution (plus Skin and Memory where the requirement needs them) with its BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES documents. An AI prompt agent follows [`guide/mitose/HowTo-Mitose.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose.md); this package supplies the **Cell layer** rules via [`guide/mitose/HowTo-Mitose-Cell.md`](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Cell.md). See the [root README](https://github.com/simon-m-lee/cell#readme).
 
 ---
 
@@ -164,10 +178,51 @@ Defaults are pass-through and allow-all — you can ship a counter without
 learning `Nucleus`. Validation, deputies, provenance, and timing control are
 available when you need them.
 
+## The Cell ecosystem
+
+`cell` is the foundation, not the whole story. The Cell Framework
+(Mitosis) is a small set of independent, interoperable packages, and they
+are **interchangeable building blocks**: each one works on its own, each
+one composes with the others on the same graph, and you adopt only what
+your application needs.
+
+| Package | What it adds | Where to start |
+|---|---|---|
+| **cell** (this package) | State and events, validation gates, deputies, transactions, causal replay, pulse serialization | [HowTo-Start.md](https://github.com/simon-m-lee/cell/blob/master/packages/cell/guide/HowTo-Start.md) |
+| **cell_flow** | 100+ orchestration operators on `Flow` (`map`, `filter`, `debounce`, `switchMap`, `mergeMap`, `zip`, `retry`, …) plus fluent chaining | [cell_flow README](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/README.md) |
+| **cell_tissue** | Governed reactive collections (`TissueList`, `TissueSet`, `TissueMap`, `TissueQueue`, `TissueValue`) with validation, deputies, capacity/backpressure, serialization | [cell_tissue README](https://github.com/simon-m-lee/cell/blob/master/packages/cell_tissue/README.md) |
+| **cell_skin** | Network boundary: `Pulse<WireMessage>` wire protocol, binding table and routing, REST + MCP adapters, cursor and idempotency semantics, ledger/egress streams, cell-shaped client (`SkinClient`, `RemoteClient`) | [cell_skin README](https://github.com/simon-m-lee/cell/blob/master/packages/cell_skin/README.md) |
+| **cell_memory** | Durable values across restarts: `MemoryCell` with in-memory/file stores, compare-and-swap revisions, generation guards, replay without write-back | [cell_memory README](https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/README.md) |
+| **cell_flutter** | Flutter bindings: widgets (`CellBuilder`, `CellSelector`, …), hooks, error boundary, and a full testing surface | [cell_flutter README](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/README.md) |
+
+How the pieces fit together:
+
+- **cell_flow** and **cell_tissue** build directly on this package —
+  `cell_flow` even re-exports `package:cell` — so flow pipelines and
+  collections run on the same graph, gates, and transactions described
+  above.
+- **cell_skin** exposes that graph to remote consumers without a second
+  state model: the wire is a pulse stream, and every remote call lands in
+  the target cell's own `apply` path, so receipts, rejections, and the
+  ledger stay the framework's own.
+- **cell_memory** makes a cell's latest accepted value durable without
+  re-inventing state: a `MemoryCell` is itself a `Cell`, so it keeps the
+  same deputies, gates, and observability.
+- **cell_flutter** is the widget layer for Flutter applications; plain
+  Dart applications simply skip it.
+
+Any combination is supported: a CLI can use only `cell`; a pipeline can
+use `cell` + `cell_flow`; a service can use `cell` + `cell_tissue` +
+`cell_skin`; a Flutter app can use all six. The current release line of
+every package is listed in the [root README](https://github.com/simon-m-lee/cell#readme).
+
+---
+
 ## Table of Contents
 
 - [Overview](#overview)
-- [What's new in 1.1](#whats-new-in-11)
+- [The Cell ecosystem](#the-cell-ecosystem)
+- [Command gateway and performance](#command-gateway-and-performance)
 - [When it fits](#when-it-fits)
 - [Install](#install)
 - [Quick example](#quick-example)
@@ -175,17 +230,18 @@ available when you need them.
 - [Causal replay](#causal-replay)
 - [How much you need to know](#how-much-you-need-to-know)
 - [Documentation](#documentation)
-- [Ecosystem](#ecosystem)
 - [Status](#status)
+- [JSON reconstruction](#json-reconstruction)
 - [License](#license)
+- [Authors](#authors)
 
-## What's new in 1.1
+## Command gateway and performance
 
-Two headline changes shipped with the stable release.
+Two properties of the stable release deserve a closer look.
 
 ### Forensic `Cell.apply`
 
-Every mutation request is now a first-class, auditable command — not a bag of positional parameters.
+Every mutation request is a first-class, auditable command — not a bag of positional parameters.
 
 ```dart
 final outcome = await userCell.command(updateProfile)
@@ -210,7 +266,7 @@ switch (outcome) {
 
 Six optimization phases, tracked by a committed benchmark suite with a regression gate ([`benchmark/`](https://github.com/simon-m-lee/cell/tree/master/packages/cell/benchmark)):
 
-| Shape | Before | 1.1.0 |
+| Shape | Before | Measured |
 |---|---|---|
 | Single-hop emit (`ingress` → observer) | ~170 µs | **~5–6 µs** (~30×) |
 | `Cell.distinct`, duplicate-heavy | ~1.7 ms | **~8 µs** (~210×) |
@@ -233,7 +289,7 @@ Cell is a good match if you want:
 - Multi-cell commits (`transaction`) or staged commands with undo (`txApply`)
 - Debounce / throttle as library behavior rather than ad-hoc `Timer`s
 
-It is more machinery than you need for a couple of flags, a basic form, or a single `Future`. For Rx-style combinators (`merge`, `zip`, `scan`, windows), use **cell_flow**.
+It is more machinery than you need for a couple of flags, a basic form, or a single `Future`. For Rx-style combinators (`merge`, `zip`, `scan`, windows), use **cell_flow**; for governed collections, **cell_tissue**; for a REST/MCP surface over the graph, **cell_skin**; for durable values across restarts, **cell_memory**; for Flutter widgets, **cell_flutter**.
 
 ---
 
@@ -243,7 +299,7 @@ The package is on pub.dev. From this monorepo:
 
 ```yaml
 dependencies:
-  cell: ^2.0.0   # causal replay
+  cell: ^2.2.0   # causal replay
 ```
 
 From git:
@@ -389,7 +445,7 @@ in [`example/replay/`](https://github.com/simon-m-lee/cell/tree/master/packages/
 Layers are optional, not a reading list.
 
 1. **Operators** — intended default for application code.
-2. **Pipelines and propagation** — custom `Receptor` / `Instruction`, and `Synapses` + `PropagationPolicy`, when a factory’s default is not enough.
+2. **Pipelines and propagation** — custom `Receptor` / `Instruction`, and `Synapses` + `PropagationPolicy`, when a factory's default is not enough.
 3. **Validation and authority** — `TestCell` and `Context`. Off by default (`TestCell.allowAll`, `Context.system`).
 4. **Internals** — `Nucleus`, `Cell.governed`, `Cell.fromNucleus`, lifecycle policies. For extending the framework or high-integrity nodes.
 
@@ -424,21 +480,9 @@ If a guide and the source disagree, **the source is current**.
 
 ---
 
-## Ecosystem
-
-| Package | Delivery | Adds                                                                                          |
-|---------|----------|-----------------------------------------------------------------------------------------------|
-| **cell** (this) | Now      | Nodes, pulses, operators, governance, transactions, causal replay        |
-| **cell_flow** | Now      | 100+ instruction factories on `Flow`, plus fluent chaining (`mapTo`, `asyncExpand`, `zip`, …) |
-| **cell_tissue** | Now      | Reactive collections (list / map / set / queue)                                               |
-
-Flutter has no dedicated widgets here. Bind with `Cell.observe` (or an adapter) and drive `setState` or your existing state library.
-
----
-
 ## Status
 
-**Stable on pub.dev** (`2.0.0`). Public APIs for cells, pulses, operators, transactions, the integrity-gated `apply`/`txApply` command model, and the Causal Replay module are exercised by a passing unit-test suite.
+**Stable on pub.dev** (`2.2.0`). Public APIs for cells, pulses, operators, transactions, the integrity-gated `apply`/`txApply` command model, and the Causal Replay module are exercised by a passing unit-test suite.
 
 Release verification:
 
@@ -458,6 +502,15 @@ dart doc .
 ```
 
 ---
+
+## JSON reconstruction
+
+`Cell.fromJson` decodes a JSON record produced by `Tissue.toJson`,
+demoting the collection to a plain `Cell` while preserving governance
+(`testRule`, `context`, `bind`, `synapses`, `user`). Collection facts
+(`kind`, `elements`, `config.container`, `config.capacity`) and the tissue
+receptor are dropped. See
+[Reconstructing a Cell from Tissue JSON](https://github.com/simon-m-lee/cell/blob/master/guide/mitose/HowTo-Mitose-Cell.md#cell-fromjson).
 
 ## License
 

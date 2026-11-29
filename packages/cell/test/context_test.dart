@@ -173,7 +173,7 @@ void main() {
           dataSources: 'Auth_Service, User_DB',
           taxonomy: 'module',
           topology: 'Principal',
-          version: '2.1.0',
+          version: '2.2.0',
           subDomains: 'payments, refunds',
           stakeholders: 'finance_team, compliance',
           constraints: {'max_amount': 10000, 'currency': 'USD'},
@@ -188,7 +188,7 @@ void main() {
         expect(context.dataSources, 'Auth_Service, User_DB');
         expect(context.taxonomy, 'module');
         expect(context.topology, 'Principal');
-        expect(context.version, '2.1.0');
+        expect(context.version, '2.2.0');
         expect(context.subDomains, 'payments, refunds');
         expect(context.stakeholders, 'finance_team, compliance');
         expect(context.constraints, {'max_amount': 10000, 'currency': 'USD'});
