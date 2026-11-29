@@ -37,19 +37,21 @@ void main() {
       expect(recovered.policy, isNotNull);
     });
 
-    test('dropped callbacks remove side effects — and record them', () {
+    test('dropped observers remove side effects — and record them', () {
       var fired = false;
       final json = Pulse.governed(
         payload: 1,
-        onComplete: (_) => fired = true,
+        onObservation: (pulse, o) {
+          if (o is PulseComplete) fired = true;
+        },
       ).toJson(lenient: true);
 
       final decoded = Pulse.fromJson(json, lenient: true);
-      // The decoded pulse re-encodes in strict mode: no callback state
+      // The decoded pulse re-encodes in strict mode: no observer state
       // survived the wire.
       expect(decoded.toJson(), isNot(contains('__skipped__')));
-      expect(json['__skipped__'], ['onComplete']);
-      // The original callback belongs to the ORIGINAL pulse only.
+      expect(json['__skipped__'], ['onObservation']);
+      // The original observer belongs to the ORIGINAL pulse only.
       expect(fired, isFalse);
     });
 

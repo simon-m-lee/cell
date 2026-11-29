@@ -34,7 +34,6 @@
 // Exit code 0 on success, 1 on any failed assertion.
 
 import 'package:cell/cell.dart';
-import 'package:cell/replay.dart';
 
 // ─────────────────────────────────────────────────────────────────────
 // Domain types
@@ -58,6 +57,7 @@ class _LLMDecision {
   Map<String, Object?> toJson() =>
       {'amount': amount, 'confidence': confidence};
 
+// ignore: unused_element — kept for the HowTo walkthrough.
   factory _LLMDecision.fromJson(Map<String, Object?> json) => _LLMDecision(
         json['amount'] as int,
         (json['confidence'] as num).toDouble(),
@@ -206,8 +206,8 @@ Future<void> main() async {
   // ─────────────────────────────────────────────────────────────────
   _section('4. Replay the ledger into a fresh graph');
 
+  // ignore: invalid_use_of_visible_for_testing_member
   CellGraphRegistry.forceReset();
-
   final replayAgent = _AgentCell(initial: 0);
   final replayStatus = Cell.state<String>(initial: 'idle');
   final replayTotal = Cell.state<int>(initial: 0);
@@ -255,6 +255,7 @@ Future<void> main() async {
     parent: ledger,
     atSeq: 5,
     buildFreshGraph: () {
+      // ignore: invalid_use_of_visible_for_testing_member
       CellGraphRegistry.forceReset();
       return (CellGraph.builder(graphId: 'acme-refund-agent-fork')
             // Baseline state at seq 5: agent=$50, status='processed',

@@ -996,6 +996,14 @@ serving as a specialized <strong>Ranked Execution Buffer</strong> for the reacti
   Canonical serialiser for <a href="../cell/Pulse-class.html">Pulse</a>.
 </dd>
 
+          <dt id="PulseComplete">
+  <span class="name "><a href="../cell/PulseComplete-class.html">PulseComplete</a></span> 
+
+</dt>
+<dd>
+  The terminal event for a governed <a href="../cell/Pulse-class.html">Pulse</a> that finished successfully.
+</dd>
+
           <dt id="PulseContext">
   <span class="name "><a href="../cell/PulseContext-class.html">PulseContext</a></span> 
     <span class="category advanced cp-12 linked" title="This is part of the Advanced topic."><a href="../topics/Advanced-topic.html">Advanced</a></span>
@@ -1024,6 +1032,31 @@ chain.
 <dd>
   A governance policy that defines the <strong>Lifecycle Constraints</strong> and <strong>Termination Logic</strong>
 for a <a href="../cell/Pulse-class.html">Pulse</a> as it traverses the reactive graph.
+</dd>
+
+          <dt id="PulseError">
+  <span class="name "><a href="../cell/PulseError-class.html">PulseError</a></span> 
+
+</dt>
+<dd>
+  The terminal event for a governed <a href="../cell/Pulse-class.html">Pulse</a> that failed.
+</dd>
+
+          <dt id="PulseObservation">
+  <span class="name "><a href="../cell/PulseObservation-class.html">PulseObservation</a></span> 
+    <span class="category pulse cp-7 linked" title="This is part of the Pulse topic."><a href="../topics/Pulse-topic.html">Pulse</a></span>
+
+</dt>
+<dd>
+  A passive, one-way report about a governed <a href="../cell/Pulse-class.html">Pulse</a>'s execution.
+</dd>
+
+          <dt id="PulseProgress">
+  <span class="name "><a href="../cell/PulseProgress-class.html">PulseProgress</a></span> 
+
+</dt>
+<dd>
+  A non-terminal progress report for a governed <a href="../cell/Pulse-class.html">Pulse</a>.
 </dd>
 
           <dt id="PulseReconstructor">
@@ -2543,7 +2576,7 @@ participant cell, or a rejected command at commit time.
 <footer>
   <span class="no-break">
     cell
-      2.2.0
+      3.0.0
   </span>
   
 </footer>

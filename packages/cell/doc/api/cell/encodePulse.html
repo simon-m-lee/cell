@@ -67,10 +67,9 @@
   <p>Encodes <code>pulse</code> to its canonical JSON wire form.</p>
 <h2 id="strict-mode-default">Strict mode (default)</h2>
 <p>Throws <a href="../cell/PulseNotSerializable-class.html">PulseNotSerializable</a> on the first field that cannot be
-honestly reconstructed: <code>policy</code>, <code>onComplete</code>, <code>onError</code>,
-<code>onProgress</code>, <code>scrutinize</code>, a <code>source</code> whose <a href="../cell/Cell/id.html">Cell.id</a> is empty, a
-non-JSON-encodable <code>payload</code> or <code>user</code>, a non-<code>String</code> <code>type</code>, or a
-<a href="../cell/PulseContextCodec-class.html">PulseContextCodec</a> failure.</p>
+honestly reconstructed: <code>policy</code>, <code>onObservation</code>, <code>scrutinize</code>, a
+<code>source</code> whose <a href="../cell/Cell/id.html">Cell.id</a> is empty, a non-JSON-encodable <code>payload</code> or
+<code>user</code>, a non-<code>String</code> <code>type</code>, or a <a href="../cell/PulseContextCodec-class.html">PulseContextCodec</a> failure.</p>
 <h2 id="lenient-mode">Lenient mode</h2>
 <p>When <code>lenient</code> is <code>true</code>, suppresses <a href="../cell/PulseNotSerializable-class.html">PulseNotSerializable</a>. For
 each non-serialisable field, a safe default is substituted (<code>null</code>
@@ -111,18 +110,8 @@ to the strict encoding.</p>
   &#47;&#47;    parent&#39;s callback belongs to the parent&#39;s wire level.
   void checkLifecycle(PulseBase node) {
     guarded(
-      &#39;onComplete&#39;,
-      () =&gt; _requireNull(_ownOnComplete(node), &#39;onComplete&#39;, node),
-      null,
-    );
-    guarded(
-      &#39;onError&#39;,
-      () =&gt; _requireNull(_ownOnError(node), &#39;onError&#39;, node),
-      null,
-    );
-    guarded(
-      &#39;onProgress&#39;,
-      () =&gt; _requireNull(_ownOnProgress(node), &#39;onProgress&#39;, node),
+      &#39;onObservation&#39;,
+      () =&gt; _requireNull(_ownOnObservation(node), &#39;onObservation&#39;, node),
       null,
     );
     guarded(
@@ -243,7 +232,7 @@ to the strict encoding.</p>
 <footer>
   <span class="no-break">
     cell
-      2.2.0
+      3.0.0
   </span>
   
 </footer>

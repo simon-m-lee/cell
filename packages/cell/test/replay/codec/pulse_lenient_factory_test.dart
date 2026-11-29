@@ -18,13 +18,13 @@ PulseEphemeralPolicy _policy() => PulseEphemeralPolicy(
 void main() {
   group('Pulse.fromJson — lenient interaction', () {
     test('lenient decode of a lenient-encoded pulse works and reports', () {
-      final pulse = Pulse.governed(payload: 1, onComplete: (_) {});
+      final pulse = Pulse.governed(payload: 1, onObservation: (pulse, o) {});
       final json = pulse.toJson(lenient: true);
       final skipped = <String>[];
       final decoded =
           Pulse.fromJson(json, lenient: true, onSkipped: skipped.addAll);
       expect(decoded.payload, 1);
-      expect(skipped, ['onComplete']);
+      expect(skipped, ['onObservation']);
     });
 
     test('an override wins over the lenient fallback', () {
@@ -39,11 +39,11 @@ void main() {
     });
 
     test(
-        'a decoded pulse with an onComplete override refuses strict '
+        'a decoded pulse with an onObservation override refuses strict '
         're-encode', () {
       final decoded = Pulse.fromJson(
         Pulse<int>(1).toJson(),
-        onComplete: (_) {},
+        onObservation: (pulse, o) {},
       );
       expect(() => decoded.toJson(), throwsA(isA<PulseNotSerializable>()));
     });
@@ -51,15 +51,15 @@ void main() {
     test('the same override re-encodes leniently and records again', () {
       final decoded = Pulse.fromJson(
         Pulse<int>(1).toJson(),
-        onComplete: (_) {},
+        onObservation: (pulse, o) {},
       );
       final json = decoded.toJson(lenient: true);
-      expect(json['__skipped__'], ['onComplete']);
+      expect(json['__skipped__'], ['onObservation']);
     });
 
     test('a pulse decoded with lenient but no overrides re-encodes strict', () {
-      final json =
-          Pulse.governed(payload: 1, onComplete: (_) {}).toJson(lenient: true);
+      final json = Pulse.governed(payload: 1, onObservation: (pulse, o) {})
+          .toJson(lenient: true);
       final decoded = Pulse.fromJson(json, lenient: true);
       expect(decoded.toJson(), isA<Map<String, dynamic>>());
       expect(decoded.toJson(), isNot(contains('__skipped__')));

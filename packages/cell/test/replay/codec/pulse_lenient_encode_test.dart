@@ -20,28 +20,10 @@ PulseEphemeralPolicy _policy() => PulseEphemeralPolicy(
 
 void main() {
   group('lenient encode — substitution table', () {
-    test('onComplete → null, recorded', () {
-      final pulse = Pulse.governed(payload: 1, onComplete: (_) {});
+    test('onObservation → null, recorded', () {
+      final pulse = Pulse.governed(payload: 1, onObservation: (pulse, o) {});
       final json = encodePulse(pulse as PulseBase, lenient: true);
-      expect(json['__skipped__'], ['onComplete']);
-    });
-
-    test('onError → null, recorded', () {
-      final pulse = Pulse.governed(
-        payload: 1,
-        onError: (pulse, error, {stackTrace}) {},
-      );
-      final json = encodePulse(pulse as PulseBase, lenient: true);
-      expect(json['__skipped__'], ['onError']);
-    });
-
-    test('onProgress → null, recorded', () {
-      final pulse = Pulse.governed(
-        payload: 1,
-        onProgress: (pulse, cell, {message}) {},
-      );
-      final json = encodePulse(pulse as PulseBase, lenient: true);
-      expect(json['__skipped__'], ['onProgress']);
+      expect(json['__skipped__'], ['onObservation']);
     });
 
     test('policy → null, recorded (the pulse becomes immortal)', () {
@@ -67,7 +49,7 @@ void main() {
     test('strict mode still throws for every suppressed field', () {
       expect(
         () => encodePulse(
-          Pulse.governed(payload: 1, onComplete: (_) {}) as PulseBase,
+          Pulse.governed(payload: 1, onObservation: (pulse, o) {}) as PulseBase,
         ),
         throwsA(isA<PulseNotSerializable>()),
       );
@@ -88,12 +70,12 @@ void main() {
       // is covered by its own single-field test above.
       final pulse = Pulse.governed(
         payload: Object(),
-        onComplete: (_) {},
+        onObservation: (pulse, o) {},
         policy: _policy(),
       );
       final json = encodePulse(pulse as PulseBase, lenient: true);
       expect(json['__skipped__'], [
-        'onComplete',
+        'onObservation',
         'payload',
         'policy',
       ]);
@@ -123,20 +105,20 @@ void main() {
     });
 
     test('parent-chain skips are recorded per level', () {
-      final root = Pulse.governed(payload: 1, onComplete: (_) {});
+      final root = Pulse.governed(payload: 1, onObservation: (pulse, o) {});
       final leaf = root.evolve(
         pulse: Pulse.governed(payload: 2, policy: _policy()),
       );
       final json = encodePulse(leaf as PulseBase, lenient: true);
       final parent = json['parent'] as Map<String, dynamic>;
       expect(json['__skipped__'], ['policy']);
-      expect(parent['__skipped__'], ['onComplete']);
+      expect(parent['__skipped__'], ['onObservation']);
     });
 
     test('Pulse.toJson(lenient: true) works through the extension', () {
-      final pulse = Pulse.governed(payload: 1, onComplete: (_) {});
+      final pulse = Pulse.governed(payload: 1, onObservation: (pulse, o) {});
       final json = pulse.toJson(lenient: true);
-      expect(json['__skipped__'], ['onComplete']);
+      expect(json['__skipped__'], ['onObservation']);
     });
   });
 }

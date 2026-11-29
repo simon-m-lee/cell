@@ -158,21 +158,21 @@ void main() {
 
   group('lenient round-tripping', () {
     test('lenient encode → strict decode does not throw', () {
-      final pulse = Pulse.governed(payload: 1, onComplete: (_) {});
+      final pulse = Pulse.governed(payload: 1, onObservation: (pulse, o) {});
       final json = pulse.toJson(lenient: true);
       final decoded = decodePulse(json);
       final user = _userOf(decoded);
       expect(user['__skipped__'], {
-        'wire': ['onComplete'],
+        'wire': ['onObservation'],
         'decode': <String>[],
       });
     });
 
     test('lenient encode → strict decode → strict re-encode round-trips', () {
-      final pulse = Pulse.governed(payload: 1, onComplete: (_) {});
+      final pulse = Pulse.governed(payload: 1, onObservation: (pulse, o) {});
       final json = pulse.toJson(lenient: true);
       final decoded = decodePulse(json);
-      // The decoded pulse has null callbacks/policy — the strict
+      // The decoded pulse has null observers/policy — the strict
       // re-encode succeeds and round-trips.
       final reencoded = decoded.toJson();
       expect(reencoded['payload'], 1);

@@ -181,14 +181,14 @@ void main() {
         expect(recorder.receivedPulses.length, 1);
       });
 
-      test('empty synapses still complete a governed pulse with onComplete',
+      test('empty synapses still complete a governed pulse with onObservation',
           () {
         var completed = false;
         final synapses = Synapses();
         final pulse = Pulse<int>.governed(
           payload: 1,
-          onComplete: (p) {
-            completed = true;
+          onObservation: (p, o) {
+            if (o is PulseComplete) completed = true;
           },
         );
         synapses.call(pulse);
@@ -492,7 +492,7 @@ void main() {
         expect(a, a);
         expect(a, b);
         expect(a.hashCode, b.hashCode);
-        expect(a == 1, isFalse);
+        expect((a as Object) == 1, isFalse);
         expect(
           FilterRule<Pulse>((pulse, {user}) => pulse) ==
               FilterRule<Pulse>((pulse, {user}) => pulse),
@@ -599,14 +599,15 @@ void main() {
         await synapses.async.call(Pulse<int>(1));
       });
 
-      test('async.call on empty synapses completes a governed onComplete pulse',
-          () async {
+      test(
+          'async.call on empty synapses completes a governed onObservation '
+          'pulse', () async {
         var completed = false;
         final synapses = Synapses();
         await synapses.async.call(Pulse<int>.governed(
           payload: 1,
-          onComplete: (p) {
-            completed = true;
+          onObservation: (p, o) {
+            if (o is PulseComplete) completed = true;
           },
         ) as PulseBase);
         expect(completed, isTrue);
@@ -881,8 +882,8 @@ void main() {
         final host = Cell(synapses: synapses);
         final queued = synapses.async.call(Pulse<int>.governed(
           payload: 1,
-          onComplete: (p) {
-            completed = true;
+          onObservation: (p, o) {
+            if (o is PulseComplete) completed = true;
           },
         ) as PulseBase);
         expect(synapses.unlink(host, downstreamCell: recorder), isTrue);
@@ -917,10 +918,18 @@ void main() {
 
         // 4. Create the collective "Nervous Signal" (Pulse.batch).
         // p1 and p2 are sub-pulses; collective is the Integrity Gate for the batch.
-        final p1 = Pulse.governed(payload: 1, onComplete: (_) => completed++);
-        final p2 = Pulse.governed(payload: 2, onComplete: (_) => completed++);
+        final p1 = Pulse.governed(
+            payload: 1,
+            onObservation: (_, o) {
+              if (o is PulseComplete) completed++;
+            });
+        final p2 = Pulse.governed(
+            payload: 2,
+            onObservation: (_, o) {
+              if (o is PulseComplete) completed++;
+            });
 
-        final collective = Pulse.batch([p1, p2], onComplete: (_) {
+        final collective = Pulse.batch([p1, p2], onObservation: (_, o) {
           // This fires when the entire causal graph (A and B) has settled.
           if (!done.isCompleted) done.complete();
         });
@@ -954,7 +963,8 @@ void main() {
             reason: 'Both governed pulses must signal completion');
       });
 
-      test('a governed pulse with onComplete fires once across two terminals',
+      test(
+          'a governed pulse with onObservation fires once across two terminals',
           () async {
         var completions = 0;
         final source = Cell(
@@ -967,8 +977,11 @@ void main() {
         Cell.observe(source: source, effect: (_) {});
         Cell.observe(source: source, effect: (_) {});
 
-        final pulse =
-            Pulse.governed(payload: 1, onComplete: (_) => completions++);
+        final pulse = Pulse.governed(
+            payload: 1,
+            onObservation: (_, o) {
+              if (o is PulseComplete) completions++;
+            });
         await source.apply(
           (
             function: (Pulse p) => p,
@@ -983,7 +996,7 @@ void main() {
 
         expect(completions, 1,
             reason: 'each terminal must decrement the branch counter, and '
-                'only the zero-crossing fires the completion callback');
+                'only the zero-crossing fires the completion observation');
       });
 
       test('fan-out completion fires only after the last terminal', () async {
@@ -998,8 +1011,10 @@ void main() {
 
         final pulse = Pulse.governed(
             payload: 1,
-            onComplete: (_) {
-              atCompletion.add('a=$aSeen b=$bSeen');
+            onObservation: (_, o) {
+              if (o is PulseComplete) {
+                atCompletion.add('a=$aSeen b=$bSeen');
+              }
             });
         await source.apply(
           (
@@ -1015,7 +1030,7 @@ void main() {
 
         expect(atCompletion, ['a=true b=true'],
             reason: 'the branch counter must account for every fan-out '
-                'terminal before the completion callback fires');
+                'terminal before the completion observation fires');
       });
     });
 
@@ -1061,8 +1076,8 @@ void main() {
         final host = Cell(synapses: synapses);
         synapses.call(Pulse<int>.governed(
           payload: 1,
-          onComplete: (p) {
-            completed = true;
+          onObservation: (p, o) {
+            if (o is PulseComplete) completed = true;
           },
         ));
         expect(synapses.unlink(host, downstreamCell: recorder), isTrue);

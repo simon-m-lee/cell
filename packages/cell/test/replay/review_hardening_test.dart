@@ -19,9 +19,10 @@ import 'package:test/test.dart';
 /// * asyncMap refuses `concurrency > 1` / `latestOnly` while a ledger is
 ///   recording (shared-journal attribution is a a later revision item);
 /// * propagation drops (filter suppression, throttle window) terminalise
-///   the pulse so `onComplete` fires;
-/// * the async fan-out survives a rejecting downstream and still
-///   completes the pulse;
+///   the pulse so `PulseComplete` is delivered;
+/// * the async fan-out survives a rejecting downstream: the rejection is
+///   the single terminal event of the execution (the later settlement
+///   completion is dropped by the terminal latch);
 /// * `fromFuture` completion prefers the ambient journal;
 /// * distinct pulses with identical metadata do not compare equal.
 class _ThrowingAsyncRule extends TestCell<Cell> {
@@ -35,7 +36,8 @@ class _ThrowingAsyncRule extends TestCell<Cell> {
 void main() {
   setUp(CellGraphRegistry.forceReset);
 
-  Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 20));
+  Future<void> settle() =>
+      Future<void>.delayed(const Duration(milliseconds: 20));
 
   test('asyncMap mapper errors fail the source pulse instead of vanishing',
       () async {
@@ -55,14 +57,14 @@ void main() {
       effect: (Pulse p) => recorder.add(p.payload as int),
     );
 
-    await ingress.emit(2);
+    ingress.emit(2);
     await settle();
     expect(recorder, isEmpty, reason: 'a failing mapper must not emit');
 
-    // The failure is routed to the source pulse's onError channel; the
-    // ingress emit path does not expose a public onError seam, so assert
-    // the observable contract instead: the stream continues and later
-    // values still map.
+    // The failure is routed to the source pulse's PulseError observation;
+    // the ingress emit path does not expose a public observation seam, so
+    // assert the observable contract instead: the stream continues and
+    // later values still map.
     ingress.emit(3);
     await settle();
     expect(recorder, [6]);
@@ -96,7 +98,7 @@ void main() {
 
     await expectLater(
       graph.run(() async {
-        await ingress.emit(1);
+        ingress.emit(1);
       }),
       throwsA(isA<StateError>().having(
         (e) => '$e',
@@ -140,7 +142,7 @@ void main() {
 
     await expectLater(
       graph.run(() async {
-        await ingress.emit(1);
+        ingress.emit(1);
       }),
       throwsA(isA<StateError>().having(
         (e) => '$e',
@@ -178,7 +180,7 @@ void main() {
       ),
     );
     await graph.run(() async {
-      await ingress.emit(1);
+      ingress.emit(1);
     });
     await settle();
     final entry = await ledger.entriesSince(0).first;
@@ -187,7 +189,7 @@ void main() {
     await ledger.close();
   });
 
-  test('filter-suppressed pulses complete their onComplete callback', () {
+  test('filter-suppressed pulses deliver their PulseComplete', () {
     final synapses = Synapses(
       downstreams: [Cell()],
       filter: FilterRule<Pulse<int>>((pulse, {user}) => null),
@@ -195,12 +197,14 @@ void main() {
     var completed = 0;
     synapses.call(Pulse.governed(
       payload: 1,
-      onComplete: (pulse) => completed++,
+      onObservation: (pulse, o) {
+        if (o is PulseComplete) completed++;
+      },
     ));
     expect(completed, 1);
   });
 
-  test('throttled drops complete their onComplete callback', () {
+  test('throttled drops deliver their PulseComplete', () {
     final synapses = Synapses(
       downstreams: [Cell()],
       policy: PropagationPolicy(
@@ -211,37 +215,56 @@ void main() {
     var completed = 0;
     synapses.call(Pulse.governed(
       payload: 1,
-      onComplete: (pulse) => completed++,
+      onObservation: (pulse, o) {
+        if (o is PulseComplete) completed++;
+      },
     ));
     expect(completed, 1, reason: 'the delivered pulse completes');
     synapses.call(Pulse.governed(
       payload: 2,
-      onComplete: (pulse) => completed++,
+      onObservation: (pulse, o) {
+        if (o is PulseComplete) completed++;
+      },
     ));
     expect(completed, 2, reason: 'the throttled drop must also complete');
   });
 
-  test('async fan-out survives a rejecting downstream and completes',
+  test('async fan-out survives a rejecting downstream with one terminal error',
       () async {
-    final good = Cell();
-    final bad = Cell(
-      testRule: _ThrowingAsyncRule(),
-      receptor: Receptor.passThrough,
-    );
-    final synapses = Synapses(downstreams: [bad, good]);
-
+    final zoneErrors = <Object>[];
     Object? failure;
     var completed = 0;
-    await synapses.async.call(Pulse.governed(
-      payload: 1,
-      onComplete: (pulse) => completed++,
-      onError: (pulse, error, {stackTrace}) => failure = error,
-    ));
-    await settle();
-    expect(failure, isA<StateError>());
-    expect(completed, 1,
-        reason: 'the fan-out must reconcile the failed branch and '
-            'complete the pulse');
+
+    // The dropped settlement completion is routed to the ambient zone
+    // (terminal latch); capture it so it cannot fail the test zone.
+    await runZonedGuarded(() async {
+      final good = Cell();
+      final bad = Cell(
+        testRule: _ThrowingAsyncRule(),
+        receptor: Receptor.passThrough,
+      );
+      final synapses = Synapses(downstreams: [bad, good]);
+
+      await synapses.async.call(Pulse.governed(
+        payload: 1,
+        onObservation: (pulse, o) {
+          if (o is PulseComplete) completed++;
+          if (o is PulseError) failure = o.error;
+        },
+      ));
+      await settle();
+    }, (e, st) => zoneErrors.add(e));
+
+    expect(failure, isA<StateError>(),
+        reason: 'the rejecting branch is reported as the terminal error');
+    expect(completed, 0,
+        reason: 'exactly one terminal event per execution: the rejection '
+            'arrives first and wins the terminal latch, so the later '
+            'settlement completion is dropped');
+    expect(zoneErrors, hasLength(2),
+        reason: 'the late progress report and the dropped settlement '
+            'completion are both reported to the zone');
+    expect(zoneErrors.every((e) => e is StateError), isTrue);
   });
 
   test('fromFuture completion prefers the ambient journal', () async {
@@ -305,22 +328,23 @@ void main() {
       testRule: rule,
       receptor: Receptor.passThrough,
     );
-    final graph = (CellGraph.builder(graphId: 'dedup')
-          ..register('c', cell))
-        .build();
+    final graph =
+        (CellGraph.builder(graphId: 'dedup')..register('c', cell)).build();
     final ledger = await graph.bindLedger(
       store: InMemoryLedgerStore(
         genesisHash: Ledger.genesisHashOf(graph.id),
       ),
     );
     final recording = RecordingJournal();
-    await JournalScope.run(recording, () => graph.run(() async {
-          await cell.apply<Pulse<int>>((
-            function: (int payload) => Pulse<int>(payload),
-            arguments: (positionalArguments: [1], namedArguments: null),
-            compensation: null,
-          ));
-        }));
+    await JournalScope.run(
+        recording,
+        () => graph.run(() async {
+              await cell.apply<Pulse<int>>((
+                function: (int payload) => Pulse<int>(payload),
+                arguments: (positionalArguments: [1], namedArguments: null),
+                compensation: null,
+              ));
+            }));
     final entry = await ledger.entriesSince(0).first;
     expect(entry.effects.whereType<VerdictEffect>(), hasLength(1),
         reason: 'the verdict must not be stored twice (journal sweep + '
@@ -331,9 +355,8 @@ void main() {
       testRule: _EffectfulAllowRule(),
       receptor: Receptor.passThrough,
     );
-    final graph2 = (CellGraph.builder(graphId: 'dedup')
-          ..register('c', cell2))
-        .build();
+    final graph2 =
+        (CellGraph.builder(graphId: 'dedup')..register('c', cell2)).build();
     final result = await ReplayEngine.replay(ledger: ledger, target: graph2);
     expect(result.success, isTrue, reason: result.divergences.toString());
     await ledger.close();
@@ -465,9 +488,11 @@ void main() {
       ),
     );
     final recording = RecordingJournal();
-    await JournalScope.run(recording, () => graph.run(() async {
-          await ingress.emit(1);
-        }));
+    await JournalScope.run(
+        recording,
+        () => graph.run(() async {
+              ingress.emit(1);
+            }));
     expect(worldCalls, 1);
 
     final fork = await graph.fork(
@@ -591,8 +616,8 @@ void main() {
       genesisHash: record.genesisHash,
     );
     final wrapped2 = ForkLedgerStore(record: record, inner: inner2);
-    final placeholder = (CellGraph.builder(graphId: 'p', strict: false))
-        .build();
+    final placeholder =
+        (CellGraph.builder(graphId: 'p', strict: false)).build();
     final forkLedger = await Ledger.open(
       graph: placeholder,
       store: wrapped2,
@@ -857,8 +882,8 @@ void main() {
       genesisHash: record.genesisHash,
     );
     final wrapped2 = ForkLedgerStore(record: record, inner: inner2);
-    final placeholder = (CellGraph.builder(graphId: 'p', strict: false))
-        .build();
+    final placeholder =
+        (CellGraph.builder(graphId: 'p', strict: false)).build();
     final forkLedger = await Ledger.open(
       graph: placeholder,
       store: wrapped2,
@@ -893,7 +918,7 @@ void main() {
     );
     await expectLater(
       graph.run(() async {
-        await ingress.emit(1);
+        ingress.emit(1);
       }),
       throwsA(isA<StateError>().having(
         (e) => '$e',
@@ -970,8 +995,7 @@ void main() {
       atSeq: 1,
       buildFreshGraph: () {
         final c = Cell.state<int>(initial: 0);
-        return (CellGraph.builder(graphId: 'fork-nore')
-              ..registerState('c', c))
+        return (CellGraph.builder(graphId: 'fork-nore')..registerState('c', c))
             .build();
       },
       buildStore: (genesis) => InMemoryLedgerStore(genesisHash: genesis),
@@ -1160,8 +1184,7 @@ void main() {
       buildFreshGraph: () {
         CellGraphRegistry.forceReset();
         final c = Cell.state<int>(initial: 0);
-        return (CellGraph.builder(graphId: 'fork-s0')
-              ..registerState('c', c))
+        return (CellGraph.builder(graphId: 'fork-s0')..registerState('c', c))
             .build();
       },
       buildStore: (genesis) => InMemoryLedgerStore(genesisHash: genesis),

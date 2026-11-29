@@ -117,13 +117,13 @@ void main() {
           onEvent: (cell, {required policy}) => (hops: 0),
           onInvalidate: (pulse) => true,
         ),
-        onComplete: (_) {},
+        onObservation: (pulse, o) {},
       );
       source.emit(original.payload as int);
       await Future<void>.delayed(const Duration(milliseconds: 20));
       recordSub.stop();
 
-      // The lenient wire round-trip drops the policy and the callback,
+      // The lenient wire round-trip drops the policy and the observer,
       // records both, and keeps the serializable fields intact.
       final skipped = <String>[];
       final wire = original.toJson(lenient: true);
@@ -132,7 +132,7 @@ void main() {
         lenient: true,
         onSkipped: skipped.addAll,
       );
-      expect(skipped, ['onComplete', 'policy']);
+      expect(skipped, ['onObservation', 'policy']);
       expect(decoded.policy, isNull);
 
       // Replay through a fresh ingress: the state is the strict-mode

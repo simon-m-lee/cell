@@ -216,12 +216,13 @@ abstract interface class CollectivePulse<P>
   /// - The collective as a whole needs a TTL or hop limit.
   /// - You need audit-level logging for the entire batch.
   /// - Individual pulses don't have governance, but the batch does.
-  /// - You want completion/error callbacks for the batch.
+  /// - You want execution observations for the batch.
   ///
   /// ### How it works
   /// The [policy] controls the collective's lifetime (TTL/hop limit). The
-  /// [context] provides provenance metadata for the bundle. Callbacks are
-  /// attached to the collective and fire once when all sub‑pulses complete.
+  /// [context] provides provenance metadata for the bundle. The
+  /// [onObservation] observer is attached to the collective and receives
+  /// the terminal event once when all sub‑pulses complete.
   ///
   /// ### Parameters:
   /// - [pulses]: The individual pulses to bundle.
@@ -231,9 +232,8 @@ abstract interface class CollectivePulse<P>
   /// - [source]: Optional originating cell.
   /// - [step]: Optional trace step.
   /// - [priority]: Optional urgency.
-  /// - [onComplete]: Called when all sub‑pulses complete.
-  /// - [onError]: Called if any sub‑pulse fails.
-  /// - [onProgress]: Called during processing.
+  /// - [onObservation]: The execution observer; receives each phase as a
+  ///   [PulseObservation].
   /// - [scrutinize]: Optional authorization challenge function.
   factory CollectivePulse.governed(
     Iterable<Pulse<P>> pulses, {
@@ -243,9 +243,7 @@ abstract interface class CollectivePulse<P>
     Cell? source,
     String? step,
     int? priority,
-    void Function(Pulse pulse)? onComplete,
-    void Function(Pulse pulse, Object error, {StackTrace? stackTrace})? onError,
-    void Function(Pulse pulse, Cell cell, {String? message})? onProgress,
+    void Function(Pulse pulse, PulseObservation observation)? onObservation,
     FutureOr<Pulse?> Function(Receptor receptor, {bool? serializedCompletion})?
         scrutinize,
   }) = _CollectivePulse<P>;
@@ -316,6 +314,8 @@ abstract interface class CollectivePulse<P>
 /// - [EvolvedPulse] – the causal chain created by [evolve].
 /// - [CollectivePulse] – a flat bundle of pulses.
 /// - [PulseShell] – a defensive proxy for untrusted receivers.
+/// - [PulseObservation] – the sealed execution report a governed pulse
+///   emits through `onObservation`.
 ///
 /// {@category Signals & Synapses}
 /// {@category Pulse}
@@ -324,7 +324,7 @@ abstract interface class CollectivePulse<P>
 /// **Layer:** Cell — this is the graph's message, not an operator (Flow), not a book (Tissue).
 /// **When to use:** read `pulse.payload`, `pulse.source`, `pulse.type` in observers; create one for manual injection (`Pulse(value, type: '...')`).
 /// **When NOT to use:** as a storage unit — state lives in `Cell.state` / Tissue books; pulses are immutable signals.
-/// **Live signature:** `Pulse<P>(P? payload, {dynamic type, Cell? source, int? priority, String? step})` — pinned at `cell: 2.2.0`
+/// **Live signature:** `Pulse<P>(P? payload, {dynamic type, Cell? source, int? priority, String? step})` — pinned at `cell: 3.0.0`
 /// **Do NOT confuse with:** `TissuePulse` (the collection-event variant in `cell_tissue`).
 /// **Guide:** `guide/HowTo-Pulse.md` (pulse anatomy)
 /// **Example:** `example/ingress_demo.dart`
@@ -386,19 +386,32 @@ abstract interface class Pulse<P>
   ///
   /// ### When to use
   /// - **Governed Signals**: Use this when you need a pulse to have explicit governance — TTL, hop
-  ///   limits, a custom security context, or completion/error callbacks.
+  ///   limits, a custom security context, or execution observations.
   /// - Pulses that must self-destruct after a time (TTL).
   /// - Signals with hop limits to prevent infinite propagation.
   /// - Audited signals requiring full provenance.
   /// - Security-sensitive signals with clearance requirements.
-  /// - Signals that need completion/error callbacks.
+  /// - Signals whose execution you want to observe.
   /// - Regulatory compliance (GDPR, HIPAA, PCI-DSS).
   ///
   /// ### How it works
   /// - The [policy] defines the pulse's lifetime (TTL and/or hop limit).
   /// - The [context] provides provenance (actor, reason, sensitivity, etc.).
-  /// - Callbacks (`onComplete`, `onError`, `onProgress`) are attached to the
-  ///   pulse and fire during its lifecycle.
+  /// - [onObservation] is attached to the pulse and receives a sealed
+  ///   [PulseObservation] as the execution progresses: zero-or-more
+  ///   [PulseProgress] events followed by exactly one terminal event —
+  ///   [PulseComplete] or [PulseError].
+  ///
+  /// ### Delivery semantics
+  /// Observations are delivered synchronously, on the zone and
+  /// serialized thread that produced the settlement — never from a
+  /// detached worker. A throwing observer is reported to
+  /// `Zone.current.handleUncaughtError` and never tears down the wave;
+  /// observers that re-enter the graph should use the asynchronous
+  /// paths (`cell.async.apply`, `synapses.async.call`). Exactly one
+  /// terminal event is delivered per execution: a per-pulse latch drops
+  /// late progress reports and second terminal events and reports them
+  /// to the zone.
   ///
   /// ### Example: A Time‑Sensitive Token
   /// ```dart
@@ -423,11 +436,10 @@ abstract interface class Pulse<P>
   /// - [source]: Optional originating cell.
   /// - [step]: Optional trace step.
   /// - [priority]: Urgency (defaults to [defaultPriority]).
-  /// - [onComplete]: Called when the pulse successfully completes.
-  /// - [onError]: Called if the pulse fails during processing.
-  /// - [onProgress]: Called during processing (for long operations).
+  /// - [onObservation]: The execution observer. Receives every phase as
+  ///   a [PulseObservation].
   ///
-  /// See also: [PulseEphemeralPolicy], [PulseContext], [Pulse.governed].
+  /// See also: [PulseObservation], [PulseEphemeralPolicy], [PulseContext].
   factory Pulse.governed({
     PulseEphemeralPolicy? policy,
     PulseContext? context,
@@ -436,9 +448,7 @@ abstract interface class Pulse<P>
     Cell? source,
     String? step,
     int? priority,
-    void Function(Pulse pulse)? onComplete,
-    void Function(Pulse pulse, Object error, {StackTrace? stackTrace})? onError,
-    void Function(Pulse pulse, Cell cell, {String? message})? onProgress,
+    void Function(Pulse pulse, PulseObservation observation)? onObservation,
   }) = _Pulse<P>;
 
   /// Creates a collective pulse from an iterable of individual pulses.
@@ -456,7 +466,7 @@ abstract interface class Pulse<P>
   /// ### How it works
   /// The individual pulses are bundled into a [CollectivePulse]. The collective
   /// moves through the graph as a single entity, but each sub‑pulse retains
-  /// its own identity, trace, and callbacks.
+  /// its own identity, trace, and observers.
   ///
   /// ### Parameters:
   /// - [pulses]: The pulses to bundle.
@@ -466,9 +476,8 @@ abstract interface class Pulse<P>
   /// - [source]: Optional originating cell.
   /// - [step]: Optional trace step.
   /// - [priority]: Optional urgency (overrides individual priorities).
-  /// - [onComplete]: Called when all sub‑pulses complete.
-  /// - [onError]: Called if any sub‑pulse fails.
-  /// - [onProgress]: Called during processing.
+  /// - [onObservation]: The execution observer; receives each phase as a
+  ///   [PulseObservation].
   ///
   /// ### Example
   /// ```dart
@@ -484,9 +493,7 @@ abstract interface class Pulse<P>
     Cell? source,
     String? step,
     int? priority,
-    void Function(Pulse pulse)? onComplete,
-    void Function(Pulse pulse, Object error, {StackTrace? stackTrace})? onError,
-    void Function(Pulse pulse, Cell cell, {String? message})? onProgress,
+    void Function(Pulse pulse, PulseObservation observation)? onObservation,
   }) =>
       _CollectivePulse<P>(
         pulses,
@@ -496,9 +503,7 @@ abstract interface class Pulse<P>
         source: source,
         step: step,
         priority: priority,
-        onComplete: onComplete,
-        onError: onError,
-        onProgress: onProgress,
+        onObservation: onObservation,
       );
 
   /// Reconstructs a [Pulse] from a JSON map, typically produced by `Pulse.toJson`.
@@ -521,7 +526,7 @@ abstract interface class Pulse<P>
   ///    instances in the local environment that match the IDs stored in the JSON.
   /// 3. **Override Application**: Merges the JSON data with any optional
   ///    parameters provided to the factory. This is useful for attaching
-  ///    local callbacks (`onComplete`, `onError`) or security context that
+  ///    a local observer (`onObservation`) or security context that
   ///    cannot be serialized.
   /// 4. **Link Preservation**: Restores the original timestamp and
   ///    causal metadata to maintain the trace history across serialization
@@ -565,9 +570,7 @@ abstract interface class Pulse<P>
   /// | `source` | the resolved source, or `null` | the given source | `pulseNullSource` |
   /// | `step` | the JSON's step | the given step | — (`null` means "use JSON") |
   /// | `priority` | the JSON's priority (inheriting from parent) | the given priority | — (`null` means "use JSON") |
-  /// | `onComplete` | `null` | the given callback | — (`null` means "use JSON", i.e., none) |
-  /// | `onError` | `null` | the given callback | — (`null` means "use JSON", i.e., none) |
-  /// | `onProgress` | `null` | the given callback | — (`null` means "use JSON", i.e., none) |
+  /// | `onObservation` | `null` | the given observer | — (`null` means "use JSON", i.e., none) |
   ///
   /// ## Collective pulses
   ///
@@ -584,18 +587,17 @@ abstract interface class Pulse<P>
   /// substituted ([PulseContext.system]) and the field is recorded.
   /// [onSkipped] is invoked once after decoding with the aggregated
   /// skip list — qualified paths for parent/child levels
-  /// (`'parent.onComplete'`). Structural corruption still throws, and
-  /// an override always wins over the lenient fallback and is never
+  /// (`'parent.onObservation'`). Structural corruption still throws,
+  /// and an override always wins over the lenient fallback and is never
   /// counted as skipped.
   ///
   /// ## Re-encodability
   ///
-  /// A pulse with an overridden `onComplete`, `onError`, `onProgress`, or
-  /// `policy` cannot be re-encoded strictly. `Pulse.toJson` on the
-  /// result throws the corresponding [PulseNotSerializable]; pass
-  /// `lenient: true` to substitute and record instead. This is the
-  /// honest answer: the caller chose to attach a non-serializable
-  /// field.
+  /// A pulse with an overridden `onObservation` or `policy` cannot be
+  /// re-encoded strictly. `Pulse.toJson` on the result throws the
+  /// corresponding [PulseNotSerializable]; pass `lenient: true` to
+  /// substitute and record instead. This is the honest answer: the
+  /// caller chose to attach a non-serializable field.
   ///
   /// ## Errors
   ///
@@ -621,7 +623,7 @@ abstract interface class Pulse<P>
   /// **Layer:** Skin/Membrane — this is where the wire becomes a pulse.
   /// **Integrity:** Use overrides to inject identity context from `SkinAuth`.
   /// **Constraint:** Never override the payload of a collective pulse.
-  /// **Live signature:** `Pulse<P>.fromJson(Map<String, dynamic> json, {PulseResolver? resolver, bool lenient = false, P? payload, String? type, Cell? source, String? step, ...})` — pinned at `cell: 2.2.0`
+  /// **Live signature:** `Pulse<P>.fromJson(Map<String, dynamic> json, {PulseResolver? resolver, bool lenient = false, P? payload, String? type, Cell? source, String? step, ...})` — pinned at `cell: 3.0.0`
   factory Pulse.fromJson(
     Map<String, dynamic> json, {
     PulseResolver? resolver,
@@ -634,9 +636,7 @@ abstract interface class Pulse<P>
     Cell? source,
     String? step,
     int? priority,
-    void Function(Pulse pulse)? onComplete,
-    void Function(Pulse pulse, Object error, {StackTrace? stackTrace})? onError,
-    void Function(Pulse pulse, Cell cell, {String? message})? onProgress,
+    void Function(Pulse pulse, PulseObservation observation)? onObservation,
   }) {
     // 1. Reject an invalid override before any decoding work.
     if (json['isComposite'] == true && payload != null) {
@@ -694,9 +694,7 @@ abstract interface class Pulse<P>
       priority: effectivePriority,
       policy: effectivePolicy,
       parent: effectiveParent,
-      onComplete: onComplete,
-      onError: onError,
-      onProgress: onProgress,
+      onObservation: onObservation,
     );
   }
 
@@ -1305,8 +1303,8 @@ abstract interface class Pulse<P>
 /// JSON-encodable payloads, `String` types, and the full parent chain.
 ///
 /// Throws [PulseNotSerializable] if the pulse (or any pulse in its
-/// `parent` chain) carries a `policy`, an `onComplete` / `onError` /
-/// `onProgress` callback, or a `scrutinize` function.
+/// `parent` chain) carries a `policy`, an `onObservation` observer, or
+/// a `scrutinize` function.
 ///
 /// {@category Replay}
 extension PulseJson<P> on Pulse<P> {

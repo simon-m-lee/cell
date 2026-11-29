@@ -6,7 +6,6 @@
 
 import 'dart:io';
 
-import 'package:cell/cell.dart';
 import 'package:cell/replay.dart';
 import 'package:test/test.dart';
 

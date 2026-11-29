@@ -547,8 +547,8 @@ abstract class CellBase implements Cell {
   /// cell's own receptor before the receipt is returned. This is the
   /// "Successful Transmission" contract of [ApplyAccepted]: by the time the
   /// caller observes the outcome, the reactive graph has been notified of the
-  /// change — including dead-end branches, whose settlement fires the pulse's
-  /// governed `onComplete` callbacks.
+  /// change — including dead-end branches, whose settlement delivers the
+  /// pulse's governed `PulseComplete` observation.
   FutureOr<ApplyOutcome<R>> _acceptExecuted<R>(R result, ApplyReceipt receipt) {
     if (result is Pulse) {
       // the ledger: loud pre-commit validation for ledgered graphs — a

@@ -21,7 +21,7 @@ description: >-
 3. Copy the example named in the row and adapt it. Compile-check under
    `dart analyze` before finishing.
 4. Verify the package version in the consumer's `pubspec.lock` matches the
-   pin in the row (cell 2.x). When working inside the cell repository
+   pin in the row (cell 3.x). When working inside the cell repository
    itself, run `dart run tool/ai_preflight.dart` from `packages/cell` and
    fix any STALE pins first.
 

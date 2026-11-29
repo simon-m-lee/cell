@@ -62,48 +62,22 @@ void main() {
       expect(decoded.context.actor, 'override-actor');
     });
 
-    test('onComplete override carries the callback; toJson refuses', () {
+    test('onObservation override carries the observer; toJson refuses', () {
       var fired = false;
       final decoded = Pulse.fromJson(
         baseJson(),
-        onComplete: (pulse) => fired = true,
+        onObservation: (pulse, o) {
+          if (o is PulseComplete) fired = true;
+        },
       );
       expect(
         () => decoded.toJson(),
         throwsA(
           isA<PulseNotSerializable>()
-              .having((e) => e.field, 'field', 'onComplete'),
+              .having((e) => e.field, 'field', 'onObservation'),
         ),
       );
       expect(fired, isFalse);
-    });
-
-    test('onError override carries the callback; toJson refuses', () {
-      final decoded = Pulse.fromJson(
-        baseJson(),
-        onError: (pulse, error, {stackTrace}) {},
-      );
-      expect(
-        () => decoded.toJson(),
-        throwsA(
-          isA<PulseNotSerializable>()
-              .having((e) => e.field, 'field', 'onError'),
-        ),
-      );
-    });
-
-    test('onProgress override carries the callback; toJson refuses', () {
-      final decoded = Pulse.fromJson(
-        baseJson(),
-        onProgress: (pulse, cell, {message}) {},
-      );
-      expect(
-        () => decoded.toJson(),
-        throwsA(
-          isA<PulseNotSerializable>()
-              .having((e) => e.field, 'field', 'onProgress'),
-        ),
-      );
     });
 
     test('policy override carries the policy; toJson refuses', () {

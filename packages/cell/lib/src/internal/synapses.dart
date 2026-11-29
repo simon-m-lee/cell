@@ -11,13 +11,14 @@ part of '../../cell.dart';
 /// Hardening (review fix): filter suppression, throttle drops,
 /// debounce replacements, audit replacements, and `persistent` buffer
 /// replacement all used to abandon the pulse without touching its branch
-/// counter — a pulse carrying `onComplete` never fired its callback, and
-/// any `LedgerScope` bookkeeping keyed on completion hung forever.
+/// counter — a pulse carrying `onObservation` never delivered its
+/// `PulseComplete`, and any `LedgerScope` bookkeeping keyed on
+/// completion hung forever.
 ///
-/// A pulse created *with* an `onComplete` callback always carries a
+/// A pulse created *with* an `onObservation` observer always carries a
 /// branch box; decrement it and complete only at zero (sibling branches
-/// may still be in flight). A pulse *without* a callback has a null box,
-/// and `_complete()` is a guarded no-op for it.
+/// may still be in flight). A pulse *without* an observer has a null
+/// box, and `_complete()` is a guarded no-op for it.
 void _terminalizePulse(PulseBase pulse) {
   final box = pulse._branches;
   if (box == null) {
@@ -901,7 +902,7 @@ abstract class SynapsesBase<P extends Pulse, C extends Cell>
                 // fan-out credit was applied to it, never to a pulse the
                 // reaction returned. A returned pulse starts its own
                 // journey (its own branch box); decrementing it here would
-                // orphan the input's credit and hang its onComplete.
+                // orphan the input's credit and hang its PulseComplete.
                 final box = pulse._branches;
                 if (box == null) {
                   pulse._complete();
@@ -925,8 +926,8 @@ abstract class SynapsesBase<P extends Pulse, C extends Cell>
       // eligible downstream up front; a re-entrant receptor can mark a
       // later downstream as already-visited (or unlink it) mid-loop, so
       // fewer deliveries happen than were credited. Drive the shared
-      // counter down by the difference — otherwise the pulse's onComplete
-      // hangs forever.
+      // counter down by the difference — otherwise the pulse's
+      // PulseComplete hangs forever.
       if (delivered < eligible) {
         final box = pulse._branches;
         if (box == null) {

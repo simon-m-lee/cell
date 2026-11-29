@@ -1,3 +1,58 @@
+## Cell (3.0.0) - PulseObservation
+
+### Added
+
+- `PulseObservation` — a `sealed` execution-report hierarchy
+  (`PulseProgress | PulseComplete | PulseError`) delivered through the
+  canonical `onObservation` channel of `Pulse.governed`,
+  `Pulse.batch`, `CollectivePulse.governed`, and `Pulse.fromJson`.
+- A governed pulse emits `PulseProgress` zero-or-more times, then
+  exactly one terminal event (`PulseComplete` or `PulseError`) per
+  execution. A per-pulse terminal latch enforces the uniqueness: late
+  events are dropped and reported to the ambient `Zone`; a throwing
+  observer is swallowed and reported to the `Zone` as well — observer
+  bookkeeping never tears down the reactive wave.
+- `PulseProgress` carries the reporting `Cell` and an optional status
+  `message`; `PulseError` carries the error and a non-null
+  `StackTrace`.
+
+### Removed
+
+- `Pulse.governed({onComplete, onError, onProgress})` and the same
+  parameters on `Pulse.batch`, `CollectivePulse.governed`, and the
+  `Pulse.fromJson` overrides. Use `onObservation` and pattern-match on
+  `PulseObservation`.
+- The internal legacy callback fields (`_kOnComplete` / `_kOnError` /
+  `_kOnProgress`, the `_onComplete` / `_onError` / `_onProgress`
+  record getters) and the legacy branches of the observation
+  dispatcher. The latch, `Zone` routing, and settlement machinery are
+  unchanged.
+
+### Notes
+
+- `PulseObservation` is orthogonal to `PulseEphemeralPolicy`: the
+  policy governs *existence*, the observation reports *execution*. A
+  pulse retired by TTL/hop limit emits **no** terminal observation —
+  `PulseEphemeralPolicy.onInvalidate` is the only signal on that axis.
+  Previously, invalidation also fired the pulse's `onError` callback;
+  consumers of that behaviour should subscribe to `onInvalidate`.
+- For any single execution, at most one terminal observation fires:
+  when a failure races a settlement (for example a throwing receptor
+  in a fan-out), the first terminal event wins and the later one is
+  dropped.
+- `Pulse.toJson` / `encodePulse` refuse (or leniently record) pulses
+  carrying an `onObservation` observer, naming the `'onObservation'`
+  field. The wire format is unchanged.
+- `cell_tissue` and `cell_organ` move to the same observation-only
+  surface for their pulse hierarchies (`TissuePulse`, `RelatablePulse`);
+  their legacy callback parameters are removed as well.
+- **Verification.** Full suite green (1612 tests, `TEST_VERIFICATION.md`
+  regenerated); `dart analyze` clean; `dart doc` reports 0 warnings and
+  0 errors; API chooser, skill matrix, and AI-guide examples regenerated.
+  The benchmark PR suite ran; the compare gate flags the pre-existing
+  Windows-environment offsets recorded in the umbrella `3.2.0` entry
+  (the `asyncMap`/`receptor.async` paths are unchanged in this release).
+
 ## Cell (2.2.0) - Cell Serialization (Cell.fromJson demotion)
 
 The cell-side serialization surface: a resolver hierarchy shared with
@@ -23,6 +78,21 @@ The cell-side serialization surface: a resolver hierarchy shared with
   `elements`, `config.container`, `config.capacity`) and the tissue
   receptor are **dropped** — see the doc comment for the full contract.
   The reconstructed cell uses `Receptor.passThrough`.
+
+### Instruction interface and implementation split
+
+- `Instruction` now has its own dedicated **interface file**,
+  `lib/src/instruction.dart` (a `part of cell.dart`): the
+  `Instruction<C, I, O>` interface, the `Instruction.future` and
+  `Instruction.chain` const factories, the `mapped` projection helper,
+  and the `+` composition operator.
+- The **implementation** moved to its own file,
+  `lib/src/internal/instruction.dart`: `_Instruction` (what the
+  factories construct) and `InstructionBase` (the public base class for
+  custom instruction implementations), extracted from the receptor
+  internals.
+- The split is **source organization only** — no public signature
+  changes; receptor and instruction behavior is unchanged.
 
 ### Documentation
 

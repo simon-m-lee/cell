@@ -61,8 +61,8 @@ codec's round-trip table), <code>Pulse.fromJson(p.toJson())</code> reproduces th
 pulse to the codec's documented precision — millisecond timestamps,
 JSON-encodable payloads, <code>String</code> types, and the full parent chain.</p>
 <p>Throws <a href="../cell/PulseNotSerializable-class.html">PulseNotSerializable</a> if the pulse (or any pulse in its
-<code>parent</code> chain) carries a <code>policy</code>, an <code>onComplete</code> / <code>onError</code> /
-<code>onProgress</code> callback, or a <code>scrutinize</code> function.</p>
+<code>parent</code> chain) carries a <code>policy</code>, an <code>onObservation</code> observer, or
+a <code>scrutinize</code> function.</p>
 </section>
 
     <section>
@@ -133,7 +133,7 @@ JSON-encodable payloads, <code>String</code> types, and the full parent chain.</
 <footer>
   <span class="no-break">
     cell
-      2.2.0
+      3.0.0
   </span>
   
 </footer>

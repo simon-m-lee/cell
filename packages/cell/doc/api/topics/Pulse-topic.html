@@ -46,375 +46,1213 @@
   
 <section class="desc markdown">
   <h1 id="howto-pulsemd">HowTo-Pulse.md</h1>
-<p><strong>Working with Signals in the Mitosis Framework</strong>
+<p><strong>Working with Signals in the Cell Framework</strong>
 <em>A guide for human developers and AI prompt agents</em></p>
+<blockquote>
+<p>Verified against <code>cell 3.0.0</code> (the PulseObservation release). The legacy
+<code>onComplete</code> / <code>onError</code> / <code>onProgress</code> callbacks no longer exist.</p>
+</blockquote>
 <hr>
 <h2 id="abstract">Abstract</h2>
-<p>A <code>Pulse</code> is the fundamental unit of communication in Mitosis. It is not an inert value passed to an API — it is a <strong>participant</strong> with identity, provenance, lifecycle, and authority. Every signal that moves through the framework is a <code>Pulse</code> (or a subclass: <code>TissuePulse</code>, <code>RelatablePulse</code>, <code>EvolvedPulse</code>, <code>CollectivePulse</code>). Every mutation, every observation, every handshake is carried by a Pulse.</p>
-<p>This guide covers the full surface of <code>Pulse</code>: how to construct one, how to evolve one, how to trace its lineage, how to attach lifecycle policies to it, how to shell it defensively, and how to interpret the reciprocal handshake between a pulse and a receptor. It is written in two parts:</p>
+<p>A <code>Pulse</code> is the fundamental unit of communication in the Cell Framework. It is
+not an inert value passed to an API — it is a <strong>participant</strong> with identity,
+provenance, lifecycle, authority, and now a first-class <strong>execution report</strong>.
+Every signal that moves through the framework is a <code>Pulse</code> (or a subclass:
+<code>EvolvedPulse</code>, <code>CollectivePulse</code>, <code>TissuePulse</code>, <code>RelatablePulse</code>). Every
+mutation, every observation, every handshake is carried by a Pulse.</p>
+<p><code>cell 3.0.0</code> introduced <strong><code>PulseObservation</code></strong> — a sealed hierarchy
+(<code>PulseProgress | PulseComplete | PulseError</code>) delivered through the canonical
+<code>onObservation</code> channel of <code>Pulse.governed</code> / <code>Pulse.batch</code>. An observation is a
+passive, one-way report about how a pulse's execution ended. It is the
+modern replacement for the three removed legacy callbacks.</p>
+<p>This guide is written in two parts:</p>
 <ul>
-<li><strong>Part I — Human Guide.</strong> Prose sections for developers learning the model. Read sequentially.</li>
-<li><strong>Part II — AI Coding Agent Decision Tree.</strong> A dedicated procedural section for AI prompt agents generating pulse-related code. AI agents should jump directly to Part II.</li>
+<li><strong>Part I — Human Guide.</strong> Prose sections with runnable snippets. Read
+sequentially.</li>
+<li><strong>Part II — AI Coding Agent Decision Tree.</strong> A procedural specification for
+AI prompt agents generating pulse-related code. AI agents should jump
+directly to Part II.</li>
 </ul>
-<p>Both parts cover the same underlying material.</p>
+<p>Both parts cover the same material.</p>
 <hr>
 <h2 id="table-of-contents">Table of Contents</h2>
 <p><strong>Part I — Human Guide</strong></p>
 <ol>
 <li><a href="#1-what-a-pulse-is">What a Pulse Is</a></li>
 <li><a href="#2-constructing-a-pulse">Constructing a Pulse</a></li>
-<li><a href="#3-governed-pulses-and-context">Governed Pulses and Context</a></li>
-<li><a href="#4-lifecycle-pulseephemeralpolicy">Lifecycle: <code>PulseEphemeralPolicy</code></a></li>
-<li><a href="#5-evolving-a-pulse">Evolving a Pulse</a></li>
-<li><a href="#6-tracing-a-pulse">Tracing a Pulse</a></li>
-<li><a href="#7-collective-pulses">Collective Pulses</a></li>
-<li><a href="#8-the-pulse-shell">The Pulse Shell</a></li>
-<li><a href="#9-the-reciprocal-handshake">The Reciprocal Handshake</a></li>
-<li><a href="#10-comparing-pulses">Comparing Pulses</a></li>
-<li><a href="#11-serialising-and-inspecting">Serialising and Inspecting</a></li>
-<li><a href="#12-common-human-patterns">Common Human Patterns</a></li>
+<li><a href="#3-observing-a-pulses-execution--pulseobservation">Observing a Pulse's Execution — <code>PulseObservation</code></a></li>
+<li><a href="#4-governed-pulses-and-pulsecontext">Governed Pulses and <code>PulseContext</code></a></li>
+<li><a href="#5-lifecycle-pulseephemeralpolicy">Lifecycle: <code>PulseEphemeralPolicy</code></a></li>
+<li><a href="#6-evolving-a-pulse">Evolving a Pulse</a></li>
+<li><a href="#7-tracing-a-pulse">Tracing a Pulse</a></li>
+<li><a href="#8-collective-pulses">Collective Pulses</a></li>
+<li><a href="#9-the-pulse-shell-and-the-reciprocal-handshake">The Pulse Shell and the Reciprocal Handshake</a></li>
+<li><a href="#10-comparing-pulses-and-equality">Comparing Pulses and Equality</a></li>
+<li><a href="#11-serialising-a-pulse">Serialising a Pulse</a></li>
+<li><a href="#12-common-patterns">Common Patterns</a></li>
 <li><a href="#13-anti-patterns">Anti-Patterns</a></li>
 </ol>
-<p><strong>Part II — AI Coding Agent Decision Tree</strong>
-14. <a href="#14-how-to-use-this-section">How to Use This Section</a>
-15. <a href="#15-decision-tree-what-do-you-need-to-do-with-a-pulse">Decision Tree: What Do You Need to Do with a Pulse?</a>
-16. <a href="#16-procedure-a-construct-an-ungoverned-pulse">Procedure A: Construct an Ungoverned Pulse</a>
-17. <a href="#17-procedure-b-construct-a-governed-pulse">Procedure B: Construct a Governed Pulse</a>
-18. <a href="#18-procedure-c-attach-a-pulseephemeralpolicy">Procedure C: Attach a <code>PulseEphemeralPolicy</code></a>
-19. <a href="#19-procedure-d-evolve-a-pulse">Procedure D: Evolve a Pulse</a>
-20. <a href="#20-procedure-e-add-a-trace-step">Procedure E: Add a Trace Step</a>
-21. <a href="#21-procedure-f-build-a-collective-pulse">Procedure F: Build a Collective Pulse</a>
-22. <a href="#22-procedure-g-defensively-shell-a-pulse">Procedure G: Defensively Shell a Pulse</a>
-23. <a href="#23-procedure-h-scrutinize-a-pulse-against-a-receptor">Procedure H: Scrutinize a Pulse Against a Receptor</a>
-24. <a href="#24-procedure-i-filter-or-transform-a-pulse-in-a-receptor">Procedure I: Filter or Transform a Pulse in a Receptor</a>
-25. <a href="#25-procedure-j-persist-pulse-provenance">Procedure J: Persist Pulse Provenance</a>
-26. <a href="#26-verification-checklist-for-ai-agents">Verification Checklist for AI Agents</a>
-27. <a href="#27-references">References</a>
-28. <a href="#28-serializing-a-pulse">Serializing a Pulse</a></p>
+<p><strong>Part II — AI Coding Agent Decision Tree</strong></p>
+<ol start="14">
+<li><a href="#14-how-to-use-this-section">How to Use This Section</a></li>
+<li><a href="#15-decision-tree">Decision Tree</a></li>
+<li><a href="#16-procedure-a-construct-an-ungoverned-pulse">Procedure A: Construct an Ungoverned Pulse</a></li>
+<li><a href="#17-procedure-b-construct-a-governed-pulse">Procedure B: Construct a Governed Pulse</a></li>
+<li><a href="#18-procedure-c-observe-a-pulses-execution">Procedure C: Observe a Pulse's Execution</a></li>
+<li><a href="#19-procedure-d-attach-a-pulseephemeralpolicy">Procedure D: Attach a <code>PulseEphemeralPolicy</code></a></li>
+<li><a href="#20-procedure-e-evolve-a-pulse">Procedure E: Evolve a Pulse</a></li>
+<li><a href="#21-procedure-f-add-a-trace-step">Procedure F: Add a Trace Step</a></li>
+<li><a href="#22-procedure-g-build-a-collective-pulse">Procedure G: Build a Collective Pulse</a></li>
+<li><a href="#23-procedure-h-defensively-shell-a-pulse">Procedure H: Defensively Shell a Pulse</a></li>
+<li><a href="#24-procedure-i-process-a-pulse-in-a-receptor">Procedure I: Process a Pulse in a Receptor</a></li>
+<li><a href="#25-procedure-j-serialise-and-deserialise-a-pulse">Procedure J: Serialise and Deserialise a Pulse</a></li>
+<li><a href="#26-verification-checklist-for-ai-agents">Verification Checklist for AI Agents</a></li>
+<li><a href="#27-references">References</a></li>
+</ol>
 <hr>
 <h1 id="part-i--human-guide">Part I — Human Guide</h1>
 <h2 id="1-what-a-pulse-is">1. What a Pulse Is</h2>
 <p>A <code>Pulse</code> is an immutable message that carries:</p>
-<ul>
-<li><strong><code>payload</code></strong> — the actual data (any type <code>P</code>).</li>
-<li><strong><code>type</code></strong> — a semantic classification (a <code>String</code> tag or a richer classifier).</li>
-<li><strong><code>priority</code></strong> — an urgency value (0–100, higher = more urgent).</li>
-<li><strong><code>context</code></strong> — provenance metadata (<code>PulseContext</code>).</li>
-<li><strong><code>trace</code></strong> — a breadcrumb trail of transformation steps.</li>
-<li><strong><code>policy</code></strong> — lifecycle governance (<code>PulseEphemeralPolicy</code>).</li>
-<li><strong><code>source</code></strong> — the cell that emitted the pulse.</li>
-<li><strong><code>timestamp</code></strong> — the moment the pulse was created.</li>
-<li><strong><code>root</code></strong> — the primordial ancestor of the pulse's lineage.</li>
-<li><strong><code>parent</code></strong> — the immediate ancestor (for evolved pulses).</li>
-</ul>
-<p>A pulse is <strong>immutable</strong>. To "update" a pulse, you call <code>evolve(...)</code>, which produces a new pulse that links back to the original.</p>
-<h3 id="why-a-pulse-is-more-than-a-value">Why a Pulse Is More Than a Value</h3>
-<p>In conventional reactive frameworks, a signal is a value. It has no identity, no history, no authority. The framework's machinery decides whether it moves.</p>
-<p>In Mitosis, a pulse is a <strong>participant</strong>. It has an identity (<code>timestamp</code> + <code>source</code>), it has a history (<code>trace</code> + <code>parent</code>), and it has the <strong>authority to refuse</strong> — a pulse can reject the receptor it is about to enter, and it can invalidate itself.</p>
-<p>This makes signals in Mitosis first-class citizens of the reactive graph rather than passive data.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>payload</code></td>
+<td><code>P?</code></td>
+<td>The actual data carried by the signal.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>dynamic</code></td>
+<td>A semantic classifier — usually a <code>String</code> tag, but any object (for example an <code>enum</code>) works.</td>
+</tr>
+<tr>
+<td><code>priority</code></td>
+<td><code>int</code></td>
+<td>Urgency, <code>0–100</code>, higher = more urgent. Default <code>20</code> (<code>Pulse.defaultPriority</code>).</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td><code>PulseContext</code></td>
+<td>Provenance: who, why, with what sensitivity. Default <code>PulseContext.system</code>.</td>
+</tr>
+<tr>
+<td><code>policy</code></td>
+<td><code>PulseEphemeralPolicy?</code></td>
+<td>Lifecycle governance: TTL / hop limit / invalidation hook.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>Cell?</code></td>
+<td>The cell that originally emitted the lineage.</td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td><code>DateTime</code></td>
+<td>When the root pulse was created. Inherited by descendants.</td>
+</tr>
+<tr>
+<td><code>trace</code></td>
+<td><code>List&lt;String&gt;</code></td>
+<td>Breadcrumb trail of transformation steps.</td>
+</tr>
+<tr>
+<td><code>root</code></td>
+<td><code>Pulse&lt;P&gt;</code></td>
+<td>The primordial ancestor of the lineage.</td>
+</tr>
+<tr>
+<td><code>parent</code></td>
+<td><code>Pulse?</code></td>
+<td>The immediate ancestor (evolved pulses only).</td>
+</tr>
+<tr>
+<td><code>isComposite</code></td>
+<td><code>bool</code></td>
+<td><code>true</code> for collectives and evolved chains.</td>
+</tr>
+<tr>
+<td><code>isGoverned</code></td>
+<td><code>bool</code></td>
+<td><code>true</code> when the pulse carries a non-system <code>PulseContext</code> and/or a <code>PulseEphemeralPolicy</code>.</td>
+</tr>
+<tr>
+<td><code>isInvalidated</code></td>
+<td><code>bool</code></td>
+<td><code>true</code> after the lifecycle policy retired the pulse.</td>
+</tr>
+</tbody>
+</table>
+<p>A pulse is <strong>immutable</strong>. To "update" one, derive a new pulse with <code>evolve</code> or
+<code>withStep</code> — the original never changes and the new pulse links back to it.</p>
+<h3 id="a-pulse-vs-a-cell-observation">A pulse vs. a cell observation</h3>
+<p>Two different "observation" words exist in this framework. Do not conflate
+them:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>PulseObservation</code> (this guide)</th>
+<th><code>Cell.observe</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What it reports</td>
+<td><strong>This one pulse's</strong> execution: progress, completion, failure.</td>
+<td>Every pulse a <strong>cell</strong> emits, forever.</td>
+</tr>
+<tr>
+<td>Attached to</td>
+<td>The pulse (<code>Pulse.governed(onObservation: …)</code>).</td>
+<td>The cell (<code>Cell.observe(source: …, effect: …)</code>).</td>
+</tr>
+<tr>
+<td>Lifetime</td>
+<td>One execution of one pulse.</td>
+<td>Until the returned handle is stopped.</td>
+</tr>
+<tr>
+<td>Payload</td>
+<td>A sealed <code>PulseObservation</code>.</td>
+<td>The emitted <code>Pulse</code> itself.</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>onObservation</code> to know how <em>this signal's journey</em> ended. Use
+<code>Cell.observe</code> to react to <em>everything a cell produces</em>.</p>
 <hr>
 <h2 id="2-constructing-a-pulse">2. Constructing a Pulse</h2>
-<h3 id="21-the-simple-form">2.1 The Simple Form</h3>
+<h3 id="21-the-simple-form">2.1 The simple form</h3>
 <pre class="language-dart"><code class="language-dart">final pulse = Pulse('Hello, World!');
 </code></pre>
-<p>This creates an ungoverned pulse with:</p>
-<ul>
-<li><code>payload: 'Hello, World!'</code></li>
-<li><code>type: null</code></li>
-<li><code>priority: Pulse.defaultPriority</code> (20)</li>
-<li><code>context: PulseContext.system</code></li>
-<li><code>policy: null</code></li>
-</ul>
-<h3 id="22-the-typed-form">2.2 The Typed Form</h3>
+<p>This creates an ungoverned pulse with <code>type: null</code>, <code>priority: 20</code>,
+<code>context: PulseContext.system</code>, and <code>policy: null</code>.</p>
+<h3 id="22-the-typed-form">2.2 The typed form</h3>
 <pre class="language-dart"><code class="language-dart">final pulse = Pulse&lt;int&gt;(42, type: 'counter', priority: 60);
+print(pulse.payload);  // 42
+print(pulse.type);     // 'counter'
+print(pulse.priority); // 60
 </code></pre>
-<p>Explicit typing on the payload helps downstream code reason about the payload's type.</p>
-<h3 id="23-non-string-types">2.3 Non-String Types</h3>
-<p>The <code>type</code> parameter accepts any classifier, not just <code>String</code>:</p>
+<h3 id="23-semantic-classifiers">2.3 Semantic classifiers</h3>
+<p>The <code>type</code> slot accepts any classifier, not just <code>String</code>:</p>
 <pre class="language-dart"><code class="language-dart">enum MailAction { update, archive }
 
 final pulse = Pulse&lt;String&gt;('New Email', type: MailAction.update);
-</code></pre>
-<p>Downstream code can <code>switch</code> on the type:</p>
-<pre class="language-dart"><code class="language-dart">switch (pulse.type) {
+
+switch (pulse.type) {
   case MailAction.update:
     handleUpdate(pulse);
   case MailAction.archive:
     handleArchive(pulse);
 }
 </code></pre>
-<h3 id="24-setting-a-timestamp">2.4 Setting a Timestamp</h3>
-<pre class="language-dart"><code class="language-dart">final pulse = Pulse&lt;int&gt;(42, timestamp: DateTime.now());
+<h3 id="24-source-and-initial-trace-step">2.4 Source and initial trace step</h3>
+<pre class="language-dart"><code class="language-dart">final ingress = Cell.ingress&lt;int&gt;();
+
+final pulse = Pulse&lt;int&gt;(
+  42,
+  source: ingress.cell,
+  step: 'origin',
+);
+
+print(pulse.source);   // the ingress cell
+print(pulse.trace);    // ['origin']
 </code></pre>
-<p>Providing a timestamp makes <code>compareTo</code> ordering deterministic — useful in tests or when replaying pulses.</p>
-<h3 id="25-setting-a-trace-step">2.5 Setting a Trace Step</h3>
-<pre class="language-dart"><code class="language-dart">final pulse = Pulse&lt;int&gt;(42, step: 'origin');
+<p>The public factory is exactly:</p>
+<pre class="language-dart"><code class="language-dart">Pulse&lt;P&gt;(P? payload, {dynamic type, Cell? source, int? priority, String? step})
 </code></pre>
-<p>The <code>step</code> parameter seeds the pulse's trace with an initial breadcrumb.</p>
+<p>There is no public <code>timestamp:</code> parameter — the timestamp is stamped at
+construction. (For deterministic ordering in tests, compare pulses that were
+created in a controlled order, or use <code>priority</code>.)</p>
+<h3 id="25-fast-pulses">2.5 Fast pulses</h3>
+<p>Pulses produced by hot paths such as <code>Cell.ingress</code> may be internally
+optimised flyweights. They expose the same <code>Pulse</code> interface, so application
+code never branches on the internal representation.</p>
 <hr>
-<h2 id="3-governed-pulses-and-context">3. Governed Pulses and Context</h2>
-<p>An <strong>ungoverned</strong> pulse has no explicit context or policy. A <strong>governed</strong> pulse has at least one:</p>
-<pre class="language-dart"><code class="language-dart">final pulse = Pulse.governed&lt;int&gt;(
+<h2 id="3-observing-a-pulses-execution--pulseobservation">3. Observing a Pulse's Execution — <code>PulseObservation</code></h2>
+<p>This is the centrepiece of <code>cell 3.0.0</code>.</p>
+<h3 id="31-the-sealed-hierarchy">3.1 The sealed hierarchy</h3>
+<pre class="language-dart"><code class="language-dart">sealed class PulseObservation {}
+final class PulseProgress extends PulseObservation {
+  final Cell cell;       // where the milestone happened
+  final String? message; // optional status description
+}
+final class PulseComplete extends PulseObservation {} // terminal: success
+final class PulseError extends PulseObservation {
+  final Object error;        // the failure
+  final StackTrace stackTrace; // never null
+}
+</code></pre>
+<p>A governed pulse emits <strong>zero-or-more <code>PulseProgress</code></strong> events, then
+<strong>exactly one terminal event</strong> — <code>PulseComplete</code> <strong>or</strong> <code>PulseError</code> — per
+execution. The hierarchy is <code>sealed</code>, so the compiler forces every switch
+over it to be exhaustive; a phase added in a future release becomes a
+compile error in your code until you handle it.</p>
+<h3 id="32-attaching-an-observer">3.2 Attaching an observer</h3>
+<pre class="language-dart"><code class="language-dart">final pulse = Pulse&lt;int&gt;.governed(
   payload: 42,
-  context: PulseContext(
-    actor: 'user_42',
-    reason: 'Manual adjustment',
-    sensitivity: Sensitivity.confidential,
-    auditLevel: AuditLevel.full,
-  ),
-  policy: PulseEphemeralPolicy(
-    duration: Duration(seconds: 30),
-    hopLimit: 5,
-  ),
-  type: 'counter.adjustment',
+  onObservation: (pulse, observation) {
+    switch (observation) {
+      case PulseProgress(:final cell, :final message):
+        print('processing at ${cell.runtimeType}'
+            '${message == null ? '' : ': $message'}');
+      case PulseComplete():
+        print('done: ${pulse.payload}');
+      case PulseError(:final error, :final stackTrace):
+        print('failed: $error\n$stackTrace');
+    }
+  },
 );
 </code></pre>
-<p>The <code>isGoverned</code> getter returns <code>true</code> for such pulses:</p>
-<pre class="language-dart"><code class="language-dart">print(pulse.isGoverned); // true
+<p><code>onObservation</code> exists on every pulse factory:</p>
+<pre class="language-dart"><code class="language-dart">Pulse.governed(payload: 1, onObservation: …);
+Pulse.batch([a, b], onObservation: …);
+CollectivePulse.governed([a, b], onObservation: …);
+Pulse.fromJson(json, onObservation: …);
 </code></pre>
-<h3 id="when-to-govern-a-pulse">When to Govern a Pulse</h3>
+<h3 id="33-driving-a-pulse-to-its-terminal-event">3.3 Driving a pulse to its terminal event</h3>
+<pre class="language-dart"><code class="language-dart">final observations = &lt;PulseObservation&gt;[];
+final pulse = Pulse&lt;int&gt;.governed(
+  payload: 7,
+  onObservation: (p, o) =&gt; observations.add(o),
+);
+
+// An empty synapse board is a dead-end terminal: the pulse completes.
+Synapses().call(pulse);
+
+print(observations.single is PulseComplete); // true
+</code></pre>
+<h3 id="34-progress--when-it-fires">3.4 Progress — when it fires</h3>
+<p>The framework reports <code>PulseProgress</code> each time the pulse is picked up by a
+<strong>cell's receptor</strong> during its journey. A pulse that settles straight into an
+empty terminal (the example above) therefore reports <strong>no</strong> progress at all:</p>
+<pre class="language-dart"><code class="language-dart">final host = Cell(receptor: Receptor((cell, pulse, {user}) =&gt; pulse));
+final observations = &lt;PulseObservation&gt;[];
+
+Synapses(downstreams: [host]).call(Pulse.governed(
+  payload: 1,
+  onObservation: (p, o) =&gt; observations.add(o),
+));
+
+// One progress milestone (the host cell picked the pulse up),
+// then exactly one PulseComplete at the terminal.
+for (final o in observations) {
+  print(o.runtimeType); // PulseProgress, PulseComplete
+}
+</code></pre>
+<h3 id="35-failure-is-terminal--exactly-one-error">3.5 Failure is terminal — exactly one error</h3>
+<p>When a receptor or instruction stage throws, the framework catches the
+failure, drops the pulse, and reports <strong>one</strong> <code>PulseError</code>. No <code>PulseComplete</code>
+follows — the terminal latch guarantees it:</p>
+<pre class="language-dart"><code class="language-dart">final receptor = Receptor((cell, pulse, {user}) =&gt; throw StateError('boom'));
+Cell(receptor: receptor); // construction binds the template in place
+
+final observations = &lt;PulseObservation&gt;[];
+final pulse = Pulse&lt;int&gt;.governed(
+  payload: 1,
+  onObservation: (p, o) =&gt; observations.add(o),
+);
+
+receptor.call(pulse);
+
+for (final o in observations) {
+  print(o.runtimeType); // PulseProgress, PulseError — never PulseComplete
+}
+</code></pre>
+<h3 id="36-the-terminal-latch">3.6 The terminal latch</h3>
+<p>Exactly one terminal event is delivered per pulse execution. The pulse's root
+carries a latch:</p>
 <ul>
-<li><strong>Security-sensitive operations</strong> — a governed pulse carries provenance that integrity gates can inspect.</li>
-<li><strong>Audited operations</strong> — governed pulses are logged with full forensic detail.</li>
-<li><strong>Lifecycle-bounded operations</strong> — a governed pulse can carry its own TTL or hop limit.</li>
-<li><strong>Regulatory-compliance paths</strong> — governed pulses can carry compliance metadata.</li>
+<li>The <strong>first</strong> terminal event (<code>PulseComplete</code> or <code>PulseError</code>) is delivered
+and latches the pulse.</li>
+<li>Any <strong>later</strong> progress or terminal event for the same pulse — an
+asynchronous continuation racing a synchronous throw, a re-driven pulse —
+is <strong>dropped</strong> and reported to the ambient <code>Zone</code> via
+<code>Zone.current.handleUncaughtError</code>.</li>
 </ul>
-<p>For high-frequency, low-sensitivity signals, prefer ungoverned pulses.</p>
-<hr>
-<h2 id="4-lifecycle-pulseephemeralpolicy">4. Lifecycle: <code>PulseEphemeralPolicy</code></h2>
-<p>A <code>PulseEphemeralPolicy</code> attaches a TTL, a hop limit, or both to a pulse:</p>
-<pre class="language-dart"><code class="language-dart">final policy = PulseEphemeralPolicy(
-  duration: Duration(seconds: 30),
-  hopLimit: 5,
-  onEvent: (pulse, {required policy}) {
-    return (hops: policy.hops + 1);
+<p>In tests, capture those warnings explicitly:</p>
+<pre class="language-dart"><code class="language-dart">final zoneErrors = &lt;Object&gt;[];
+await runZonedGuarded(() {
+  Synapses().call(pulse);          // completes; latch set
+  receptor.call(pulse);            // late progress -&gt; dropped
+}, (e, st) =&gt; zoneErrors.add(e));
+
+print(zoneErrors.single); // StateError: Dropped progress observation …
+</code></pre>
+<h3 id="37-a-throwing-observer-never-tears-down-the-wave">3.7 A throwing observer never tears down the wave</h3>
+<p>Observer bookkeeping failures are isolated: the throw is routed to the
+ambient zone and the reactive wave continues unchanged.</p>
+<pre class="language-dart"><code class="language-dart">final zoneErrors = &lt;Object&gt;[];
+await runZonedGuarded(() {
+  final pulse = Pulse&lt;int&gt;.governed(
+    payload: 1,
+    onObservation: (p, o) =&gt; throw StateError('observer bug'),
+  );
+  Synapses().call(pulse); // completes normally despite the throw
+}, (e, st) =&gt; zoneErrors.add(e));
+
+print(zoneErrors.single is StateError); // true
+</code></pre>
+<h3 id="38-delivery-semantics">3.8 Delivery semantics</h3>
+<ul>
+<li>Observations are delivered <strong>synchronously</strong>, on the <strong>same zone</strong> and
+serialized thread that produced the settlement.</li>
+<li>Re-entering the graph from an observer should use the asynchronous paths
+(<code>cell.async.apply</code>, <code>synapses.async.call</code>) — a synchronous observer that
+re-enters the same serialized wave would deadlock.</li>
+<li>An observer is a <strong>side channel</strong>. It reports; it never decides, mutates,
+or retires anything.</li>
+</ul>
+<h3 id="39-invalidation-is-orthogonal-to-execution">3.9 Invalidation is orthogonal to execution</h3>
+<p><code>PulseEphemeralPolicy.onInvalidate</code> is a <strong>lifecycle</strong> event on a different
+axis. A pulse retired by its policy (TTL or hop limit) emits <strong>no</strong> terminal
+observation — <code>onInvalidate</code> is the only signal that fires. Conversely, a
+pulse whose execution settled <em>before</em> its TTL expired keeps its single
+<code>PulseComplete</code>; the later invalidation adds nothing on the observation
+channel.</p>
+<pre class="language-dart"><code class="language-dart">final observations = &lt;PulseObservation&gt;[];
+var invalidations = 0;
+
+final pulse = Pulse&lt;int&gt;.governed(
+  payload: 1,
+  policy: PulseEphemeralPolicy(
+    hopLimit: 1,
+    onEvent: (cell, {required policy}) =&gt; (hops: 1),
+    onInvalidate: (p) {
+      invalidations++;
+      return true;
+    },
+  ),
+  onObservation: (p, o) =&gt; observations.add(o),
+);
+
+final receptor = Receptor((cell, pulse, {user}) =&gt; pulse);
+Cell(receptor: receptor); // binds the template in place
+receptor.call(pulse);     // retired mid-flight at the first hop
+
+print(invalidations);   // 1
+print(observations);    // [] — no progress, no complete, no error
+</code></pre>
+<h3 id="310-migrating-from-the-removed-legacy-callbacks">3.10 Migrating from the removed legacy callbacks</h3>
+<p><code>onComplete</code> / <code>onError</code> / <code>onProgress</code> were deprecated in <code>cell 2.x</code> and
+<strong>removed in <code>cell 3.0.0</code></strong>. The mechanical migration:</p>
+<pre class="language-dart"><code class="language-dart">// before (no longer compiles):
+Pulse.governed(
+  payload: 'session_123',
+  onComplete: (p) =&gt; print('done: ${p.payload}'),
+  onError: (p, e, {stackTrace}) =&gt; log(e, stackTrace),
+  onProgress: (p, cell, {message}) =&gt; updateBar(cell, message),
+);
+
+// after:
+Pulse.governed(
+  payload: 'session_123',
+  onObservation: (p, o) =&gt; switch (o) {
+    PulseProgress(:final cell, :final message) =&gt;
+        updateBar(cell, message),
+    PulseComplete() =&gt; print('done: ${p.payload}'),
+    PulseError(:final error, :final stackTrace) =&gt;
+        log(error, stackTrace),
   },
+);
+</code></pre>
+<p>Two behaviour changes to internalise:</p>
+<ol>
+<li>The legacy channel could fire <code>onError</code> <strong>and then</strong> <code>onComplete</code> for one
+execution. The canonical channel fires exactly <strong>one</strong> terminal event.</li>
+<li>TTL / hop-limit invalidation used to fire <code>onError</code>. It no longer does —
+subscribe to <code>PulseEphemeralPolicy.onInvalidate</code> for that axis.</li>
+</ol>
+<hr>
+<h2 id="4-governed-pulses-and-pulsecontext">4. Governed Pulses and <code>PulseContext</code></h2>
+<h3 id="41-governed-vs-ungoverned">4.1 Governed vs. ungoverned</h3>
+<p>A pulse is <strong>governed</strong> when it carries a non-system <code>PulseContext</code>, a
+<code>PulseEphemeralPolicy</code>, or both:</p>
+<pre class="language-dart"><code class="language-dart">final plain = Pulse&lt;int&gt;(42);
+print(plain.isGoverned); // false
+
+final governed = Pulse&lt;int&gt;.governed(
+  payload: 42,
+  context: PulseContext.userAction(baseContext: Context.system, actor: 'user_42', reason: 'Manual edit'),
+);
+print(governed.isGoverned); // true
+</code></pre>
+<p>An observer alone does <strong>not</strong> make a pulse governed:</p>
+<pre class="language-dart"><code class="language-dart">final watched = Pulse&lt;int&gt;.governed(
+  payload: 42,
+  onObservation: (p, o) {},
+);
+print(watched.isGoverned); // false
+</code></pre>
+<h3 id="42-building-a-pulsecontext">4.2 Building a <code>PulseContext</code></h3>
+<pre class="language-dart"><code class="language-dart">final context = PulseContext(
+  actor: 'admin',
+  reason: 'Manual override',
+  sensitivity: Sensitivity.restricted,
+  auditLevel: AuditLevel.detailed,
+  compliance: 'GDPR',
+);
+
+final pulse = Pulse&lt;String&gt;.governed(
+  payload: 'Sensitive Operation',
+  context: context,
+  type: 'ops.override',
+);
+</code></pre>
+<p>The factory forms are the ergonomic entry points:</p>
+<pre class="language-dart"><code class="language-dart">PulseContext.userAction(baseContext: Context.system, actor: 'u_7', reason: 'tap:checkout');
+PulseContext.system; // the default
+PulseContext.fromEntries([
+  Provenance.actor.entry('admin'),
+  Provenance.reason.entry('override'),
+]);
+</code></pre>
+<h3 id="43-context-lineage-is-enforced">4.3 Context lineage is enforced</h3>
+<p><code>evolve(context:)</code> requires the new context to descend from the current one
+(or from <code>PulseContext.system</code>). Jumping to an unrelated context throws —
+provenance cannot be forged:</p>
+<pre class="language-dart"><code class="language-dart">final root = Pulse&lt;int&gt;.governed(
+  payload: 1,
+  context: PulseContext.userAction(baseContext: Context.system, actor: 'admin', reason: 'review'),
+);
+
+final next = PulseContext.fromEntries(
+  [Provenance.reason.entry('reviewed')],
+  parent: root.context,
+);
+
+final evolved = root.evolve(step: 'reviewed', context: next); // OK
+</code></pre>
+<hr>
+<h2 id="5-lifecycle-pulseephemeralpolicy">5. Lifecycle: <code>PulseEphemeralPolicy</code></h2>
+<p>A <code>PulseEphemeralPolicy</code> attaches a TTL, a hop limit, or both to a pulse.
+<strong>It governs existence; it does not report execution.</strong></p>
+<h3 id="51-the-full-shape">5.1 The full shape</h3>
+<pre class="language-dart"><code class="language-dart">final policy = PulseEphemeralPolicy(
+  duration: const Duration(seconds: 30),
+  hopLimit: 5,
+  onEvent: (cell, {required policy}) =&gt; (hops: policy.hops + 1),
   onInvalidate: (pulse) {
     print('Pulse expired');
-    return true;
+    return true; // confirm the invalidation
   },
 );
+
+final pulse = Pulse&lt;int&gt;.governed(payload: 42, policy: policy);
 </code></pre>
-<h3 id="behaviour">Behaviour</h3>
-<ul>
-<li><strong><code>duration:</code></strong> — the pulse expires after this wall-clock duration.</li>
-<li><strong><code>hopLimit:</code></strong> — the pulse expires after this many hops.</li>
-<li><strong><code>onEvent:</code></strong> — invoked at each hop. The return value updates the policy's state.</li>
-<li><strong><code>onInvalidate:</code></strong> — invoked once when the terminal condition is met. If it returns <code>true</code>, the pulse is neutralised.</li>
-</ul>
-<h3 id="checking-the-pulses-lifecycle">Checking the Pulse's Lifecycle</h3>
+<h3 id="52-the-parameters">5.2 The parameters</h3>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onEvent(cell, {required policy})</code></td>
+<td>Invoked each time the pulse reaches a cell. Returns <code>({int? hops})</code>; the returned hops value updates the policy's counter.</td>
+</tr>
+<tr>
+<td><code>onInvalidate(pulse)</code></td>
+<td>Invoked once when TTL or hop limit is exceeded. Return <code>true</code> to retire the pulse; <code>false</code> leaves it alive.</td>
+</tr>
+<tr>
+<td><code>hopLimit</code></td>
+<td>Maximum number of node traversals.</td>
+</tr>
+<tr>
+<td><code>duration</code></td>
+<td>Time-to-live. The timer is an <strong>inactivity window</strong>: every cell visit restarts it, so a pulse that keeps moving stays alive.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="53-checking-the-pulses-lifecycle">5.3 Checking the pulse's lifecycle</h3>
 <pre class="language-dart"><code class="language-dart">if (pulse.isInvalidated) {
-  // The pulse has expired; ignore it
+  // stale — the framework drops it automatically, and so should you
   return;
 }
 </code></pre>
-<p>An invalidated pulse refuses to propagate further. This is a manifestation of the pulse's authority — it decides its own life cycle.</p>
+<h3 id="54-policy-vs-observation--the-two-axes">5.4 Policy vs. observation — the two axes</h3>
+<pre class="language-dart"><code class="language-dart">final events = &lt;String&gt;[];
+
+final token = Pulse&lt;String&gt;.governed(
+  payload: 'session_123',
+  policy: PulseEphemeralPolicy(
+    duration: const Duration(minutes: 5),
+    onEvent: (cell, {required policy}) =&gt; (hops: 0),
+    onInvalidate: (p) {
+      events.add('invalidated');
+      return true;
+    },
+  ),
+  onObservation: (p, o) {
+    if (o is PulseComplete) events.add('complete');
+    if (o is PulseError) events.add('error');
+  },
+);
+
+final host = Cell(receptor: Receptor((cell, pulse, {user}) =&gt; pulse));
+Synapses(downstreams: [host]).call(token);
+// events so far: ['complete'] — execution settled.
+
+// … five minutes later the inactivity window expires …
+// events: ['complete', 'invalidated'] — the lifecycle axis fired,
+// but no second terminal observation appeared.
+</code></pre>
 <hr>
-<h2 id="5-evolving-a-pulse">5. Evolving a Pulse</h2>
+<h2 id="6-evolving-a-pulse">6. Evolving a Pulse</h2>
 <p><code>evolve(...)</code> produces a new pulse that links back to the original:</p>
 <pre class="language-dart"><code class="language-dart">final original = Pulse&lt;int&gt;(42);
 final evolved = original.evolve(step: 'validated');
 
-print(evolved.parent == original); // true
-print(evolved.payload);            // 42 (inherited from original)
-print(evolved.trace);              // ['validated']
+print(identical(evolved.parent, original)); // true
+print(evolved.payload);                     // 42 (inherited)
+print(evolved.trace);                       // ['validated']
 </code></pre>
 <h3 id="parameters">Parameters</h3>
 <ul>
-<li><strong><code>pulse</code></strong> — an optional sub-pulse to append.</li>
-<li><strong><code>step</code></strong> — an optional description to add to the trace.</li>
-<li><strong><code>context</code></strong> — an optional new context. Must be a <strong>direct descendant</strong> of the current context.</li>
+<li><code>pulse</code> — an optional sub-pulse to append (creates an <code>EvolvedPulse</code>
+causal branch).</li>
+<li><code>step</code> — an optional description added to the trace.</li>
+<li><code>context</code> — an optional new <code>PulseContext</code>; must descend from the current
+context (see §4.3).</li>
 </ul>
-<p>At least one of <code>pulse</code>, <code>step</code>, or <code>context</code> must be non-null.</p>
-<h3 id="causal-integrity">Causal Integrity</h3>
-<p>The new context must descend from the current pulse's context. Attempting to "jump" to an unrelated context throws an assertion error:</p>
-<pre class="language-dart"><code class="language-dart">final unrelatedContext = Context.system.evolve(...); // Unrelated to pulse's context
-final bad = original.evolve(context: unrelatedContext); // AssertionError
+<p>At least one of <code>pulse</code>, <code>step</code>, or <code>context</code> must be non-null — otherwise an
+assertion fails.</p>
+<h3 id="evolve-vs-withstep"><code>evolve</code> vs. <code>withStep</code></h3>
+<pre class="language-dart"><code class="language-dart">final root = Pulse&lt;int&gt;(10);
+
+final evolved = root.evolve(step: 'processed');
+print(evolved is EvolvedPulse); // false — a flat marker, not a branch
+
+final branched = root.evolve(pulse: Pulse&lt;int&gt;(20), step: 'mapped');
+print(branched is EvolvedPulse); // true — a causal branch
+print((branched as EvolvedPulse).parent == root); // true
+
+final stepped = root.withStep('sanitized');
+print(stepped.trace); // ['sanitized'] — lineage lengthened, no branch
 </code></pre>
-<p>This preserves the <strong>Chain of Evidence</strong> — a pulse's provenance cannot be forged.</p>
+<p>Rule of thumb: <code>withStep</code> for breadcrumbs, <code>evolve(pulse:)</code> for a new causal
+branch, <code>evolve(context:)</code> for a provenance transition.</p>
+<h3 id="observers-survive-evolution">Observers survive evolution</h3>
+<p>The observer lives on the lineage root, so every descendant shares the same
+observation channel and the same terminal latch:</p>
+<pre class="language-dart"><code class="language-dart">final observations = &lt;PulseObservation&gt;[];
+final root = Pulse&lt;int&gt;.governed(
+  payload: 1,
+  onObservation: (p, o) =&gt; observations.add(o),
+);
+
+final child = root.withStep('next');
+Synapses().call(child);
+
+print(observations.single is PulseComplete); // true — delivered on the root
+</code></pre>
 <hr>
-<h2 id="6-tracing-a-pulse">6. Tracing a Pulse</h2>
-<h3 id="61-the-trace">6.1 The Trace</h3>
-<p>The <code>trace</code> field accumulates step names from all ancestors:</p>
-<pre class="language-dart"><code class="language-dart">final evolved = original
+<h2 id="7-tracing-a-pulse">7. Tracing a Pulse</h2>
+<h3 id="71-the-trace">7.1 The trace</h3>
+<pre class="language-dart"><code class="language-dart">final evolved = root
     .withStep('validation')
     .withStep('transformation')
     .withStep('persistence');
 
 print(evolved.trace); // ['validation', 'transformation', 'persistence']
+print(root.trace);    // [] — the root does not know about future steps
 </code></pre>
-<h3 id="62-the-parent-chain">6.2 The Parent Chain</h3>
+<h3 id="72-the-parent-chain">7.2 The parent chain</h3>
 <pre class="language-dart"><code class="language-dart">print(evolved.parent); // the pulse after 'transformation'
 print(evolved.root);   // the original pulse
 </code></pre>
-<h3 id="63-full-lineage">6.3 Full Lineage</h3>
-<p>The <code>lineage&lt;T&gt;(arg)</code> method traverses the entire chain:</p>
-<pre class="language-dart"><code class="language-dart">final history = pulse.lineage&lt;double&gt;(Pulse.payload);
-print(history); // [100.0, 115.0, 103.5]
+<h3 id="73-full-lineage">7.3 Full lineage</h3>
+<p><code>lineage&lt;T&gt;(arg)</code> walks the chain from the root to the current pulse and
+returns values in <strong>chronological order</strong>. Values are <strong>filtered to the
+requested type</strong> — ancestors whose value does not match <code>T</code> are skipped,
+never cast blindly:</p>
+<pre class="language-dart"><code class="language-dart">final base = Pulse&lt;double&gt;(100.0, source: someCell, priority: 20);
+final current = base.withStep('discount');
+
+final history = current.lineage&lt;double&gt;(LineageArgument.payload);
+print(history); // [100.0] — the payload is inherited, so the chain
+                // contributes it once
+
+final priorities = current.lineage&lt;int&gt;(LineageArgument.priority);
+final sources = current.lineage&lt;Cell?&gt;(LineageArgument.source);
+final types = current.lineage&lt;Object?&gt;(LineageArgument.type);
+final policies = current.lineage&lt;PulseEphemeralPolicy?&gt;(LineageArgument.policy);
+print(policies); // [] — no policy was ever attached
 </code></pre>
-<p>Returns values in <strong>chronological order</strong> (root first).</p>
-<h3 id="64-walking-history-backwards">6.4 Walking History Backwards</h3>
+<p>Available arguments: <code>payload</code>, <code>source</code>, <code>policy</code>, <code>type</code>, <code>priority</code>,
+<code>context</code>.</p>
+<h3 id="74-walking-history-by-hand">7.4 Walking history by hand</h3>
 <pre class="language-dart"><code class="language-dart">Pulse? current = evolved;
 while (current != null) {
-  print(current.payload);
+  final step = current.trace.isEmpty ? '&lt;root&gt;' : current.trace.last;
+  print('$step: ${current.payload}');
   current = current is EvolvedPulse ? current.parent : null;
 }
 </code></pre>
-<p>This is useful for debugging — you can walk backwards to find the exact origin.</p>
 <hr>
-<h2 id="7-collective-pulses">7. Collective Pulses</h2>
-<p>A <strong>CollectivePulse</strong> bundles multiple independent pulses into one atomic wave:</p>
+<h2 id="8-collective-pulses">8. Collective Pulses</h2>
+<p>A <strong>CollectivePulse</strong> bundles independent pulses into one atomic wave:</p>
 <pre class="language-dart"><code class="language-dart">final p1 = Pulse&lt;int&gt;(1);
 final p2 = Pulse&lt;String&gt;('hello');
 final collective = Pulse.batch([p1, p2]);
+
+// or, ad-hoc pairing:
+final combined = p1 + p2;
 </code></pre>
-<p>Or, with the <code>+</code> operator:</p>
-<pre class="language-dart"><code class="language-dart">final combined = p1 + p2; // equivalent
-</code></pre>
-<h3 id="key-properties">Key Properties</h3>
+<h3 id="key-properties">Key properties</h3>
 <ul>
-<li>The collective's <code>payload</code> is an <code>Iterable&lt;Pulse&lt;P&gt;&gt;</code> — the bundled pulses.</li>
-<li>Each sub-pulse retains its own identity, trace, and parent chain.</li>
-<li>The collective is <strong>flat</strong> — no causal relationship between members.</li>
-<li>The collective's callbacks fire <strong>once</strong> for the batch, not per sub-pulse.</li>
+<li>The collective's <code>payload</code> is an <code>Iterable&lt;Pulse&gt;</code> of the bundled pulses.</li>
+<li>Each sub-pulse keeps its own identity, trace, parent chain, and observer.</li>
+<li>The collective is <strong>flat</strong> — batching does not create a causal
+relationship between members (<code>+</code> nests pairs; <code>Pulse.batch</code> flattens).</li>
+<li>A collective observer fires <strong>once for the batch</strong>, not per sub-pulse.</li>
 </ul>
-<h3 id="iterating-a-collective">Iterating a Collective</h3>
+<h3 id="iterating">Iterating</h3>
 <pre class="language-dart"><code class="language-dart">for (final p in collective.payload) {
   print(p.payload); // 1, hello
 }
 </code></pre>
-<p><strong>Important:</strong> Iterating the collective itself yields the collective as a single item. To access the individual pulses, iterate <code>collective.payload</code>.</p>
-<hr>
-<h2 id="8-the-pulse-shell">8. The Pulse Shell</h2>
-<p>A <strong>PulseShell</strong> is a defensive proxy that hides the pulse's payload until the receiver authenticates:</p>
-<pre class="language-dart"><code class="language-dart">final shell = pulse.shell;
+<p>Iterating the collective itself yields the collective as a single item —
+iterate <code>payload</code> for the members.</p>
+<h3 id="governed-collectives">Governed collectives</h3>
+<p><code>CollectivePulse.governed</code> adds policy, context, metadata, an observer, and an
+authorization challenge:</p>
+<pre class="language-dart"><code class="language-dart">final batch = CollectivePulse&lt;int&gt;.governed(
+  [p1, p2],
+  type: 'bulk_operation',
+  context: PulseContext.userAction(baseContext: Context.system, actor: 'admin', reason: 'Bulk edit'),
+  priority: 80,
+  onObservation: (p, o) {
+    if (o is PulseComplete) print('batch settled');
+  },
+  // Optional authorization gate: return the pulse to admit the receptor,
+  // null to neutralise the signal.
+  scrutinize: (receptor, {serializedCompletion}) =&gt;
+      authorized(receptor) ? p1 : null,
+);
+</code></pre>
+<h3 id="depth-first-settlement">Depth-first settlement</h3>
+<p>Sub-pulses deliver their terminal observations <strong>before</strong> the collective's
+observer sees the settled batch:</p>
+<pre class="language-dart"><code class="language-dart">final order = &lt;String&gt;[];
+final sub = Pulse&lt;int&gt;.governed(
+  payload: 1,
+  onObservation: (p, o) {
+    if (o is PulseComplete) order.add('sub');
+  },
+);
+final batch = Pulse.batch&lt;int&gt;(
+  [sub],
+  onObservation: (p, o) {
+    if (o is PulseComplete) order.add('batch');
+  },
+);
 
-// In the receiver:
-final unlocked = shell.scrutinize(thisReceptor, null);
+Synapses().call(batch);
+print(order); // ['sub', 'batch']
+</code></pre>
+<hr>
+<h2 id="9-the-pulse-shell-and-the-reciprocal-handshake">9. The Pulse Shell and the Reciprocal Handshake</h2>
+<p>A <strong>PulseShell</strong> is a defensive proxy that hides the payload until the
+receiver authenticates:</p>
+<pre class="language-dart"><code class="language-dart">final pulse = Pulse&lt;String&gt;.governed(
+  payload: 'Secret',
+  context: PulseContext.userAction(baseContext: Context.system, actor: 'admin', reason: 'review'),
+);
+final shell = pulse.shell;
+
+// In the untrusted receiver:
+final unlocked = shell.scrutinize(receptor, null);
 if (unlocked != null) {
-  // Process the payload
+  print(unlocked.payload); // revealed only after the handshake passes
 }
 </code></pre>
 <h3 id="properties">Properties</h3>
 <ul>
-<li>The shell is <strong>terminal</strong> — cannot be evolved or combined.</li>
+<li>The shell is <strong>terminal</strong> — it cannot be evolved or combined.</li>
 <li>The shell hides the payload and most metadata.</li>
-<li>The shell forces the receiver to complete the <strong>reciprocal handshake</strong> before revealing the payload.</li>
+<li>The shell forces the <strong>reciprocal handshake</strong>: the framework's integrity
+gate may reject a pulse, and a pulse carrying a <code>scrutinize</code> function may
+reject a receptor. Neither side has unilateral authority.</li>
 </ul>
-<h3 id="when-to-use-a-shell">When to Use a Shell</h3>
+<h3 id="when-to-shell">When to shell</h3>
 <ul>
-<li>Passing a pulse to untrusted code (a plugin, an external integration).</li>
+<li>Passing a pulse to untrusted code (plugins, external integrations).</li>
 <li>Cross-boundary propagation where zero-trust is required.</li>
 <li>Compliance scenarios where access must be authenticated at every hop.</li>
 </ul>
-<p>For trusted internal propagation, use the pulse directly.</p>
+<p>For trusted internal propagation, use the pulse directly — the handshake has
+a cost.</p>
 <hr>
-<h2 id="9-the-reciprocal-handshake">9. The Reciprocal Handshake</h2>
-<p>The <strong>reciprocal handshake</strong> is the protocol that authenticates a pulse to a receptor before the pulse reveals its payload.</p>
-<h3 id="how-it-works">How It Works</h3>
-<p>When a governed pulse reaches a governed receptor:</p>
+<h2 id="10-comparing-pulses-and-equality">10. Comparing Pulses and Equality</h2>
+<h3 id="101-execution-precedence">10.1 Execution precedence</h3>
+<p>Pulses implement <code>Comparable&lt;Pulse&gt;</code>. The ordering tiers are:</p>
 <ol>
-<li>The receptor presents its context to the pulse (via the pulse's <code>scrutinize</code> method).</li>
-<li>The pulse evaluates the receptor's authority.</li>
-<li>If the receptor's authority satisfies the pulse's mandate, the pulse reveals its payload.</li>
-<li>If not, the pulse returns <code>null</code> — the signal is neutralised.</li>
-</ol>
-<h3 id="why-it-is-reciprocal">Why It Is Reciprocal</h3>
-<p>The handshake is bidirectional. The framework's integrity gate can reject a pulse; the pulse can reject the receptor. Neither side has unilateral authority.</p>
-<h3 id="manual-invocation">Manual Invocation</h3>
-<pre class="language-dart"><code class="language-dart">final unlocked = pulse.scrutinize(receptor, null);
-if (unlocked != null) {
-  // The receptor passed the handshake
-}
-</code></pre>
-<p>You rarely invoke this manually — the framework does it automatically during propagation.</p>
-<hr>
-<h2 id="10-comparing-pulses">10. Comparing Pulses</h2>
-<p>Pulses implement <code>Comparable&lt;Pulse&gt;</code>. The comparison order is:</p>
-<ol>
-<li><strong>Chronological</strong> — earlier timestamps first.</li>
+<li><strong>Chronological</strong> — earlier <code>timestamp</code> first.</li>
 <li><strong>Priority</strong> — higher priority first.</li>
 <li><strong>Trace depth</strong> — shallower traces first.</li>
 </ol>
-<pre class="language-dart"><code class="language-dart">final p1 = Pulse&lt;int&gt;(1, timestamp: t1, priority: 50);
-final p2 = Pulse&lt;int&gt;(2, timestamp: t2, priority: 80);
+<pre class="language-dart"><code class="language-dart">final low = Pulse&lt;int&gt;(1, priority: 20);
+final high = Pulse&lt;int&gt;(2, priority: 80);
 
-print(p1.compareTo(p2)); // positive: p2 has priority
+print(high.compareTo(low)); // negative: high wins
 </code></pre>
-<p>This ordering ensures deterministic dispatch when multiple pulses are queued.</p>
+<p><strong>Non-obvious but load-bearing:</strong> two distinct pulses with identical
+metadata compare <strong>equal</strong> (<code>0</code>). The async receptor treats <code>0</code> as "keep
+insertion order" — that is its FIFO guarantee. Do not add a hash tiebreaker
+when ordering distinct pulses; use a comparator with a submission sequence
+instead.</p>
+<h3 id="102-equality">10.2 Equality</h3>
+<p>Pulse equality is <strong>structural for the envelope record</strong>, not payload-wise
+semantic equality. Do not treat <code>==</code> as a deep value comparison, and do not
+compare observations structurally:</p>
+<pre class="language-dart"><code class="language-dart">final a = Pulse&lt;int&gt;(1);
+final b = Pulse&lt;int&gt;(1);
+print(a == b); // false for two freshly stamped pulses (different records)
+
+final o1 = PulseComplete();
+final o2 = PulseComplete();
+print(o1 == o2); // false — PulseObservation uses identity equality
+</code></pre>
+<p>For <code>PulseObservation</code> subclasses, compare fields directly when you need
+structural equality: <code>.cell</code>, <code>.message</code>, <code>.error</code>.</p>
 <hr>
-<h2 id="11-serialising-and-inspecting">11. Serialising and Inspecting</h2>
-<h3 id="the-payload">The Payload</h3>
-<pre class="language-dart"><code class="language-dart">print(pulse.payload); // the raw payload
-</code></pre>
-<p>For a collective, <code>payload</code> is an <code>Iterable&lt;Pulse&gt;</code>.</p>
-<h3 id="the-envelope">The Envelope</h3>
-<pre class="language-dart"><code class="language-dart">print(pulse.type);          // dynamic classifier
-print(pulse.priority);      // 0–100
-print(pulse.timestamp);     // DateTime
-print(pulse.source);        // Cell?
-print(pulse.trace);         // List&lt;String&gt;
-print(pulse.isComposite);   // true for CollectivePulse
-print(pulse.isInvalidated); // true if policy expired
-print(pulse.isGoverned);    // true if Context or Policy is set
-</code></pre>
-<h3 id="the-lineage">The Lineage</h3>
-<pre class="language-dart"><code class="language-dart">print(pulse.root);          // primordial ancestor
-print(pulse.parent);        // immediate ancestor (for evolved)
-</code></pre>
-<h3 id="unmodifiable-view">Unmodifiable View</h3>
-<pre class="language-dart"><code class="language-dart">final frozen = pulse.unmodifiable;
-// frozen.evolve(...) still creates a new pulse, but frozen itself is sealed
-</code></pre>
-<p>Note: An "unmodifiable" pulse still allows evolution — evolution creates a <strong>new</strong> pulse. The unmodifiable envelope simply blocks direct mutations of this specific instance's metadata.</p>
-<hr>
-<h2 id="12-common-human-patterns">12. Common Human Patterns</h2>
-<h3 id="121-tracing-a-values-history">12.1 Tracing a Value's History</h3>
-<pre class="language-dart"><code class="language-dart">final history = finalPulse.lineage&lt;double&gt;(Pulse.payload);
-print(history); // [original, ...intermediate..., current]
-</code></pre>
-<h3 id="122-batching-independent-signals">12.2 Batching Independent Signals</h3>
-<pre class="language-dart"><code class="language-dart">final batch = Pulse.batch([addEvent, removeEvent, updateEvent]);
-await receptor.async.call(batch);
-</code></pre>
-<h3 id="123-governed-pulse-for-audited-operations">12.3 Governed Pulse for Audited Operations</h3>
-<pre class="language-dart"><code class="language-dart">final auditPulse = Pulse.governed&lt;String&gt;(
-  payload: 'Sensitive Operation',
-  context: PulseContext(
-    actor: 'admin',
-    reason: 'Manual override',
-    sensitivity: Sensitivity.restricted,
-    auditLevel: AuditLevel.full,
-  ),
+<h2 id="11-serialising-a-pulse">11. Serialising a Pulse</h2>
+<h3 id="111-the-two-idioms">11.1 The two idioms</h3>
+<pre class="language-dart"><code class="language-dart">// Encode — extension on Pulse&lt;P&gt;.
+final json = pulse.toJson();
+
+// Decode — factory on the Pulse interface, with a resolver for source
+// cells and optional overrides for every wire field.
+final decoded = Pulse.fromJson(
+  json,
+  resolver: (id) =&gt; graph.cellById(id),
+  onObservation: myObserver, // optional override
 );
 </code></pre>
-<h3 id="124-hop-limited-pulse">12.4 Hop-Limited Pulse</h3>
-<pre class="language-dart"><code class="language-dart">final bounded = Pulse.governed&lt;int&gt;(
+<p><code>toJson</code> is an extension (not an interface method) so the <code>Pulse</code> interface
+stays implementable by third parties. The underlying codec is the top-level
+pair <code>encodePulse</code> / <code>decodePulse</code>.</p>
+<h3 id="112-what-round-trips">11.2 What round-trips</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Round-trips?</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>payload</code></td>
+<td>✅ JSON-encodable values</td>
+<td><code>int</code>, <code>String</code>, <code>bool</code>, <code>List</code>, <code>Map</code>, <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>✅ <code>String</code> types</td>
+<td>non-<code>String</code> types throw in strict mode.</td>
+</tr>
+<tr>
+<td><code>timestamp</code></td>
+<td>✅ millisecond precision, UTC</td>
+<td>sub-millisecond precision is lost.</td>
+</tr>
+<tr>
+<td><code>source.id</code></td>
+<td>✅ if the resolver returns the cell</td>
+<td>the resolver is your contract.</td>
+</tr>
+<tr>
+<td><code>priority</code></td>
+<td>✅</td>
+<td></td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>✅ via the <code>PulseContext</code> codec</td>
+<td></td>
+</tr>
+<tr>
+<td><code>parent</code> / <code>trace</code> / <code>root</code></td>
+<td>✅ recursive</td>
+<td>the full causal chain.</td>
+</tr>
+<tr>
+<td>collective <code>children</code></td>
+<td>✅</td>
+<td><code>isComposite: true</code> plus a <code>children</code> array.</td>
+</tr>
+<tr>
+<td><code>policy</code></td>
+<td>❌</td>
+<td>throws <code>PulseNotSerializable('policy')</code>.</td>
+</tr>
+<tr>
+<td><code>onObservation</code></td>
+<td>❌</td>
+<td>throws <code>PulseNotSerializable('onObservation')</code>.</td>
+</tr>
+<tr>
+<td><code>scrutinize</code></td>
+<td>❌</td>
+<td>throws.</td>
+</tr>
+<tr>
+<td>branch counter / terminal latch</td>
+<td>❌</td>
+<td>per-wave runtime state; fresh on decode.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="113-fail-loudly-dont-fake-it">11.3 Fail loudly, don't fake it</h3>
+<p>Strict encoding throws <code>PulseNotSerializable(field, pulse)</code> on the first
+offending field <strong>anywhere in the causal chain</strong>:</p>
+<ul>
+<li><code>policy</code> — lifecycle governance carries closures.</li>
+<li><code>onObservation</code> — an observer cannot be serialized; silently dropping it
+would change replay semantics.</li>
+<li><code>scrutinize</code> — an authorization challenge function.</li>
+<li><code>source</code> — a cell whose <code>Cell.id</code> is empty.</li>
+<li><code>payload</code> / <code>context</code> / <code>user</code> — not JSON-encodable.</li>
+<li><code>type</code> — not a <code>String</code>.</li>
+</ul>
+<p><code>PulseDecodeError(message, cause)</code> is the decode counterpart: missing or
+unsupported <code>__pulse__</code> version, malformed structure, or an invalid override
+for the JSON's shape.</p>
+<h3 id="114-the-resolver-contract">11.4 The resolver contract</h3>
+<pre class="language-dart"><code class="language-dart">typedef PulseResolver = Cell? Function(String id);
+</code></pre>
+<p>The codec is graph-agnostic: the wire records the source's <code>Cell.id</code> and the
+decoder asks <strong>your resolver</strong> for the live cell. A <code>null</code> resolution is not
+an error — the decoded pulse simply has <code>source == null</code>.</p>
+<h3 id="115-overrides">11.5 Overrides</h3>
+<p><code>Pulse.fromJson</code> accepts an override for every wire field:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Absent override</th>
+<th>Override</th>
+<th>Sentinel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>policy</code></td>
+<td><code>null</code></td>
+<td>the given policy</td>
+<td><code>pulseNullPolicy</code></td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>the JSON's context</td>
+<td>the given context</td>
+<td>— (<code>null</code> = use JSON)</td>
+</tr>
+<tr>
+<td><code>payload</code></td>
+<td>the JSON's payload</td>
+<td>the given payload</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>the JSON's type</td>
+<td>the given type</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>the resolved source</td>
+<td>the given source</td>
+<td><code>pulseNullSource</code></td>
+</tr>
+<tr>
+<td><code>step</code></td>
+<td>the JSON's step</td>
+<td>the given step</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>priority</code></td>
+<td>the JSON's priority</td>
+<td>the given priority</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>onObservation</code></td>
+<td><code>null</code></td>
+<td>the given observer</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>The sentinels disambiguate "explicitly override to <code>null</code>": pass
+<code>pulseNullSource</code> / <code>pulseNullPolicy</code> <strong>by identity</strong> — a value that merely
+equals a sentinel is an ordinary override.</p>
+<p>The factory preserves the decoded <strong>parent chain by construction</strong> — a manual
+<code>Pulse(...)</code> reconstruction would silently drop the causal lineage.</p>
+<pre class="language-dart"><code class="language-dart">final reattached = Pulse.fromJson(
+  json,
+  resolver: resolver,
+  policy: PulseEphemeralPolicy(
+    duration: const Duration(minutes: 5),
+    onEvent: (cell, {required policy}) =&gt; (hops: 0),
+    onInvalidate: (p) =&gt; true,
+  ),
+  onObservation: (p, o) =&gt; print(o),
+);
+</code></pre>
+<h3 id="116-collective-pulses">11.6 Collective pulses</h3>
+<p>A JSON with <code>isComposite: true</code> cannot take a <code>payload</code> override
+(<code>PulseDecodeError</code>); children cannot be overridden. Build a different
+collective via <code>Pulse.batch</code>.</p>
+<h3 id="117-re-encoding-an-overridden-pulse">11.7 Re-encoding an overridden pulse</h3>
+<p>Overriding <code>onObservation</code> or <code>policy</code> produces a pulse that cannot be
+re-encoded strictly — <code>toJson</code> throws the corresponding
+<code>PulseNotSerializable</code>. That is the honest answer: the caller chose to attach
+a non-serializable field. Pass <code>lenient: true</code> to substitute and record.</p>
+<h3 id="118-lenient-mode">11.8 Lenient mode</h3>
+<p>Strict mode (the default) fails loudly — the right discipline for a replay
+ledger. Lenient mode (<code>lenient: true</code> on <code>encodePulse</code>, <code>decodePulse</code>,
+<code>Pulse.fromJson</code>, or <code>Pulse.toJson</code>) is an explicit opt-in for callers who
+<strong>know</strong> a field is non-serializable and accept its loss: diagnostic exports
+and best-effort migrations.</p>
+<p>Every substitution is recorded in a sorted <code>__skipped__</code> array on the wire
+and surfaced via the decode-side <code>onSkipped</code> callback:</p>
+<pre class="language-dart"><code class="language-dart">final json = Pulse.governed(
+  payload: 1,
+  onObservation: (p, o) {},
+).toJson(lenient: true);
+
+print(json['__skipped__']); // ['onObservation']
+
+final skipped = &lt;String&gt;[];
+Pulse.fromJson(json, lenient: true, onSkipped: skipped.addAll);
+print(skipped); // ['onObservation']
+</code></pre>
+<h3 id="119-the-substitution-table">11.9 The substitution table</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Strict</th>
+<th>Lenient substitution</th>
+<th>Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onObservation</code></td>
+<td>throw</td>
+<td><code>null</code></td>
+<td>The observer never fires on replay.</td>
+</tr>
+<tr>
+<td><code>scrutinize</code></td>
+<td>throw</td>
+<td><code>null</code></td>
+<td>Authorization gate lost.</td>
+</tr>
+<tr>
+<td><code>policy</code></td>
+<td>throw</td>
+<td><code>null</code></td>
+<td>The pulse becomes <strong>immortal</strong> (no TTL).</td>
+</tr>
+<tr>
+<td><code>source</code> (empty <code>id</code>)</td>
+<td>throw</td>
+<td><code>null</code></td>
+<td>Origin cannot be rebuilt.</td>
+</tr>
+<tr>
+<td><code>context</code> (codec failure)</td>
+<td>throw</td>
+<td><code>PulseContext.system</code></td>
+<td>Runs at system authority.</td>
+</tr>
+<tr>
+<td><code>payload</code> (non-JSON)</td>
+<td>throw</td>
+<td><code>null</code></td>
+<td>Payload lost.</td>
+</tr>
+<tr>
+<td><code>user</code> (non-JSON)</td>
+<td>throw</td>
+<td><code>null</code></td>
+<td>Custom metadata lost.</td>
+</tr>
+<tr>
+<td><code>type</code> (non-<code>String</code>)</td>
+<td>throw</td>
+<td><code>null</code></td>
+<td>Discriminator lost.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1110-what-lenient-does-not-suppress">11.10 What lenient does NOT suppress</h3>
+<p>Lenient mode resolves reference gaps and non-serializable fields in a
+well-formed document. Structural corruption still throws in both modes: a
+missing or unsupported <code>__pulse__</code> version, a malformed <code>parent</code>, a malformed
+<code>children</code> array, an unparseable timestamp.</p>
+<h3 id="1111-recovery-paths">11.11 Recovery paths</h3>
+<ul>
+<li>Re-attach a policy or observer via <code>Pulse.fromJson</code>'s overrides — an
+override always wins and is never counted as skipped.</li>
+<li>Lenient mode is a <strong>per-operation flag</strong>, not a property of the decoded
+pulse: a pulse does not remember it was decoded leniently; the omission is
+re-detected on the next strict encode.</li>
+</ul>
+<hr>
+<h2 id="12-common-patterns">12. Common Patterns</h2>
+<h3 id="121-log-completion-of-an-audited-operation">12.1 Log completion of an audited operation</h3>
+<pre class="language-dart"><code class="language-dart">final auditPulse = Pulse&lt;String&gt;.governed(
+  payload: 'Sensitive Operation',
+  context: PulseContext.userAction(baseContext: Context.system, actor: 'admin', reason: 'Manual override'),
+  onObservation: (p, o) {
+    switch (o) {
+      case PulseComplete():
+        auditLog.add('${p.payload}: completed');
+      case PulseError(:final error):
+        auditLog.add('${p.payload}: failed — $error');
+      case PulseProgress():
+        break;
+    }
+  },
+);
+</code></pre>
+<h3 id="122-wait-for-a-batch-to-settle">12.2 Wait for a batch to settle</h3>
+<pre class="language-dart"><code class="language-dart">final done = Completer&lt;void&gt;();
+final batch = Pulse.batch(
+  [addEvent, removeEvent, updateEvent],
+  onObservation: (p, o) {
+    if (o is PulseComplete &amp;&amp; !done.isCompleted) done.complete();
+    if (o is PulseError &amp;&amp; !done.isCompleted) {
+      done.completeError(o.error, o.stackTrace);
+    }
+  },
+);
+await receptor.async.call(batch);
+await done.future;
+</code></pre>
+<h3 id="123-drive-a-progress-bar">12.3 Drive a progress bar</h3>
+<pre class="language-dart"><code class="language-dart">final pulse = Pulse&lt;int&gt;.governed(
+  payload: job.id,
+  onObservation: (p, o) {
+    switch (o) {
+      case PulseProgress(:final message):
+        ui.update(message ?? 'processing…');
+      case PulseComplete():
+        ui.done();
+      case PulseError(:final error):
+        ui.failed(error);
+    }
+  },
+);
+</code></pre>
+<h3 id="124-hop-limited-broadcast">12.4 Hop-limited broadcast</h3>
+<pre class="language-dart"><code class="language-dart">final bounded = Pulse&lt;int&gt;.governed(
   payload: 42,
   policy: PulseEphemeralPolicy(
     hopLimit: 3,
-    onInvalidate: (p) =&gt; true,
+    onEvent: (cell, {required policy}) =&gt; (hops: policy.hops + 1),
+    onInvalidate: (p) {
+      logger.warn('broadcast stopped after 3 hops');
+      return true;
+    },
   ),
 );
 </code></pre>
-<h3 id="125-defensive-propagation">12.5 Defensive Propagation</h3>
+<h3 id="125-ttl-token-with-lifecycle-logging">12.5 TTL token with lifecycle logging</h3>
+<pre class="language-dart"><code class="language-dart">final token = Pulse&lt;String&gt;.governed(
+  payload: 'session_123',
+  policy: PulseEphemeralPolicy(
+    duration: const Duration(minutes: 5),
+    onEvent: (cell, {required policy}) =&gt; (hops: 0),
+    onInvalidate: (p) {
+      sessions.remove(p.payload);
+      return true;
+    },
+  ),
+  onObservation: (p, o) {
+    if (o is PulseComplete) metrics.tokenUsed(p.payload);
+  },
+);
+</code></pre>
+<h3 id="126-defensive-propagation">12.6 Defensive propagation</h3>
 <pre class="language-dart"><code class="language-dart">final shell = pulse.shell;
-// Send shell to untrusted consumer
-sendToPlugin(shell);
+sendToPlugin(shell); // the plugin must complete the handshake
+</code></pre>
+<h3 id="127-replay-with-a-fresh-observer">12.7 Replay with a fresh observer</h3>
+<pre class="language-dart"><code class="language-dart">final wire = pulse.toJson(lenient: true);          // drop the observer
+final replayed = Pulse.fromJson(
+  wire,
+  lenient: true,
+  onObservation: (p, o) =&gt; replayLog.add(o),      // fresh observer
+);
+</code></pre>
+<h3 id="128-forensic-export">12.8 Forensic export</h3>
+<pre class="language-dart"><code class="language-dart">final record = {
+  'trace': pulse.trace,
+  'root_timestamp': pulse.root.timestamp.toIso8601String(),
+  'source': pulse.source?.id,
+  'type': pulse.type,
+  'priority': pulse.priority,
+  'timestamp': pulse.timestamp.toIso8601String(),
+  'is_governed': pulse.isGoverned,
+  'is_invalidated': pulse.isInvalidated,
+};
+await persist(record);
 </code></pre>
 <hr>
 <h2 id="13-anti-patterns">13. Anti-Patterns</h2>
-<p>❌ <strong>Mutating a pulse directly.</strong> Pulses are immutable. Use <code>evolve(...)</code> to derive a new pulse.</p>
-<p>❌ <strong>Attempting to evolve a shell.</strong> Shells are terminal. Unlock first via <code>scrutinize</code>.</p>
-<p>❌ <strong>Iterating a collective expecting sub-pulses.</strong> Iterate <code>collective.payload</code> for sub-pulses.</p>
-<p>❌ <strong>Assuming <code>payload</code> is null after invalidation.</strong> The payload remains accessible; only propagation is blocked.</p>
-<p>❌ <strong>Replacing a pulse's context with an unrelated one.</strong> Contexts must follow causal lineage.</p>
-<p>❌ <strong>Using a shell on trusted internal paths.</strong> Shells add unnecessary handshake overhead.</p>
-<p>❌ <strong>Forgetting to check <code>isInvalidated</code>.</strong> An invalidated pulse should not be acted upon.</p>
+<p>❌ <strong>Mutating a pulse directly.</strong> Pulses are immutable. Use <code>evolve</code> or
+<code>withStep</code> to derive a new pulse.</p>
+<p>❌ <strong>Using the removed legacy callbacks.</strong> <code>onComplete</code> / <code>onError</code> /
+<code>onProgress</code> no longer exist in <code>cell 3.0.0</code>. Use <code>onObservation</code>.</p>
+<p>❌ <strong>Adding a <code>default:</code> arm to a <code>PulseObservation</code> switch.</strong> The hierarchy
+is <code>sealed</code>; the whole point is compiler-checked exhaustiveness. A default
+arm silently hides future phases.</p>
+<p>❌ <strong>Expecting a terminal observation after invalidation.</strong> TTL / hop-limit
+retirement is the lifecycle axis — only <code>onInvalidate</code> fires.</p>
+<p>❌ <strong>Expecting both <code>PulseError</code> and <code>PulseComplete</code> for one execution.</strong>
+Exactly one terminal event wins; the rest are dropped to the zone.</p>
+<p>❌ <strong>Swallowing a dropped-observation zone error in production.</strong> Route
+<code>Zone.current.handleUncaughtError</code> to a real handler so latches and observer
+bugs surface.</p>
+<p>❌ <strong>Re-entering the same cell synchronously from an observer.</strong> Observations
+run inside the serialized wave; use <code>cell.async.apply</code> /
+<code>synapses.async.call</code> for re-entry.</p>
+<p>❌ <strong>Iterating a collective expecting sub-pulses.</strong> Iterate
+<code>collective.payload</code> for the members.</p>
+<p>❌ <strong>Replacing a pulse's context with an unrelated one.</strong> Contexts must
+follow causal lineage.</p>
+<p>❌ <strong>Evolving a shell.</strong> Shells are terminal — unlock first via <code>scrutinize</code>.</p>
+<p>❌ <strong>Assuming <code>payload</code> becomes <code>null</code> after invalidation.</strong> The payload
+stays readable; only propagation is blocked.</p>
+<p>❌ <strong>Serialising a pulse with an observer in strict mode.</strong> It throws
+<code>PulseNotSerializable('onObservation')</code> — that is the contract. Use lenient
+mode deliberately, or strip the field.</p>
+<p>❌ <strong>Comparing distinct pulses with <code>==</code> for ordering decisions.</strong> Use
+<code>compareTo</code> (and remember <code>0</code> means FIFO for the async receptor).</p>
 <hr>
 <h1 id="part-ii--ai-coding-agent-decision-tree">Part II — AI Coding Agent Decision Tree</h1>
 <h2 id="14-how-to-use-this-section">14. How to Use This Section</h2>
-<p>This section is a procedural specification for AI prompt agents that generate pulse-related code.</p>
+<p>This section is a procedural specification for AI prompt agents that generate
+pulse-related code.</p>
 <p><strong>Rules for AI agents:</strong></p>
 <ol>
 <li><strong>Follow the decision tree first.</strong> Do not skip to the procedures.</li>
@@ -423,257 +1261,344 @@ sendToPlugin(shell);
 <li><strong>✅ marks a post-condition.</strong> Verify before proceeding.</li>
 <li><strong>⚠️ marks a failure mode.</strong> If observed, stop and report.</li>
 <li><strong>❌ marks a prohibition.</strong> Never violate.</li>
-<li><strong>📋 marks a canonical template.</strong> Adapt names and types; preserve structure.</li>
-<li><strong>🔁 marks a loop invariant.</strong> Check on each iteration.</li>
+<li><strong>📋 marks a canonical template.</strong> Adapt names and types; preserve
+structure.</li>
 </ol>
-<p>When the requirement is ambiguous, ask a clarifying question <strong>before</strong> choosing a procedure.</p>
+<p>When the requirement is ambiguous, ask a clarifying question <strong>before</strong>
+choosing a procedure.</p>
+<p><strong>Live signatures (pinned at <code>cell 3.0.0</code>):</strong></p>
+<pre class="language-dart"><code class="language-dart">Pulse&lt;P&gt;(P? payload, {dynamic type, Cell? source, int? priority, String? step})
+
+Pulse&lt;P&gt;.governed({
+  PulseEphemeralPolicy? policy,
+  PulseContext? context,
+  P? payload,
+  String? type,
+  Cell? source,
+  String? step,
+  int? priority,
+  void Function(Pulse pulse, PulseObservation observation)? onObservation,
+})
+
+Pulse&lt;P&gt;.fromJson(Map&lt;String, dynamic&gt; json, {
+  PulseResolver? resolver,
+  bool lenient = false,
+  void Function(List&lt;String&gt; skipped)? onSkipped,
+  Object? policy,
+  PulseContext? context,
+  P? payload,
+  String? type,
+  Cell? source,
+  String? step,
+  int? priority,
+  void Function(Pulse pulse, PulseObservation observation)? onObservation,
+})
+</code></pre>
+<p><strong>Observation phases (sealed — switch exhaustively):</strong></p>
+<pre class="language-dart"><code class="language-dart">PulseProgress(Cell cell, {String? message})
+PulseComplete()
+PulseError(Object error, StackTrace stackTrace)
+</code></pre>
 <hr>
-<h2 id="15-decision-tree-what-do-you-need-to-do-with-a-pulse">15. Decision Tree: What Do You Need to Do with a Pulse?</h2>
+<h2 id="15-decision-tree">15. Decision Tree</h2>
 <p>Start at Step 1.</p>
 <h3 id="step-1--create-a-new-pulse">Step 1 — Create a new pulse?</h3>
-<p>Ask: "Does the code need to create a new pulse?"</p>
 <ul>
-<li><strong>Yes, ungoverned</strong> → Go to <strong>Procedure A</strong> (§16).</li>
-<li><strong>Yes, governed</strong> → Go to <strong>Procedure B</strong> (§17).</li>
-<li><strong>No</strong> → Go to Step 2.</li>
+<li><strong>Yes, ungoverned</strong> → <strong>Procedure A</strong> (§16).</li>
+<li><strong>Yes, governed</strong> → <strong>Procedure B</strong> (§17).</li>
+<li><strong>No</strong> → Step 2.</li>
 </ul>
-<h3 id="step-2--attach-a-lifecycle">Step 2 — Attach a lifecycle?</h3>
-<p>Ask: "Does the pulse need a TTL, hop limit, or invalidation callback?"</p>
+<h3 id="step-2--observe-the-pulses-execution">Step 2 — Observe the pulse's execution?</h3>
+<p>Ask: "Does the code need to know when this pulse completes, fails, or
+reports progress?"</p>
 <ul>
-<li><strong>Yes</strong> → Go to <strong>Procedure C</strong> (§18).</li>
-<li><strong>No</strong> → Go to Step 3.</li>
+<li><strong>Yes</strong> → <strong>Procedure C</strong> (§18).</li>
+<li><strong>No</strong> → Step 3.</li>
 </ul>
-<h3 id="step-3--derive-a-new-pulse-from-an-existing-one">Step 3 — Derive a new pulse from an existing one?</h3>
-<p>Ask: "Does the code need to evolve or extend a pulse?"</p>
+<h3 id="step-3--attach-a-lifecycle">Step 3 — Attach a lifecycle?</h3>
+<p>Ask: "Does the pulse need a TTL, hop limit, or invalidation hook?"</p>
 <ul>
-<li><strong>Yes, evolve the envelope</strong> → Go to <strong>Procedure D</strong> (§19).</li>
-<li><strong>Yes, add a trace step</strong> → Go to <strong>Procedure E</strong> (§20).</li>
-<li><strong>No</strong> → Go to Step 4.</li>
+<li><strong>Yes</strong> → <strong>Procedure D</strong> (§19).</li>
+<li><strong>No</strong> → Step 4.</li>
 </ul>
-<h3 id="step-4--bundle-multiple-pulses">Step 4 — Bundle multiple pulses?</h3>
-<p>Ask: "Does the code need to combine several pulses into one atomic wave?"</p>
+<h3 id="step-4--derive-a-new-pulse">Step 4 — Derive a new pulse?</h3>
 <ul>
-<li><strong>Yes</strong> → Go to <strong>Procedure F</strong> (§21).</li>
-<li><strong>No</strong> → Go to Step 5.</li>
+<li><strong>Yes, evolve the envelope</strong> → <strong>Procedure E</strong> (§20).</li>
+<li><strong>Yes, add a trace step only</strong> → <strong>Procedure F</strong> (§21).</li>
+<li><strong>No</strong> → Step 5.</li>
 </ul>
-<h3 id="step-5--defensively-share-a-pulse">Step 5 — Defensively share a pulse?</h3>
-<p>Ask: "Does the pulse need to be shared with untrusted code?"</p>
+<h3 id="step-5--bundle-multiple-pulses">Step 5 — Bundle multiple pulses?</h3>
 <ul>
-<li><strong>Yes</strong> → Go to <strong>Procedure G</strong> (§22).</li>
-<li><strong>No</strong> → Go to Step 6.</li>
+<li><strong>Yes</strong> → <strong>Procedure G</strong> (§22).</li>
+<li><strong>No</strong> → Step 6.</li>
 </ul>
-<h3 id="step-6--manually-authenticate-a-pulse-to-a-receptor">Step 6 — Manually authenticate a pulse to a receptor?</h3>
-<p>Ask: "Does the code need to invoke the reciprocal handshake manually?"</p>
+<h3 id="step-6--defensively-share-a-pulse">Step 6 — Defensively share a pulse?</h3>
 <ul>
-<li><strong>Yes</strong> → Go to <strong>Procedure H</strong> (§23).</li>
-<li><strong>No</strong> → Go to Step 7.</li>
+<li><strong>Yes</strong> → <strong>Procedure H</strong> (§23).</li>
+<li><strong>No</strong> → Step 7.</li>
 </ul>
-<h3 id="step-7--process-incoming-pulses">Step 7 — Process incoming pulses?</h3>
-<p>Ask: "Does the code need to process pulses inside a receptor?"</p>
+<h3 id="step-7--process-incoming-pulses-in-a-receptor">Step 7 — Process incoming pulses in a receptor?</h3>
 <ul>
-<li><strong>Yes</strong> → Go to <strong>Procedure I</strong> (§24).</li>
-<li><strong>No</strong> → Go to Step 8.</li>
+<li><strong>Yes</strong> → <strong>Procedure I</strong> (§24).</li>
+<li><strong>No</strong> → Step 8.</li>
 </ul>
-<h3 id="step-8--persist-provenance">Step 8 — Persist provenance?</h3>
-<p>Ask: "Does the code need to persist the pulse's trace or lineage?"</p>
+<h3 id="step-8--serialise-or-deserialise">Step 8 — Serialise or deserialise?</h3>
 <ul>
-<li><strong>Yes</strong> → Go to <strong>Procedure J</strong> (§25).</li>
-<li><strong>No</strong> → Verify with the checklist in §26.</li>
+<li><strong>Yes</strong> → <strong>Procedure J</strong> (§25).</li>
+<li><strong>No</strong> → verify with the checklist (§26).</li>
 </ul>
 <hr>
 <h2 id="16-procedure-a-construct-an-ungoverned-pulse">16. Procedure A: Construct an Ungoverned Pulse</h2>
-<p>Purpose: Create a simple pulse with no explicit context or policy.</p>
+<p><strong>Purpose.</strong> Create a simple pulse with no explicit context or policy.</p>
 <h3 id="steps">Steps</h3>
 <ol>
-<li><strong>Identify the payload type.</strong> Determine the type <code>P</code> of the payload.</li>
-<li><strong>Identify the payload value.</strong> This is the actual data.</li>
-<li><strong>Optionally identify the <code>type</code>.</strong> A classifier for routing (a <code>String</code> or an <code>enum</code>).</li>
-<li><strong>Optionally identify the <code>priority</code>.</strong> A value between 0 and 100. Omit to use the default (20).</li>
-<li><strong>Optionally identify the <code>source</code>.</strong> The emitting cell.</li>
-<li><strong>Optionally identify the <code>step</code>.</strong> An initial trace breadcrumb.</li>
-<li><strong>Emit the call.</strong></li>
+<li>Identify the payload type <code>P</code> and value.</li>
+<li>Optionally identify <code>type</code>, <code>priority</code>, <code>source</code>, <code>step</code>.</li>
+<li>Emit the call.</li>
 </ol>
 <p>📋 Canonical template:</p>
 <pre class="language-dart"><code class="language-dart">final pulse = Pulse&lt;P&gt;(
-  payload,              // Required
-  type: 'some.tag',     // Optional
-  priority: 60,         // Optional
-  source: cell,         // Optional
-  step: 'origin',       // Optional
+  payload,           // required
+  type: 'some.tag',  // optional classifier
+  priority: 60,      // optional, default 20
+  source: cell,      // optional emitting cell
+  step: 'origin',    // optional initial breadcrumb
 );
 </code></pre>
 <p>✅ Post-condition: <code>pulse.isGoverned</code> is <code>false</code>.</p>
-<p>⚠️ Failure mode: If the payload's type does not match <code>P</code>, Dart throws a type error at compile time.</p>
-<p>❌ Prohibition: Do not pass <code>context</code> or <code>policy</code> — those are reserved for <code>Pulse.governed</code>.</p>
+<p>❌ Prohibition: Do not pass <code>context</code> or <code>policy</code> — those are reserved for
+<code>Pulse.governed</code>.</p>
 <hr>
 <h2 id="17-procedure-b-construct-a-governed-pulse">17. Procedure B: Construct a Governed Pulse</h2>
-<p>Purpose: Create a pulse with explicit context or policy.</p>
+<p><strong>Purpose.</strong> Create a pulse with explicit context and/or policy.</p>
 <h3 id="steps-2">Steps</h3>
 <ol>
-<li><strong>Decide whether a context is needed.</strong> If the operation is security-sensitive or audited, yes.</li>
-<li><strong>Decide whether a policy is needed.</strong> If the pulse needs a TTL or hop limit, yes.</li>
-<li><strong>If context is needed, create the <code>PulseContext</code></strong> (see the companion guide <code>HowTo-Context.md</code>, Procedure C).</li>
-<li><strong>If policy is needed, create the <code>PulseEphemeralPolicy</code></strong> (see Procedure C, below).</li>
-<li><strong>Emit the call.</strong></li>
+<li>Decide whether a <code>PulseContext</code> is needed (security-sensitive or audited
+operations → yes).</li>
+<li>Decide whether a <code>PulseEphemeralPolicy</code> is needed (TTL / hop limit → yes;
+see Procedure D).</li>
+<li>Decide whether an <code>onObservation</code> observer is needed (see Procedure C).</li>
+<li>Emit the call.</li>
 </ol>
 <p>📋 Canonical template:</p>
-<pre class="language-dart"><code class="language-dart">final pulse = Pulse.governed&lt;P&gt;(
-  payload: value,                    // Required
-  context: pulseContext,             // Optional but recommended for governed pulses
-  policy: pulsePolicy,               // Optional
-  type: 'some.tag',                  // Optional
-  priority: 60,                      // Optional
-  source: cell,                      // Optional
+<pre class="language-dart"><code class="language-dart">final pulse = Pulse&lt;P&gt;.governed(
+  payload: value,
+  context: pulseContext,               // optional; a governed pulse has
+                                       // context and/or policy
+  policy: pulsePolicy,                 // optional
+  type: 'some.tag',                    // optional
+  priority: 60,                        // optional
+  source: cell,                        // optional
+  onObservation: (pulse, observation) {
+    // see Procedure C
+  },
 );
 </code></pre>
-<p>✅ Post-condition: <code>pulse.isGoverned</code> is <code>true</code>.</p>
-<p>⚠️ Failure mode: If neither <code>context</code> nor <code>policy</code> is provided, the pulse is not actually governed. Warn the user and suggest Procedure A instead.</p>
-<p>❌ Prohibition: Do not mix <code>Pulse(...)</code> and <code>Pulse.governed(...)</code> syntax. Use one or the other.</p>
+<p>✅ Post-condition: <code>pulse.isGoverned</code> is <code>true</code> when <code>context</code> or <code>policy</code>
+is non-null.</p>
+<p>⚠️ Failure mode: If neither <code>context</code> nor <code>policy</code> is provided, the pulse is
+not governed even with an observer. Warn the user and suggest Procedure A.</p>
 <hr>
-<h2 id="18-procedure-c-attach-a-pulseephemeralpolicy">18. Procedure C: Attach a <code>PulseEphemeralPolicy</code></h2>
-<p>Purpose: Provide a lifecycle bound for a pulse.</p>
+<h2 id="18-procedure-c-observe-a-pulses-execution">18. Procedure C: Observe a Pulse's Execution</h2>
+<p><strong>Purpose.</strong> Attach the canonical <code>onObservation</code> channel.</p>
 <h3 id="steps-3">Steps</h3>
 <ol>
-<li><strong>Determine the expiry mechanism.</strong> TTL, hop limit, or both.</li>
-<li><strong>Determine the <code>duration</code>.</strong> Required if TTL.</li>
-<li><strong>Determine the <code>hopLimit</code>.</strong> Required if hop limit.</li>
-<li><strong>Determine the <code>onEvent</code> callback.</strong> Optional; used to update policy state on each hop.</li>
-<li><strong>Determine the <code>onInvalidate</code> callback.</strong> Required; decides whether to invalidate.</li>
-<li><strong>Emit the policy, then attach it to a governed pulse.</strong></li>
+<li>Identify which phases the caller needs: progress, completion, failure.</li>
+<li>Write an exhaustive <code>switch</code> over <code>PulseObservation</code> — <strong>no <code>default:</code>
+arm</strong>.</li>
+<li>Keep the observer passive: never mutate cells or pulses inside it.</li>
+<li>Attach via <code>Pulse.governed</code>, <code>Pulse.batch</code>, <code>CollectivePulse.governed</code>,
+or <code>Pulse.fromJson</code>.</li>
+</ol>
+<p>📋 Canonical template:</p>
+<pre class="language-dart"><code class="language-dart">onObservation: (pulse, observation) {
+  switch (observation) {
+    case PulseProgress(:final cell, :final message):
+      // zero-or-more, non-terminal
+      updateProgress(cell, message);
+    case PulseComplete():
+      // terminal: success — exactly once per execution
+      onSuccess(pulse);
+    case PulseError(:final error, :final stackTrace):
+      // terminal: failure — exactly once per execution
+      onFailure(error, stackTrace);
+  }
+},
+</code></pre>
+<p>✅ Post-conditions:</p>
+<ul>
+<li>The switch has one arm per sealed phase and no <code>default:</code>.</li>
+<li>The observer returns <code>void</code> and does not throw; if it can throw, the
+caller accepts zone routing (<code>Zone.current.handleUncaughtError</code>).</li>
+<li>The code does not assume a terminal event fires after a
+<code>PulseEphemeralPolicy</code> invalidation.</li>
+</ul>
+<p>⚠️ Failure modes:</p>
+<ul>
+<li>An observer that re-enters the same cell synchronously deadlocks the
+serialized wave — use <code>cell.async.apply</code> / <code>synapses.async.call</code>.</li>
+<li>A late progress or second terminal event is dropped and reported to the
+zone; do not build logic that depends on it.</li>
+</ul>
+<p>❌ Prohibitions:</p>
+<ul>
+<li>Never use the removed <code>onComplete</code> / <code>onError</code> / <code>onProgress</code> parameters.</li>
+<li>Never fire an observation manually "to help the caller" — the framework
+owns the emission points and the latch.</li>
+<li>Never expect both a <code>PulseError</code> and a <code>PulseComplete</code> for one execution.</li>
+</ul>
+<hr>
+<h2 id="19-procedure-d-attach-a-pulseephemeralpolicy">19. Procedure D: Attach a <code>PulseEphemeralPolicy</code></h2>
+<p><strong>Purpose.</strong> Give the pulse a TTL, hop limit, or invalidation hook.</p>
+<h3 id="steps-4">Steps</h3>
+<ol>
+<li>Choose the expiry mechanism: <code>duration</code> (inactivity TTL), <code>hopLimit</code>, or
+both.</li>
+<li>Write <code>onEvent</code> — it receives the <strong>cell</strong>, returns <code>({int? hops})</code>.</li>
+<li>Write <code>onInvalidate</code> — it receives the pulse and returns <code>bool</code>.</li>
+<li>Attach the policy to a governed pulse.</li>
 </ol>
 <p>📋 Canonical template:</p>
 <pre class="language-dart"><code class="language-dart">final policy = PulseEphemeralPolicy(
-  duration: Duration(seconds: 30),
-  hopLimit: 5,
-  onEvent: (pulse, {required policy}) =&gt; (hops: policy.hops + 1),
-  onInvalidate: (pulse) {
-    // Optionally log or notify
-    return true;
+  duration: const Duration(seconds: 30),   // optional
+  hopLimit: 5,                             // optional
+  onEvent: (cell, {required policy}) =&gt;
+      (hops: policy.hops + 1),             // required
+  onInvalidate: (pulse) {                  // required
+    // lifecycle signal only — no PulseObservation fires here
+    log('expired');
+    return true;                           // true retires the pulse
   },
 );
 
-final pulse = Pulse.governed&lt;int&gt;(
-  payload: 42,
-  policy: policy,
-);
+final pulse = Pulse&lt;int&gt;.governed(payload: 42, policy: policy);
 </code></pre>
-<p>✅ Post-condition: The pulse's <code>isInvalidated</code> becomes <code>true</code> after the TTL expires or the hop limit is reached.</p>
-<p>⚠️ Failure mode: If neither <code>duration</code> nor <code>hopLimit</code> is set, the policy has no effect. Warn the user.</p>
-<p>❌ Prohibition: Do not return <code>false</code> from <code>onInvalidate</code> unless the user has a specific reason. Returning <code>false</code> keeps the pulse alive.</p>
-<hr>
-<h2 id="19-procedure-d-evolve-a-pulse">19. Procedure D: Evolve a Pulse</h2>
-<p>Purpose: Derive a new pulse from an existing one, adding a trace step, sub-pulse, or new context.</p>
-<h3 id="steps-4">Steps</h3>
-<ol>
-<li><strong>Identify the base pulse.</strong> This is the pulse to evolve from.</li>
-<li><strong>Determine what is being added:</strong>
+<p>✅ Post-conditions:</p>
 <ul>
-<li>A <strong>step</strong> (trace breadcrumb) — pass <code>step: 'description'</code>.</li>
-<li>A <strong>sub-pulse</strong> — pass <code>pulse: subPulse</code>.</li>
-<li>A <strong>new context</strong> — pass <code>context: newContext</code>. The new context must descend from the current one.</li>
+<li>At least one of <code>duration</code> / <code>hopLimit</code> is set.</li>
+<li><code>onEvent</code> updates <code>hops</code> when a hop limit is used.</li>
+<li><code>onInvalidate</code> returns <code>true</code> for retirement.</li>
+<li>No terminal observation is attached to the invalidation path; lifecycle
+and execution are separate axes.</li>
 </ul>
-</li>
-<li><strong>Emit the call.</strong></li>
+<p>⚠️ Failure modes:</p>
+<ul>
+<li>Returning <code>false</code> from <code>onInvalidate</code> leaves the pulse alive.</li>
+<li>The TTL is an <strong>inactivity window</strong> — every cell visit restarts it; do not
+document it as a one-shot wall-clock deadline.</li>
+</ul>
+<p>❌ Prohibition: Do not route invalidation into <code>onObservation</code> manually.
+The framework deliberately does not.</p>
+<hr>
+<h2 id="20-procedure-e-evolve-a-pulse">20. Procedure E: Evolve a Pulse</h2>
+<p><strong>Purpose.</strong> Derive a new pulse with a trace step, sub-pulse, or new context.</p>
+<h3 id="steps-5">Steps</h3>
+<ol>
+<li>Identify the base pulse.</li>
+<li>Choose what is added: <code>step</code>, <code>pulse</code>, and/or <code>context</code>.</li>
+<li>If a context is added, it must descend from the base pulse's context (or
+from <code>PulseContext.system</code>).</li>
 </ol>
 <p>📋 Canonical template:</p>
 <pre class="language-dart"><code class="language-dart">final evolved = basePulse.evolve(
-  step: 'validation',                    // Optional
-  pulse: someSubPulse,                   // Optional
-  context: basePulse.context.evolve(...), // Optional, must be descendant
+  step: 'validation',                       // optional breadcrumb
+  pulse: someSubPulse,                      // optional causal branch
+  context: nextContext,                     // optional; must be a descendant
 );
 </code></pre>
-<p>✅ Post-condition: <code>evolved.parent == basePulse</code>.</p>
-<p>⚠️ Failure mode: If none of <code>step</code>, <code>pulse</code>, or <code>context</code> is provided, an assertion error is thrown.</p>
-<p>⚠️ Failure mode: If the new context is not a descendant of the current one, an assertion error is thrown.</p>
-<p>❌ Prohibition: Do not use <code>evolve</code> to change the payload. Use a new <code>Pulse</code> instead.</p>
+<p>✅ Post-conditions:</p>
+<ul>
+<li><code>evolved.parent == basePulse</code> (for <code>EvolvedPulse</code> results).</li>
+<li><code>evolved.trace</code> contains the new step.</li>
+<li>The lineage root's observer (if any) remains attached.</li>
+</ul>
+<p>⚠️ Failure modes:</p>
+<ul>
+<li>No <code>step</code>, <code>pulse</code>, or <code>context</code> → assertion error.</li>
+<li>Unrelated context → runtime <code>StateError</code> (causal integrity gate).</li>
+</ul>
+<p>❌ Prohibition: Do not use <code>evolve</code> to mutate the payload in place — it
+derives a new pulse; the original is unchanged.</p>
 <hr>
-<h2 id="20-procedure-e-add-a-trace-step">20. Procedure E: Add a Trace Step</h2>
-<p>Purpose: Add a step to the pulse's trace without creating a causal branch.</p>
-<h3 id="steps-5">Steps</h3>
-<ol>
-<li><strong>Identify the pulse.</strong></li>
-<li><strong>Determine the step description.</strong> This is a <code>String</code>.</li>
-<li><strong>Emit the call.</strong></li>
-</ol>
+<h2 id="21-procedure-f-add-a-trace-step">21. Procedure F: Add a Trace Step</h2>
+<p><strong>Purpose.</strong> Append a breadcrumb without creating a causal branch.</p>
 <p>📋 Canonical template:</p>
 <pre class="language-dart"><code class="language-dart">final stepped = basePulse.withStep('sanitized');
 </code></pre>
-<p>✅ Post-condition: <code>stepped.trace</code> includes the new step.</p>
-<p>⚠️ Failure mode: <code>withStep</code> does not create a new <code>EvolvedPulse</code>; it merely lengthens the trace. If a causal branch is needed, use <code>evolve</code> (Procedure D) instead.</p>
+<p>✅ Post-condition: <code>stepped.trace</code> ends with the new step.</p>
+<p>⚠️ Failure mode: <code>withStep</code> does <strong>not</strong> create an <code>EvolvedPulse</code>. If the
+caller needs a causal branch, use Procedure E with <code>pulse:</code>.</p>
 <p>❌ Prohibition: Do not call <code>withStep</code> on a <code>PulseShell</code>.</p>
 <hr>
-<h2 id="21-procedure-f-build-a-collective-pulse">21. Procedure F: Build a Collective Pulse</h2>
-<p>Purpose: Bundle multiple independent pulses into one atomic wave.</p>
+<h2 id="22-procedure-g-build-a-collective-pulse">22. Procedure G: Build a Collective Pulse</h2>
+<p><strong>Purpose.</strong> Bundle independent pulses into one atomic wave.</p>
 <h3 id="steps-6">Steps</h3>
 <ol>
-<li><strong>Identify the pulses to bundle.</strong> They can be of any payload type.</li>
-<li><strong>Choose the construction method:</strong>
-<ul>
-<li>Use <code>Pulse.batch([...])</code> for explicit bundling.</li>
-<li>Use the <code>+</code> operator for ad-hoc pairing.</li>
-</ul>
-</li>
-<li><strong>Emit the call.</strong></li>
+<li>Identify the pulses to bundle.</li>
+<li>Choose <code>Pulse.batch([…])</code> (flat) or <code>+</code> (pairing).</li>
+<li>Attach metadata, a policy, an observer, and/or a <code>scrutinize</code> gate only
+when the collective itself needs them.</li>
 </ol>
 <p>📋 Canonical template:</p>
 <pre class="language-dart"><code class="language-dart">final collective = Pulse.batch([p1, p2, p3]);
 
-// Or
-final combined = p1 + p2;
+final governed = CollectivePulse&lt;P&gt;.governed(
+  [p1, p2],
+  type: 'bulk',
+  context: pulseContext,        // optional
+  priority: 80,                 // optional
+  onObservation: (p, o) {       // fires once for the batch
+    if (o is PulseComplete) onBatchDone();
+  },
+  scrutinize: (receptor, {serializedCompletion}) =&gt;
+      authorize(receptor),      // optional gate
+);
 </code></pre>
-<p>✅ Post-condition: <code>collective.isComposite</code> is <code>true</code> and <code>collective.payload</code> is an <code>Iterable&lt;Pulse&gt;</code>.</p>
-<p>⚠️ Failure mode: Iterating the collective yields the collective itself, not its sub-pulses. To iterate sub-pulses, iterate <code>collective.payload</code>.</p>
-<p>❌ Prohibition: Do not assume callbacks attached to individual sub-pulses fire separately. On a collective, callbacks fire once for the batch.</p>
+<p>✅ Post-conditions:</p>
+<ul>
+<li><code>collective.isComposite</code> is <code>true</code>.</li>
+<li><code>collective.payload</code> is an <code>Iterable&lt;Pulse&gt;</code>.</li>
+<li>Sub-pulse terminal observations precede the collective's terminal
+observation (depth-first settlement).</li>
+</ul>
+<p>⚠️ Failure modes:</p>
+<ul>
+<li>Iterating the collective yields the collective itself; iterate <code>payload</code>
+for members.</li>
+<li>A <code>payload</code> override on a collective JSON is rejected
+(<code>PulseDecodeError</code>).</li>
+</ul>
+<p>❌ Prohibition: Do not assume the collective observer fires once per
+sub-pulse.</p>
 <hr>
-<h2 id="22-procedure-g-defensively-shell-a-pulse">22. Procedure G: Defensively Shell a Pulse</h2>
-<p>Purpose: Prepare a pulse for untrusted propagation.</p>
-<h3 id="steps-7">Steps</h3>
-<ol>
-<li><strong>Identify the pulse.</strong></li>
-<li><strong>Create the shell.</strong></li>
-<li><strong>Send the shell to the untrusted receiver.</strong></li>
-</ol>
+<h2 id="23-procedure-h-defensively-shell-a-pulse">23. Procedure H: Defensively Shell a Pulse</h2>
+<p><strong>Purpose.</strong> Prepare a pulse for untrusted receivers.</p>
 <p>📋 Canonical template:</p>
 <pre class="language-dart"><code class="language-dart">final shell = pulse.shell;
 untrustedReceiver.receive(shell);
+
+// In the receiver:
+final unlocked = shell.scrutinize(receptor, null);
+if (unlocked == null) return; // handshake failed; the signal is neutralised
+process(unlocked);
 </code></pre>
-<p>✅ Post-condition: <code>shell is PulseShell</code> is <code>true</code>.</p>
-<p>⚠️ Failure mode: Shells cannot be evolved. If the receiver needs to evolve the pulse, unlock it first via <code>scrutinize</code> (Procedure H).</p>
-<p>❌ Prohibition: Do not shell pulses on trusted internal paths. The handshake overhead is not justified.</p>
-<hr>
-<h2 id="23-procedure-h-scrutinize-a-pulse-against-a-receptor">23. Procedure H: Scrutinize a Pulse Against a Receptor</h2>
-<p>Purpose: Perform the reciprocal handshake manually.</p>
-<h3 id="steps-8">Steps</h3>
-<ol>
-<li><strong>Identify the pulse or shell.</strong></li>
-<li><strong>Identify the receptor.</strong> This must have the authority to unlock the pulse.</li>
-<li><strong>Emit the call.</strong></li>
-</ol>
-<p>📋 Canonical template:</p>
-<pre class="language-dart"><code class="language-dart">final unlocked = pulse.scrutinize(receptor, positionalArguments);
-if (unlocked == null) {
-  // Handshake failed; the pulse was neutralised
-  return;
-}
-// Process the unlocked pulse
-</code></pre>
-<p>✅ Post-condition: If <code>unlocked != null</code>, the receptor passed the handshake.</p>
-<p>⚠️ Failure mode: If <code>unlocked</code> is <code>null</code>, the receptor does not have sufficient authority. Do not attempt to bypass.</p>
-<p>❌ Prohibition: Do not catch exceptions from <code>scrutinize</code> and continue. A failed handshake is a security outcome, not an error to be swallowed.</p>
-<hr>
-<h2 id="24-procedure-i-filter-or-transform-a-pulse-in-a-receptor">24. Procedure I: Filter or Transform a Pulse in a Receptor</h2>
-<p>Purpose: Implement receptor logic that inspects, filters, or transforms incoming pulses.</p>
-<h3 id="steps-9">Steps</h3>
-<ol>
-<li><strong>Identify the receptor's contract.</strong> What pulses does it accept? What does it produce?</li>
-<li><strong>Decide the transformation logic:</strong>
+<p>✅ Post-condition: <code>shell is PulseShell</code>.</p>
+<p>⚠️ Failure mode: Shells are terminal — unlock before evolving.</p>
+<p>❌ Prohibitions:</p>
 <ul>
-<li><strong>Pass-through</strong> — return the pulse unchanged.</li>
-<li><strong>Transform</strong> — create a new pulse via <code>evolve</code> (Procedure D) or a fresh <code>Pulse</code> (Procedure A or B).</li>
-<li><strong>Filter</strong> — return <code>null</code> to drop the pulse.</li>
+<li>Do not shell trusted internal paths.</li>
+<li>Do not catch a failed handshake and continue as if it passed.</li>
 </ul>
-</li>
-<li><strong>Emit the receptor function.</strong></li>
+<hr>
+<h2 id="24-procedure-i-process-a-pulse-in-a-receptor">24. Procedure I: Process a Pulse in a Receptor</h2>
+<p><strong>Purpose.</strong> Implement receptor logic that inspects, filters, or transforms
+incoming pulses.</p>
+<h3 id="steps-7">Steps</h3>
+<ol>
+<li>Identify the receptor contract: what it accepts, what it produces.</li>
+<li>Choose pass-through, transform, or filter.</li>
+<li>Remember the framework reports <code>PulseProgress</code> when the receptor picks
+the pulse up, and one terminal observation when the wave settles.</li>
 </ol>
 <p>📋 Canonical template — pass-through:</p>
 <pre class="language-dart"><code class="language-dart">Receptor((cell, pulse, {user}) =&gt; pulse);
@@ -686,74 +1611,112 @@ if (unlocked == null) {
 </code></pre>
 <p>📋 Canonical template — filter:</p>
 <pre class="language-dart"><code class="language-dart">Receptor((cell, pulse, {user}) {
-  if (shouldDrop(pulse)) return null;
+  if (shouldDrop(pulse)) return null; // terminal branch: pulse completes
   return pulse;
 });
 </code></pre>
-<p>✅ Post-condition: The receptor returns a <code>Pulse?</code> — <code>null</code> means the pulse is dropped.</p>
-<p>⚠️ Failure mode: If the receptor throws, the framework catches the exception and drops the pulse. Ensure your logic is defensive.</p>
-<p>❌ Prohibition: Do not return a <code>Pulse</code> of a different type parameter without a cast. Use a new pulse if the payload's type changes.</p>
-<hr>
-<h2 id="25-procedure-j-persist-pulse-provenance">25. Procedure J: Persist Pulse Provenance</h2>
-<p>Purpose: Extract and persist the pulse's forensic metadata.</p>
-<h3 id="steps-10">Steps</h3>
-<ol>
-<li><strong>Identify the fields to persist:</strong>
+<p>✅ Post-condition: The receptor returns <code>Pulse?</code>; <code>null</code> drops the pulse.</p>
+<p>⚠️ Failure modes:</p>
 <ul>
-<li><code>trace</code> — the ordered list of steps.</li>
-<li><code>root</code> — the primordial ancestor.</li>
-<li><code>source</code> — the emitting cell.</li>
-<li><code>context</code> — the <code>PulseContext</code> (if governed).</li>
-<li><code>timestamp</code> — the creation moment.</li>
+<li>A throwing receptor produces a <code>PulseError</code> observation (if the pulse is
+observed) and the pulse is dropped; no <code>PulseComplete</code> follows.</li>
+<li>A dropped pulse still settles — filter suppression delivers
+<code>PulseComplete</code>, not <code>PulseError</code>.</li>
 </ul>
-</li>
-<li><strong>Serialise each field using its natural <code>toString</code> or a custom serialiser.</strong></li>
-<li><strong>Persist the serialised form.</strong></li>
+<p>❌ Prohibition: Do not return a pulse of a different payload type with a
+cast — build a fresh <code>Pulse</code> of the new type.</p>
+<hr>
+<h2 id="25-procedure-j-serialise-and-deserialise-a-pulse">25. Procedure J: Serialise and Deserialise a Pulse</h2>
+<p><strong>Purpose.</strong> Move a pulse across a wire or storage boundary.</p>
+<h3 id="steps-8">Steps</h3>
+<ol>
+<li>Choose strict mode unless the caller explicitly accepts field loss.</li>
+<li>Provide a <code>PulseResolver</code> when the wire carries a <code>source</code>.</li>
+<li>Apply overrides for local-only fields (<code>policy</code>, <code>onObservation</code>).</li>
+<li>In lenient mode, surface <code>__skipped__</code> / <code>onSkipped</code> to the caller.</li>
 </ol>
-<p>📋 Canonical template:</p>
-<pre class="language-dart"><code class="language-dart">final record = {
-  'trace': pulse.trace,
-  'root_timestamp': pulse.root.timestamp.toIso8601String(),
-  'source': pulse.source?.toString(),
-  'type': pulse.type,
-  'priority': pulse.priority,
-  'timestamp': pulse.timestamp.toIso8601String(),
-  'is_governed': pulse.isGoverned,
-};
-
-await persist(record);
+<p>📋 Canonical template — strict round-trip:</p>
+<pre class="language-dart"><code class="language-dart">final json = pulse.toJson();
+final decoded = Pulse.fromJson(
+  json,
+  resolver: (id) =&gt; graph.cellById(id),
+);
 </code></pre>
-<p>✅ Post-condition: The persisted record can be used for audit or debugging.</p>
-<p>⚠️ Failure mode: If the pulse is a collective, <code>trace</code> reflects the collective's own trace, not sub-pulses'. Iterate <code>pulse.payload</code> for sub-pulse traces.</p>
-<p>❌ Prohibition: Do not persist the payload's raw contents unless required. Payloads may contain sensitive data.</p>
+<p>📋 Canonical template — reattach local-only fields:</p>
+<pre class="language-dart"><code class="language-dart">final decoded = Pulse.fromJson(
+  json,
+  resolver: resolver,
+  policy: myPolicy,
+  onObservation: (p, o) =&gt; replayLog.add(o),
+);
+</code></pre>
+<p>📋 Canonical template — lenient export:</p>
+<pre class="language-dart"><code class="language-dart">final json = pulse.toJson(lenient: true);
+final skipped = &lt;String&gt;[];
+final decoded = Pulse.fromJson(json, lenient: true, onSkipped: skipped.addAll);
+print(json['__skipped__']); // every substituted field, sorted
+</code></pre>
+<p>✅ Post-conditions:</p>
+<ul>
+<li>Strict encode throws <code>PulseNotSerializable</code> for <code>policy</code>,
+<code>onObservation</code>, <code>scrutinize</code>, an unresolvable source, or a
+non-JSON-encodable field.</li>
+<li>Lenient encode records every substitution in <code>__skipped__</code>.</li>
+<li>Overrides win over the JSON and are never counted as skipped.</li>
+</ul>
+<p>⚠️ Failure modes:</p>
+<ul>
+<li>A pulse with an overridden <code>onObservation</code> / <code>policy</code> cannot be re-encoded
+strictly.</li>
+<li>Lenient mode does <strong>not</strong> suppress structural corruption.</li>
+</ul>
+<p>❌ Prohibitions:</p>
+<ul>
+<li>Do not silently drop fields — use lenient mode and surface <code>__skipped__</code>.</li>
+<li>Do not override a collective pulse's payload.</li>
+</ul>
 <hr>
 <h2 id="26-verification-checklist-for-ai-agents">26. Verification Checklist for AI Agents</h2>
-<p>Before returning generated pulse code, verify all of the following:</p>
-<h3 id="type-correctness">Type Correctness</h3>
+<p>Before returning generated pulse code, verify all of the following.</p>
+<h3 id="types">Types</h3>
 <p>✅ The payload type matches the declared generic <code>P</code>.
-✅ The <code>context</code> is a <code>PulseContext</code> (not a <code>Context</code> or <code>DeputyContext</code>).
-✅ The <code>policy</code> is a <code>PulseEphemeralPolicy</code> (not an <code>EphemeralPolicy</code>).</p>
-<h3 id="required-fields">Required Fields</h3>
-<p>✅ A pulse has a non-null payload (unless the payload is intentionally <code>null</code>).
-✅ A governed pulse has at least one of <code>context</code> or <code>policy</code> set.
-✅ An <code>evolve</code> call has at least one of <code>pulse</code>, <code>step</code>, or <code>context</code>.</p>
+✅ The <code>context</code> is a <code>PulseContext</code>, the <code>policy</code> a
+<code>PulseEphemeralPolicy</code>.
+✅ The observer signature is <code>(Pulse pulse, PulseObservation observation)</code>.</p>
+<h3 id="observation">Observation</h3>
+<p>✅ The <code>switch</code> over <code>PulseObservation</code> is exhaustive — no <code>default:</code> arm.
+✅ Exactly one terminal event per execution is assumed (<code>PulseError</code> XOR
+<code>PulseComplete</code>).
+✅ The code does not expect a terminal observation after invalidation.
+✅ A throwing observer is tolerated (zone routing), or deliberately
+documented.
+✅ No removed legacy callback (<code>onComplete</code> / <code>onError</code> / <code>onProgress</code>)
+appears anywhere.</p>
 <h3 id="lifecycle">Lifecycle</h3>
-<p>✅ A <code>PulseEphemeralPolicy</code> has at least one of <code>duration</code> or <code>hopLimit</code> set.
+<p>✅ <code>onEvent</code> receives the <strong>cell</strong> and returns <code>({int? hops})</code>.
 ✅ <code>onInvalidate</code> returns a <code>bool</code>.
-✅ After invalidation, the code does not attempt to propagate the pulse further.</p>
+✅ At least one of <code>duration</code> / <code>hopLimit</code> is set when a policy is used.</p>
 <h3 id="lineage">Lineage</h3>
 <p>✅ Evolved pulses link to their parent.
-✅ Trace steps accumulate correctly.
-✅ New contexts descend from current contexts.</p>
+✅ New contexts descend from current contexts.
+✅ <code>withStep</code> is used for breadcrumbs, <code>evolve(pulse:)</code> for branches.</p>
+<h3 id="collectives">Collectives</h3>
+<p>✅ <code>Pulse.batch</code> for flat bundling; <code>+</code> for pairing.
+✅ Members are iterated via <code>payload</code>.
+✅ Sub-pulse observations precede the collective's.</p>
 <h3 id="shelling">Shelling</h3>
-<p>✅ Shells are sent only to untrusted receivers.
-✅ Shells are not evolved before being unlocked.
-✅ Failed handshakes are handled, not swallowed.</p>
+<p>✅ Shells go only to untrusted receivers.
+✅ A failed handshake stops processing.</p>
+<h3 id="serialisation">Serialisation</h3>
+<p>✅ Strict encode is used unless field loss is explicitly accepted.
+✅ A resolver is provided when sources must survive the wire.
+✅ <code>__skipped__</code> / <code>onSkipped</code> are surfaced in lenient mode.</p>
 <h3 id="correctness">Correctness</h3>
-<p>✅ The generated code compiles.
-✅ Any ambiguity has been resolved with the user.
+<p>✅ The generated code compiles under <code>dart analyze</code>.
+✅ Any ambiguity was resolved with the user.
 ✅ The chosen procedure matches the decision tree's outcome.</p>
-<p>If any check fails, correct the code before returning it. If a check cannot be verified, ask the user for clarification.</p>
+<p>If any check fails, correct the code before returning it. If a check cannot
+be verified, ask the user for clarification.</p>
 <hr>
 <h2 id="27-references">27. References</h2>
 <table>
@@ -778,23 +1741,31 @@ await persist(record);
 </tr>
 <tr>
 <td><a href="HowTo-Context.md"><code>HowTo-Context.md</code></a></td>
-<td>Working with contexts, deputies, and pulse contexts.</td>
+<td>Contexts, deputies, and pulse contexts.</td>
 </tr>
 <tr>
-<td><a href="HowTo-Transaction.md"><code>HowTo-Transaction.md</code></a></td>
-<td>The <code>Cell.transaction</code> surface.</td>
+<td><a href="HowTo-PulseEphemeralPolicy.md"><code>HowTo-PulseEphemeralPolicy.md</code></a></td>
+<td>The lifecycle policy in depth.</td>
 </tr>
 <tr>
-<td><a href="HowTo-TransactionOnApply.md"><code>HowTo-TransactionOnApply.md</code></a></td>
-<td>The <code>Cell.txApply</code> surface.</td>
+<td><a href="HowTo-Receptor.md"><code>HowTo-Receptor.md</code></a></td>
+<td>Processing pulses inside receptors.</td>
 </tr>
 <tr>
-<td><a href="HowTo-Advanced.md"><code>HowTo-Advanced.md</code></a></td>
-<td>Index of governance machinery.</td>
+<td><a href="HowTo-Synapses.md"><code>HowTo-Synapses.md</code></a></td>
+<td>Propagation and terminal branches.</td>
+</tr>
+<tr>
+<td><a href="HowTo-Causal-Replay.md"><code>HowTo-Causal-Replay.md</code></a></td>
+<td>Replay, ledger, and serialisation.</td>
+</tr>
+<tr>
+<td><a href="../doc/migration/pulse-observation.md"><code>doc/migration/pulse-observation.md</code></a></td>
+<td>Migration guide for the removed legacy callbacks.</td>
 </tr>
 <tr>
 <td><a href="../cell_organ/guide/HowTo-Relations.md"><code>packages/cell_organ/guide/HowTo-Relations.md</code></a></td>
-<td>Working with relations (which emit <code>RelatablePulse</code>).</td>
+<td>Relations (which emit <code>RelatablePulse</code>).</td>
 </tr>
 <tr>
 <td><a href="../cell_organ/guide/Conactive_Model_Reference.md"><code>packages/cell_organ/guide/Conactive_Model_Reference.md</code></a></td>
@@ -802,398 +1773,6 @@ await persist(record);
 </tr>
 </tbody>
 </table>
-<hr>
-<h2 id="28-serializing-a-pulse">28. Serializing a Pulse</h2>
-<h3 id="281--the-two-idioms">28.1 — The two idioms</h3>
-<pre class="language-dart"><code class="language-dart">// Encode — extension on Pulse&lt;P&gt;.
-final json = pulse.toJson();
-
-// Decode — factory on the Pulse interface, with a resolver for
-// source cells and optional overrides for every constructor param.
-final decoded = Pulse.fromJson(
-  json,
-  resolver: (id) =&gt; graph.cellById(id),
-  onComplete: myCallback, // optional override
-);
-</code></pre>
-<p><code>toJson</code> is an <strong>extension</strong>, not an interface method — adding a
-method to <code>Pulse</code> would break every implementer. The extension gives
-the same ergonomics and stays additive. The underlying codec is the
-top-level pair <code>encodePulse</code> / <code>decodePulse</code>.</p>
-<h3 id="282--what-round-trips">28.2 — What round-trips</h3>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Round-trips?</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>payload</code></td>
-<td>✅ JSON-encodable values</td>
-<td><code>int</code>, <code>String</code>, <code>bool</code>, <code>List</code>, <code>Map</code>, <code>null</code>; <code>DateTime</code> encodes to millisecond ISO-8601 (decodes as a <code>String</code>)</td>
-</tr>
-<tr>
-<td><code>type</code></td>
-<td>✅ <code>String</code> types</td>
-<td>non-<code>String</code> types encode as <code>null</code></td>
-</tr>
-<tr>
-<td><code>timestamp</code></td>
-<td>✅ millisecond precision, UTC</td>
-<td>sub-millisecond precision is lost</td>
-</tr>
-<tr>
-<td><code>source.id</code></td>
-<td>✅ if the resolver returns the cell</td>
-<td>the resolver is your contract</td>
-</tr>
-<tr>
-<td><code>priority</code></td>
-<td>✅</td>
-<td></td>
-</tr>
-<tr>
-<td><code>context</code></td>
-<td>✅ via the <code>PulseContext</code> codec</td>
-<td></td>
-</tr>
-<tr>
-<td><code>parent</code> / <code>trace</code> / <code>root</code></td>
-<td>✅ recursive</td>
-<td>the full causal chain, including evolved (appended-pulse) steps</td>
-</tr>
-<tr>
-<td><code>user</code></td>
-<td>✅ JSON-encodable</td>
-<td></td>
-</tr>
-<tr>
-<td><code>policy</code></td>
-<td>❌</td>
-<td>encode fails with <code>PulseNotSerializable('policy')</code></td>
-</tr>
-<tr>
-<td><code>onComplete</code> / <code>onError</code> / <code>onProgress</code></td>
-<td>❌</td>
-<td>encode fails, naming the callback</td>
-</tr>
-<tr>
-<td><code>scrutinize</code></td>
-<td>❌</td>
-<td>encode fails</td>
-</tr>
-<tr>
-<td><code>branches</code> / cycle checker</td>
-<td>❌</td>
-<td>per-wave runtime state; fresh on decode</td>
-</tr>
-<tr>
-<td>collective <code>children</code></td>
-<td>✅</td>
-<td><code>isComposite: true</code> + <code>children</code> array</td>
-</tr>
-</tbody>
-</table>
-<h3 id="283--the-non-serializable-fields-fail-loudly-dont-fake-it">28.3 — The non-serializable fields: fail loudly, don't fake it</h3>
-<p><code>encodePulse</code> / <code>toJson</code> throw <code>PulseNotSerializable(field, pulse)</code>
-for the first offending field anywhere in the pulse's causal chain:</p>
-<ul>
-<li><code>policy</code> — lifecycle governance carries closures.</li>
-<li><code>onComplete</code> / <code>onError</code> / <code>onProgress</code> — callbacks cannot be
-serialized; silently dropping one would change replay semantics.</li>
-<li><code>scrutinize</code> — an authorization challenge function.</li>
-<li><code>source</code> — a cell whose <code>Cell.id</code> is empty.</li>
-<li><code>payload</code> / <code>context</code> / <code>user</code> — a value that is not JSON-encodable.</li>
-</ul>
-<p><code>PulseDecodeError(message, cause)</code> is the counterpart: missing or
-unsupported <code>__pulse__</code> version discriminator, malformed timestamps /
-contexts / children, or an invalid override for the JSON's shape.</p>
-<h3 id="284--the-resolver-contract">28.4 — The resolver contract</h3>
-<pre class="language-dart"><code class="language-dart">typedef PulseResolver = Cell? Function(String id);
-</code></pre>
-<p>The codec is graph-agnostic: when the wire carries a <code>source</code>, it
-records the <code>Cell.id</code> (stable per the <code>Cell.id</code> contract) and the
-decoder asks <strong>your resolver</strong> for the live cell. A <code>null</code> resolution
-is not an error — the decoded pulse has <code>source == null</code>. Omit the
-resolver and the same happens, which is correct for a pulse whose
-originating cell has been collected.</p>
-<h3 id="285--the-extended-factorys-overrides">28.5 — The extended factory's overrides</h3>
-<p><code>Pulse.fromJson</code> accepts an override for every constructor parameter:</p>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Absent override</th>
-<th>Override</th>
-<th>Sentinel</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>policy</code></td>
-<td><code>null</code> (decoded pulses never have one)</td>
-<td>the given policy</td>
-<td><code>pulseNullPolicy</code></td>
-</tr>
-<tr>
-<td><code>context</code></td>
-<td>the JSON's context</td>
-<td>the given context</td>
-<td>— (<code>null</code> = use JSON)</td>
-</tr>
-<tr>
-<td><code>payload</code></td>
-<td>the JSON's payload</td>
-<td>the given payload</td>
-<td>— (<code>null</code> = use JSON)</td>
-</tr>
-<tr>
-<td><code>type</code></td>
-<td>the JSON's type</td>
-<td>the given type</td>
-<td>— (<code>null</code> = use JSON)</td>
-</tr>
-<tr>
-<td><code>source</code></td>
-<td>the resolved source</td>
-<td>the given source</td>
-<td><code>pulseNullSource</code></td>
-</tr>
-<tr>
-<td><code>step</code></td>
-<td>the JSON's step</td>
-<td>the given step</td>
-<td>— (<code>null</code> = use JSON)</td>
-</tr>
-<tr>
-<td><code>priority</code></td>
-<td>the JSON's priority</td>
-<td>the given priority</td>
-<td>— (<code>null</code> = use JSON)</td>
-</tr>
-<tr>
-<td><code>onComplete</code> / <code>onError</code> / <code>onProgress</code></td>
-<td><code>null</code></td>
-<td>the given callback</td>
-<td>—</td>
-</tr>
-</tbody>
-</table>
-<p>The override parameters are typed to their slots — <code>P? payload</code>,
-<code>String? type</code>, <code>Cell? source</code>, <code>String? step</code> — so a <code>null</code> override means
-"use the JSON's value" and any present value is the override. The two
-remaining sentinels disambiguate "explicitly override to <code>null</code>" for the
-slots that can carry one: <code>pulseNullSource</code> strips the decoded source and
-<code>pulseNullPolicy</code> strips the decoded policy. Pass the sentinel <strong>itself</strong>;
-identity is the only way to use one. A user value that merely equals a
-sentinel by <code>==</code> is an override.</p>
-<p>The factory preserves the decoded pulse's <strong>parent chain by
-construction</strong> — a manual <code>Pulse(...)</code> reconstruction would silently
-drop the causal lineage.</p>
-<h3 id="286--collective-pulses">28.6 — Collective pulses</h3>
-<p>A JSON with <code>isComposite: true</code> cannot take a <code>payload</code> override
-(<code>PulseDecodeError</code>); children cannot be overridden. Build a different
-collective via <code>Pulse.batch</code>.</p>
-<h3 id="287--the-non-serializable-override-interaction">28.7 — The non-serializable-override interaction</h3>
-<p>Overriding <code>onComplete</code> / <code>onError</code> / <code>onProgress</code> / <code>policy</code> produces
-a pulse that cannot be re-encoded: <code>toJson</code> on the result throws the
-corresponding <code>PulseNotSerializable</code>. That is the honest answer — the
-caller chose to attach a non-serializable field.</p>
-<h3 id="288--symmetry-and-asymmetry">28.8 — Symmetry and asymmetry</h3>
-<ul>
-<li><code>Pulse.fromJson(pulse.toJson())</code> reproduces the pulse at codec
-precision (non-overridden fields).</li>
-<li><code>toJson</code> on a decoded pulse re-encodes <strong>canonically</strong>: a
-hand-crafted non-canonical JSON is normalized, not necessarily
-reproduced byte-identically.</li>
-<li>Two pulses with the same logical content produce the same canonical
-byte string (<code>canonicalJsonEncode</code>).</li>
-</ul>
-<h3 id="289--the-pulseephemeralpolicy-gap">28.9 — The <code>PulseEphemeralPolicy</code> gap</h3>
-<p>The codec never reconstructs a policy except by explicit override in
-<code>Pulse.fromJson</code> — a policy carries two closures and would need a
-closure-factory registry. Serializing <code>PulseEphemeralPolicy</code> is a
-separate concern.</p>
-<h3 id="2810--when-to-use-lenient-mode">28.10 — When to use lenient mode</h3>
-<p>Strict mode (the default) fails loudly: <code>encodePulse</code> throws
-<code>PulseNotSerializable</code> on the first field that cannot be honestly
-reconstructed. That is the right discipline for a replay ledger.</p>
-<p>Lenient mode (<code>lenient: true</code> on <code>encodePulse</code>, <code>decodePulse</code>,
-<code>Pulse.fromJson</code>, or <code>Pulse.toJson</code>) is the explicit opt-in for a
-caller who <strong>knows</strong> the pulse carries a non-serializable field, accepts
-its loss, and wants usable JSON now instead of an exception. Two
-legitimate cases: a <strong>diagnostic export</strong> and a <strong>best-effort
-migration</strong>. Nothing is suppressed by default.</p>
-<p>Lenient mode does not erase the omission — it records every substituted
-field in a sorted <code>__skipped__</code> array on the wire and surfaces the same
-list via the decode-side <code>onSkipped</code> callback.</p>
-<pre class="language-text"><code class="language-text">A command-line utility for Dart development.
-
-Usage: dart &lt;command|dart-file&gt; [arguments]
-
-Global options:
--v, --verbose               Show additional command output.
-    --version               Print the Dart SDK version.
-    --enable-analytics      Enable analytics.
-    --disable-analytics     Disable analytics.
-    --suppress-analytics    Disallow analytics for this `dart *` run without changing the analytics configuration.
--h, --help                  Print this usage information.
-
-Available commands:
-
-Global
-  install     Install or upgrade a Dart CLI tool for global use.
-  installed   List globally installed Dart CLI tools.
-  uninstall   Remove a globally installed Dart CLI tool.
-
-Project
-  build       Build a Dart application including code assets.
-  compile     Compile Dart to various formats.
-  create      Create a new Dart project.
-  pub         Work with packages.
-  run         Run a Dart program from a file or a local package.
-  test        Run tests for a project.
-
-Source code
-  analyze     Analyze Dart code in a directory.
-  doc         Generate API documentation for Dart projects.
-  fix         Apply automated fixes to Dart source code.
-  format      Idiomatically format Dart source code.
-
-Tools
-  devtools    Open DevTools (optionally connecting to an existing application).
-  info        Show diagnostic information about the installed tooling.
-
-Run "dart help &lt;command&gt;" for more information about a command.
-See https://dart.dev/tools/dart-tool for detailed documentation.
-</code></pre>
-<h3 id="2811--the-substitution-table">28.11 — The substitution table</h3>
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Strict</th>
-<th>Lenient substitution</th>
-<th>Consequence</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>onComplete</code></td>
-<td>throw</td>
-<td><code>null</code></td>
-<td>The callback never fires on replay.</td>
-</tr>
-<tr>
-<td><code>onError</code></td>
-<td>throw</td>
-<td><code>null</code></td>
-<td>Error callback lost.</td>
-</tr>
-<tr>
-<td><code>onProgress</code></td>
-<td>throw</td>
-<td><code>null</code></td>
-<td>Progress callback lost.</td>
-</tr>
-<tr>
-<td><code>scrutinize</code></td>
-<td>throw</td>
-<td><code>null</code></td>
-<td>Authorization gate lost — see 28.14.</td>
-</tr>
-<tr>
-<td><code>policy</code></td>
-<td>throw</td>
-<td><code>null</code></td>
-<td>The pulse becomes <strong>immortal</strong> (no TTL).</td>
-</tr>
-<tr>
-<td><code>source</code> (empty <code>id</code>)</td>
-<td>throw</td>
-<td><code>null</code></td>
-<td>No origin; the resolver cannot rebuild the link.</td>
-</tr>
-<tr>
-<td><code>context</code> (codec failure)</td>
-<td>throw</td>
-<td><code>PulseContext.system</code></td>
-<td>Runs at system authority.</td>
-</tr>
-<tr>
-<td><code>payload</code> (non-JSON)</td>
-<td>throw</td>
-<td><code>null</code></td>
-<td>Payload lost; a signal without data.</td>
-</tr>
-<tr>
-<td><code>user</code> (non-JSON)</td>
-<td>throw</td>
-<td><code>null</code></td>
-<td>Custom metadata lost.</td>
-</tr>
-<tr>
-<td><code>type</code> (non-<code>String</code>)</td>
-<td>throw</td>
-<td><code>null</code></td>
-<td>The type discriminator is lost.</td>
-</tr>
-</tbody>
-</table>
-<p>Every row is recorded in <code>__skipped__</code>; nothing is silently dropped.</p>
-<h3 id="2812--the-__skipped__-contract">28.12 — The <code>__skipped__</code> contract</h3>
-<ul>
-<li><strong>Present iff a substitution occurred at that level.</strong> A strict
-encoding never has the field; a lenient encoding of a
-fully-serializable pulse is <strong>byte-identical</strong> to the strict encoding.</li>
-<li><strong>Sorted lexicographically</strong> (canonicality preserved).</li>
-<li><strong>Values use the <code>PulseNotSerializable.field</code> vocabulary</strong>
-(<code>'onComplete'</code>, <code>'policy'</code>, <code>'payload'</code>, ...), so callers
-pattern-match on the same strings on both sides of the round-trip.</li>
-<li><strong>Each level of the parent chain records its own <code>__skipped__</code>.</strong>
-The decoder's <code>onSkipped</code> aggregates with qualified paths
-(<code>'parent.onComplete'</code>).</li>
-<li>The decoded pulse's <code>user</code> carries the structured detail for
-post-hoc inspection: <code>user['__skipped__']['wire']</code> (what the encoder
-dropped) vs <code>user['__skipped__']['decode']</code> (what this decode
-couldn't resolve).</li>
-</ul>
-<h3 id="2813--what-lenient-does-not-suppress">28.13 — What lenient does NOT suppress</h3>
-<p>Lenient mode resolves <strong>reference gaps and non-serializable fields</strong> in
-a well-formed document. Structural corruption still throws in both
-modes: a missing or unsupported <code>__pulse__</code> version, a malformed
-<code>parent</code>, a malformed <code>children</code> array, an unparseable timestamp,
-and a malformed <code>payload</code> value. The line is the boundary between
-best-effort and guess.</p>
-<h3 id="2814--consequences-of-lenient-mode">28.14 — Consequences of lenient mode</h3>
-<ul>
-<li><strong>Dropped <code>policy</code> — the pulse becomes immortal.</strong> A
-<code>PulseEphemeralPolicy</code> is a TTL; without it the pulse lives until
-the process collects it. This is fail-open (a longer lifetime than
-intended). The recovery path is <code>Pulse.fromJson(json, policy: myPolicy)</code>.</li>
-<li><strong>Dropped <code>scrutinize</code> — the authorization gate is absent.</strong> The
-reconstructed pulse propagates unconditionally. <strong>Do not serialize a
-scrutinized pulse in lenient mode unless the reconstructed run will
-not propagate the pulse.</strong> If a gate is needed, construct a new pulse
-via <code>Pulse(...)</code> instead.</li>
-<li><strong>Dropped callbacks — the side effects are absent.</strong> For a replay
-consumer this is exactly right: a replay must not double-fire the
-original callbacks. For a diagnostic export the callbacks were never
-going to fire anyway.</li>
-</ul>
-<h3 id="2815--recovery-paths-and-naming">28.15 — Recovery paths and naming</h3>
-<ul>
-<li>Re-attach a policy or callback via <code>Pulse.fromJson</code>'s overrides
-(an override always wins and is never counted as skipped).</li>
-<li>Lenient mode is a <strong>per-operation flag</strong>, not a property of the
-decoded pulse. A pulse does not remember it was decoded leniently;
-the omission is re-detected on the next strict encode.</li>
-<li>If your prior API called this <code>ignoreException</code>, it is <code>lenient</code>
-here.</li>
-</ul>
 <hr>
 <p><em>If a guide and the source disagree, the source is current.</em></p>
 </section>
@@ -1211,6 +1790,15 @@ here.</li>
 </dt>
 <dd>
   A reactive signal — the fundamental unit of communication in the framework.
+</dd>
+
+      <dt id="PulseObservation">
+  <span class="name "><a href="../cell/PulseObservation-class.html">PulseObservation</a></span> 
+    <span class="category pulse cp-7 linked" title="This is part of the Pulse topic."><a href="../topics/Pulse-topic.html">Pulse</a></span>
+
+</dt>
+<dd>
+  A passive, one-way report about a governed <a href="../cell/Pulse-class.html">Pulse</a>'s execution.
 </dd>
 
     </dl>
@@ -1279,6 +1867,7 @@ here.</li>
 
     <li class="section-title"><a href="../topics/Pulse-topic.html#classes">Classes</a></li>
       <li><a href="../cell/Pulse-class.html">Pulse</a></li>
+      <li><a href="../cell/PulseObservation-class.html">PulseObservation</a></li>
 
 
 
@@ -1296,7 +1885,7 @@ here.</li>
 <footer>
   <span class="no-break">
     cell
-      2.2.0
+      3.0.0
   </span>
   
 </footer>

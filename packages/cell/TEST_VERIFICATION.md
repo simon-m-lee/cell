@@ -1,9 +1,9 @@
 # cell package - Test Verification Report
 
-**Generated:** 2026-11-22
-**Package:** cell (v2.2.0)
-**Test Files Analyzed:** 79
-**Total Tests:** 1462 (0 skipped)
+**Generated:** 2026-11-29
+**Package:** cell (v3.0.0)
+**Test Files Analyzed:** 91
+**Total Tests:** 1588 (0 skipped)
 
 ---
 
@@ -19,81 +19,93 @@
   - [ai_preflight_test.dart](#file-2-ai_preflight_test.dart-1-tests)
   - [api_chooser_up_to_date_test.dart](#file-3-api_chooser_up_to_date_test.dart-2-tests)
   - [apply_command_test.dart](#file-4-apply_command_test.dart-12-tests)
-  - [cell_policy_test.dart](#file-5-cell_policy_test.dart-39-tests)
-  - [cell_test.dart](#file-6-cell_test.dart-78-tests)
-  - [commons_test.dart](#file-7-commons_test.dart-49-tests)
-  - [context_test.dart](#file-8-context_test.dart-117-tests)
-  - [deputy_test.dart](#file-9-deputy_test.dart-26-tests)
-  - [instruction_test.dart](#file-10-instruction_test.dart-23-tests)
-  - [nucleus_test.dart](#file-11-nucleus_test.dart-40-tests)
-  - [operator_async_map_test.dart](#file-12-operator_async_map_test.dart-2-tests)
-  - [operator_from_stream_test.dart](#file-13-operator_from_stream_test.dart-3-tests)
-  - [operators_advanced_transactions_test.dart](#file-14-operators_advanced_transactions_test.dart-39-tests)
-  - [operators_async_routing_test.dart](#file-15-operators_async_routing_test.dart-63-tests)
-  - [operators_flow_control_test.dart](#file-16-operators_flow_control_test.dart-45-tests)
-  - [operators_foundation_test.dart](#file-17-operators_foundation_test.dart-65-tests)
-  - [propagation_policy_test.dart](#file-18-propagation_policy_test.dart-37-tests)
-  - [pulse_test.dart](#file-19-pulse_test.dart-159-tests)
-  - [receptor_instruction_future_test.dart](#file-20-receptor_instruction_future_test.dart-2-tests)
-  - [receptor_test.dart](#file-21-receptor_test.dart-54-tests)
-  - [cli_test.dart](#file-22-cli_test.dart-15-tests)
-  - [canonical_json_test.dart](#file-23-canonical_json_test.dart-13-tests)
-  - [context_roundtrip_test.dart](#file-24-context_roundtrip_test.dart-8-tests)
-  - [fastpulse_rejected_test.dart](#file-25-fastpulse_rejected_test.dart-4-tests)
-  - [pulse_codec_test.dart](#file-26-pulse_codec_test.dart-21-tests)
-  - [pulse_from_json_overrides_test.dart](#file-27-pulse_from_json_overrides_test.dart-19-tests)
-  - [pulse_from_json_test.dart](#file-28-pulse_from_json_test.dart-9-tests)
-  - [pulse_lenient_consequences_test.dart](#file-29-pulse_lenient_consequences_test.dart-4-tests)
-  - [pulse_lenient_decode_test.dart](#file-30-pulse_lenient_decode_test.dart-13-tests)
-  - [pulse_lenient_encode_test.dart](#file-31-pulse_lenient_encode_test.dart-11-tests)
-  - [pulse_lenient_factory_test.dart](#file-32-pulse_lenient_factory_test.dart-5-tests)
-  - [pulse_roundtrip_test.dart](#file-33-pulse_roundtrip_test.dart-7-tests)
-  - [pulse_sentinel_test.dart](#file-34-pulse_sentinel_test.dart-4-tests)
-  - [pulse_to_json_test.dart](#file-35-pulse_to_json_test.dart-3-tests)
-  - [snapshot_roundtrip_test.dart](#file-36-snapshot_roundtrip_test.dart-9-tests)
-  - [cycle_checker_reseeded_test.dart](#file-37-cycle_checker_reseeded_test.dart-1-tests)
-  - [divergence_effect_mismatch_test.dart](#file-38-divergence_effect_mismatch_test.dart-2-tests)
-  - [divergence_missing_effect_test.dart](#file-39-divergence_missing_effect_test.dart-1-tests)
-  - [divergence_pure_receptor_test.dart](#file-40-divergence_pure_receptor_test.dart-2-tests)
-  - [pulse_codec_integration_test.dart](#file-41-pulse_codec_integration_test.dart-6-tests)
-  - [pulses_500_replay_test.dart](#file-42-pulses_500_replay_test.dart-1-tests)
-  - [replay_identical_graph_test.dart](#file-43-replay_identical_graph_test.dart-3-tests)
-  - [fork_at_seq_test.dart](#file-44-fork_at_seq_test.dart-2-tests)
-  - [fork_isolation_test.dart](#file-45-fork_isolation_test.dart-1-tests)
-  - [fork_verify_requires_original_test.dart](#file-46-fork_verify_requires_original_test.dart-3-tests)
-  - [whatif_replace_pulse_test.dart](#file-47-whatif_replace_pulse_test.dart-2-tests)
-  - [effectful_testcell_replayed_test.dart](#file-48-effectful_testcell_replayed_test.dart-2-tests)
-  - [ephemeral_policy_tick_order_test.dart](#file-49-ephemeral_policy_tick_order_test.dart-2-tests)
-  - [readonlyexternal_testcell_reexecuted_test.dart](#file-50-readonlyexternal_testcell_reexecuted_test.dart-2-tests)
-  - [version_boundary_without_translator_test.dart](#file-51-version_boundary_without_translator_test.dart-4-tests)
-  - [version_dispatch_test.dart](#file-52-version_dispatch_test.dart-6-tests)
-  - [graph_snapshot_restore_test.dart](#file-53-graph_snapshot_restore_test.dart-4-tests)
-  - [id_uniqueness_test.dart](#file-54-id_uniqueness_test.dart-5-tests)
-  - [purity_classification_test.dart](#file-55-purity_classification_test.dart-6-tests)
-  - [registration_test.dart](#file-56-registration_test.dart-4-tests)
-  - [unregistered_bind_rejected_test.dart](#file-57-unregistered_bind_rejected_test.dart-4-tests)
-  - [async_map_records_effects_test.dart](#file-58-async_map_records_effects_test.dart-1-tests)
-  - [debounce_timer_order_test.dart](#file-59-debounce_timer_order_test.dart-2-tests)
-  - [from_stream_ordering_test.dart](#file-60-from_stream_ordering_test.dart-2-tests)
-  - [null_journal_rejects_effectful_test.dart](#file-61-null_journal_rejects_effectful_test.dart-5-tests)
-  - [pure_receptor_no_journal_test.dart](#file-62-pure_receptor_no_journal_test.dart-3-tests)
-  - [reordered_effects_diverge_test.dart](#file-63-reordered_effects_diverge_test.dart-7-tests)
-  - [append_and_verify_test.dart](#file-64-append_and_verify_test.dart-2-tests)
-  - [append_outside_apply_rejected_test.dart](#file-65-append_outside_apply_rejected_test.dart-6-tests)
-  - [file_store_roundtrip_test.dart](#file-66-file_store_roundtrip_test.dart-2-tests)
-  - [state_delta_capture_test.dart](#file-67-state_delta_capture_test.dart-5-tests)
-  - [tamper_detection_test.dart](#file-68-tamper_detection_test.dart-3-tests)
-  - [ledger_store_conformance.dart](#file-69-ledger_store_conformance.dart-6-tests)
-  - [replay_contract_test.dart](#file-70-replay_contract_test.dart-0-tests)
-  - [review_hardening_test.dart](#file-71-review_hardening_test.dart-35-tests)
-  - [seam_test.dart](#file-72-seam_test.dart-2-tests)
-  - [synapses_test.dart](#file-73-synapses_test.dart-75-tests)
-  - [synthesis_cell_test.dart](#file-74-synthesis_cell_test.dart-37-tests)
-  - [test_cell_test.dart](#file-75-test_cell_test.dart-45-tests)
-  - [test_chain_test.dart](#file-76-test_chain_test.dart-4-tests)
-  - [test_rule_meta_test.dart](#file-77-test_rule_meta_test.dart-49-tests)
-  - [transaction_test.dart](#file-78-transaction_test.dart-55-tests)
-  - [tx_apply_test.dart](#file-79-tx_apply_test.dart-49-tests)
+  - [cell_errors_test.dart](#file-5-cell_errors_test.dart-8-tests)
+  - [cell_from_json_concurrency_test.dart](#file-6-cell_from_json_concurrency_test.dart-2-tests)
+  - [cell_from_json_errors_test.dart](#file-7-cell_from_json_errors_test.dart-2-tests)
+  - [cell_from_json_fuzz_test.dart](#file-8-cell_from_json_fuzz_test.dart-1-tests)
+  - [cell_from_json_overrides_test.dart](#file-9-cell_from_json_overrides_test.dart-1-tests)
+  - [cell_from_json_resolvers_test.dart](#file-10-cell_from_json_resolvers_test.dart-1-tests)
+  - [cell_from_json_skipped_test.dart](#file-11-cell_from_json_skipped_test.dart-6-tests)
+  - [cell_from_json_structural_test.dart](#file-12-cell_from_json_structural_test.dart-8-tests)
+  - [cell_from_json_test.dart](#file-13-cell_from_json_test.dart-52-tests)
+  - [cell_policy_test.dart](#file-14-cell_policy_test.dart-39-tests)
+  - [cell_resolvers_test.dart](#file-15-cell_resolvers_test.dart-11-tests)
+  - [cell_test.dart](#file-16-cell_test.dart-78-tests)
+  - [commons_test.dart](#file-17-commons_test.dart-49-tests)
+  - [context_test.dart](#file-18-context_test.dart-117-tests)
+  - [deputy_test.dart](#file-19-deputy_test.dart-26-tests)
+  - [governance_registry_test.dart](#file-20-governance_registry_test.dart-24-tests)
+  - [instruction_test.dart](#file-21-instruction_test.dart-23-tests)
+  - [nucleus_test.dart](#file-22-nucleus_test.dart-40-tests)
+  - [operator_async_map_test.dart](#file-23-operator_async_map_test.dart-2-tests)
+  - [operator_from_stream_test.dart](#file-24-operator_from_stream_test.dart-3-tests)
+  - [operators_advanced_transactions_test.dart](#file-25-operators_advanced_transactions_test.dart-39-tests)
+  - [operators_async_routing_test.dart](#file-26-operators_async_routing_test.dart-63-tests)
+  - [operators_flow_control_test.dart](#file-27-operators_flow_control_test.dart-45-tests)
+  - [operators_foundation_test.dart](#file-28-operators_foundation_test.dart-65-tests)
+  - [propagation_policy_test.dart](#file-29-propagation_policy_test.dart-37-tests)
+  - [pulse_observation_test.dart](#file-30-pulse_observation_test.dart-18-tests)
+  - [pulse_test.dart](#file-31-pulse_test.dart-157-tests)
+  - [receptor_instruction_future_test.dart](#file-32-receptor_instruction_future_test.dart-2-tests)
+  - [receptor_test.dart](#file-33-receptor_test.dart-54-tests)
+  - [cli_test.dart](#file-34-cli_test.dart-15-tests)
+  - [canonical_json_test.dart](#file-35-canonical_json_test.dart-13-tests)
+  - [context_roundtrip_test.dart](#file-36-context_roundtrip_test.dart-8-tests)
+  - [fastpulse_rejected_test.dart](#file-37-fastpulse_rejected_test.dart-4-tests)
+  - [pulse_codec_test.dart](#file-38-pulse_codec_test.dart-19-tests)
+  - [pulse_from_json_overrides_test.dart](#file-39-pulse_from_json_overrides_test.dart-17-tests)
+  - [pulse_from_json_test.dart](#file-40-pulse_from_json_test.dart-9-tests)
+  - [pulse_lenient_consequences_test.dart](#file-41-pulse_lenient_consequences_test.dart-4-tests)
+  - [pulse_lenient_decode_test.dart](#file-42-pulse_lenient_decode_test.dart-13-tests)
+  - [pulse_lenient_encode_test.dart](#file-43-pulse_lenient_encode_test.dart-9-tests)
+  - [pulse_lenient_factory_test.dart](#file-44-pulse_lenient_factory_test.dart-5-tests)
+  - [pulse_roundtrip_test.dart](#file-45-pulse_roundtrip_test.dart-7-tests)
+  - [pulse_sentinel_test.dart](#file-46-pulse_sentinel_test.dart-4-tests)
+  - [pulse_to_json_test.dart](#file-47-pulse_to_json_test.dart-3-tests)
+  - [snapshot_roundtrip_test.dart](#file-48-snapshot_roundtrip_test.dart-9-tests)
+  - [cycle_checker_reseeded_test.dart](#file-49-cycle_checker_reseeded_test.dart-1-tests)
+  - [divergence_effect_mismatch_test.dart](#file-50-divergence_effect_mismatch_test.dart-2-tests)
+  - [divergence_missing_effect_test.dart](#file-51-divergence_missing_effect_test.dart-1-tests)
+  - [divergence_pure_receptor_test.dart](#file-52-divergence_pure_receptor_test.dart-2-tests)
+  - [pulse_codec_integration_test.dart](#file-53-pulse_codec_integration_test.dart-6-tests)
+  - [pulses_500_replay_test.dart](#file-54-pulses_500_replay_test.dart-1-tests)
+  - [replay_identical_graph_test.dart](#file-55-replay_identical_graph_test.dart-3-tests)
+  - [fork_at_seq_test.dart](#file-56-fork_at_seq_test.dart-2-tests)
+  - [fork_isolation_test.dart](#file-57-fork_isolation_test.dart-1-tests)
+  - [fork_verify_requires_original_test.dart](#file-58-fork_verify_requires_original_test.dart-3-tests)
+  - [whatif_replace_pulse_test.dart](#file-59-whatif_replace_pulse_test.dart-2-tests)
+  - [effectful_testcell_replayed_test.dart](#file-60-effectful_testcell_replayed_test.dart-2-tests)
+  - [ephemeral_policy_tick_order_test.dart](#file-61-ephemeral_policy_tick_order_test.dart-2-tests)
+  - [readonlyexternal_testcell_reexecuted_test.dart](#file-62-readonlyexternal_testcell_reexecuted_test.dart-2-tests)
+  - [version_boundary_without_translator_test.dart](#file-63-version_boundary_without_translator_test.dart-4-tests)
+  - [version_dispatch_test.dart](#file-64-version_dispatch_test.dart-6-tests)
+  - [graph_snapshot_restore_test.dart](#file-65-graph_snapshot_restore_test.dart-4-tests)
+  - [id_uniqueness_test.dart](#file-66-id_uniqueness_test.dart-5-tests)
+  - [purity_classification_test.dart](#file-67-purity_classification_test.dart-6-tests)
+  - [registration_test.dart](#file-68-registration_test.dart-4-tests)
+  - [unregistered_bind_rejected_test.dart](#file-69-unregistered_bind_rejected_test.dart-4-tests)
+  - [async_map_records_effects_test.dart](#file-70-async_map_records_effects_test.dart-1-tests)
+  - [debounce_timer_order_test.dart](#file-71-debounce_timer_order_test.dart-2-tests)
+  - [from_stream_ordering_test.dart](#file-72-from_stream_ordering_test.dart-2-tests)
+  - [null_journal_rejects_effectful_test.dart](#file-73-null_journal_rejects_effectful_test.dart-5-tests)
+  - [pure_receptor_no_journal_test.dart](#file-74-pure_receptor_no_journal_test.dart-3-tests)
+  - [reordered_effects_diverge_test.dart](#file-75-reordered_effects_diverge_test.dart-7-tests)
+  - [append_and_verify_test.dart](#file-76-append_and_verify_test.dart-2-tests)
+  - [append_outside_apply_rejected_test.dart](#file-77-append_outside_apply_rejected_test.dart-6-tests)
+  - [file_store_roundtrip_test.dart](#file-78-file_store_roundtrip_test.dart-2-tests)
+  - [state_delta_capture_test.dart](#file-79-state_delta_capture_test.dart-5-tests)
+  - [tamper_detection_test.dart](#file-80-tamper_detection_test.dart-3-tests)
+  - [ledger_store_conformance.dart](#file-81-ledger_store_conformance.dart-6-tests)
+  - [replay_contract_test.dart](#file-82-replay_contract_test.dart-0-tests)
+  - [review_hardening_test.dart](#file-83-review_hardening_test.dart-35-tests)
+  - [seam_test.dart](#file-84-seam_test.dart-2-tests)
+  - [synapses_test.dart](#file-85-synapses_test.dart-75-tests)
+  - [synthesis_cell_test.dart](#file-86-synthesis_cell_test.dart-37-tests)
+  - [test_cell_test.dart](#file-87-test_cell_test.dart-45-tests)
+  - [test_chain_test.dart](#file-88-test_chain_test.dart-4-tests)
+  - [test_rule_meta_test.dart](#file-89-test_rule_meta_test.dart-49-tests)
+  - [transaction_test.dart](#file-90-transaction_test.dart-55-tests)
+  - [tx_apply_test.dart](#file-91-tx_apply_test.dart-49-tests)
 - [Runtime Verification Status](#runtime-verification-status)
   - [Last `dart test`](#last-dart-test)
   - [Line Coverage (`lib/`)](#line-coverage-lib)
@@ -104,15 +116,15 @@
 
 ## Executive Summary
 
-The cell test suite contains **1462 unit tests** across **79 files** in `test/`. Counts are `test(` declarations.
+The cell test suite contains **1588 unit tests** across **91 files** in `test/`. Counts are `test(` declarations.
 
-The library under test is **85 source files** in `lib/`: **35** under `lib/src/` (core engine), **46** under `lib/replay/` (Causal Replay module), and **4** top-level barrel(s).
+The library under test is **92 source files** in `lib/`: **42** under `lib/src/` (core engine), **46** under `lib/replay/` (Causal Replay module), and **4** top-level barrel(s).
 
 This file is **generated**. Edit the script flags or the stub sections at the bottom; do not hand-count `test(`.
 
 ### Snapshot
 
-Last `dart test` is **green**: **1467 passed**, 0 failed (exit 0).
+Last `dart test` is **green**: **1612 passed**, 0 failed (exit 0).
 
 `lib/` line coverage is **93.5%** (3586 / 3836).
 
@@ -122,12 +134,12 @@ No `lib/` file is below 70% in this lcov.
 
 | Metric | Value |
 |--------|-------|
-| **Total Test Files** | 79 |
-| **Total Tests** | 1462 |
+| **Total Test Files** | 91 |
+| **Total Tests** | 1588 |
 | **Skipped** | 0 |
-| **Last full run** | 1467 passed, 0 failed, 0 skipped (exit 0) |
-| **Test Groups** | 283 (`group(` declarations) |
-| **Async-ish tests** | ~503 (heuristic) |
+| **Last full run** | 1612 passed, 0 failed, 0 skipped (exit 0) |
+| **Test Groups** | 309 (`group(` declarations) |
+| **Async-ish tests** | ~529 (heuristic) |
 | **Line coverage (`lib/`)** | **93.5%** (3586 / 3836) |
 
 ---
@@ -140,82 +152,94 @@ No `lib/` file is below 70% in this lcov.
 | 2 | ai_preflight_test.dart | 22 | 1 | 0.8 KB | ai preflight test |
 | 3 | api_chooser_up_to_date_test.dart | 36 | 2 | 1.4 KB | api chooser up to date test |
 | 4 | apply_command_test.dart | 283 | 12 | 8.8 KB | apply command test; groups: Apply command model |
-| 5 | cell_policy_test.dart | 646 | 39 | 21.8 KB | cell policy test; groups: EphemeralPolicy, Construction, call / events, eventLimit, TTL, combined TTL and eventLimit… |
-| 6 | cell_test.dart | 1,264 | 78 | 45.0 KB | cell test; groups: Cell, Factory Constructors, Identity & Equality, Apply, Modifiable, Terminal & State… |
-| 7 | commons_test.dart | 509 | 49 | 15.6 KB | commons test; groups: mapMerge, SyncSet, QueueList, AsyncQueueList, PriorityQueue, AsyncPriorityQueue… |
-| 8 | context_test.dart | 1,636 | 117 | 62.4 KB | context test; groups: GovernanceEntry, Ontology, Context, system, describe, primary constructor… |
-| 9 | deputy_test.dart | 352 | 26 | 11.9 KB | deputy test; groups: Cell.deputy, identity, testRule layering, apply forwarding, unmodifiable, causal integrity… |
-| 10 | instruction_test.dart | 361 | 23 | 12.4 KB | instruction test; groups: Instruction, Construction, Composition, Instruction.future, Custom Instruction, Receptor integration |
-| 11 | nucleus_test.dart | 366 | 40 | 12.6 KB | nucleus test; groups: Nucleus, empty / Nucleolus, Construction & defaults, Nucleus.create, Activation, evolve… |
-| 12 | operator_async_map_test.dart | 100 | 2 | 2.8 KB | operator async map test; groups: Cell.asyncMap latestOnly with concurrency=1 |
-| 13 | operator_from_stream_test.dart | 120 | 3 | 3.4 KB | operator from stream test; groups: Cell.fromStream + EphemeralPolicy |
-| 14 | operators_advanced_transactions_test.dart | 800 | 39 | 25.1 KB | operators advanced transactions test; groups: Advanced & Transactions, Cell.sanitized, Cell.open, Combined Operators, Edge Cases & Error Handling, toString |
-| 15 | operators_async_routing_test.dart | 1,133 | 63 | 36.2 KB | operators async routing test; groups: Async & Routing Operators, Cell.asyncMap, Cell.hub, Cell.switchMap, Cell.fromFuture, Cell.fromStream… |
-| 16 | operators_flow_control_test.dart | 838 | 45 | 25.6 KB | operators flow control test; groups: Flow Control Operators, Cell.debounce, Cell.throttle, Cell.distinct, Cell.synthesis, Combined Operators… |
-| 17 | operators_foundation_test.dart | 1,066 | 65 | 37.3 KB | operators foundation test; groups: Cell.state, Basic State, State with evolve, Ingest, Edge Cases, Cell.ingress… |
-| 18 | propagation_policy_test.dart | 680 | 37 | 24.9 KB | propagation policy test; groups: PropagationPolicy, Construction & Defaults, Strategy: immediate, Strategy: debounced, Strategy: throttled, Strategy: batched… |
-| 19 | pulse_test.dart | 1,908 | 159 | 71.2 KB | pulse test; groups: Pulse, Construction, withStep vs evolve distinction, Evolution, Composition, Shell… |
-| 20 | receptor_instruction_future_test.dart | 84 | 2 | 2.5 KB | receptor instruction future test; groups: Receptor.pipeline with Instruction.future + postProcess |
-| 21 | receptor_test.dart | 782 | 54 | 28.1 KB | receptor test; groups: Receptor, passThrough, Construction, Activation & clone, Pipeline, Instruction composition… |
-| 22 | cli_test.dart | 334 | 15 | 10.8 KB | cli test |
-| 23 | canonical_json_test.dart | 144 | 13 | 4.7 KB | canonical json test; groups: canonicalJsonEncode, fingerprint, barrel surface |
-| 24 | context_roundtrip_test.dart | 190 | 8 | 6.4 KB | context roundtrip test; groups: PulseContextCodec round-trip, PulseContextCodec failures |
-| 25 | fastpulse_rejected_test.dart | 75 | 4 | 2.9 KB | fastpulse rejected test; groups: materialise boundary |
-| 26 | pulse_codec_test.dart | 256 | 21 | 8.1 KB | pulse codec test; groups: encodePulse — non-serializable fields, decodePulse — decode failures, encodePulse — round-trips, canonicality |
-| 27 | pulse_from_json_overrides_test.dart | 187 | 19 | 5.7 KB | pulse from json overrides test; groups: Pulse.fromJson — overrides |
-| 28 | pulse_from_json_test.dart | 130 | 9 | 4.1 KB | pulse from json test; groups: Pulse.fromJson — the factory without overrides |
-| 29 | pulse_lenient_consequences_test.dart | 66 | 4 | 2.6 KB | pulse lenient consequences test; groups: consequences of lenient substitutions |
-| 30 | pulse_lenient_decode_test.dart | 193 | 13 | 5.8 KB | pulse lenient decode test; groups: lenient decode — structural corruption still throws, lenient decode — reference resolution, lenient round-tripping |
-| 31 | pulse_lenient_encode_test.dart | 142 | 11 | 4.8 KB | pulse lenient encode test; groups: lenient encode — substitution table, lenient encode — __skipped__ contract |
-| 32 | pulse_lenient_factory_test.dart | 68 | 5 | 2.3 KB | pulse lenient factory test; groups: Pulse.fromJson — lenient interaction |
-| 33 | pulse_roundtrip_test.dart | 206 | 7 | 6.6 KB | pulse roundtrip test; groups: PulseCodec round-trip |
-| 34 | pulse_sentinel_test.dart | 58 | 4 | 2.0 KB | pulse sentinel test; groups: override sentinels |
-| 35 | pulse_to_json_test.dart | 39 | 3 | 1.3 KB | pulse to json test; groups: Pulse.toJson extension |
-| 36 | snapshot_roundtrip_test.dart | 126 | 9 | 4.2 KB | snapshot roundtrip test; groups: CellSnapshot, CellGraphSnapshot, Cell.id |
-| 37 | cycle_checker_reseeded_test.dart | 76 | 1 | 2.5 KB | cycle checker reseeded test |
-| 38 | divergence_effect_mismatch_test.dart | 123 | 2 | 3.5 KB | divergence effect mismatch test |
-| 39 | divergence_missing_effect_test.dart | 86 | 1 | 2.5 KB | divergence missing effect test |
-| 40 | divergence_pure_receptor_test.dart | 85 | 2 | 2.7 KB | divergence pure receptor test |
-| 41 | pulse_codec_integration_test.dart | 153 | 6 | 5.2 KB | pulse codec integration test; groups: pulse codec in the replay engine |
-| 42 | pulses_500_replay_test.dart | 61 | 1 | 2.1 KB | pulses 500 replay test |
-| 43 | replay_identical_graph_test.dart | 97 | 3 | 3.0 KB | replay identical graph test |
-| 44 | fork_at_seq_test.dart | 88 | 2 | 3.1 KB | fork at seq test |
-| 45 | fork_isolation_test.dart | 65 | 1 | 2.0 KB | fork isolation test |
-| 46 | fork_verify_requires_original_test.dart | 157 | 3 | 4.5 KB | fork verify requires original test |
-| 47 | whatif_replace_pulse_test.dart | 113 | 2 | 3.8 KB | whatif replace pulse test |
-| 48 | effectful_testcell_replayed_test.dart | 92 | 2 | 3.1 KB | effectful testcell replayed test |
-| 49 | ephemeral_policy_tick_order_test.dart | 91 | 2 | 3.1 KB | ephemeral policy tick order test |
-| 50 | readonlyexternal_testcell_reexecuted_test.dart | 95 | 2 | 3.0 KB | readonlyexternal testcell reexecuted test |
-| 51 | version_boundary_without_translator_test.dart | 195 | 4 | 6.6 KB | version boundary without translator test |
-| 52 | version_dispatch_test.dart | 139 | 6 | 4.1 KB | version dispatch test |
-| 53 | graph_snapshot_restore_test.dart | 101 | 4 | 3.7 KB | graph snapshot restore test |
-| 54 | id_uniqueness_test.dart | 57 | 5 | 1.9 KB | id uniqueness test |
-| 55 | purity_classification_test.dart | 82 | 6 | 3.0 KB | purity classification test |
-| 56 | registration_test.dart | 40 | 4 | 1.2 KB | registration test |
-| 57 | unregistered_bind_rejected_test.dart | 61 | 4 | 2.2 KB | unregistered bind rejected test |
-| 58 | async_map_records_effects_test.dart | 94 | 1 | 3.2 KB | async map records effects test |
-| 59 | debounce_timer_order_test.dart | 132 | 2 | 4.1 KB | debounce timer order test |
-| 60 | from_stream_ordering_test.dart | 66 | 2 | 2.1 KB | from stream ordering test |
-| 61 | null_journal_rejects_effectful_test.dart | 96 | 5 | 2.9 KB | null journal rejects effectful test |
-| 62 | pure_receptor_no_journal_test.dart | 47 | 3 | 1.5 KB | pure receptor no journal test |
-| 63 | reordered_effects_diverge_test.dart | 170 | 7 | 4.9 KB | reordered effects diverge test |
-| 64 | append_and_verify_test.dart | 47 | 2 | 1.5 KB | append and verify test |
-| 65 | append_outside_apply_rejected_test.dart | 134 | 6 | 4.4 KB | append outside apply rejected test |
-| 66 | file_store_roundtrip_test.dart | 88 | 2 | 3.1 KB | file store roundtrip test |
-| 67 | state_delta_capture_test.dart | 122 | 5 | 4.1 KB | state delta capture test |
-| 68 | tamper_detection_test.dart | 163 | 3 | 4.7 KB | tamper detection test |
-| 69 | ledger_store_conformance.dart | 189 | 6 | 5.9 KB | ledger store conformance; groups: $suiteName conformance |
-| 70 | replay_contract_test.dart | 50 | 0 | 1.6 KB | replay contract test |
-| 71 | review_hardening_test.dart | 1,244 | 35 | 41.4 KB | review hardening test |
-| 72 | seam_test.dart | 46 | 2 | 1.7 KB | seam test |
-| 73 | synapses_test.dart | 1,136 | 75 | 37.3 KB | synapses test; groups: Synapses, disabled, enabled, Construction & broadcast, link / unlink, FilterRule… |
-| 74 | synthesis_cell_test.dart | 627 | 37 | 21.0 KB | synthesis cell test; groups: SynthesisCell, Construction, Aggregation, Source Management, Stop/Start, Edge Cases & Error Handling… |
-| 75 | test_cell_test.dart | 665 | 45 | 23.0 KB | cell test; groups: TestCell, allowAll, readOnly, Construction, Composition, Exceptions… |
-| 76 | test_chain_test.dart | 84 | 4 | 2.8 KB | chain test; groups: TestCell.chain preserves parent when strategy is null, TestRule.chain preserves user when strategy is set, TestRule.chain preserves parent when strategy is null |
-| 77 | test_rule_meta_test.dart | 366 | 49 | 12.2 KB | rule meta test; groups: DefaultValue, MaxLength, direct field limit, hostLength, composite field + container, host-only… |
-| 78 | transaction_test.dart | 1,227 | 55 | 36.6 KB | transaction test; groups: Cell.transaction, Basic Transaction, Isolation Levels, Lock Ordering, Validation, Custom Apply… |
-| 79 | tx_apply_test.dart | 1,140 | 49 | 35.7 KB | tx apply test; groups: Cell.txApply, Basic Operations, Compensation, Error Handling, Stop On First Failure, Savepoint… |
-| **Total** | | **25,236** | **1462** | **847.0 KB** | |
+| 5 | cell_errors_test.dart | 62 | 8 | 1.9 KB | cell errors test; groups: CellDecodeError |
+| 6 | cell_from_json_concurrency_test.dart | 67 | 2 | 2.4 KB | cell from json concurrency test; groups: concurrency (interleaved decodes) |
+| 7 | cell_from_json_errors_test.dart | 85 | 2 | 2.6 KB | cell from json errors test; groups: error message clarity |
+| 8 | cell_from_json_fuzz_test.dart | 109 | 1 | 3.3 KB | cell from json fuzz test; groups: seeded fuzz |
+| 9 | cell_from_json_overrides_test.dart | 85 | 1 | 3.1 KB | cell from json overrides test; groups: override matrix — 16 combinations |
+| 10 | cell_from_json_resolvers_test.dart | 79 | 1 | 2.7 KB | cell from json resolvers test; groups: resolver equivalence |
+| 11 | cell_from_json_skipped_test.dart | 105 | 6 | 3.1 KB | cell from json skipped test; groups: onSkipped invariants |
+| 12 | cell_from_json_structural_test.dart | 104 | 8 | 3.1 KB | cell from json structural test; groups: exhaustive structural corruption matrix |
+| 13 | cell_from_json_test.dart | 513 | 52 | 18.0 KB | cell from json test; groups: demotion — happy path per kind, governance, context, user and skip provenance, overrides, bind and synapses behaviour… |
+| 14 | cell_policy_test.dart | 646 | 39 | 21.8 KB | cell policy test; groups: EphemeralPolicy, Construction, call / events, eventLimit, TTL, combined TTL and eventLimit… |
+| 15 | cell_resolvers_test.dart | 130 | 11 | 3.9 KB | cell resolvers test; groups: CellResolver, FunctionCellResolver |
+| 16 | cell_test.dart | 1,264 | 78 | 45.0 KB | cell test; groups: Cell, Factory Constructors, Identity & Equality, Apply, Modifiable, Terminal & State… |
+| 17 | commons_test.dart | 509 | 49 | 15.6 KB | commons test; groups: mapMerge, SyncSet, QueueList, AsyncQueueList, PriorityQueue, AsyncPriorityQueue… |
+| 18 | context_test.dart | 1,636 | 117 | 60.8 KB | context test; groups: GovernanceEntry, Ontology, Context, system, describe, primary constructor… |
+| 19 | deputy_test.dart | 352 | 26 | 11.9 KB | deputy test; groups: Cell.deputy, identity, testRule layering, apply forwarding, unmodifiable, causal integrity… |
+| 20 | governance_registry_test.dart | 171 | 24 | 6.6 KB | governance registry test; groups: CellNucleusGovernanceRegistry, CellNucleusGovernanceResolver |
+| 21 | instruction_test.dart | 361 | 23 | 12.4 KB | instruction test; groups: Instruction, Construction, Composition, Instruction.future, Custom Instruction, Receptor integration |
+| 22 | nucleus_test.dart | 366 | 40 | 12.6 KB | nucleus test; groups: Nucleus, empty / Nucleolus, Construction & defaults, Nucleus.create, Activation, evolve… |
+| 23 | operator_async_map_test.dart | 100 | 2 | 2.8 KB | operator async map test; groups: Cell.asyncMap latestOnly with concurrency=1 |
+| 24 | operator_from_stream_test.dart | 120 | 3 | 3.4 KB | operator from stream test; groups: Cell.fromStream + EphemeralPolicy |
+| 25 | operators_advanced_transactions_test.dart | 800 | 39 | 25.1 KB | operators advanced transactions test; groups: Advanced & Transactions, Cell.sanitized, Cell.open, Combined Operators, Edge Cases & Error Handling, toString |
+| 26 | operators_async_routing_test.dart | 1,133 | 63 | 36.2 KB | operators async routing test; groups: Async & Routing Operators, Cell.asyncMap, Cell.hub, Cell.switchMap, Cell.fromFuture, Cell.fromStream… |
+| 27 | operators_flow_control_test.dart | 838 | 45 | 25.6 KB | operators flow control test; groups: Flow Control Operators, Cell.debounce, Cell.throttle, Cell.distinct, Cell.synthesis, Combined Operators… |
+| 28 | operators_foundation_test.dart | 1,066 | 65 | 37.3 KB | operators foundation test; groups: Cell.state, Basic State, State with evolve, Ingest, Edge Cases, Cell.ingress… |
+| 29 | propagation_policy_test.dart | 680 | 37 | 24.9 KB | propagation policy test; groups: PropagationPolicy, Construction & Defaults, Strategy: immediate, Strategy: debounced, Strategy: throttled, Strategy: batched… |
+| 30 | pulse_observation_test.dart | 376 | 18 | 13.6 KB | pulse observation test; groups: PulseObservation hierarchy, terminal emission through settlement, terminal latch, observer resilience, PulseEphemeralPolicy orthogonality, settlement regression (_acceptExecuted)… |
+| 31 | pulse_test.dart | 1,898 | 157 | 70.8 KB | pulse test; groups: Pulse, Construction, withStep vs evolve distinction, Evolution, Composition, Shell… |
+| 32 | receptor_instruction_future_test.dart | 84 | 2 | 2.5 KB | receptor instruction future test; groups: Receptor.pipeline with Instruction.future + postProcess |
+| 33 | receptor_test.dart | 782 | 54 | 28.1 KB | receptor test; groups: Receptor, passThrough, Construction, Activation & clone, Pipeline, Instruction composition… |
+| 34 | cli_test.dart | 334 | 15 | 10.8 KB | cli test |
+| 35 | canonical_json_test.dart | 144 | 13 | 4.7 KB | canonical json test; groups: canonicalJsonEncode, fingerprint, barrel surface |
+| 36 | context_roundtrip_test.dart | 190 | 8 | 6.4 KB | context roundtrip test; groups: PulseContextCodec round-trip, PulseContextCodec failures |
+| 37 | fastpulse_rejected_test.dart | 75 | 4 | 2.9 KB | fastpulse rejected test; groups: materialise boundary |
+| 38 | pulse_codec_test.dart | 228 | 19 | 7.4 KB | pulse codec test; groups: encodePulse — non-serializable fields, decodePulse — decode failures, encodePulse — round-trips, canonicality |
+| 39 | pulse_from_json_overrides_test.dart | 161 | 17 | 5.0 KB | pulse from json overrides test; groups: Pulse.fromJson — overrides |
+| 40 | pulse_from_json_test.dart | 130 | 9 | 4.1 KB | pulse from json test; groups: Pulse.fromJson — the factory without overrides |
+| 41 | pulse_lenient_consequences_test.dart | 68 | 4 | 2.6 KB | pulse lenient consequences test; groups: consequences of lenient substitutions |
+| 42 | pulse_lenient_decode_test.dart | 193 | 13 | 5.8 KB | pulse lenient decode test; groups: lenient decode — structural corruption still throws, lenient decode — reference resolution, lenient round-tripping |
+| 43 | pulse_lenient_encode_test.dart | 124 | 9 | 4.4 KB | pulse lenient encode test; groups: lenient encode — substitution table, lenient encode — __skipped__ contract |
+| 44 | pulse_lenient_factory_test.dart | 68 | 5 | 2.4 KB | pulse lenient factory test; groups: Pulse.fromJson — lenient interaction |
+| 45 | pulse_roundtrip_test.dart | 206 | 7 | 6.6 KB | pulse roundtrip test; groups: PulseCodec round-trip |
+| 46 | pulse_sentinel_test.dart | 52 | 4 | 1.8 KB | pulse sentinel test; groups: override sentinels |
+| 47 | pulse_to_json_test.dart | 39 | 3 | 1.3 KB | pulse to json test; groups: Pulse.toJson extension |
+| 48 | snapshot_roundtrip_test.dart | 126 | 9 | 4.2 KB | snapshot roundtrip test; groups: CellSnapshot, CellGraphSnapshot, Cell.id |
+| 49 | cycle_checker_reseeded_test.dart | 76 | 1 | 2.5 KB | cycle checker reseeded test |
+| 50 | divergence_effect_mismatch_test.dart | 123 | 2 | 3.5 KB | divergence effect mismatch test |
+| 51 | divergence_missing_effect_test.dart | 86 | 1 | 2.5 KB | divergence missing effect test |
+| 52 | divergence_pure_receptor_test.dart | 85 | 2 | 2.7 KB | divergence pure receptor test |
+| 53 | pulse_codec_integration_test.dart | 153 | 6 | 5.3 KB | pulse codec integration test; groups: pulse codec in the replay engine |
+| 54 | pulses_500_replay_test.dart | 61 | 1 | 2.1 KB | pulses 500 replay test |
+| 55 | replay_identical_graph_test.dart | 97 | 3 | 3.0 KB | replay identical graph test |
+| 56 | fork_at_seq_test.dart | 88 | 2 | 3.1 KB | fork at seq test |
+| 57 | fork_isolation_test.dart | 65 | 1 | 2.0 KB | fork isolation test |
+| 58 | fork_verify_requires_original_test.dart | 157 | 3 | 4.5 KB | fork verify requires original test |
+| 59 | whatif_replace_pulse_test.dart | 113 | 2 | 3.8 KB | whatif replace pulse test |
+| 60 | effectful_testcell_replayed_test.dart | 92 | 2 | 3.1 KB | effectful testcell replayed test |
+| 61 | ephemeral_policy_tick_order_test.dart | 91 | 2 | 3.1 KB | ephemeral policy tick order test |
+| 62 | readonlyexternal_testcell_reexecuted_test.dart | 95 | 2 | 3.0 KB | readonlyexternal testcell reexecuted test |
+| 63 | version_boundary_without_translator_test.dart | 195 | 4 | 6.6 KB | version boundary without translator test |
+| 64 | version_dispatch_test.dart | 139 | 6 | 4.1 KB | version dispatch test |
+| 65 | graph_snapshot_restore_test.dart | 101 | 4 | 3.7 KB | graph snapshot restore test |
+| 66 | id_uniqueness_test.dart | 57 | 5 | 1.9 KB | id uniqueness test |
+| 67 | purity_classification_test.dart | 82 | 6 | 3.0 KB | purity classification test |
+| 68 | registration_test.dart | 40 | 4 | 1.2 KB | registration test |
+| 69 | unregistered_bind_rejected_test.dart | 61 | 4 | 2.2 KB | unregistered bind rejected test |
+| 70 | async_map_records_effects_test.dart | 94 | 1 | 3.2 KB | async map records effects test |
+| 71 | debounce_timer_order_test.dart | 132 | 2 | 4.1 KB | debounce timer order test |
+| 72 | from_stream_ordering_test.dart | 66 | 2 | 2.1 KB | from stream ordering test |
+| 73 | null_journal_rejects_effectful_test.dart | 96 | 5 | 2.9 KB | null journal rejects effectful test |
+| 74 | pure_receptor_no_journal_test.dart | 47 | 3 | 1.5 KB | pure receptor no journal test |
+| 75 | reordered_effects_diverge_test.dart | 170 | 7 | 4.9 KB | reordered effects diverge test |
+| 76 | append_and_verify_test.dart | 47 | 2 | 1.5 KB | append and verify test |
+| 77 | append_outside_apply_rejected_test.dart | 134 | 6 | 4.4 KB | append outside apply rejected test |
+| 78 | file_store_roundtrip_test.dart | 88 | 2 | 3.1 KB | file store roundtrip test |
+| 79 | state_delta_capture_test.dart | 122 | 5 | 4.1 KB | state delta capture test |
+| 80 | tamper_detection_test.dart | 163 | 3 | 4.7 KB | tamper detection test |
+| 81 | ledger_store_conformance.dart | 189 | 6 | 5.9 KB | ledger store conformance; groups: $suiteName conformance |
+| 82 | replay_contract_test.dart | 50 | 0 | 1.6 KB | replay contract test |
+| 83 | review_hardening_test.dart | 1,267 | 35 | 42.4 KB | review hardening test |
+| 84 | seam_test.dart | 46 | 2 | 1.7 KB | seam test |
+| 85 | synapses_test.dart | 1,151 | 75 | 37.8 KB | synapses test; groups: Synapses, disabled, enabled, Construction & broadcast, link / unlink, FilterRule… |
+| 86 | synthesis_cell_test.dart | 627 | 37 | 21.0 KB | synthesis cell test; groups: SynthesisCell, Construction, Aggregation, Source Management, Stop/Start, Edge Cases & Error Handling… |
+| 87 | test_cell_test.dart | 665 | 45 | 23.0 KB | cell test; groups: TestCell, allowAll, readOnly, Construction, Composition, Exceptions… |
+| 88 | test_chain_test.dart | 84 | 4 | 2.8 KB | chain test; groups: TestCell.chain preserves parent when strategy is null, TestRule.chain preserves user when strategy is set, TestRule.chain preserves parent when strategy is null |
+| 89 | test_rule_meta_test.dart | 366 | 49 | 12.2 KB | rule meta test; groups: DefaultValue, MaxLength, direct field limit, hostLength, composite field + container, host-only… |
+| 90 | transaction_test.dart | 1,227 | 55 | 36.6 KB | transaction test; groups: Cell.transaction, Basic Transaction, Isolation Levels, Lock Ordering, Validation, Custom Apply… |
+| 91 | tx_apply_test.dart | 1,140 | 49 | 35.7 KB | tx apply test; groups: Cell.txApply, Basic Operations, Compensation, Error Handling, Stop On First Failure, Savepoint… |
+| **Total** | | **27,074** | **1588** | **908.8 KB** | |
 
 ---
 
@@ -225,21 +249,21 @@ Both halves of the package are inventoried: `lib/src/` (the core engine) and `li
 
 | Area | Files | Lines | Size |
 |------|------:|------:|-----:|
-| `lib/src/` — core engine | 35 | 31,295 | 1220.3 KB |
-| `lib/replay/` — Causal Replay | 46 | 9,282 | 343.5 KB |
-| top-level barrels | 4 | 431 | 28.6 KB |
+| `lib/src/` — core engine | 42 | 31,999 | 1245.9 KB |
+| `lib/replay/` — Causal Replay | 46 | 9,259 | 342.9 KB |
+| top-level barrels | 4 | 442 | 29.0 KB |
 
 | File | Lines | Size |
 |------|------:|-----:|
-| `lib/cell.dart` | 260 | 10.6 KB |
+| `lib/cell.dart` | 270 | 10.8 KB |
 | `lib/doc/ai_anti_patterns.dart` | 73 | 3.4 KB |
-| `lib/doc/api_chooser.dart` | 53 | 12.7 KB |
+| `lib/doc/api_chooser.dart` | 54 | 12.9 KB |
 | `lib/replay/cli/cli.dart` | 695 | 22.5 KB |
 | `lib/replay/codec/canonical_json.dart` | 140 | 4.8 KB |
 | `lib/replay/codec/cell_snapshot.dart` | 89 | 3.4 KB |
 | `lib/replay/codec/fingerprint.dart` | 41 | 1.5 KB |
 | `lib/replay/codec/graph_snapshot.dart` | 121 | 4.7 KB |
-| `lib/replay/codec/pulse_codec.dart` | 1,002 | 35.1 KB |
+| `lib/replay/codec/pulse_codec.dart` | 979 | 34.5 KB |
 | `lib/replay/codec/pulse_context_codec.dart` | 238 | 9.2 KB |
 | `lib/replay/engine/divergence.dart` | 80 | 3.0 KB |
 | `lib/replay/engine/reconstruct_pulse.dart` | 133 | 5.2 KB |
@@ -282,15 +306,21 @@ Both halves of the package are inventoried: `lib/src/` (the core engine) and `li
 | `lib/replay/visualise.dart` | 188 | 6.0 KB |
 | `lib/replay.dart` | 45 | 2.0 KB |
 | `lib/src/apply.dart` | 635 | 28.5 KB |
-| `lib/src/cell.dart` | 3,007 | 140.8 KB |
-| `lib/src/context.dart` | 1,919 | 75.2 KB |
+| `lib/src/cell.dart` | 3,095 | 144.5 KB |
+| `lib/src/codec/cell_codec.dart` | 306 | 11.1 KB |
+| `lib/src/codec/cell_errors.dart` | 40 | 1.6 KB |
+| `lib/src/codec/cell_governance.dart` | 149 | 5.9 KB |
+| `lib/src/codec/cell_resolvers.dart` | 75 | 2.9 KB |
+| `lib/src/context.dart` | 1,928 | 73.8 KB |
 | `lib/src/deputy.dart` | 175 | 7.4 KB |
-| `lib/src/internal/cell.dart` | 1,170 | 46.7 KB |
+| `lib/src/instruction.dart` | 547 | 23.1 KB |
+| `lib/src/internal/cell.dart` | 1,173 | 46.8 KB |
 | `lib/src/internal/cell_policy.dart` | 455 | 17.3 KB |
 | `lib/src/internal/commons.dart` | 1,338 | 50.3 KB |
 | `lib/src/internal/context.dart` | 460 | 14.1 KB |
 | `lib/src/internal/deputy.dart` | 166 | 6.4 KB |
 | `lib/src/internal/deputy_context.dart` | 1,696 | 64.3 KB |
+| `lib/src/internal/instruction.dart` | 499 | 20.7 KB |
 | `lib/src/internal/nucleus.dart` | 1,160 | 41.2 KB |
 | `lib/src/internal/operator/operator_async_map.dart` | 295 | 12.2 KB |
 | `lib/src/internal/operator/operator_debounce.dart` | 158 | 5.5 KB |
@@ -300,17 +330,18 @@ Both halves of the package are inventoried: `lib/src/` (the core engine) and `li
 | `lib/src/internal/operator/operator_transaction.dart` | 1,032 | 36.8 KB |
 | `lib/src/internal/operator/operator_tx_apply.dart` | 907 | 35.2 KB |
 | `lib/src/internal/operator/operators.dart` | 494 | 19.3 KB |
-| `lib/src/internal/pulse.dart` | 2,694 | 93.8 KB |
+| `lib/src/internal/pulse.dart` | 2,527 | 86.8 KB |
 | `lib/src/internal/pulse_context.dart` | 1,758 | 67.5 KB |
 | `lib/src/internal/pulse_extensions.dart` | 270 | 10.8 KB |
-| `lib/src/internal/pulse_policy.dart` | 300 | 10.9 KB |
-| `lib/src/internal/receptor.dart` | 1,416 | 55.1 KB |
-| `lib/src/internal/synapses.dart` | 1,837 | 63.6 KB |
+| `lib/src/internal/pulse_policy.dart` | 310 | 11.4 KB |
+| `lib/src/internal/receptor.dart` | 1,125 | 42.5 KB |
+| `lib/src/internal/synapses.dart` | 1,838 | 63.7 KB |
 | `lib/src/internal/test_cell.dart` | 157 | 5.5 KB |
 | `lib/src/internal/value.dart` | 171 | 6.7 KB |
 | `lib/src/nucleus.dart` | 516 | 23.8 KB |
-| `lib/src/pulse.dart` | 1,346 | 54.5 KB |
-| `lib/src/receptor.dart` | 1,237 | 52.2 KB |
+| `lib/src/pulse.dart` | 1,366 | 56.1 KB |
+| `lib/src/pulse_observation.dart` | 156 | 6.3 KB |
+| `lib/src/receptor.dart` | 496 | 21.2 KB |
 | `lib/src/synapses.dart` | 420 | 15.7 KB |
 | `lib/src/test_cell.dart` | 1,041 | 40.7 KB |
 | `lib/src/test_rule.dart` | 602 | 25.3 KB |
@@ -378,7 +409,184 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - async execute returns a Future outcome
 - ApplyVeto soft-reject is honored at commit
 
-### File 5: cell_policy_test.dart (39 tests)
+### File 5: cell_errors_test.dart (8 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 8 |
+| CellDecodeError | |
+
+**Tests**
+
+- constructs with a message only
+- carries a cause
+- carries a field
+- is canonicalised under const construction
+- is an Exception
+- toString names the error and the message only
+- cause and field are Object? / String?
+- throws and catches
+
+### File 6: cell_from_json_concurrency_test.dart (2 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 2 |
+| concurrency (interleaved decodes) | |
+
+**Tests**
+
+- 100 concurrent decodes return independent correct cells
+- concurrent decodes with a registered rule stay consistent
+
+### File 7: cell_from_json_errors_test.dart (2 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 2 |
+| error message clarity | |
+
+**Tests**
+
+- every structural error names its field and has a message
+- a wrapped cause is carried when one exists
+
+### File 8: cell_from_json_fuzz_test.dart (1 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 1 |
+| seeded fuzz | |
+
+**Tests**
+
+- random wires never leak non-CellDecodeError exceptions
+
+### File 9: cell_from_json_overrides_test.dart (1 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 1 |
+| override matrix — 16 combinations | |
+
+**Tests**
+
+- testRule=$ruleOn context=$contextOn bind=$bindOn 
+
+### File 10: cell_from_json_resolvers_test.dart (1 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 1 |
+| resolver equivalence | |
+
+**Tests**
+
+- FunctionCellResolver, TissueResolver-shaped adapter, and custom 
+
+### File 11: cell_from_json_skipped_test.dart (6 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 6 |
+| onSkipped invariants | |
+
+**Tests**
+
+- lenient with skips: called exactly once with the deduplicated set
+- lenient without skips: not called
+- strict with wire skips: not called
+- strict with an unresolvable tag: throws and does not call
+- wrapper skips and top-level skips merge into the deduplicated set
+- a null onSkipped is a no-op
+
+### File 12: cell_from_json_structural_test.dart (8 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 8 |
+| exhaustive structural corruption matrix | |
+
+**Tests**
+
+- __nucleus__
+- kind
+- governance
+- governance.testRule
+- governance.context
+- governance.bind
+- __skipped__
+- __decode_skipped__
+
+### File 13: cell_from_json_test.dart (52 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 52 |
+| demotion — happy path per kind | |
+| governance | |
+| context | |
+| user and skip provenance | |
+| overrides | |
+| bind and synapses behaviour | |
+| structural errors — no TypeError leak | |
+
+**Tests**
+
+- kind $kind demotes to a plain Cell
+- allowAll decodes and accepts apply
+- readOnly decodes and rejects apply
+- a registered tag resolves through the governanceResolver
+- a registered tag resolves through the registry alone
+- a resolver returning null does not shadow the registry
+- strict mode throws for an unresolvable tag
+- lenient mode falls back to readOnly and reports the skip
+- lenient mode honours lenientFallbackTestRule
+- a missing testRule throws in both modes
+- a non-Map testRule throws in both modes
+- a non-String testRule tag throws in both modes
+- __system__ decodes to Context.system
+- a lineage payload decodes to a PulseContext
+- __context__ decodes recognized dimensions
+- unknown dimension names are skipped
+- a missing context throws in both modes
+- a non-Map context throws in both modes
+- an unsupported context encoding throws in both modes
+- a context with non-string keys throws with a wrapped cause
+- a malformed lineage payload throws with a wrapped cause
+- a plain user value decodes without reporting skips
+- a marker-bearing skip wrapper is unwrapped and reported
+- strict mode does not report skips
+- a marker-less wire/decode shape is not unwrapped
+- top-level __skipped__ is surfaced via onSkipped
+- top-level __decode_skipped__ is surfaced via onSkipped
+- a non-List __skipped__ throws in both modes
+- a non-List __decode_skipped__ throws in both modes
+- testRule override wins over the decoded rule
+- context override wins over the decoded context
+- bind override wins over the decoded bind
+- a null bind keeps the decoded bind
+- all four overrides apply together
+- a resolved bind relays upstream pulses
+- an unresolvable bind yields no link in both modes
+- synapses disabled silences egress even with a resolved bind
+- missing __nucleus__
+- unsupported __nucleus__ version
+- missing kind
+- unknown kind
+- missing governance
+- non-Map governance
+- non-String bind
+- missing testRule
+- non-Map testRule
+- non-String testRule tag
+- missing context
+- non-Map context
+- unsupported context encoding
+- non-List __skipped__
+- non-List __decode_skipped__
+
+### File 14: cell_policy_test.dart (39 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -434,7 +642,29 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a deputy without its own policy follows the principal
 - two policies keep independent event counters
 
-### File 6: cell_test.dart (78 tests)
+### File 15: cell_resolvers_test.dart (11 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 11 |
+| CellResolver | |
+| FunctionCellResolver | |
+
+**Tests**
+
+- a subclass implementing resolveCell resolves
+- call delegates to resolveCell exactly once
+- a TissueResolver-shaped adapter is a CellResolver and inherits call
+- a null resolver short-circuits to null
+- a resolver returning null resolves nothing
+- the codec pattern cellResolver?.call(id) works with a FunctionCellResolver
+- delegates to the wrapped function
+- is a CellResolver
+- call is inherited from the base and invokes the wrapped function once
+- a null return propagates
+- a non-null return propagates identically
+
+### File 16: cell_test.dart (78 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -537,7 +767,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - cell returns string representation
 - value cell returns string with value
 
-### File 7: commons_test.dart (49 tests)
+### File 17: commons_test.dart (49 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -605,7 +835,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - get rethrows the original error when orElse cannot satisfy T
 - Async and Unmodifiable are usable as type checks
 
-### File 8: context_test.dart (117 tests)
+### File 18: context_test.dart (117 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -767,7 +997,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - fromValue maps numeric urgency onto semantic tiers
 - urgent tiers start at critical
 
-### File 9: deputy_test.dart (26 tests)
+### File 19: deputy_test.dart (26 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -810,7 +1040,42 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - OpenCell deputy exposes async handle
 - OpenCell deputy can link a downstream observer
 
-### File 10: instruction_test.dart (23 tests)
+### File 20: governance_registry_test.dart (24 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 24 |
+| CellNucleusGovernanceRegistry | |
+| CellNucleusGovernanceResolver | |
+
+**Tests**
+
+- is empty after forceReset
+- register increments size
+- registering the same tag replaces the previous rule
+- registering different tags accumulates
+- unregister removes
+- unregistering a missing tag is a no-op
+- lookup resolves a prefixed tag to the identical rule
+- lookup rejects unprefixed tags
+- lookup returns null for a missing key
+- lookup on an empty registry returns null
+- bareKeyOf strips the prefix
+- bareKeyOf passes through unprefixed tags
+- bareKeyOf on a bare prefix yields the empty key
+- tagOf returns the key of a registered rule
+- tagOf returns null for an unregistered rule
+- tagOf returns null for allowAll even when registered
+- tagOf returns null for readOnly even when registered
+- tagOf uses identity, not equality
+- tagOf distinguishes rules registered under different tags
+- a rule registered under two tags maps to one of them
+- forceReset clears
+- register accepts a TestCell<Cell> subtype instance
+- is a function type
+- composes with CellNucleusGovernanceRegistry.lookup
+
+### File 21: instruction_test.dart (23 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -848,7 +1113,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a throwing custom stage in a chain terminates with null
 - Receptor.instruction runs the instruction
 
-### File 11: nucleus_test.dart (40 tests)
+### File 22: nucleus_test.dart (40 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -907,7 +1172,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - hydrated cell uses the nucleus testRule
 - hydrated cell with disabled synapses is terminal
 
-### File 12: operator_async_map_test.dart (2 tests)
+### File 23: operator_async_map_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -919,7 +1184,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - latest value is emitted despite a superseded in-flight future
 - concurrency=0 latestOnly is unaffected by the change
 
-### File 13: operator_from_stream_test.dart (3 tests)
+### File 24: operator_from_stream_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -932,7 +1197,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - no ephemeralPolicy → no invalidation and events stay at 0
 - the caller policy hooks run exactly once per event
 
-### File 14: operators_advanced_transactions_test.dart (39 tests)
+### File 25: operators_advanced_transactions_test.dart (39 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -986,7 +1251,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - TransactionConflictException toString
 - TxApplyException toString
 
-### File 15: operators_async_routing_test.dart (63 tests)
+### File 26: operators_async_routing_test.dart (63 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1067,7 +1332,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - fromFuture cell toString
 - fromStream cell toString
 
-### File 16: operators_flow_control_test.dart (45 tests)
+### File 27: operators_flow_control_test.dart (45 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1129,7 +1394,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - distinct cell toString
 - synthesis cell toString
 
-### File 17: operators_foundation_test.dart (65 tests)
+### File 28: operators_foundation_test.dart (65 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1220,7 +1485,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - ingress + derive + observe
 - state + derive + state
 
-### File 18: propagation_policy_test.dart (37 tests)
+### File 29: propagation_policy_test.dart (37 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1279,11 +1544,45 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - policy returns string representation
 - policy with immediate strategy toString
 
-### File 19: pulse_test.dart (159 tests)
+### File 30: pulse_observation_test.dart (18 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
-| *(all groups)* | 159 |
+| *(all groups)* | 18 |
+| PulseObservation hierarchy | |
+| terminal emission through settlement | |
+| terminal latch | |
+| observer resilience | |
+| PulseEphemeralPolicy orthogonality | |
+| settlement regression (_acceptExecuted) | |
+| serialisation | |
+
+**Tests**
+
+- the sealed switch is exhaustive without a default arm
+- PulseProgress carries the reporting cell and message
+- PulseError always carries a non-null stack trace
+- subclasses use identity equality (no structural ==)
+- complete fires exactly once on the sync terminal path
+- complete fires exactly once on the async terminal path
+- an erroring receptor fires exactly one PulseError, no complete
+- progress precedes exactly one complete on a pass-through wave
+- observations fire synchronously on the caller zone
+- late progress after the terminal is dropped and zone-routed
+- a throwing observer does not tear down the wave
+- a hop-limit retirement emits no terminal observation
+- a TTL retirement after completion adds no second terminal
+- a sync apply settlement fires exactly one PulseComplete
+- an async apply settlement fires exactly one PulseComplete
+- a governed batch completes sub-pulses before the collective
+- an onObservation pulse is not serialisable and names the field
+- Pulse.fromJson accepts an onObservation override
+
+### File 31: pulse_test.dart (157 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 157 |
 | Pulse | |
 | Construction | |
 | withStep vs evolve distinction | |
@@ -1301,7 +1600,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 | PulseIterableExtension | |
 | Causal Chain Distinction | |
 | toString | |
-| Callbacks and mask variants | |
+| Observers and mask variants | |
 | Lineage extras | |
 | Unmodifiable collective | |
 | Shell extras | |
@@ -1316,9 +1615,9 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - creates a pulse with step
 - creates a governed pulse with context
 - creates a governed pulse with policy
-- creates a governed pulse with context and callbacks
+- creates a governed pulse with context and an observer
 - Pulse.governed without context or policy is NOT governed
-- Pulse.governed with only callbacks is NOT governed
+- Pulse.governed with only an observer is NOT governed
 - withStep does NOT create an EvolvedPulse
 - evolve with ONLY step does NOT create an EvolvedPulse
 - evolve with ONLY context does NOT create an EvolvedPulse
@@ -1348,9 +1647,9 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - + operator with multiple pulses
 - Pulse.batch creates collective pulse
 - Pulse.batch with governed pulses
-- Pulse.batch with callback
-- a batch with onComplete completes through empty synapses
-- a batch with onComplete completes through async empty synapses
+- Pulse.batch with observer
+- a batch with onObservation completes through empty synapses
+- a batch with onObservation completes through async empty synapses
 - shell hides payload
 - shell scrutinizes receptor
 - shell with governed pulse
@@ -1384,7 +1683,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - isGoverned returns true when context provided
 - isGoverned returns true when policy provided
 - isGoverned returns false when no context or policy
-- isGoverned returns false when only callbacks provided
+- isGoverned returns false when only an observer provided
 - isGoverned returns true when context is inherited via evolve(step)
 - isGoverned returns true when context is inherited via evolve(pulse)
 - withStep does NOT inherit governance differently
@@ -1448,10 +1747,8 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - includes source, type, and trace when present
 - collective toString names CollectivePulse
 - evolved pulse toString names EvolvedPulse
-- onError-only governed pulse is constructible
-- onProgress-only governed pulse is constructible
-- onComplete and onProgress together
-- all three callbacks plus policy and source
+- onObservation-only governed pulse is constructible
+- onObservation with policy and source
 - lineage of policy and context walks the chain
 - equality with a non-Pulse is false
 - batch.unmodifiable is a composite with unmodifiable members
@@ -1467,9 +1764,9 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a withStep child of a governed pulse stays governed
 - CollectivePulse.governed stores type, context, step, and scrutinize
 - evolved unmodifiable exposes parent, iterator, and toString
-- Pulse.evolve(pulse:) with step, context, and a completing parent
+- Pulse.evolve(pulse:) with step, context, and an observing parent
 
-### File 20: receptor_instruction_future_test.dart (2 tests)
+### File 32: receptor_instruction_future_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1481,7 +1778,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - postProcess commits ValueCell state on the async path
 - postProcess output is propagated to downstream observers
 
-### File 21: receptor_test.dart (54 tests)
+### File 33: receptor_test.dart (54 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1555,7 +1852,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a reaction receptor transforms without an instruction chain
 - a hosted EphemeralPolicy is ticked on a governed cell
 
-### File 22: cli_test.dart (15 tests)
+### File 34: cli_test.dart (15 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1579,7 +1876,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - missing file exits 2
 - the bin entry point prints help and exits 0
 
-### File 23: canonical_json_test.dart (13 tests)
+### File 35: canonical_json_test.dart (13 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1604,7 +1901,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - changes when the value changes
 - package:cell/replay.dart alone exposes the the serialisation layer API
 
-### File 24: context_roundtrip_test.dart (8 tests)
+### File 36: context_roundtrip_test.dart (8 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1623,7 +1920,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - unknown governance key is a loud FormatException
 - a non-map lineage entry is a FormatException
 
-### File 25: fastpulse_rejected_test.dart (4 tests)
+### File 37: fastpulse_rejected_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1637,11 +1934,11 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - materialise on a plain pulse is identity (no work needed)
 - materialise cleans _StepPulse ancestors of an evolved pulse
 
-### File 26: pulse_codec_test.dart (21 tests)
+### File 38: pulse_codec_test.dart (19 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
-| *(all groups)* | 21 |
+| *(all groups)* | 19 |
 | encodePulse — non-serializable fields | |
 | decodePulse — decode failures | |
 | encodePulse — round-trips | |
@@ -1649,12 +1946,10 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 **Tests**
 
-- onComplete fails loudly
-- onError fails loudly
-- onProgress fails loudly
+- onObservation fails loudly
 - policy fails loudly
 - a non-JSON-encodable payload fails loudly
-- a callback deep in the parent chain fails loudly
+- an observer deep in the parent chain fails loudly
 - missing version discriminator
 - unsupported version
 - malformed context
@@ -1671,11 +1966,11 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - logically-equal pulses produce identical bytes
 - re-encoding a decoded pulse is byte-identical
 
-### File 27: pulse_from_json_overrides_test.dart (19 tests)
+### File 39: pulse_from_json_overrides_test.dart (17 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
-| *(all groups)* | 19 |
+| *(all groups)* | 17 |
 | Pulse.fromJson — overrides | |
 
 **Tests**
@@ -1687,20 +1982,18 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - step override
 - priority override
 - context override
-- onComplete override carries the callback; toJson refuses
-- onError override carries the callback; toJson refuses
-- onProgress override carries the callback; toJson refuses
+- onObservation override carries the observer; toJson refuses
 - policy override carries the policy; toJson refuses
-- payload: pulseNullPayload overrides to null
-- type: pulseNullType overrides to null
-- step: pulseNullStep overrides to null
+- payload: null keeps the decoded payload
+- type: null keeps the decoded type
+- step: null keeps the decoded step
 - payload override on a collective JSON is rejected
 - multiple overrides all apply
 - Pulse<int>.fromJson(json, payload: 42) types P as int
 - Pulse<dynamic>.fromJson(json) decodes with P as dynamic
 - an override preserves the parent chain
 
-### File 28: pulse_from_json_test.dart (9 tests)
+### File 40: pulse_from_json_test.dart (9 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1719,7 +2012,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - unsupported version throws PulseDecodeError
 - malformed payload shape throws PulseDecodeError
 
-### File 29: pulse_lenient_consequences_test.dart (4 tests)
+### File 41: pulse_lenient_consequences_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1730,10 +2023,10 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - dropped policy makes the pulse immortal — and records it
 - the recovery path re-attaches a policy via the override
-- dropped callbacks remove side effects — and record them
+- dropped observers remove side effects — and record them
 - lenient mode never suppresses structural corruption
 
-### File 30: pulse_lenient_decode_test.dart (13 tests)
+### File 42: pulse_lenient_decode_test.dart (13 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1758,19 +2051,17 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - lenient encode → strict decode → strict re-encode round-trips
 - a leniently-decoded pulse with no overrides re-encodes strict
 
-### File 31: pulse_lenient_encode_test.dart (11 tests)
+### File 43: pulse_lenient_encode_test.dart (9 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
-| *(all groups)* | 11 |
+| *(all groups)* | 9 |
 | lenient encode — substitution table | |
 | lenient encode — __skipped__ contract | |
 
 **Tests**
 
-- onComplete → null, recorded
-- onError → null, recorded
-- onProgress → null, recorded
+- onObservation → null, recorded
 - policy → null, recorded (the pulse becomes immortal)
 - non-JSON payload → null, recorded
 - non-String type → null, recorded (amendment)
@@ -1780,7 +2071,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - parent-chain skips are recorded per level
 - Pulse.toJson(lenient: true) works through the extension
 
-### File 32: pulse_lenient_factory_test.dart (5 tests)
+### File 44: pulse_lenient_factory_test.dart (5 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1791,11 +2082,11 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - lenient decode of a lenient-encoded pulse works and reports
 - an override wins over the lenient fallback
-- a decoded pulse with an onComplete override refuses strict 
+- a decoded pulse with an onObservation override refuses strict 
 - the same override re-encodes leniently and records again
 - a pulse decoded with lenient but no overrides re-encodes strict
 
-### File 33: pulse_roundtrip_test.dart (7 tests)
+### File 45: pulse_roundtrip_test.dart (7 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1812,7 +2103,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - source is encoded by cell id
 - unset optional fields are omitted from the wire map
 
-### File 34: pulse_sentinel_test.dart (4 tests)
+### File 46: pulse_sentinel_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1821,12 +2112,12 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 **Tests**
 
-- each sentinel is a const singleton (identical to itself)
-- the five sentinels are distinct from each other
+- each sentinel is an identity singleton (identical to itself)
+- the two sentinels are distinct from each other
 - identity is the only way to use a sentinel — lookalikes override
 - the sentinels document their slots
 
-### File 35: pulse_to_json_test.dart (3 tests)
+### File 47: pulse_to_json_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1837,9 +2128,9 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - is visible on Pulse<P>
 - round-trips through Pulse.fromJson
-- throws PulseNotSerializable for a pulse with callbacks
+- throws PulseNotSerializable for a pulse with an observer
 
-### File 36: snapshot_roundtrip_test.dart (9 tests)
+### File 48: snapshot_roundtrip_test.dart (9 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1860,7 +2151,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a deputy shares its principal id (the serialisation layer behaviour)
 - id is parallel to hashCode, not a replacement for it
 
-### File 37: cycle_checker_reseeded_test.dart (1 tests)
+### File 49: cycle_checker_reseeded_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1870,7 +2161,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - diamond graph replays without spurious cycle errors
 
-### File 38: divergence_effect_mismatch_test.dart (2 tests)
+### File 50: divergence_effect_mismatch_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1881,7 +2172,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - modified effectful receptor diverges at the first effect
 - an extra effect (modified receptor) also diverges
 
-### File 39: divergence_missing_effect_test.dart (1 tests)
+### File 51: divergence_missing_effect_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1891,7 +2182,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - receptor that performs fewer effects diverges
 
-### File 40: divergence_pure_receptor_test.dart (2 tests)
+### File 52: divergence_pure_receptor_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1902,7 +2193,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - modified pure receptor diverges at the correct seq
 - lenient replay collects the divergence report
 
-### File 41: pulse_codec_integration_test.dart (6 tests)
+### File 53: pulse_codec_integration_test.dart (6 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1918,7 +2209,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - an overridden payload feeds the replay path
 - record, lenient-encode, lenient-decode, replay keeps the state
 
-### File 42: pulses_500_replay_test.dart (1 tests)
+### File 54: pulses_500_replay_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1928,7 +2219,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - 500 pulses replay deterministically with effects
 
-### File 43: replay_identical_graph_test.dart (3 tests)
+### File 55: replay_identical_graph_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1940,7 +2231,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - replaying into a ledgered graph is refused
 - maxEntries limits the replay to a prefix
 
-### File 44: fork_at_seq_test.dart (2 tests)
+### File 56: fork_at_seq_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1951,7 +2242,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - fork at seq 99 records divergedAt=99 and seals the parent
 - non-isolated policies throw UnimplementedError
 
-### File 45: fork_isolation_test.dart (1 tests)
+### File 57: fork_isolation_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1961,7 +2252,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - fork does not mutate the parent graph or ledger
 
-### File 46: fork_verify_requires_original_test.dart (3 tests)
+### File 58: fork_verify_requires_original_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1973,7 +2264,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - fork verify fails when the parent is tampered
 - forking from a corrupt parent is refused at fork time
 
-### File 47: whatif_replace_pulse_test.dart (2 tests)
+### File 59: whatif_replace_pulse_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1984,7 +2275,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - replace pulse #150 payload, replay to 200, check alternative state
 - dropping a pulse leaves the fork without that entry
 
-### File 48: effectful_testcell_replayed_test.dart (2 tests)
+### File 60: effectful_testcell_replayed_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1995,7 +2286,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - effectful TestCell decision is replayed, not re-called
 - a recorded false verdict is served as-is from the journal
 
-### File 49: ephemeral_policy_tick_order_test.dart (2 tests)
+### File 61: ephemeral_policy_tick_order_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2006,7 +2297,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - policy ticks are journalled and validated in order
 - a tick-order mismatch diverges loudly
 
-### File 50: readonlyexternal_testcell_reexecuted_test.dart (2 tests)
+### File 62: readonlyexternal_testcell_reexecuted_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2017,7 +2308,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - readOnlyExternal TestCell is re-executed with its journal
 - readOnlyExternal observations replay from the journal
 
-### File 51: version_boundary_without_translator_test.dart (4 tests)
+### File 63: version_boundary_without_translator_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2030,7 +2321,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a registry pair whose rule version differs is refused
 - unversioned ledger replays against an unversioned target
 
-### File 52: version_dispatch_test.dart (6 tests)
+### File 64: version_dispatch_test.dart (6 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2045,7 +2336,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - DeputyContext.version defaults to 1.0.0 and can be set
 - ContextTranslatorRegistry translates and fails loudly when absent
 
-### File 53: graph_snapshot_restore_test.dart (4 tests)
+### File 65: graph_snapshot_restore_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2058,7 +2349,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - snapshot bytes are independent of registration order
 - 20-cell graph, snapshot, restore, identical state and ids
 
-### File 54: id_uniqueness_test.dart (5 tests)
+### File 66: id_uniqueness_test.dart (5 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2072,7 +2363,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - CellGraphRegistry.forceReset clears ids
 - a deputy resolves the registered name of its principal
 
-### File 55: purity_classification_test.dart (6 tests)
+### File 67: purity_classification_test.dart (6 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2087,7 +2378,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a custom receptor and rule can declare their purity
 - purityOf on an unregistered name fails loudly
 
-### File 56: registration_test.dart (4 tests)
+### File 68: registration_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2100,7 +2391,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - rejects empty name
 - rejects duplicate name
 
-### File 57: unregistered_bind_rejected_test.dart (4 tests)
+### File 69: unregistered_bind_rejected_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2113,7 +2404,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - registering both ends passes
 - unrestricted mode does not check reachability
 
-### File 58: async_map_records_effects_test.dart (1 tests)
+### File 70: async_map_records_effects_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2123,7 +2414,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - asyncMap records exactly N effects and replays identically
 
-### File 59: debounce_timer_order_test.dart (2 tests)
+### File 71: debounce_timer_order_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2134,7 +2425,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - debounce journals its timer and replays the fire
 - throttle journals its window and replays the same output
 
-### File 60: from_stream_ordering_test.dart (2 tests)
+### File 72: from_stream_ordering_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2145,7 +2436,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - fromStream emits values in order and journals each
 - fromFuture journals its value
 
-### File 61: null_journal_rejects_effectful_test.dart (5 tests)
+### File 73: null_journal_rejects_effectful_test.dart (5 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2159,7 +2450,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - JournalScope pops the journal even when the body throws
 - an effectful mapper that uses the ambient journal gets the same 
 
-### File 62: pure_receptor_no_journal_test.dart (3 tests)
+### File 74: pure_receptor_no_journal_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2171,7 +2462,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - derive is pure and needs no journal
 - the Effectful mixin produces Purity.effectful
 
-### File 63: reordered_effects_diverge_test.dart (7 tests)
+### File 75: reordered_effects_diverge_test.dart (7 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2187,7 +2478,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - ReplayJournal fails on timer duration mismatch
 - EffectRecord round-trips through its canonical JSON
 
-### File 64: append_and_verify_test.dart (2 tests)
+### File 76: append_and_verify_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2198,7 +2489,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - 1000 updates, verify() OK
 - the chain hash covers at/effects/deltas: entries differ
 
-### File 65: append_outside_apply_rejected_test.dart (6 tests)
+### File 77: append_outside_apply_rejected_test.dart (6 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2213,7 +2504,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a store built for another graph is rejected at open time
 - a hand-crafted appendInternal entry has an empty delta list — 
 
-### File 66: file_store_roundtrip_test.dart (2 tests)
+### File 78: file_store_roundtrip_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2224,7 +2515,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - write to disk, reopen, verify
 - a tampered file line fails verify on reopen
 
-### File 67: state_delta_capture_test.dart (5 tests)
+### File 79: state_delta_capture_test.dart (5 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2238,7 +2529,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - non-JSON-encodable state fails loudly under a ledger scope
 - an idempotent write still records a delta (before == after)
 
-### File 68: tamper_detection_test.dart (3 tests)
+### File 80: tamper_detection_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2250,7 +2541,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - tampering a prevHash breaks the chain at that seq
 - a sequence gap fails verify at the offending seq
 
-### File 69: ledger_store_conformance.dart (6 tests)
+### File 81: ledger_store_conformance.dart (6 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2266,7 +2557,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - close prevents further append
 - survives reopen (durable only)
 
-### File 70: replay_contract_test.dart (0 tests)
+### File 82: replay_contract_test.dart (0 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2275,7 +2566,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 **Tests**
 
 
-### File 71: review_hardening_test.dart (35 tests)
+### File 83: review_hardening_test.dart (35 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2287,9 +2578,9 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - asyncMap concurrency > 1 under an active ledger fails loudly
 - asyncMap latestOnly under an active ledger fails loudly
 - asyncMap with serial concurrency still records under a ledger
-- filter-suppressed pulses complete their onComplete callback
-- throttled drops complete their onComplete callback
-- async fan-out survives a rejecting downstream and completes
+- filter-suppressed pulses deliver their PulseComplete
+- throttled drops deliver their PulseComplete
+- async fan-out survives a rejecting downstream with one terminal error
 - fromFuture completion prefers the ambient journal
 - equal-metadata pulses compare 0 (the FIFO-stability contract)
 - non-encodable transform state is not silently committed
@@ -2319,7 +2610,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - snapshot fromJson rejects corrupt cell entries
 - overlapping graph.run appends serialise without racing
 
-### File 72: seam_test.dart (2 tests)
+### File 84: seam_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2330,7 +2621,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - no testRule: TestCell on any Tissue constructor in example/
 - no testRule: TestTissue on a Cell factory in example/
 
-### File 73: synapses_test.dart (75 tests)
+### File 85: synapses_test.dart (75 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2367,7 +2658,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - call delivers to every downstream in order
 - call delivers successive pulses in order
 - cycle checker skips a downstream already visited by the pulse
-- empty synapses still complete a governed pulse with onComplete
+- empty synapses still complete a governed pulse with onObservation
 - link adds an observer when the synapses belong to the host
 - link returns false when the synapses are not the host\
 - duplicate link returns false
@@ -2396,7 +2687,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - persistent with an existing observer stores and delivers
 - async.call delivers to downstreams
 - async.call on empty synapses completes without observers
-- async.call on empty synapses completes a governed onComplete pulse
+- async.call on empty synapses completes a governed onObservation 
 - async.call applies the source filter
 - async.call respects a zero-duration debounce policy
 - async.call respects a zero-duration throttle policy
@@ -2416,7 +2707,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - async relay is skipped when every downstream already saw the pulse
 - async debounce completes after observers are unlinked
 - collective waits for all branches, including dead-end ones
-- a governed pulse with onComplete fires once across two terminals
+- a governed pulse with onObservation fires once across two terminals
 - fan-out completion fires only after the last terminal
 - debounceLeading with zero throttle delivers every pulse
 - buffered Duration.zero flushes on the first pulse
@@ -2426,7 +2717,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - host synapses broadcast a bound source emission
 - filter on the host synapses redacts before observers
 
-### File 74: synthesis_cell_test.dart (37 tests)
+### File 86: synthesis_cell_test.dart (37 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2481,7 +2772,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - synthesis cell returns string representation
 - synthesis cell shows sources in string representation
 
-### File 75: test_cell_test.dart (45 tests)
+### File 87: test_cell_test.dart (45 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2547,7 +2838,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - equality and hashCode follow the flyweight record
 - fromRecord reconstitutes a callable rule
 
-### File 76: test_chain_test.dart (4 tests)
+### File 88: test_chain_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2563,7 +2854,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - strategy receives the configured user metadata
 - parent is evaluated
 
-### File 77: test_rule_meta_test.dart (49 tests)
+### File 89: test_rule_meta_test.dart (49 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2633,7 +2924,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - MaxLength + ValueRange short-circuits on the first failure
 - TestRule.chain forwards user to a custom strategy
 
-### File 78: transaction_test.dart (55 tests)
+### File 90: transaction_test.dart (55 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2710,7 +3001,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - TransactionConflictException toString
 - TransactionTimeoutException toString
 
-### File 79: tx_apply_test.dart (49 tests)
+### File 91: tx_apply_test.dart (49 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -2795,11 +3086,22 @@ dart test \
   test/ai_preflight_test.dart \
   test/api_chooser_up_to_date_test.dart \
   test/apply_command_test.dart \
+  test/cell_errors_test.dart \
+  test/cell_from_json_concurrency_test.dart \
+  test/cell_from_json_errors_test.dart \
+  test/cell_from_json_fuzz_test.dart \
+  test/cell_from_json_overrides_test.dart \
+  test/cell_from_json_resolvers_test.dart \
+  test/cell_from_json_skipped_test.dart \
+  test/cell_from_json_structural_test.dart \
+  test/cell_from_json_test.dart \
   test/cell_policy_test.dart \
+  test/cell_resolvers_test.dart \
   test/cell_test.dart \
   test/commons_test.dart \
   test/context_test.dart \
   test/deputy_test.dart \
+  test/governance_registry_test.dart \
   test/instruction_test.dart \
   test/nucleus_test.dart \
   test/operator_async_map_test.dart \
@@ -2809,6 +3111,7 @@ dart test \
   test/operators_flow_control_test.dart \
   test/operators_foundation_test.dart \
   test/propagation_policy_test.dart \
+  test/pulse_observation_test.dart \
   test/pulse_test.dart \
   test/receptor_instruction_future_test.dart \
   test/receptor_test.dart \
@@ -2876,33 +3179,33 @@ dart test \
 
 | Passed | Failed | Skipped | Exit |
 |-------:|-------:|--------:|-----:|
-| 1467 | 0 | 0 | 0 |
+| 1612 | 0 | 0 | 0 |
 
 Status: **green**.
 
 <details><summary>tail of test log</summary>
 
 ```
-0:04 +1451: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1452: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1453: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1454: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1455: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1456: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1457: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1458: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1459: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1460: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1461: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1462: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1463: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1464: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1465: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1466: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1466: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:06 +1466: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:06 +1467: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:06 +1467: All tests passed!
+0:06 +1595: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:06 +1596: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:06 +1597: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:06 +1598: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:06 +1599: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:06 +1600: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1600: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1601: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1602: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1603: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1604: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1605: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1606: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1607: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1608: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1609: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1610: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1611: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1612: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
+00:07 +1612: All tests passed!
 ```
 
 </details>
@@ -2969,11 +3272,22 @@ test/
 ├── ai_preflight_test.dart  (1 tests, 0.8 KB, 22 lines)
 ├── api_chooser_up_to_date_test.dart  (2 tests, 1.4 KB, 36 lines)
 ├── apply_command_test.dart  (12 tests, 8.8 KB, 283 lines)
+├── cell_errors_test.dart  (8 tests, 1.9 KB, 62 lines)
+├── cell_from_json_concurrency_test.dart  (2 tests, 2.4 KB, 67 lines)
+├── cell_from_json_errors_test.dart  (2 tests, 2.6 KB, 85 lines)
+├── cell_from_json_fuzz_test.dart  (1 tests, 3.3 KB, 109 lines)
+├── cell_from_json_overrides_test.dart  (1 tests, 3.1 KB, 85 lines)
+├── cell_from_json_resolvers_test.dart  (1 tests, 2.7 KB, 79 lines)
+├── cell_from_json_skipped_test.dart  (6 tests, 3.1 KB, 105 lines)
+├── cell_from_json_structural_test.dart  (8 tests, 3.1 KB, 104 lines)
+├── cell_from_json_test.dart  (52 tests, 18.0 KB, 513 lines)
 ├── cell_policy_test.dart  (39 tests, 21.8 KB, 646 lines)
+├── cell_resolvers_test.dart  (11 tests, 3.9 KB, 130 lines)
 ├── cell_test.dart  (78 tests, 45.0 KB, 1,264 lines)
 ├── commons_test.dart  (49 tests, 15.6 KB, 509 lines)
-├── context_test.dart  (117 tests, 62.4 KB, 1,636 lines)
+├── context_test.dart  (117 tests, 60.8 KB, 1,636 lines)
 ├── deputy_test.dart  (26 tests, 11.9 KB, 352 lines)
+├── governance_registry_test.dart  (24 tests, 6.6 KB, 171 lines)
 ├── instruction_test.dart  (23 tests, 12.4 KB, 361 lines)
 ├── nucleus_test.dart  (40 tests, 12.6 KB, 366 lines)
 ├── operator_async_map_test.dart  (2 tests, 2.8 KB, 100 lines)
@@ -2983,29 +3297,30 @@ test/
 ├── operators_flow_control_test.dart  (45 tests, 25.6 KB, 838 lines)
 ├── operators_foundation_test.dart  (65 tests, 37.3 KB, 1,066 lines)
 ├── propagation_policy_test.dart  (37 tests, 24.9 KB, 680 lines)
-├── pulse_test.dart  (159 tests, 71.2 KB, 1,908 lines)
+├── pulse_observation_test.dart  (18 tests, 13.6 KB, 376 lines)
+├── pulse_test.dart  (157 tests, 70.8 KB, 1,898 lines)
 ├── receptor_instruction_future_test.dart  (2 tests, 2.5 KB, 84 lines)
 ├── receptor_test.dart  (54 tests, 28.1 KB, 782 lines)
 ├── replay/cli_test.dart  (15 tests, 10.8 KB, 334 lines)
 ├── replay/codec/canonical_json_test.dart  (13 tests, 4.7 KB, 144 lines)
 ├── replay/codec/context_roundtrip_test.dart  (8 tests, 6.4 KB, 190 lines)
 ├── replay/codec/fastpulse_rejected_test.dart  (4 tests, 2.9 KB, 75 lines)
-├── replay/codec/pulse_codec_test.dart  (21 tests, 8.1 KB, 256 lines)
-├── replay/codec/pulse_from_json_overrides_test.dart  (19 tests, 5.7 KB, 187 lines)
+├── replay/codec/pulse_codec_test.dart  (19 tests, 7.4 KB, 228 lines)
+├── replay/codec/pulse_from_json_overrides_test.dart  (17 tests, 5.0 KB, 161 lines)
 ├── replay/codec/pulse_from_json_test.dart  (9 tests, 4.1 KB, 130 lines)
-├── replay/codec/pulse_lenient_consequences_test.dart  (4 tests, 2.6 KB, 66 lines)
+├── replay/codec/pulse_lenient_consequences_test.dart  (4 tests, 2.6 KB, 68 lines)
 ├── replay/codec/pulse_lenient_decode_test.dart  (13 tests, 5.8 KB, 193 lines)
-├── replay/codec/pulse_lenient_encode_test.dart  (11 tests, 4.8 KB, 142 lines)
-├── replay/codec/pulse_lenient_factory_test.dart  (5 tests, 2.3 KB, 68 lines)
+├── replay/codec/pulse_lenient_encode_test.dart  (9 tests, 4.4 KB, 124 lines)
+├── replay/codec/pulse_lenient_factory_test.dart  (5 tests, 2.4 KB, 68 lines)
 ├── replay/codec/pulse_roundtrip_test.dart  (7 tests, 6.6 KB, 206 lines)
-├── replay/codec/pulse_sentinel_test.dart  (4 tests, 2.0 KB, 58 lines)
+├── replay/codec/pulse_sentinel_test.dart  (4 tests, 1.8 KB, 52 lines)
 ├── replay/codec/pulse_to_json_test.dart  (3 tests, 1.3 KB, 39 lines)
 ├── replay/codec/snapshot_roundtrip_test.dart  (9 tests, 4.2 KB, 126 lines)
 ├── replay/engine/cycle_checker_reseeded_test.dart  (1 tests, 2.5 KB, 76 lines)
 ├── replay/engine/divergence_effect_mismatch_test.dart  (2 tests, 3.5 KB, 123 lines)
 ├── replay/engine/divergence_missing_effect_test.dart  (1 tests, 2.5 KB, 86 lines)
 ├── replay/engine/divergence_pure_receptor_test.dart  (2 tests, 2.7 KB, 85 lines)
-├── replay/engine/pulse_codec_integration_test.dart  (6 tests, 5.2 KB, 153 lines)
+├── replay/engine/pulse_codec_integration_test.dart  (6 tests, 5.3 KB, 153 lines)
 ├── replay/engine/pulses_500_replay_test.dart  (1 tests, 2.1 KB, 61 lines)
 ├── replay/engine/replay_identical_graph_test.dart  (3 tests, 3.0 KB, 97 lines)
 ├── replay/fork/fork_at_seq_test.dart  (2 tests, 3.1 KB, 88 lines)
@@ -3035,9 +3350,9 @@ test/
 ├── replay/ledger/tamper_detection_test.dart  (3 tests, 4.7 KB, 163 lines)
 ├── replay/ledger_store_conformance.dart  (6 tests, 5.9 KB, 189 lines)
 ├── replay/replay_contract_test.dart  (0 tests, 1.6 KB, 50 lines)
-├── replay/review_hardening_test.dart  (35 tests, 41.4 KB, 1,244 lines)
+├── replay/review_hardening_test.dart  (35 tests, 42.4 KB, 1,267 lines)
 ├── seam_test.dart  (2 tests, 1.7 KB, 46 lines)
-├── synapses_test.dart  (75 tests, 37.3 KB, 1,136 lines)
+├── synapses_test.dart  (75 tests, 37.8 KB, 1,151 lines)
 ├── synthesis_cell_test.dart  (37 tests, 21.0 KB, 627 lines)
 ├── test_cell_test.dart  (45 tests, 23.0 KB, 665 lines)
 ├── test_chain_test.dart  (4 tests, 2.8 KB, 84 lines)
@@ -3046,6 +3361,6 @@ test/
 ├── tx_apply_test.dart  (49 tests, 35.7 KB, 1,140 lines)
 ```
 
-**Total lines of test code:** 25,236
+**Total lines of test code:** 27,074
 
-*Generated 2026-11-22 by generate_test_verification.py*
+*Generated 2026-11-29 by generate_test_verification.py*

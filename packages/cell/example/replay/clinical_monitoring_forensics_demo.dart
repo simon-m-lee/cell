@@ -42,7 +42,6 @@
 // Exit code 0 on success, 1 on any failed assertion.
 
 import 'package:cell/cell.dart';
-import 'package:cell/replay.dart';
 
 // ─────────────────────────────────────────────────────────────────────
 // Domain
@@ -215,8 +214,8 @@ Future<void> main() async {
   // ─────────────────────────────────────────────────────────────────
   _section('4. Replay the ledger into a fresh graph');
 
+  // ignore: invalid_use_of_visible_for_testing_member
   CellGraphRegistry.forceReset();
-
   final replayHeartRate = Cell.state<int>(initial: 0);
   final replayAlertLevel = Cell.state<String>(initial: 'none');
   final replayAlertsFired = Cell.state<int>(initial: 0);
@@ -265,6 +264,7 @@ Future<void> main() async {
     parent: ledger,
     atSeq: forkPointSeq,
     buildFreshGraph: () {
+      // ignore: invalid_use_of_visible_for_testing_member
       CellGraphRegistry.forceReset();
       // The fresh graph starts empty; fork() baseline-replays the
       // parent up to forkPointSeq (the state after reading #6:

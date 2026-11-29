@@ -43,6 +43,15 @@ part of '../../cell.dart';
 /// - The policy is **stateless** except for the hop counter and invalidation flag,
 ///   which are stored in a lightweight record.
 ///
+/// ### Invalidation vs execution observation
+///
+/// Invalidating a pulse is orthogonal to observing its execution. A pulse
+/// that reaches a terminal [PulseObservation] ([PulseComplete] /
+/// [PulseError]) may still be invalidated later by its lifecycle policy;
+/// conversely, a pulse retired mid-flight by this policy does not emit a
+/// terminal observation — `onInvalidate` is the only signal that fires.
+/// See [PulseObservation].
+///
 /// ### Example: Time‑Sensitive Authentication Token
 /// ```dart
 /// final authPolicy = PulseEphemeralPolicy(
@@ -247,11 +256,12 @@ class PulseEphemeralPolicy {
 
     if (success) {
       _record.invalidated.value = true;
-      // Surface the termination through the pulse's own onError contract:
-      // the documented callback fires when the TTL or hop limit is
-      // exceeded, not only on validation failures and receptor throws.
-      (pulse as PulseBase)
-          ._fail(StateError('Pulse invalidated: TTL or hop limit exceeded.'));
+      // Invalidation is a lifecycle event, not an execution outcome: the
+      // pulse was retired mid-flight, so no terminal PulseObservation
+      // (PulseComplete / PulseError) fires. `onInvalidate` — which has
+      // just run — is the only signal for this axis. A pulse that later
+      // somehow reaches a terminal branch still settles normally; the
+      // two axes are independent.
     }
   }
 

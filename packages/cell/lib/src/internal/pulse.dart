@@ -28,10 +28,8 @@ class _CollectivePulse<P> extends CollectivePulseBase<P> {
     super.timestamp,
     super.source,
     super.step,
-    void Function(Pulse pulse)? super.onComplete,
-    void Function(Pulse pulse, Object error, {StackTrace? stackTrace})?
-        super.onError,
-    void Function(Pulse pulse, Cell cell, {String? message})? super.onProgress,
+    void Function(Pulse pulse, PulseObservation observation)?
+        super.onObservation,
     super.pulse,
     super.parent,
     super.scrutinize,
@@ -88,9 +86,8 @@ abstract class CollectivePulseBase<P>
   /// - [timestamp]: Optional creation time (defaults to now).
   /// - [source]: Optional originating cell.
   /// - [step]: Optional trace step for the collective.
-  /// - [onComplete]: Called when all sub‑pulses complete.
-  /// - [onError]: Called if any sub‑pulse fails.
-  /// - [onProgress]: Called during processing.
+  /// - [onObservation]: Optional execution observer; receives each phase
+  ///   as a [PulseObservation].
   /// - [pulse]: Optional sub‑pulse to append (for evolution).
   /// - [parent]: Optional parent pulse (for causal chains).
   /// - [scrutinize]: Optional authorization challenge function.
@@ -107,7 +104,7 @@ abstract class CollectivePulseBase<P>
   /// final collective = CollectivePulseBase(
   ///   pulses: [pulse1, pulse2],
   ///   type: 'batch_update',
-  ///   onComplete: (Pulse p) =>. print('Batch complete'),
+  ///   onObservation: (p, o) => print('Batch $o'),
   /// );
   /// ```
   CollectivePulseBase(
@@ -118,9 +115,7 @@ abstract class CollectivePulseBase<P>
       super.timestamp,
       super.source,
       super.step,
-      super.onComplete,
-      super.onError,
-      super.onProgress,
+      super.onObservation,
       super.pulse,
       super.parent,
       super.scrutinize,
@@ -128,10 +123,10 @@ abstract class CollectivePulseBase<P>
       super.priority})
       : super(payload: pulses);
   // No branch-counter increment here. `mask` already allocates
-  // `branches: Box<int>(1)` whenever `onComplete` is present, and the
+  // `branches: Box<int>(1)` whenever `onObservation` is present, and the
   // empty-synapse terminal paths decrement exactly once per journey. An
   // extra increment would leave a single-terminal dead-end stuck at 1 and
-  // the completion callback would never fire.
+  // the completion observation would never fire.
 
   /// The collection of pulses bundled in this collective.
   ///
@@ -151,8 +146,8 @@ abstract class CollectivePulseBase<P>
   ///
   /// A collective is only truly settled once each sub‑pulse it carries has
   /// also completed. Completing them depth‑first guarantees that governed
-  /// sub‑pulses fire their own `onComplete` callbacks before the collective's
-  /// completion callback observes the settled batch.
+  /// sub‑pulses deliver their own `PulseComplete` observations before the
+  /// collective's observer sees the settled batch.
   @override
   void _complete() {
     for (final sub in payload) {
@@ -192,10 +187,8 @@ class _EvolvedPulse<P> extends EvolvedPulseBase<P> {
     super.timestamp,
     super.source,
     super.step,
-    void Function(Pulse pulse)? super.onComplete,
-    void Function(Pulse pulse, Object error, {StackTrace? stackTrace})?
-        super.onError,
-    void Function(Pulse pulse, Cell cell, {String? message})? super.onProgress,
+    void Function(Pulse pulse, PulseObservation observation)?
+        super.onObservation,
     required super.pulse,
     required super.parent,
   }) : super();
@@ -251,9 +244,8 @@ abstract class EvolvedPulseBase<P> extends _SinglePulseBase<P>
   /// - [source]: Optional originating cell.
   /// - [step]: Optional trace step (added to the chain).
   /// - [priority]: Optional urgency.
-  /// - [onComplete]: Called when the pulse completes.
-  /// - [onError]: Called if the pulse fails.
-  /// - [onProgress]: Called during processing.
+  /// - [onObservation]: Optional execution observer; receives each phase
+  ///   as a [PulseObservation].
   /// - [pulse]: Optional sub‑pulse to append.
   /// - [parent]: The parent pulse in the causal chain.
   ///
@@ -266,7 +258,7 @@ abstract class EvolvedPulseBase<P> extends _SinglePulseBase<P>
   /// final evolved = EvolvedPulseBase(
   ///   step: 'validation',
   ///   parent: rootPulse,
-  ///   onComplete: (Pulse p) =>. print('Chain complete'),
+  ///   onObservation: (p, o) => print('Chain $o'),
   /// );
   /// ```
   EvolvedPulseBase({
@@ -278,9 +270,7 @@ abstract class EvolvedPulseBase<P> extends _SinglePulseBase<P>
     super.source,
     super.step,
     super.priority,
-    super.onComplete,
-    super.onError,
-    super.onProgress,
+    super.onObservation,
     required PulseBase pulse,
     required PulseBase parent,
   })  : _pulses = pulse is EvolvedPulseBase
@@ -289,9 +279,9 @@ abstract class EvolvedPulseBase<P> extends _SinglePulseBase<P>
         super(pulse: pulse, parent: parent);
   // No branch-counter increment here, for the same reason as
   // CollectivePulseBase: `mask` allocates `branches: Box<int>(1)` when
-  // `onComplete` is present, and the terminal paths decrement once per
+  // `onObservation` is present, and the terminal paths decrement once per
   // journey. An extra increment would strand a single-terminal dead-end
-  // at 1 and the chain's completion callback would never fire.
+  // at 1 and the chain's completion observation would never fire.
 
   @override
   bool get isComposite => true;
@@ -334,9 +324,7 @@ class _Pulse<P> extends _SinglePulseBase<P> {
     super.source,
     super.step,
     super.priority,
-    super.onComplete,
-    super.onError,
-    super.onProgress,
+    super.onObservation,
     super.pulse,
     super.parent,
     super.scrutinize,
@@ -445,15 +433,7 @@ class _FastPulse<P> extends PulseBase<P> {
   Function? get _scrutinize => null;
 
   @override
-  void Function(Pulse pulse)? get _onComplete => null;
-
-  @override
-  void Function(Pulse pulse, Object error, {StackTrace? stackTrace})?
-      get _onError => null;
-
-  @override
-  void Function(Pulse pulse, Cell cell, {String? message})? get _onProgress =>
-      null;
+  void Function(Pulse, PulseObservation)? get _observationDispatch => null;
 
   @override
   Box<int>? get _branches => null;
@@ -566,9 +546,7 @@ abstract class _SinglePulseBase<P> extends PulseBase<P> {
     super.source,
     super.step,
     super.priority,
-    super.onComplete,
-    super.onError,
-    super.onProgress,
+    super.onObservation,
     super.pulse,
     super.parent,
     super.scrutinize,
@@ -714,9 +692,7 @@ abstract class PulseBase<P> with IterableMixin<Pulse> implements Pulse<P> {
   static const int _kPriority = 1 << 16;
   static const int _kUser = 1 << 17;
   static const int _kScrutinize = 1 << 18;
-  static const int _kOnComplete = 1 << 24;
-  static const int _kOnError = 1 << 25;
-  static const int _kOnProgress = 1 << 26;
+  static const int _kOnObservation = 1 << 27;
 
   /// The active **Genetic Fingerprint** of this specific signal.
   ///
@@ -764,11 +740,8 @@ abstract class PulseBase<P> with IterableMixin<Pulse> implements Pulse<P> {
       Cell? source,
       String? step,
       int? priority,
-      Function? onComplete, // void Function(Pulse pulse)? onComplete,
       Function?
-          onError, // void Function(Pulse pulse, Object error, {StackTrace? stackTrace})? onError,
-      Function?
-          onProgress, // void Function(Pulse pulse, Cell cell, {String? message})? onProgress,
+          onObservation, // void Function(Pulse pulse, PulseObservation observation)? onObservation,
 
       Pulse? pulse,
       Pulse? parent,
@@ -783,9 +756,7 @@ abstract class PulseBase<P> with IterableMixin<Pulse> implements Pulse<P> {
             source: source,
             step: step,
             priority: priority,
-            onComplete: onComplete,
-            onError: onError,
-            onProgress: onProgress,
+            onObservation: onObservation,
             pulse: pulse,
             parent: parent,
             scrutinize: scrutinize,
@@ -1027,8 +998,8 @@ abstract class PulseBase<P> with IterableMixin<Pulse> implements Pulse<P> {
   @override
   PulseShell<P, Receptor> get shell => PulseShell<P, Receptor>(this);
 
-  /// The **Branch Completion Counter** for pulses carrying an `onComplete`
-  /// callback.
+  /// The **Branch Completion Counter** for pulses carrying an
+  /// `onObservation` observer.
   ///
   /// This internal getter tracks the remaining terminal branches of the
   /// pulse's own journey through the graph.
@@ -1041,199 +1012,51 @@ abstract class PulseBase<P> with IterableMixin<Pulse> implements Pulse<P> {
   ///
   /// ### How it works
   /// 1. `mask` allocates `branches: Box<int>(1)` whenever a pulse is created
-  ///    with an `onComplete` callback.
+  ///    with an `onObservation` observer.
   /// 2. Each terminal branch (e.g. empty synapses) decrements the counter
   ///    exactly once.
   /// 3. When the counter reaches zero, `_complete()` fires — which, for
   ///    composites, first completes every sub-pulse depth-first.
   /// 4. This mechanism ensures a pulse completes when its journey reaches a
-  ///    terminal, without stranding the callback.
+  ///    terminal, without stranding the observer.
   ///
   /// ### Example (Internal)
   /// ```dart
-  /// final batch = Pulse.batch([pulse1, pulse2], onComplete: cb);
+  /// final batch = Pulse.batch([pulse1, pulse2], onObservation: spy);
   /// // _branches.state == 1 (the batch's own journey)
   /// // Terminal branch: _branches.state == 0 -> _complete() -> sub-pulses
-  /// // complete first, then the batch callback fires.
+  /// // complete first, then the batch observation fires.
   /// ```
   ///
   /// ### Returns:
   /// A [Box<int>] containing the remaining branch count, or `null` if this
-  /// pulse's root has no completion callback.
+  /// pulse's root has no observer.
   Box<int>? get _branches {
     // Resolve through the lineage root: evolved descendants share the
     // originating pulse's completion counter, so every terminal along the
     // causal chain decrements the same box. Exception-free read: the
-    // `branches` box is only present when `onComplete` was provided.
+    // `branches` box is only present when the canonical `onObservation`
+    // observer was provided.
     final r = root;
-    if ((r._shape & _kOnComplete) != 0) {
+    if ((r._shape & _kOnObservation) != 0) {
       return r._record.root.callbacks.branches;
     }
     return null;
   }
 
   // ───── callbacks ─────
-  /// The **Execution Confirmation** hook invoked upon the successful completion
-  /// of the pulse's reactive cycle.
-  ///
-  /// The [_onComplete] getter provides the primary mechanism for **Imperative
-  /// Synchronization**. It is emitted only after the pulse has successfully
-  /// traversed the reactive graph, updated its target [Cell], and completed
-  /// the notification of all downstream observers.
-  ///
-  /// ### When to use
-  /// * You rarely access this directly. Instead, you provide an `onComplete`
-  ///   callback when creating a governed pulse via [Pulse.governed] or
-  ///   [Pulse.batch]. The framework invokes it automatically when the pulse
-  ///   has finished its journey.
-  /// * Coordinating side effects that must wait for graph stabilisation.
-  /// * Triggering post-reactive actions like UI navigation or cache invalidation.
-  /// * Logging the successful completion of a signal.
-  /// * Chaining operations that depend on a full propagation cycle.
-  ///
-  /// ### How it works
-  /// 1. The callback is stored in the pulse's record at creation time.
-  /// 2. It is preserved through the `_parent` chain – even if the pulse is
-  ///    [evolve]d multiple times, the original completion listener remains attached.
-  /// 3. The callback is executed within the final phase of the conactive wave.
-  /// 4. By the time [_onComplete] is called, the system has reached a
-  ///    **Steady State**, and all related asynchronous side effects within
-  ///    the reactive domain have been reconciled.
-  /// 5. The callback receives the final, post-transformation [Pulse] instance
-  ///    upon successful system-wide completion.
-  ///
-  /// ### Example
-  /// ```dart
-  /// final pulse = Pulse.governed<int>(
-  ///   payload: 42,
-  ///   onComplete: (pulse) {
-  ///     print('Pulse fully processed: ${pulse.payload}');
-  ///   },
-  /// );
-  /// receptor.call(pulse);
-  /// // After propagation: "Pulse fully processed: 42"
-  /// ```
-  ///
-  /// ### Returns:
-  /// A nullable function that receives the final, post-transformation [Pulse]
-  /// instance upon successful system-wide completion, or `null` if no
-  /// completion callback was attached.
-  void Function(Pulse pulse)? get _onComplete {
-    if ((_shape & _kOnComplete) != 0) {
-      return _record.root.callbacks.onComplete;
-    }
-    return _parent?._onComplete;
-  }
 
-  /// The **Failure Feedback** hook invoked if the pulse encounters a processing
-  /// error or is rejected by system policies.
+  /// The composed observation dispatcher for the pulse's lineage.
   ///
-  /// The [_onError] getter provides the primary **Exception Feedback Loop** for
-  /// the reactive flow. It is triggered when a pulse cannot reach its
-  /// destination or be successfully processed due to a validation failure
-  /// (Policy Guard rejection) or an unhandled exception within a transformation
-  /// pipeline ([Receptor]).
-  ///
-  /// ### When to use
-  /// * You rarely access this directly. Instead, you provide an `onError`
-  ///   callback when creating a governed pulse via [Pulse.governed] or
-  ///   [Pulse.batch]. The framework invokes it automatically when the pulse
-  ///   fails during propagation.
-  /// * Handling validation failures (e.g., [TestCell] rejection).
-  /// * Catching exceptions thrown by [Receptor] pipelines.
-  /// * Logging errors for monitoring and debugging.
-  /// * Implementing fallback logic when a signal cannot be processed.
-  ///
-  /// ### How it works
-  /// 1. The callback is stored in the pulse's record at creation time.
-  /// 2. It is preserved through the `_parent` chain – even if the pulse is
-  ///    [evolve]d multiple times, the original error listener remains attached.
-  /// 3. The callback is triggered when:
-  ///    - A [TestCell] validation fails (Policy Guard rejection).
-  ///    - A [Receptor] throws an unhandled exception.
-  ///    - The pulse's TTL or hop limit is exceeded.
-  /// 4. The callback receives the error object and an optional stack trace.
-  /// 5. The framework ensures that the state transition is neutralized –
-  ///    the reactive graph does not enter an inconsistent or "Partial Update"
-  ///    state.
-  ///
-  /// ### Example
-  /// ```dart
-  /// final pulse = Pulse.governed<int>(
-  ///   payload: 42,
-  ///   onError: (pulse, error, {stackTrace}) {
-  ///     print('Pulse failed: $error');
-  ///     // Implement fallback logic
-  ///   },
-  /// );
-  /// receptor.call(pulse);
-  /// // If validation fails: "Pulse failed: Validation rejected"
-  /// ```
-  ///
-  /// ### Returns:
-  /// A nullable function that receives the error object and optional stack
-  /// trace upon a processing failure or policy rejection, or `null` if no
-  /// error callback was attached.
-  void Function(Pulse pulse, Object error, {StackTrace? stackTrace})?
-      get _onError {
-    if ((_shape & _kOnError) != 0) {
-      return _record.root.callbacks.onError;
+  /// One dispatcher is created per root pulse and shared by every
+  /// descendant: it wraps the canonical `onObservation` observer, owns
+  /// the terminal latch, and guards the user callback so a throwing
+  /// observer can never tear down the reactive wave.
+  void Function(Pulse, PulseObservation)? get _observationDispatch {
+    if ((_shape & _kOnObservation) != 0) {
+      return _record.root.callbacks.observation;
     }
-    return _parent?._onError;
-  }
-
-  /// A callback invoked during high-latency or asynchronous operations to
-  /// provide updates on the pulse's processing status.
-  ///
-  /// The [_onProgress] hook acts as a **Real-Time Status Monitor**. It is
-  /// triggered as the pulse traverses computationally intensive handlers,
-  /// cross-thread operations, or external I/O tasks, allowing the system
-  /// to provide feedback before the final completion or error state is reached.
-  ///
-  /// ### When to use
-  /// * You rarely access this directly. Instead, you provide an `onProgress`
-  ///   callback when creating a governed pulse via [Pulse.governed] or
-  ///   [Pulse.batch]. The framework invokes it automatically during the
-  ///   pulse's traversal.
-  /// * Tracking long-running operations (e.g., database queries, network calls).
-  /// * Providing user feedback during complex transformations.
-  /// * Debugging and monitoring pulse flow through the graph.
-  /// * Implementing timeouts or progress bars for multi-step operations.
-  ///
-  /// ### How it works
-  /// 1. The callback is stored in the pulse's record at creation time.
-  /// 2. It is preserved through the `_parent` chain – even if the pulse is
-  ///    [evolve]d multiple times, the original progress listener remains connected.
-  /// 3. The callback is invoked when:
-  ///    - A [Receptor] reports progress during execution.
-  ///    - The pulse traverses a significant processing milestone.
-  ///    - A [Cell] signals that it is processing the pulse.
-  /// 4. The callback receives the active [Cell] and an optional `message`
-  ///    describing the current stage of execution.
-  /// 5. The callback is synchronous and should not block the reactive wave.
-  ///
-  /// ### Example
-  /// ```dart
-  /// final pulse = Pulse.governed<int>(
-  ///   payload: 42,
-  ///   onProgress: (pulse, cell, {message}) {
-  ///     print('Processing at ${cell.runtimeType}: $message');
-  ///   },
-  /// );
-  /// receptor.call(pulse);
-  /// // Outputs: "Processing at MyCell: validation started"
-  /// // Outputs: "Processing at MyCell: validation complete"
-  /// ```
-  ///
-  /// ### Returns:
-  /// A nullable function that receives the active [Cell] and a status
-  /// [String] during the pulse's lifecycle, or `null` if no progress
-  /// callback was attached.
-  void Function(Pulse pulse, Cell cell, {String? message})? get _onProgress {
-    if ((_shape & _kOnProgress) != 0) {
-      return _record.root.callbacks.onProgress;
-    }
-    return _parent?._onProgress;
+    return _parent?._observationDispatch;
   }
 
   // others
@@ -1287,9 +1110,7 @@ abstract class PulseBase<P> with IterableMixin<Pulse> implements Pulse<P> {
     DateTime? timestamp,
     Cell? source,
     String? step,
-    Function? onComplete,
-    Function? onError,
-    Function? onProgress,
+    Function? onObservation,
     int? priority,
     dynamic user,
     Pulse? pulse,
@@ -1407,27 +1228,21 @@ abstract class PulseBase<P> with IterableMixin<Pulse> implements Pulse<P> {
       _ => ()
     };
 
-    final callbackMask = ((onComplete != null ? 1 : 0) |
-        (onError != null ? 2 : 0) |
-        (onProgress != null ? 4 : 0));
+    // Wrap the canonical observer with the terminal latch and the zone
+    // resilience contract. The dispatcher is stored once on the root
+    // record, so every descendant of the lineage shares exactly one
+    // latch and one dispatch path. The raw observer is stored next to
+    // it so the codec can name the non-serialisable field.
+    final observation = _composeObservation(onObservation);
+
+    final callbackMask = (onObservation != null ? 8 : 0);
 
     final callbacks = switch (callbackMask) {
       0 => (),
-      1 => (onComplete: onComplete, branches: Box<int>(1)),
-      2 => (onError: onError),
-      3 => (onComplete: onComplete, branches: Box<int>(1), onError: onError),
-      4 => (onProgress: onProgress),
-      5 => (
-          onComplete: onComplete,
+      8 => (
+          onObservation: onObservation,
           branches: Box<int>(1),
-          onProgress: onProgress
-        ),
-      6 => (onError: onError, onProgress: onProgress),
-      7 => (
-          onComplete: onComplete,
-          branches: Box<int>(1),
-          onError: onError,
-          onProgress: onProgress
+          observation: observation
         ),
       _ => ()
     };
@@ -1849,7 +1664,7 @@ abstract class PulseBase<P> with IterableMixin<Pulse> implements Pulse<P> {
     };
   }
 
-  /// Fires the completion callback for this pulse.
+  /// Fires the completion observation for this pulse.
   ///
   /// ### Where to start
   /// This is an internal implementation detail. You never call this
@@ -1857,14 +1672,16 @@ abstract class PulseBase<P> with IterableMixin<Pulse> implements Pulse<P> {
   /// reactive cycle.
   ///
   /// ### How it works
-  /// Calls the `_onComplete` callback on the root pulse, passing this pulse.
-  /// The callback is invoked after all downstream propagation has finished.
-  ///
+  /// Dispatches a [PulseComplete] through the lineage's composed
+  /// observation dispatcher, passing this pulse. The terminal latch
+  /// inside the dispatcher guarantees that only the first terminal
+  /// event of the execution is delivered; a settlement racing a
+  /// failure is dropped there.
   void _complete() {
-    root._onComplete?.call(this);
+    _emitObservation(this, const PulseComplete());
   }
 
-  /// Fires the error callback for this pulse.
+  /// Fires the error observation for this pulse.
   ///
   /// ### When to use
   /// * This is an internal implementation detail. You never call this
@@ -1872,32 +1689,55 @@ abstract class PulseBase<P> with IterableMixin<Pulse> implements Pulse<P> {
   ///   processing.
   ///
   /// ### How it works
-  /// Calls the `_onError` callback on the root pulse, passing the error.
-  /// The callback is invoked when a validation fails or a receptor throws.
+  /// Dispatches a [PulseError] through the lineage's composed
+  /// observation dispatcher, passing the error and a non-null stack
+  /// trace. The callback is invoked when a validation fails or a
+  /// receptor throws.
   ///
   /// ### Parameters:
   /// - [error]: The error that occurred.
-  /// - [stackTrace]: Optional stack trace.
+  /// - [stackTrace]: Optional stack trace; substituted with
+  ///   [StackTrace.current] when absent so the observation is always
+  ///   complete.
   void _fail(Object error, {StackTrace? stackTrace}) {
-    root._onError?.call(this, error, stackTrace: stackTrace);
+    _emitObservation(this, PulseError(error, stackTrace ?? StackTrace.current));
   }
 
-  /// Fires the progress callback for this pulse.
+  /// Fires the progress observation for this pulse.
   ///
   /// ### When to use
   /// * This is an internal implementation detail. You never call this
   ///   directly. It's called by the framework during pulse processing.
   ///
   /// ### How it works
-  /// Calls the `_onProgress` callback on the root pulse, passing the cell
-  /// and optional message. The callback is invoked when a receptor reports
-  /// progress.
+  /// Dispatches a [PulseProgress] through the lineage's composed
+  /// observation dispatcher, passing the cell and optional message.
+  /// A progress report arriving after the terminal event is dropped
+  /// by the dispatcher's terminal latch.
   ///
   /// ### Parameters:
   /// - [cell]: The cell currently processing the pulse.
   /// - [message]: Optional progress message.
   void _progress(Cell cell, {String? message}) {
-    root._onProgress?.call(this, cell, message: message);
+    _emitObservation(this, PulseProgress(cell, message: message));
+  }
+
+  /// Dispatches [observation] on [pulse]'s lineage, if one is attached.
+  ///
+  /// A throwing observer is swallowed and reported via the ambient
+  /// [Zone], matching the resilience contract of [PulseEphemeralPolicy]:
+  /// observer bookkeeping must not tear down the reactive wave it is
+  /// observing. Delivery is synchronous and runs on the caller's zone —
+  /// observers that re-enter the graph should do so through the
+  /// asynchronous paths.
+  void _emitObservation(PulseBase pulse, PulseObservation observation) {
+    final observer = pulse._observationDispatch;
+    if (observer == null) return;
+    try {
+      observer(pulse, observation);
+    } catch (e, st) {
+      Zone.current.handleUncaughtError(e, st);
+    }
   }
 
   @override
@@ -2185,15 +2025,8 @@ abstract class UnmodifiablePulseBase<P> extends PulseBase<P>
   bool get isComposite => _source.isComposite;
 
   @override
-  void Function(Pulse pulse)? get _onComplete => _source._onComplete;
-
-  @override
-  void Function(Pulse pulse, Object error, {StackTrace? stackTrace})?
-      get _onError => _source._onError;
-
-  @override
-  void Function(Pulse pulse, Cell cell, {String? message})? get _onProgress =>
-      _source._onProgress;
+  void Function(Pulse, PulseObservation)? get _observationDispatch =>
+      _source._observationDispatch;
 
   @override
   PulseBase? get _parent => _source._parent?.unmodifiable;

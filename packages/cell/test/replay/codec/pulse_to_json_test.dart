@@ -25,13 +25,13 @@ void main() {
       expect(decoded.type, 'seven');
     });
 
-    test('throws PulseNotSerializable for a pulse with callbacks', () {
-      final pulse = Pulse.governed(payload: 1, onComplete: (_) {});
+    test('throws PulseNotSerializable for a pulse with an observer', () {
+      final pulse = Pulse.governed(payload: 1, onObservation: (pulse, o) {});
       expect(
         () => pulse.toJson(),
         throwsA(
           isA<PulseNotSerializable>()
-              .having((e) => e.field, 'field', 'onComplete'),
+              .having((e) => e.field, 'field', 'onObservation'),
         ),
       );
     });

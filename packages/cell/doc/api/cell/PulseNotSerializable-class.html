@@ -60,11 +60,11 @@ honest wire representation.</p>
 <p>Catch it around <code>Pulse.toJson</code> / <code>encodePulse</code> and either strip the
 offending field or log the rejection — never silently drop it.</p>
 <h3 id="how-it-works">How it works</h3>
-<p><a href="../cell/PulseNotSerializable/field.html">field</a> names the offending field: <code>'policy'</code>, <code>'onComplete'</code>,
-<code>'onError'</code>, <code>'onProgress'</code>, <code>'scrutinize'</code>, <code>'source'</code> (empty
-<a href="../cell/Cell/id.html">Cell.id</a>), <code>'payload'</code>, <code>'context'</code>, or <code>'user'</code> (non-JSON-encodable
-value). <a href="../cell/PulseNotSerializable/pulse.html">pulse</a> is the pulse whose field failed — for a parent chain
-failure it is the node that carried the field.</p>
+<p><a href="../cell/PulseNotSerializable/field.html">field</a> names the offending field: <code>'policy'</code>, <code>'onObservation'</code>,
+<code>'scrutinize'</code>, <code>'source'</code> (empty <a href="../cell/Cell/id.html">Cell.id</a>), <code>'payload'</code>,
+<code>'context'</code>, or <code>'user'</code> (non-JSON-encodable value). <a href="../cell/PulseNotSerializable/pulse.html">pulse</a> is the
+pulse whose field failed — for a parent chain failure it is the node
+that carried the field.</p>
 <h3 id="non-obvious">Non-obvious</h3>
 <ul>
 <li><strong>Fail loudly, don't fake it.</strong> A dropped callback would silently
@@ -247,7 +247,7 @@ change replay semantics; the error is the honest answer.</li>
 <footer>
   <span class="no-break">
     cell
-      2.2.0
+      3.0.0
   </span>
   
 </footer>

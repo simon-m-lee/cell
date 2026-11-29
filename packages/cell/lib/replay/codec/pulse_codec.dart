@@ -461,11 +461,11 @@ class _ReplayCellRegistry {
 /// offending field or log the rejection — never silently drop it.
 ///
 /// ### How it works
-/// [field] names the offending field: `'policy'`, `'onComplete'`,
-/// `'onError'`, `'onProgress'`, `'scrutinize'`, `'source'` (empty
-/// [Cell.id]), `'payload'`, `'context'`, or `'user'` (non-JSON-encodable
-/// value). [pulse] is the pulse whose field failed — for a parent chain
-/// failure it is the node that carried the field.
+/// [field] names the offending field: `'policy'`, `'onObservation'`,
+/// `'scrutinize'`, `'source'` (empty [Cell.id]), `'payload'`,
+/// `'context'`, or `'user'` (non-JSON-encodable value). [pulse] is the
+/// pulse whose field failed — for a parent chain failure it is the node
+/// that carried the field.
 ///
 /// ### Non-obvious
 /// - **Fail loudly, don't fake it.** A dropped callback would silently
@@ -509,10 +509,9 @@ class PulseDecodeError implements Exception {
 /// ## Strict mode (default)
 ///
 /// Throws [PulseNotSerializable] on the first field that cannot be
-/// honestly reconstructed: `policy`, `onComplete`, `onError`,
-/// `onProgress`, `scrutinize`, a `source` whose [Cell.id] is empty, a
-/// non-JSON-encodable `payload` or `user`, a non-`String` `type`, or a
-/// [PulseContextCodec] failure.
+/// honestly reconstructed: `policy`, `onObservation`, `scrutinize`, a
+/// `source` whose [Cell.id] is empty, a non-JSON-encodable `payload` or
+/// `user`, a non-`String` `type`, or a [PulseContextCodec] failure.
 ///
 /// ## Lenient mode
 ///
@@ -553,18 +552,8 @@ Map<String, dynamic> encodePulse(PulseBase pulse, {bool lenient = false}) {
   //    parent's callback belongs to the parent's wire level.
   void checkLifecycle(PulseBase node) {
     guarded(
-      'onComplete',
-      () => _requireNull(_ownOnComplete(node), 'onComplete', node),
-      null,
-    );
-    guarded(
-      'onError',
-      () => _requireNull(_ownOnError(node), 'onError', node),
-      null,
-    );
-    guarded(
-      'onProgress',
-      () => _requireNull(_ownOnProgress(node), 'onProgress', node),
+      'onObservation',
+      () => _requireNull(_ownOnObservation(node), 'onObservation', node),
       null,
     );
     guarded(
@@ -911,28 +900,16 @@ Null _requireNoPulsePolicy(PulseBase pulse) {
   return null;
 }
 
-/// The node's OWN onComplete — shape-bitmasked record read, no parent
-/// inheritance (a parent's callback belongs to the parent's wire level).
-void Function(Pulse pulse)? _ownOnComplete(PulseBase node) =>
-    (node._shape & PulseBase._kOnComplete) != 0
-        ? node._record.root.callbacks.onComplete
+/// The node's OWN onObservation — shape-bitmasked record read, no
+/// parent inheritance (a parent's observer belongs to the parent's wire
+/// level). The raw observer is stored next to the composed dispatcher
+/// so the codec can name the exact non-serialisable field.
+void Function(Pulse, PulseObservation)? _ownOnObservation(PulseBase node) =>
+    (node._shape & PulseBase._kOnObservation) != 0
+        ? node._record.root.callbacks.onObservation
         : null;
 
-/// The node's OWN onError — see [_ownOnComplete].
-void Function(Pulse pulse, Object error, {StackTrace? stackTrace})? _ownOnError(
-        PulseBase node) =>
-    (node._shape & PulseBase._kOnError) != 0
-        ? node._record.root.callbacks.onError
-        : null;
-
-/// The node's OWN onProgress — see [_ownOnComplete].
-void Function(Pulse pulse, Cell cell, {String? message})? _ownOnProgress(
-        PulseBase node) =>
-    (node._shape & PulseBase._kOnProgress) != 0
-        ? node._record.root.callbacks.onProgress
-        : null;
-
-/// The node's OWN scrutinize — see [_ownOnComplete].
+/// The node's OWN scrutinize — see [_ownOnObservation].
 Function? _ownScrutinize(PulseBase node) =>
     (node._shape & PulseBase._kScrutinize) != 0
         ? node._record.root.tertiary.scrutinize

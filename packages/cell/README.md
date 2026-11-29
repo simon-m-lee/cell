@@ -3,17 +3,16 @@
 ## Install and import
 
 ```bash
-dart pub add cell cell_flow cell_tissue cell_skin cell_memory
+dart pub add cell cell_flow cell_tissue 
 # Flutter apps: flutter pub add cell_flutter
 ```
 
 ```dart
 import 'package:cell/cell.dart';                 // core — state, events, governance
+import 'package:cell/replay.dart';               // causal replay
 import 'package:cell_flow/cell_flow.dart';       // orchestration — re-exports package:cell
 import 'package:cell_tissue/cell_tissue.dart';   // application collections
-import 'package:cell_skin/cell_skin.dart';       // network boundary — REST + MCP over the graph
-import 'package:cell_memory/cell_memory.dart';   // durable values across restarts
-// import 'package:cell_flutter/cell_flutter.dart'; // Flutter widgets, hooks, testing
+import 'package:cell_flutter/cell_flutter.dart'; // Flutter widgets, hooks, testing
 ```
 
 ## AI agents start here
@@ -32,7 +31,7 @@ carries a machine-readable `### AI Agent Guide` block, and the surfaces below
 let an agent reliably pick the right factory and generate code that compiles
 against the live API.
 
-1. **Version pin:** `cell 2.2.0`, `cell_flow 1.2.0`, `cell_tissue 2.0.0`.
+1. **Version pin:** `cell 3.0.0`, `cell_flow 1.3.0`, `cell_tissue 3.0.0`.
 2. **Preflight:** `dart run tool/ai_preflight.dart` — prints the resolved versions and any stale pins.
 3. **API chooser:** `lib/doc/api_chooser.dart` (generated from the `### AI Agent Guide` doc blocks; the same matrix ships inside the package skill at `skills/cell-core/references/api_chooser.md`).
 4. **Layer guides:**
@@ -62,13 +61,12 @@ against the live API.
 
 [![Dart](https://img.shields.io/badge/Dart-3.5%2B-blue.svg)](https://dart.dev)
 [![License](https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-blue.svg)](https://github.com/simon-m-lee/cell/blob/master/packages/cell/LICENSE)
-[![Version](https://img.shields.io/badge/cell-2.2.0-blue.svg)](#status)
+[![Version](https://img.shields.io/badge/cell-3.0.0-blue.svg)](#status)
 [![Status](https://img.shields.io/badge/Status-Stable-green.svg)](#status)
 
 `cell` is the **core foundation package** of the Cell Framework (Mitosis).
 Around it sits a small ecosystem of independent, interoperable packages:
 **cell_flow** (orchestration), **cell_tissue** (application collections),
-**cell_skin** (network boundary), **cell_memory** (durable state), and
 **cell_flutter** (Flutter bindings).
 
 Although `cell` is the foundation, the packages are **interchangeable
@@ -191,8 +189,6 @@ your application needs.
 | **cell** (this package) | State and events, validation gates, deputies, transactions, causal replay, pulse serialization | [HowTo-Start.md](https://github.com/simon-m-lee/cell/blob/master/packages/cell/guide/HowTo-Start.md) |
 | **cell_flow** | 100+ orchestration operators on `Flow` (`map`, `filter`, `debounce`, `switchMap`, `mergeMap`, `zip`, `retry`, …) plus fluent chaining | [cell_flow README](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flow/README.md) |
 | **cell_tissue** | Governed reactive collections (`TissueList`, `TissueSet`, `TissueMap`, `TissueQueue`, `TissueValue`) with validation, deputies, capacity/backpressure, serialization | [cell_tissue README](https://github.com/simon-m-lee/cell/blob/master/packages/cell_tissue/README.md) |
-| **cell_skin** | Network boundary: `Pulse<WireMessage>` wire protocol, binding table and routing, REST + MCP adapters, cursor and idempotency semantics, ledger/egress streams, cell-shaped client (`SkinClient`, `RemoteClient`) | [cell_skin README](https://github.com/simon-m-lee/cell/blob/master/packages/cell_skin/README.md) |
-| **cell_memory** | Durable values across restarts: `MemoryCell` with in-memory/file stores, compare-and-swap revisions, generation guards, replay without write-back | [cell_memory README](https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/README.md) |
 | **cell_flutter** | Flutter bindings: widgets (`CellBuilder`, `CellSelector`, …), hooks, error boundary, and a full testing surface | [cell_flutter README](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/README.md) |
 
 How the pieces fit together:
@@ -201,19 +197,12 @@ How the pieces fit together:
   `cell_flow` even re-exports `package:cell` — so flow pipelines and
   collections run on the same graph, gates, and transactions described
   above.
-- **cell_skin** exposes that graph to remote consumers without a second
-  state model: the wire is a pulse stream, and every remote call lands in
-  the target cell's own `apply` path, so receipts, rejections, and the
-  ledger stay the framework's own.
-- **cell_memory** makes a cell's latest accepted value durable without
-  re-inventing state: a `MemoryCell` is itself a `Cell`, so it keeps the
-  same deputies, gates, and observability.
 - **cell_flutter** is the widget layer for Flutter applications; plain
   Dart applications simply skip it.
 
 Any combination is supported: a CLI can use only `cell`; a pipeline can
-use `cell` + `cell_flow`; a service can use `cell` + `cell_tissue` +
-`cell_skin`; a Flutter app can use all six. The current release line of
+use `cell` + `cell_flow`; a service can use `cell` + `cell_tissue`; 
+a Flutter app can use all six. The current release line of
 every package is listed in the [root README](https://github.com/simon-m-lee/cell#readme).
 
 ---
@@ -289,7 +278,7 @@ Cell is a good match if you want:
 - Multi-cell commits (`transaction`) or staged commands with undo (`txApply`)
 - Debounce / throttle as library behavior rather than ad-hoc `Timer`s
 
-It is more machinery than you need for a couple of flags, a basic form, or a single `Future`. For Rx-style combinators (`merge`, `zip`, `scan`, windows), use **cell_flow**; for governed collections, **cell_tissue**; for a REST/MCP surface over the graph, **cell_skin**; for durable values across restarts, **cell_memory**; for Flutter widgets, **cell_flutter**.
+It is more machinery than you need for a couple of flags, a basic form, or a single `Future`. For Rx-style combinators (`merge`, `zip`, `scan`, windows), use **cell_flow**; for governed collections, **cell_tissue**; for a REST/MCP surface over the graph, for Flutter widgets, **cell_flutter**.
 
 ---
 
@@ -299,7 +288,7 @@ The package is on pub.dev. From this monorepo:
 
 ```yaml
 dependencies:
-  cell: ^2.2.0   # causal replay
+  cell: ^3.0.0   # causal replay
 ```
 
 From git:

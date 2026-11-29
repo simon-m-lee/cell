@@ -99,13 +99,12 @@ void main() {
         expect(pulse.isGoverned, true);
       });
 
-      test('creates a governed pulse with context and callbacks', () {
+      test('creates a governed pulse with context and an observer', () {
         final context = PulseContext(actor: 'admin');
         final pulse = Pulse.governed(
           payload: 42,
           context: context,
-          onComplete: (pulse) {},
-          onError: (pulse, error, {stackTrace}) {},
+          onObservation: (pulse, observation) {},
         );
         expect(pulse.isGoverned, true);
         expect(pulse.context.actor, 'admin');
@@ -119,10 +118,10 @@ void main() {
         expect(pulse.payload, 42);
       });
 
-      test('Pulse.governed with only callbacks is NOT governed', () {
+      test('Pulse.governed with only an observer is NOT governed', () {
         final pulse = Pulse.governed(
           payload: 42,
-          onComplete: (pulse) {},
+          onObservation: (pulse, observation) {},
         );
         expect(pulse.isGoverned, false);
         expect(pulse.payload, 42);
@@ -457,37 +456,49 @@ void main() {
         expect(collective.isGoverned, false);
       });
 
-      test('Pulse.batch with callback', () {
+      test('Pulse.batch with observer', () {
         final p1 = Pulse<int>(1);
         final p2 = Pulse<int>(2);
         final collective = Pulse.batch(
           [p1, p2],
-          onComplete: (pulse) {},
+          onObservation: (pulse, observation) {},
         );
         expect(collective.isComposite, true);
         expect(collective.payload.length, 2);
       });
 
-      test('a batch with onComplete completes through empty synapses',
+      test('a batch with onObservation completes through empty synapses',
           () async {
         var inner = 0;
         var outer = 0;
-        final p = Pulse<int>.governed(payload: 1, onComplete: (_) => inner++);
-        final c = Pulse.batch<int>([p], onComplete: (_) => outer++);
+        final p = Pulse<int>.governed(
+            payload: 1,
+            onObservation: (_, o) {
+              if (o is PulseComplete) inner++;
+            });
+        final c = Pulse.batch<int>([p], onObservation: (_, o) {
+          if (o is PulseComplete) outer++;
+        });
 
         // Sync terminal path: the branch counter must reach zero and fire
-        // the batch callback after the sub-pulse completes.
+        // the batch observation after the sub-pulse completes.
         Synapses().call(c as PulseBase);
         expect(inner, 1);
         expect(outer, 1);
       });
 
-      test('a batch with onComplete completes through async empty synapses',
+      test('a batch with onObservation completes through async empty synapses',
           () async {
         var inner = 0;
         var outer = 0;
-        final p = Pulse<int>.governed(payload: 1, onComplete: (_) => inner++);
-        final c = Pulse.batch<int>([p], onComplete: (_) => outer++);
+        final p = Pulse<int>.governed(
+            payload: 1,
+            onObservation: (_, o) {
+              if (o is PulseComplete) inner++;
+            });
+        final c = Pulse.batch<int>([p], onObservation: (_, o) {
+          if (o is PulseComplete) outer++;
+        });
 
         await Synapses().async.call(c as PulseBase);
         expect(inner, 1);
@@ -860,10 +871,10 @@ void main() {
         expect(pulse.isGoverned, false);
       });
 
-      test('isGoverned returns false when only callbacks provided', () {
+      test('isGoverned returns false when only an observer provided', () {
         final pulse = Pulse.governed(
           payload: 42,
-          onComplete: (pulse) {},
+          onObservation: (pulse, observation) {},
         );
         expect(pulse.isGoverned, false);
       });
@@ -1625,33 +1636,16 @@ void main() {
       });
     });
 
-    group('Callbacks and mask variants', () {
-      test('onError-only governed pulse is constructible', () {
+    group('Observers and mask variants', () {
+      test('onObservation-only governed pulse is constructible', () {
         final pulse = Pulse<int>.governed(
           payload: 1,
-          onError: (pulse, error, {stackTrace}) {},
+          onObservation: (pulse, observation) {},
         );
         expect(pulse.payload, 1);
       });
 
-      test('onProgress-only governed pulse is constructible', () {
-        final pulse = Pulse<int>.governed(
-          payload: 2,
-          onProgress: (pulse, cell, {message}) {},
-        );
-        expect(pulse.payload, 2);
-      });
-
-      test('onComplete and onProgress together', () {
-        final pulse = Pulse<int>.governed(
-          payload: 3,
-          onComplete: (pulse) {},
-          onProgress: (pulse, cell, {message}) {},
-        );
-        expect(pulse.payload, 3);
-      });
-
-      test('all three callbacks plus policy and source', () {
+      test('onObservation with policy and source', () {
         final pulse = Pulse<int>.governed(
           payload: 4,
           source: TestCell(),
@@ -1662,9 +1656,7 @@ void main() {
             onEvent: (cell, {required policy}) => (hops: 0),
             onInvalidate: (pulse) => true,
           ),
-          onComplete: (pulse) {},
-          onError: (pulse, error, {stackTrace}) {},
-          onProgress: (pulse, cell, {message}) {},
+          onObservation: (pulse, observation) {},
         );
         expect(pulse.isGoverned, isTrue);
         expect(pulse.source, isA<Cell>());
@@ -1692,8 +1684,8 @@ void main() {
       });
 
       test('equality with a non-Pulse is false', () {
-        expect(Pulse<int>(1) == 1, isFalse);
-        expect(Pulse<int>(1) == 'pulse', isFalse);
+        expect((Pulse<int>(1) as Object) == 1, isFalse);
+        expect((Pulse<int>(1) as Object) == 'pulse', isFalse);
       });
     });
 
@@ -1853,7 +1845,7 @@ void main() {
           type: 'bundle',
           step: 'packed',
           priority: 70,
-          onComplete: (_) {},
+          onObservation: (_, __) {},
           scrutinize: (receptor, {serializedCompletion}) => Pulse<int>(9),
         );
         expect(batch.type, 'bundle');
@@ -1883,15 +1875,13 @@ void main() {
         expect(view, isA<Iterable>());
       });
 
-      test('Pulse.evolve(pulse:) with step, context, and a completing parent',
+      test('Pulse.evolve(pulse:) with step, context, and an observing parent',
           () {
         final parent = Pulse.governed(
           payload: 1,
           type: 'root',
           priority: 20,
-          onComplete: (_) {},
-          onError: (p, e, {stackTrace}) {},
-          onProgress: (p, c, {message}) {},
+          onObservation: (p, o) {},
         );
         final child = Pulse<int>(2, priority: 5);
         final evolved = parent.evolve(

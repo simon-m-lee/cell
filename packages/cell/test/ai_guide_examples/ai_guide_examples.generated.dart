@@ -259,7 +259,7 @@ Future<void> aiExamplePulse() async {
   print('${p.payload},${p.type}'); // 42,counter
 }
 
-// <lib/src/pulse.dart:620>
+// <lib/src/pulse.dart:622>
 Future<void> aiExamplePulse_fromJson() async {
   
 }

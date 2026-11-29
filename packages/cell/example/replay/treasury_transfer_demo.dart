@@ -123,8 +123,8 @@ Future<bool> _runDemo(Directory tempDir) async {
   // The registry that assigns graph-scoped ids is process-wide; clear
   // it so the fresh graph can claim the same 'source' / 'target' /
   // 'count' names.
+  // ignore: invalid_use_of_visible_for_testing_member
   CellGraphRegistry.forceReset();
-
   final replaySource = Cell.state<int>(initial: 100000);
   final replayTarget = Cell.state<int>(initial: 0);
   final replayCount = Cell.state<int>(initial: 0);
@@ -173,6 +173,7 @@ Future<bool> _runDemo(Directory tempDir) async {
     parent: ledger,
     atSeq: 2,
     buildFreshGraph: () {
+      // ignore: invalid_use_of_visible_for_testing_member
       CellGraphRegistry.forceReset();
       return (CellGraph.builder(graphId: 'acme-treasury-fork')
             ..registerState('source', Cell.state<int>(initial: 100000))
@@ -259,8 +260,8 @@ Future<bool> _runDemo(Directory tempDir) async {
   // reconfigured: the source cell now rejects any balance below
   // $50,000. The recording accepted a $25,000 balance at seq 6;
   // replay will reject it, and the state after seq 6 will differ.
+  // ignore: invalid_use_of_visible_for_testing_member
   CellGraphRegistry.forceReset();
-
   final strictSource = Cell.state<int>(
     initial: 100000,
     testRule: TestCell<Cell>((object, {host, arguments, user}) {

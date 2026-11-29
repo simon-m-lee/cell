@@ -43,6 +43,7 @@ Future<void> main() async {
     // must be cleared first; the demo is deliberately exercising the
     // framework's own test seam.
     // ignore: invalid_use_of_visible_for_testing_member
+    // ignore: invalid_use_of_visible_for_testing_member
     CellGraphRegistry.forceReset();
     final freshCounter = Cell.state<int>(initial: 0);
     final freshGraph = (CellGraph.builder(graphId: 'demo-graph')

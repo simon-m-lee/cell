@@ -9,41 +9,13 @@ import 'package:test/test.dart';
 
 void main() {
   group('encodePulse — non-serializable fields', () {
-    test('onComplete fails loudly', () {
-      final pulse = Pulse.governed(payload: 1, onComplete: (_) {});
+    test('onObservation fails loudly', () {
+      final pulse = Pulse.governed(payload: 1, onObservation: (pulse, o) {});
       expect(
         () => encodePulse(pulse as PulseBase),
         throwsA(
           isA<PulseNotSerializable>()
-              .having((e) => e.field, 'field', 'onComplete'),
-        ),
-      );
-    });
-
-    test('onError fails loudly', () {
-      final pulse = Pulse.governed(
-        payload: 1,
-        onError: (pulse, error, {stackTrace}) {},
-      );
-      expect(
-        () => encodePulse(pulse as PulseBase),
-        throwsA(
-          isA<PulseNotSerializable>()
-              .having((e) => e.field, 'field', 'onError'),
-        ),
-      );
-    });
-
-    test('onProgress fails loudly', () {
-      final pulse = Pulse.governed(
-        payload: 1,
-        onProgress: (pulse, cell, {message}) {},
-      );
-      expect(
-        () => encodePulse(pulse as PulseBase),
-        throwsA(
-          isA<PulseNotSerializable>()
-              .having((e) => e.field, 'field', 'onProgress'),
+              .having((e) => e.field, 'field', 'onObservation'),
         ),
       );
     });
@@ -75,14 +47,14 @@ void main() {
       );
     });
 
-    test('a callback deep in the parent chain fails loudly', () {
-      final root = Pulse.governed(payload: 1, onComplete: (_) {});
+    test('an observer deep in the parent chain fails loudly', () {
+      final root = Pulse.governed(payload: 1, onObservation: (pulse, o) {});
       final leaf = root.evolve(pulse: Pulse<int>(2, step: 'derived'));
       expect(
         () => encodePulse(leaf as PulseBase),
         throwsA(
           isA<PulseNotSerializable>()
-              .having((e) => e.field, 'field', 'onComplete'),
+              .having((e) => e.field, 'field', 'onObservation'),
         ),
       );
     });

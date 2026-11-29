@@ -29,8 +29,9 @@ class EnvironmentStatus {
   @override
   String toString() {
     final parts = <String>[];
-    if (temperature != null)
+    if (temperature != null) {
       parts.add('Temp=${temperature!.toStringAsFixed(1)}°C');
+    }
     if (humidity != null) parts.add('Hum=${humidity!.toStringAsFixed(0)}%');
     if (pressure != null) parts.add('Press=${pressure!.toStringAsFixed(0)}hPa');
     if (light != null) parts.add('Light=${light!.toStringAsFixed(0)}lux');
