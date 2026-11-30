@@ -77,15 +77,13 @@ void main() {
       // Corrupt the record the way an external writer could: a negative
       // stock row at revision 1.
       final writer = FileMemoryStore.directory(dir);
-      await writer.write(
-        MemoryDraft(
-          generation: MemoryEnvelope.mintGeneration(),
-          id: 'stock',
-          codec: 'json',
-          codecVersion: 1,
-          payload: -5,
-        ),
-      );
+      await writer.write(MemoryDraft(
+        generation: MemoryEnvelope.mintGeneration(),
+        id: 'stock',
+        codec: 'json',
+        codecVersion: 1,
+        payload: -5,
+      ));
       await writer.close();
 
       final store = FileMemoryStore.directory(dir);

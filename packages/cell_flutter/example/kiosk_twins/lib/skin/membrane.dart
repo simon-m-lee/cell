@@ -12,34 +12,38 @@ import 'package:cell_skin/cell_skin.dart';
 import '../domain/books.dart';
 import '../domain/pipeline.dart';
 
-/// The membrane's command gate: the only pulse a tool may commit is the
-/// literal `true` verdict. Links and function objects always pass (the
-/// framework consults the same gate for link registration); everything
-/// else — including a `false` verdict pulse — is refused by the real
-/// `TestCell` machinery, which the membrane reports as `ApplyRejected`.
-/// The membrane's verdict gate, consulted by the real
-/// `TestCell.action` channel before the binding function runs.
+/// The membrane's command gate, consulted by the real `TestCell.action`
+/// channel before the binding function runs.
 ///
-/// The action gate receives the decoded call arguments and the binding
-/// closure, so the verdict is computed from the arguments plus the live
-/// domain books — **before** any mutation. A refusal (unknown drink, out
-/// of stock, below-zero restock or settlement) is therefore always
+/// [action] computes the verdict from the decoded call arguments plus the
+/// live domain books — **before** any mutation. A refusal (unknown drink,
+/// out of stock, below-zero restock or settlement) is therefore always
 /// pre-mutation, and the membrane reports it as `ApplyRejected`.
+/// `SkinBinding.command` wraps the stored closure in a fresh per-request
+/// function, so the gate decides by the address's argument shape, never by
+/// function identity: a `String` first argument is a brew, a `num` first
+/// argument is a restock (reserve) or a settle (drawer).
+///
+/// [call] admits links, function actions, and decoded call arguments (the
+/// framework consults the same rule for link registration and argument
+/// integrity), and admits only the literal `true` verdict pulse at commit
+/// time — a `false` verdict pulse is refused by the real `TestCell`
+/// machinery instead of being adopted.
 final class KioskGate extends TestCell<Cell> {
-  KioskGate({required this.books}) : super((object, {host, arguments, user}) => true);
+  KioskGate({required this.books, required this.balance})
+      : super((object, {host, arguments, user}) => true);
 
   final KioskBooks books;
 
-  /// The exact binding closures, assigned after construction so
-  /// [action] can decide by function identity.
-  Function? brewFn;
-  Function? restockFn;
-  Function? settleFn;
+  /// The guarded book's live value: stock for the reserve address, cash
+  /// for the drawer address. The gate refuses a `num`-shaped call that
+  /// would push this book below zero.
+  final num Function() balance;
 
   @override
   FutureOr<bool> call(dynamic object, {Cell? host, dynamic arguments}) {
-    if (object is Cell || object is Function) return true;
-    return object is Pulse && object.payload == true;
+    if (object is Pulse) return object.payload == true;
+    return true;
   }
 
   @override
@@ -53,19 +57,12 @@ final class KioskGate extends TestCell<Cell> {
     Object? first() => (positional == null || positional.isEmpty)
         ? null
         : positional.first;
-    if (identical(action, brewFn)) {
-      final drink = first();
-      return drink is String &&
-          KioskMembrane.menu.containsKey(drink) &&
-          (books.stock.value ?? 0) >= 1;
+    final arg = first();
+    if (arg is String) {
+      return KioskMembrane.menu.containsKey(arg) && (books.stock.value ?? 0) >= 1;
     }
-    if (identical(action, restockFn)) {
-      final amount = first();
-      return amount is num && (books.stock.value ?? 0) + amount >= 0;
-    }
-    if (identical(action, settleFn)) {
-      final price = first();
-      return price is num && (books.cash.value ?? 0) + price >= 0;
+    if (arg is num) {
+      return balance() + arg >= 0;
     }
     return super.action(
         action, host: host, arguments: arguments, command: command);
@@ -75,14 +72,15 @@ final class KioskGate extends TestCell<Cell> {
 /// Kiosk Twins' skin: the registered graph, the hash-chained ledger, the
 /// `SkinBindingTable` exposing the plan's three tools
 /// (`reserve.brew`, `reserve.restock`, `drawer.settle`), the four-cell
-/// `SkinMembrane`, and the `SkinClient`.
+/// `SkinMembrane`, and the cell-shaped `SkinClient`.
 ///
-/// Tool semantics are pre-mutation honest: each binding function first
-/// runs the domain mutation through the demo's single write path and
-/// returns a `Pulse<bool>` verdict; the target command cell's [TrueGate]
-/// then accepts only `true`, so a refusal (out of stock, unknown drink,
+/// Tool semantics are pre-mutation honest: the [KioskGate] computes each
+/// verdict from the decoded call arguments plus the live books **before**
+/// the binding function runs, so a refusal (out of stock, unknown drink,
 /// governance-denied restock) never mutates anything and surfaces as a
-/// real `ApplyRejected` — the ledger records accepted mutations only.
+/// real `ApplyRejected` — the ledger records accepted mutations only. The
+/// binding functions also return a `Pulse<bool>` verdict, and the gate
+/// admits only the literal `true` at commit time.
 final class KioskMembrane {
   KioskMembrane({
     required this.books,
@@ -115,9 +113,11 @@ final class KioskMembrane {
 
   late final StateHandle<bool> drawerGate;
 
-  late final KioskGate _reserveGateRule = KioskGate(books: books);
+  late final KioskGate _reserveGateRule =
+      KioskGate(books: books, balance: () => books.stockView.cell.value ?? 0);
 
-  late final KioskGate _drawerGateRule = KioskGate(books: books);
+  late final KioskGate _drawerGateRule =
+      KioskGate(books: books, balance: () => books.cashView.cell.value ?? 0);
 
   late final Function _brewFn;
 
@@ -166,9 +166,6 @@ final class KioskMembrane {
     _brewFn = (String drink) => _brew(drink);
     _restockFn = (int amount) => _restock(amount);
     _settleFn = (double price) => _settle(price);
-    _reserveGateRule.brewFn = _brewFn;
-    _reserveGateRule.restockFn = _restockFn;
-    _drawerGateRule.settleFn = _settleFn;
   }
 
   void _buildGraph() {
@@ -183,7 +180,7 @@ final class KioskMembrane {
 
   void _buildBindings() {
     bindings = SkinBindingTable()
-      ..register(SkinBinding(
+      ..register(SkinBinding.command(
         cellId: 'reserve',
         functionName: 'brew',
         target: reserveGate.cell,
@@ -197,7 +194,7 @@ final class KioskMembrane {
         ),
         positionalNames: ['drink'],
       ))
-      ..register(SkinBinding(
+      ..register(SkinBinding.command(
         cellId: 'reserve',
         functionName: 'restock',
         target: reserveGate.cell,
@@ -211,7 +208,7 @@ final class KioskMembrane {
         ),
         positionalNames: ['amount'],
       ))
-      ..register(SkinBinding(
+      ..register(SkinBinding.command(
         cellId: 'drawer',
         functionName: 'settle',
         target: drawerGate.cell,
@@ -233,16 +230,16 @@ final class KioskMembrane {
 
   Pulse<bool> _brew(String drink) {
     final price = menu[drink];
-    if (price == null) return SkinPulses.payload(false);
-    if ((books.stock.value ?? 0) < 1) return SkinPulses.payload(false);
+    if (price == null) return Pulse<bool>(false);
+    if ((books.stock.value ?? 0) < 1) return Pulse<bool>(false);
     // The direct settle path keeps the live pipeline feed visible even
     // inside the membrane's recording journal scope.
-    return SkinPulses.payload(pipeline.settleNow(OrderLine(drink: drink, price: price)));
+    return Pulse<bool>(pipeline.settleNow(OrderLine(drink: drink, price: price)));
   }
 
-  Pulse<bool> _restock(int amount) => SkinPulses.payload(books.restock(amount));
+  Pulse<bool> _restock(int amount) => Pulse<bool>(books.restock(amount));
 
-  Pulse<bool> _settle(double price) => SkinPulses.payload(books.settleCash(price));
+  Pulse<bool> _settle(double price) => Pulse<bool>(books.settleCash(price));
 
   /// Invokes a tool the MCP way — the pulse type is
   /// `SkinPulseTypes.mcpToolsCall`, the Mock MCP's wire vocabulary.

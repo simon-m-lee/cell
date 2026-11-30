@@ -81,7 +81,7 @@ final class MockMcpAdapter implements McpAdapter {
     _emit('discovery: requesting the somatic index (tool catalogue)');
     final manifest = await membrane.manifest();
     final specs = mcpToolSpecs(manifest);
-    _emit('catalogue: ${specs.map((s) => s.name).join(', ')}');
+    _emit('catalogue: ${specs.map((s) => s.dottedName).join(', ')}');
 
     await _call('reserve', 'brew', ['flat white']);
     await _call('reserve', 'brew', ['flat white']);

@@ -48,11 +48,12 @@ class MemoryBoundary {
       : const MemoryWritePolicy(mode: MemoryWriteMode.immediate);
 
   Future<void> open() async {
-    // hydrate restores a loaded row through the governed gate before
-    // the observer is attached, so a restored value is never echoed
-    // back as a fresh write. A stored value that violates the
-    // invariant throws and fails the open. The conflict policy is
-    // `fail`: the demo reports each race's provenance manually.
+    // The domain cells own the values; hydrate restores a loaded row
+    // through the governed gate before the observer is attached, so a
+    // restored value is never echoed back as a fresh write. A stored
+    // value that violates the invariant throws and fails the open.
+    // The conflict policy is `fail`: the demo reports each race's
+    // provenance manually instead of auto-adopting.
     stockMemory = await remember<int>(
       books.stockView.cell,
       id: 'stock',
@@ -143,9 +144,9 @@ class MemoryBoundary {
       final stored = conflict.stored;
       if (stored == null) rethrow;
       books.adoptCash(stored.payload as double);
-      await cashMemory?.resolve(const MemoryResolution.keepLocal());
       books.denials.emit(
           'cash conflict: adopted winner generation ${stored.generation}');
+      await cashMemory?.resolve(const MemoryResolution.keepLocal());
     }
     try {
       await ordersMemory?.save();
@@ -153,9 +154,9 @@ class MemoryBoundary {
       final stored = conflict.stored;
       if (stored == null) rethrow;
       books.adoptOrders(stored.payload as int);
-      await ordersMemory?.resolve(const MemoryResolution.keepLocal());
       books.denials.emit(
           'orders conflict: adopted winner generation ${stored.generation}');
+      await ordersMemory?.resolve(const MemoryResolution.keepLocal());
     }
   }
 

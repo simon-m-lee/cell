@@ -60,7 +60,9 @@ void main() {
 
       // The manifest exposes exactly the plan's three tools.
       final specs = mcpToolSpecs(await membrane.manifest());
-      expect(specs.map((s) => s.name).toSet(),
+            // `McpToolSpec.name` is the escaped transport form
+      // (`reserve_brew`); the raw wire address is `dottedName`.
+      expect(specs.map((s) => s.dottedName).toSet(),
           {'reserve.brew', 'reserve.restock', 'drawer.settle'});
 
       // The pipeline feed stays visible even though the orders arrived
