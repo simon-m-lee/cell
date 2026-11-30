@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # The published floor of this package is Flutter 3.38 / Dart
+          # 3.10 (a2ui_core 0.8 / a2ui_flutter 0.4, see pubspec.yaml).
+          # Pin a version only if stable is behind that floor on the
+          # day CI is added; it is currently ahead of it.
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
