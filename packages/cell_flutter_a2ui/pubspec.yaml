@@ -2,7 +2,7 @@ name: cell_flutter_a2ui
 description: >-
   A2UI catalog bindings for Mitosis cells. Generative UI surfaces
   backed by the Cell graph.
-version: 0.0.1
+version: 0.0.2
 publish_to: none
 repository: https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_a2ui
 issue_tracker: https://github.com/simon-m-lee/cell/issues
@@ -34,14 +34,15 @@ dependencies:
   cell_flutter: ^2.0.0
   a2ui_core: ^0.8.0
   a2ui_flutter: ^0.4.0
+  # Component schemas are built with Schema.fromMap in lib/. a2ui_core does
+  # not re-export json_schema_builder's Schema type, so the resolved version
+  # of a2ui_core's own constraint is pinned directly.
+  json_schema_builder: ^0.1.7
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  # Test-only: probe components in the tests build their own Schema.
-  # a2ui_core does not re-export json_schema_builder's Schema type.
-  json_schema_builder: ^0.1.7
 
 # Local workspace resolution only (see the environment comment above and
 # the cell_flutter package, which uses the same pattern). pub ignores

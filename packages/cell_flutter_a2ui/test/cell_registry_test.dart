@@ -176,4 +176,44 @@ void main() {
       registry.dispose();
     });
   });
+
+  group('CellRegistry.emitString', () {
+    test('delivers the string to observers of the ingress cell', () {
+      final registry = CellRegistry();
+      final gate = Cell.ingress<String>();
+      final received = <String>[];
+      final observer = Cell.observe<Pulse<String>>(
+        source: gate.cell,
+        effect: (pulse) => received.add(pulse.payload ?? ''),
+      );
+      addTearDown(observer.stop);
+      registry.register('commands', gate.cell);
+
+      registry.emitString('commands', 'increment');
+
+      expect(received, ['increment']);
+    });
+
+    test('missing id throws CellNotFoundException', () {
+      final registry = CellRegistry();
+
+      expect(
+        () => registry.emitString('missing', 'x'),
+        throwsA(
+          isA<CellNotFoundException>().having((e) => e.id, 'id', 'missing'),
+        ),
+      );
+    });
+
+    test('a state cell is not an ingress and throws CellTypeException', () {
+      final registry = CellRegistry();
+      final counter = Cell.state<int>(initial: 0);
+      registry.register('counter', asCell(counter));
+
+      expect(
+        () => registry.emitString('counter', 'x'),
+        throwsA(isA<CellTypeException>()),
+      );
+    });
+  });
 }

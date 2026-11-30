@@ -8,11 +8,14 @@
 library;
 
 export 'src/catalog/catalog_ids.dart' show kMitosisCatalogId;
+export 'src/catalog/instructions.dart' show kMitosisCatalogInstructions;
 export 'src/catalog/mitosis_catalog.dart'
     show MitosisCatalogBinding, mitosisCatalog;
+export 'src/processor/mitosis_processor.dart' show MitosisMessageProcessor;
 export 'src/registry/cell_registry.dart' show CellRegistry;
 export 'src/registry/cell_registry_exception.dart'
     show
         CellAlreadyRegisteredException,
         CellNotFoundException,
         CellTypeException;
+export 'src/surface/mitosis_a2ui_surface.dart' show MitosisA2uiSurface;

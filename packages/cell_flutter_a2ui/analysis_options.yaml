@@ -1,6 +1,10 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  exclude:
+    # The example is its own Flutter app with its own pubspec; CI
+    # analyzes it separately.
+    - example/**
   language:
     strict-casts: true
     strict-inference: true

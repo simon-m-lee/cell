@@ -21,30 +21,47 @@ final counter = Cell.state<int>(initial: 0);
 final registry = CellRegistry()
   ..register('counter', counter.cell);
 
-final binding = mitosisCatalog(registry: registry);
+final processor = MitosisMessageProcessor(registry: registry);
 
-final processor = MessageProcessor<ComponentImplementation>(
-  catalogs: [basicCatalog(), binding.catalog],
-);
+processor.processMessages([
+  {'version': '1.0', 'createSurface': {
+    'surfaceId': 'main', 'catalogId': kMitosisCatalogId,
+  }},
+  {'version': '1.0', 'updateComponents': {
+    'surfaceId': 'main',
+    'components': [
+      // Basic-catalog components name their catalog explicitly on a
+      // surface whose default catalog is the mitosis catalog.
+      {'id': 'root', 'component': 'Column',
+       '@catalogId':
+           'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json',
+       'children': ['count']},
+      {'id': 'count', 'component': 'CellValue', 'cellId': 'counter'},
+    ],
+  }},
+]);
 ```
 
-After this, `processor.model.getSurface('phase0')` is observable once a
-`createSurface` message naming `kMitosisCatalogId` has been processed.
+## What this package is
 
-## What 0.0.1 is and is not
+`mitosisCatalog()` always ships four components, in order: `CellValue`,
+`CellText`, `CellButton`, `CellTextField`. All four read and write the
+`CellRegistry`; writes go through the Cell graph, never the A2UI data
+model. `MitosisMessageProcessor` pairs `basicCatalog()` with the mitosis
+catalog, and `MitosisA2uiSurface` renders a surface model. See
+`example/mixed_surface` for a runnable demo without an API key.
 
-This version registers cells and exposes an **empty** A2UI v1.0
-catalog. It does not draw widgets; no `CellValue`, `CellText`, or
-other product components ship yet. Components arrive in 0.1.0.
+**`cellId` is a literal registry key, not a data binding.** Agents may
+not invent cell ids — they use only ids the host listed.
 
-## Stable for Phase 1
+## Stable surface
 
-- `CellRegistry` (`register`, `unregister`, `cell`, `anyCell`,
-  `tryCell`, `contains`, `ids`, `length`, `isEmpty`, `dispose`)
-- `CellNotFoundException`, `CellAlreadyRegisteredException`,
-  `CellTypeException`
-- `kMitosisCatalogId`
-- `MitosisCatalogBinding`, `mitosisCatalog()`
+- Phase 0: `CellRegistry` (`register`, `unregister`, `cell`, `anyCell`,
+  `tryCell`, `emitString`, `contains`, `ids`, `length`, `isEmpty`,
+  `dispose`), the three registry exceptions, `kMitosisCatalogId`,
+  `MitosisCatalogBinding`, `mitosisCatalog()`
+- Phase 1: `kMitosisCatalogInstructions`, `MitosisMessageProcessor`,
+  `MitosisA2uiSurface`
 
 ## Resolved in 0.0.1 (T0 spike, 2026-12-01)
 
@@ -64,11 +81,34 @@ other product components ship yet. Components arrive in 0.1.0.
   `package:a2ui_flutter/basic_catalog.dart`.
 - The plan's target pins `a2ui_core ^0.9.0` / `a2ui_flutter ^0.5.0`
   require Dart 3.13 / Flutter 3.47; the development toolchain is Dart
-  3.11.5 / Flutter 3.41.9, so 0.0.1 pins the previous release line
-  (0.8 / 0.4, floors Dart 3.10 / Flutter 3.38). Lifting to 0.9/0.5 is
-  a Phase 4 task gated on the toolchain upgrade.
+  3.11.5 / Flutter 3.41.9, so this package pins the previous release
+  line (0.8 / 0.4, floors Dart 3.10 / Flutter 3.38). Lifting to 0.9/0.5
+  is a Phase 4 task gated on the toolchain upgrade.
 - Resolved versions: `cell` 3.1.0 (local checkout), `cell_flutter`
   2.0.0 (local checkout), `a2ui_core` 0.8.0, `a2ui_flutter` 0.4.0.
+
+## Resolved in 0.0.2 (T0 spike)
+
+- `CellValueBuilder<V>` accepts **any** `Cell` and hands the builder a
+  `V?`; `CellBuilder<V>` requires a `ValueCell<V>`. Display components
+  therefore use `CellValueBuilder<Object?>` on one code path.
+- `cell_flutter`'s own `CellTextField({required ValueCell<String> cell,
+  InputDecoration? decoration})` covers two-way text with caret
+  preservation; the component wraps it, passing
+  `InputDecoration(labelText: label)`.
+- `Cell.ingress<String>().cell` is a plain `CellBase` at runtime and the
+  base `Cell` interface has no public `emit`. `CellRegistry.emitString`
+  drives `CellBase.apply` with a command returning `Pulse<String>`,
+  which the receptor routes to observers. It refuses stateful
+  `ValueCell`s (`CellTypeException`).
+- `ComponentProps.string` / `action` read non-throwing; missing props
+  give null. Basic-catalog schemas include the `'component': {'const':
+  ...}` property; parent names are `Column`, `Row`, `Card`, `List`.
+- `A2uiSurface` takes `SurfaceModel<ComponentImplementation>`.
+- A2UI v1.0 resolves a component against the catalog its payload names;
+  a component from a non-default catalog must carry the reserved
+  `@catalogId` key. Sample surfaces name the mitosis catalog and tag
+  basic-catalog components explicitly.
 
 ## License
 

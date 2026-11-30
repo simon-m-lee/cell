@@ -9,11 +9,16 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 
 import '../registry/cell_registry.dart';
 import 'catalog_ids.dart';
+import 'components/cell_button.dart';
+import 'components/cell_text.dart';
+import 'components/cell_text_field.dart';
+import 'components/cell_value.dart';
+import 'instructions.dart';
 
 /// The registry and the A2UI catalog that closes over it.
 ///
 /// Pass [catalog] to `MessageProcessor`. Keep [registry] for the
-/// component factories added in later phases. Both fields are final.
+/// component factories. Both fields are final.
 final class MitosisCatalogBinding {
   /// Creates a binding from [registry] and [catalog].
   const MitosisCatalogBinding({required this.registry, required this.catalog});
@@ -25,11 +30,14 @@ final class MitosisCatalogBinding {
   final CatalogImplementation catalog;
 }
 
-/// Builds an empty v1.0 catalog bound to [registry].
+/// Builds a v1.0 catalog bound to [registry].
 ///
-/// [extra] is appended as-is. 0.0.1 ships no built-in components, so the
-/// default list is empty. [extra] exists so tests and Phase 1 can add
-/// components without a second factory.
+/// The catalog always contains the built-in components, in this order:
+/// `CellValue`, `CellText`, `CellButton`, `CellTextField`. [extra] is
+/// appended as-is after them and is never mutated. The basic catalog's
+/// functions are intentionally not duplicated here: the app registers
+/// `basicCatalog()` beside this one. [instructions] defaults to
+/// [kMitosisCatalogInstructions].
 MitosisCatalogBinding mitosisCatalog({
   required CellRegistry registry,
   String id = kMitosisCatalogId,
@@ -39,14 +47,17 @@ MitosisCatalogBinding mitosisCatalog({
   if (id.isEmpty) {
     throw ArgumentError.value(id, 'id', 'id must be non-empty');
   }
-  // [extra] is not cloned; it is appended as-is and never mutated. The
-  // basic catalog's functions are intentionally not duplicated here:
-  // the app registers `basicCatalog()` beside this one.
   final CatalogImplementation catalog = CatalogImplementation(
     id: id,
-    components: extra,
+    components: <ComponentImplementation>[
+      cellValueComponent(registry),
+      cellTextComponent(registry),
+      cellButtonComponent(registry),
+      cellTextFieldComponent(registry),
+      ...extra,
+    ],
     protocolVersion: A2uiProtocolVersion.v1_0,
-    instructions: instructions,
+    instructions: instructions ?? kMitosisCatalogInstructions,
   );
   return MitosisCatalogBinding(registry: registry, catalog: catalog);
 }

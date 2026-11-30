@@ -20,3 +20,9 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze --fatal-infos
       - run: flutter test
+      - run: flutter pub get
+        working-directory: example/mixed_surface
+      - run: flutter analyze --fatal-infos
+        working-directory: example/mixed_surface
+      - run: flutter test
+        working-directory: example/mixed_surface

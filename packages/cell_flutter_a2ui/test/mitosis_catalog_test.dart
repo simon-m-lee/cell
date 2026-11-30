@@ -62,11 +62,16 @@ void main() {
       expect(binding.registry, same(registry));
     });
 
-    test('ships no built-in components in 0.0.1', () {
+    test('ships the four built-in components in order', () {
       final registry = CellRegistry();
       final binding = mitosisCatalog(registry: registry);
 
-      expect(binding.catalog.components, isEmpty);
+      expect(binding.catalog.components.keys.toList(), [
+        'CellValue',
+        'CellText',
+        'CellButton',
+        'CellTextField',
+      ]);
     });
 
     test('appends the extra components as-is', () {
@@ -84,6 +89,14 @@ void main() {
       );
 
       expect(binding.catalog.instructions, 'prefer the mitosis components');
+    });
+
+    test('defaults to the mitosis catalog instructions', () {
+      final registry = CellRegistry();
+      final binding = mitosisCatalog(registry: registry);
+
+      expect(binding.catalog.instructions, kMitosisCatalogInstructions);
+      expect(binding.catalog.instructions, contains('literal registry key'));
     });
 
     test('does not duplicate the basic catalog functions', () {
