@@ -82,13 +82,14 @@ Future<int> measureOpenCloseRoundTrip() async {
 Future<int> measureStoreCasWrite() async {
   final store = InMemoryMemoryStore();
   final stopwatch = Stopwatch()..start();
-  final envelope = MemoryEnvelope(
+  final draft = MemoryDraft(
     id: 'bench.cas',
-    revision: 1,
     generation: '0' * 32,
+    codec: 'json',
+    codecVersion: 1,
     payload: jsonDecode('{"value": 1}'),
   );
-  await store.write(envelope, expectedRevision: 0);
+  await store.write(draft);
   stopwatch.stop();
   return stopwatch.elapsedMicroseconds;
 }

@@ -26,6 +26,16 @@ class _CountingStore implements MemoryStore {
   _CountingStore(this.inner);
 
   final MemoryStore inner;
+  @override
+  String get name => inner.name;
+
+  @override
+  MemoryStoreCapabilities get capabilities => inner.capabilities;
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) =>
+      inner.purgeExpired(now: now);
+
 
   int writeAttempts = 0;
   int writes = 0;
@@ -34,15 +44,15 @@ class _CountingStore implements MemoryStore {
   Future<MemoryEnvelope?> read(String id) => inner.read(id);
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) async {
     writeAttempts++;
-    await inner.write(envelope, expectedRevision: expectedRevision);
     writes++;
+    return inner.write(draft, expected: expected);
   }
 
   @override
-  Future<void> remove(String id) => inner.remove(id);
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) =>
+      inner.remove(id, ifVersion: ifVersion);
 
   @override
   Future<List<String>> list() => inner.list();

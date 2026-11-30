@@ -53,8 +53,16 @@ void main() {
     test('a corrupt load does not emit and leaves the previous value',
         () async {
       final store = InMemoryMemoryStore();
-      await store.write(MemoryEnvelope(generation: testGeneration, id: 'counter', revision: 1, payload: 1),
-          expectedRevision: 0);
+      await store.write(
+        MemoryDraft(
+          id: 'counter',
+          generation: testGeneration,
+          codec: 'json',
+          codecVersion: 1,
+          payload: 1,
+        ),
+        expected: 0 == 0 ? null : (revision: 0, generation: testGeneration),
+      );
       final memory = await MemoryCell.open<int>(
         id: 'counter',
         store: store,
@@ -278,7 +286,7 @@ void main() {
         ownsStore: true,
       );
       await owned.close();
-      await expectLater(ownedStore.read('x'), throwsA(isA<StateError>()));
+      await expectLater(() => ownedStore.read('x'), throwsA(isA<StateError>()));
     });
   });
 
@@ -450,7 +458,7 @@ void main() {
       final memory = await MemoryCell.open<List<int>>(
         id: 'list',
         store: store,
-        codec: JsonMemoryCodec<List<int>>.identity(),
+        codec: JsonListMemoryCodec<int>(),
         initial: [1, 2],
         policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
       );
@@ -673,7 +681,7 @@ void main() {
       );
       await deliverValue(memory, 1);
       await memory.close();
-      await expectLater(inner.read('counter'), throwsA(isA<StateError>()));
+      await expectLater(() => inner.read('counter'), throwsA(isA<StateError>()));
     });
 
     test('open(initial:) on an empty store does not persist until a pulse '
@@ -700,8 +708,16 @@ void main() {
     test('a real conflict stays failed without a hot loop; the caller '
         'retries', () async {
       final store = InMemoryMemoryStore();
-      await store.write(MemoryEnvelope(generation: testGeneration, id: 'counter', revision: 1, payload: 99),
-          expectedRevision: 0);
+      await store.write(
+        MemoryDraft(
+          id: 'counter',
+          generation: testGeneration,
+          codec: 'json',
+          codecVersion: 1,
+          payload: 99,
+        ),
+        expected: 0 == 0 ? null : (revision: 0, generation: testGeneration),
+      );
       final memory = await MemoryCell.open<int>(
         id: 'counter',
         store: store,
@@ -823,6 +839,16 @@ class _SlowStore implements MemoryStore {
   _SlowStore(this.inner);
 
   final MemoryStore inner;
+  @override
+  String get name => inner.name;
+
+  @override
+  MemoryStoreCapabilities get capabilities => inner.capabilities;
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) =>
+      inner.purgeExpired(now: now);
+
 
   int writes = 0;
 
@@ -830,15 +856,15 @@ class _SlowStore implements MemoryStore {
   Future<MemoryEnvelope?> read(String id) => inner.read(id);
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) async {
     writes++;
     await Future<void>.delayed(const Duration(milliseconds: 10));
-    await inner.write(envelope, expectedRevision: expectedRevision);
+    return inner.write(draft, expected: expected);
   }
 
   @override
-  Future<void> remove(String id) => inner.remove(id);
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) =>
+      inner.remove(id, ifVersion: ifVersion);
 
   @override
   Future<List<String>> list() => inner.list();
@@ -849,16 +875,24 @@ class _SlowStore implements MemoryStore {
 
 class _FailingWriteStore implements MemoryStore {
   @override
+  String get name => 'failing-write';
+
+  @override
+  MemoryStoreCapabilities get capabilities => const MemoryStoreCapabilities();
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) async => 0;
+
+  @override
   Future<MemoryEnvelope?> read(String id) async => null;
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) async {
     throw MemoryIoException('injected failure');
   }
 
   @override
-  Future<void> remove(String id) async {}
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) async {}
 
   @override
   Future<List<String>> list() async => const [];
@@ -872,6 +906,15 @@ class _FailingOwnedStore implements MemoryStore {
 
   final InMemoryMemoryStore inner;
 
+  @override
+  String get name => inner.name;
+
+  @override
+  MemoryStoreCapabilities get capabilities => inner.capabilities;
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) => inner.purgeExpired(now: now);
+
   bool closed = false;
 
   int closeCalls = 0;
@@ -880,13 +923,13 @@ class _FailingOwnedStore implements MemoryStore {
   Future<MemoryEnvelope?> read(String id) => inner.read(id);
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) async {
     throw MemoryIoException('injected failure');
   }
 
   @override
-  Future<void> remove(String id) => inner.remove(id);
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) =>
+      inner.remove(id, ifVersion: ifVersion);
 
   @override
   Future<List<String>> list() => inner.list();
@@ -904,19 +947,28 @@ class _CountingCloseStore implements MemoryStore {
 
   final InMemoryMemoryStore inner;
 
+  @override
+  String get name => inner.name;
+
+  @override
+  MemoryStoreCapabilities get capabilities => inner.capabilities;
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) => inner.purgeExpired(now: now);
+
   int closeCalls = 0;
 
   @override
   Future<MemoryEnvelope?> read(String id) => inner.read(id);
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
-    await inner.write(envelope, expectedRevision: expectedRevision);
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) async {
+    return inner.write(draft, expected: expected);
   }
 
   @override
-  Future<void> remove(String id) => inner.remove(id);
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) =>
+      inner.remove(id, ifVersion: ifVersion);
 
   @override
   Future<List<String>> list() => inner.list();
@@ -933,26 +985,38 @@ class _StrictCasStore implements MemoryStore {
 
   final InMemoryMemoryStore inner;
 
+  @override
+  String get name => inner.name;
+
+  @override
+  MemoryStoreCapabilities get capabilities => inner.capabilities;
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) => inner.purgeExpired(now: now);
+
   bool _faulted = false;
 
   @override
   Future<MemoryEnvelope?> read(String id) => inner.read(id);
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) async {
     // The lost-response shape: the first write commits, then reports a
     // conflict with no stored row. Later writes are not faulted.
     if (!_faulted) {
       _faulted = true;
-      await inner.write(envelope, expectedRevision: expectedRevision);
-      throw MemoryConflict(expected: expectedRevision, actual: envelope.revision);
+      await inner.write(draft, expected: expected);
+      throw MemoryConflict(
+        expected: expected,
+        stored: null,
+      );
     }
-    await inner.write(envelope, expectedRevision: expectedRevision);
+    return inner.write(draft, expected: expected);
   }
 
   @override
-  Future<void> remove(String id) => inner.remove(id);
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) =>
+      inner.remove(id, ifVersion: ifVersion);
 
   @override
   Future<List<String>> list() => inner.list();
@@ -968,6 +1032,15 @@ class _LostResponseThenGatedStore implements MemoryStore {
 
   final Completer<void> gate;
 
+  @override
+  String get name => inner.name;
+
+  @override
+  MemoryStoreCapabilities get capabilities => inner.capabilities;
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) => inner.purgeExpired(now: now);
+
   /// Completes when the first write has committed and is about to report
   /// the lost response: tests deliver a newer value inside this window.
   final Completer<void> started = Completer<void>();
@@ -978,23 +1051,26 @@ class _LostResponseThenGatedStore implements MemoryStore {
   Future<MemoryEnvelope?> read(String id) => inner.read(id);
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) async {
     // The lost-response shape with a window: the first write commits,
     // then waits on the gate before reporting the conflict with no stored
     // row. Later writes are not faulted.
     if (!_faulted) {
       _faulted = true;
-      await inner.write(envelope, expectedRevision: expectedRevision);
+      await inner.write(draft, expected: expected);
       if (!started.isCompleted) started.complete();
       await gate.future;
-      throw MemoryConflict(expected: expectedRevision, actual: envelope.revision);
+      throw MemoryConflict(
+        expected: expected,
+        stored: null,
+      );
     }
-    await inner.write(envelope, expectedRevision: expectedRevision);
+    return inner.write(draft, expected: expected);
   }
 
   @override
-  Future<void> remove(String id) => inner.remove(id);
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) =>
+      inner.remove(id, ifVersion: ifVersion);
 
   @override
   Future<List<String>> list() => inner.list();
@@ -1010,6 +1086,15 @@ class _RecordingGatedStore implements MemoryStore {
 
   final List<MemoryEnvelope> written;
 
+  @override
+  String get name => 'recording-gated';
+
+  @override
+  MemoryStoreCapabilities get capabilities => const MemoryStoreCapabilities();
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) async => 0;
+
   /// Completes when a write has captured its value and is about to block:
   /// tests deliver a newer value inside this window.
   final Completer<void> started = Completer<void>();
@@ -1018,15 +1103,24 @@ class _RecordingGatedStore implements MemoryStore {
   Future<MemoryEnvelope?> read(String id) async => null;
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) async {
     if (!started.isCompleted) started.complete();
     await gate.future;
-    written.add(envelope);
+    final committed = MemoryEnvelope(
+      id: draft.id,
+      revision: 1,
+      generation: draft.generation ?? MemoryEnvelope.mintGeneration(),
+      updatedAt: DateTime.utc(2026, 1, 1),
+      codec: draft.codec,
+      codecVersion: draft.codecVersion,
+      payload: draft.payload,
+    );
+    written.add(committed);
+    return committed;
   }
 
   @override
-  Future<void> remove(String id) async {}
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) async {}
 
   @override
   Future<List<String>> list() async => const [];
@@ -1052,6 +1146,16 @@ class _CountingStore implements MemoryStore {
   _CountingStore(this.inner);
 
   final MemoryStore inner;
+  @override
+  String get name => inner.name;
+
+  @override
+  MemoryStoreCapabilities get capabilities => inner.capabilities;
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) =>
+      inner.purgeExpired(now: now);
+
 
   int writes = 0;
 
@@ -1059,14 +1163,14 @@ class _CountingStore implements MemoryStore {
   Future<MemoryEnvelope?> read(String id) => inner.read(id);
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) async {
     writes++;
-    await inner.write(envelope, expectedRevision: expectedRevision);
+    return inner.write(draft, expected: expected);
   }
 
   @override
-  Future<void> remove(String id) => inner.remove(id);
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) =>
+      inner.remove(id, ifVersion: ifVersion);
 
   @override
   Future<List<String>> list() => inner.list();
@@ -1079,27 +1183,39 @@ class _PoisonStore implements MemoryStore {
   _PoisonStore(this.inner);
 
   final MemoryStore inner;
+  @override
+  String get name => inner.name;
+
+  @override
+  MemoryStoreCapabilities get capabilities => inner.capabilities;
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) =>
+      inner.purgeExpired(now: now);
+
 
   @override
   Future<MemoryEnvelope?> read(String id) async {
     final envelope = await inner.read(id);
     if (envelope == null) return null;
     return MemoryEnvelope(
-      generation: envelope.generation,
       id: envelope.id,
       revision: envelope.revision,
-      payload: 'not-an-int',
+      generation: envelope.generation,
+      updatedAt: envelope.updatedAt,
       codec: envelope.codec,
+      codecVersion: envelope.codecVersion,
+      payload: 'not-an-int',
     );
   }
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-          {required int expectedRevision}) =>
-      inner.write(envelope, expectedRevision: expectedRevision);
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) =>
+      inner.write(draft, expected: expected);
 
   @override
-  Future<void> remove(String id) => inner.remove(id);
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) =>
+      inner.remove(id, ifVersion: ifVersion);
 
   @override
   Future<List<String>> list() => inner.list();

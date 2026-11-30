@@ -22,24 +22,28 @@ Future<void> deliverValue<T>(MemoryCell<T> cell, T? value) async {
   await tx.commit();
 }
 
-/// Seeds [store] with [revision] envelopes for [id], the last one carrying
-/// [payload], by writing revisions 1..revision sequentially. The store's
-/// compare-and-swap only accepts `expected + 1`.
+/// Seeds [store] with [revision] envelopes for [id], the last one
+/// carrying [payload], by writing revisions 1..revision sequentially.
+/// The store's compare-and-swap only accepts the previous version.
 Future<void> seed(
   MemoryStore store,
   String id, {
   required int revision,
   required Object? payload,
+  String generation = testGeneration,
+  String codec = 'json',
 }) async {
   for (var r = 1; r <= revision; r++) {
+    final previous = r == 1 ? null : (revision: r - 1, generation: generation);
     await store.write(
-      MemoryEnvelope(
+      MemoryDraft(
         id: id,
-        revision: r,
-        generation: testGeneration,
+        generation: generation,
+        codec: codec,
+        codecVersion: 1,
         payload: r == revision ? payload : 0,
       ),
-      expectedRevision: r - 1,
+      expected: previous,
     );
   }
 }

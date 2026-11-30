@@ -18,8 +18,15 @@ void main() {
         () async {
       final store = _GatedStore(InMemoryMemoryStore());
       await store.inner.write(
-          MemoryEnvelope(generation: testGeneration, id: 'counter', revision: 1, payload: 10),
-          expectedRevision: 0);
+        MemoryDraft(
+          id: 'counter',
+          generation: testGeneration,
+          codec: 'json',
+          codecVersion: 1,
+          payload: 10,
+        ),
+        expected: 0 == 0 ? null : (revision: 0, generation: testGeneration),
+      );
       final memory = await MemoryCell.open<int>(
         id: 'counter',
         store: store,
@@ -90,6 +97,16 @@ class _GatedStore implements MemoryStore {
   _GatedStore(this.inner);
 
   final MemoryStore inner;
+  @override
+  String get name => inner.name;
+
+  @override
+  MemoryStoreCapabilities get capabilities => inner.capabilities;
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) =>
+      inner.purgeExpired(now: now);
+
 
   final Completer<void> _gate = Completer<void>();
 
@@ -102,12 +119,12 @@ class _GatedStore implements MemoryStore {
   }
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-          {required int expectedRevision}) =>
-      inner.write(envelope, expectedRevision: expectedRevision);
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) =>
+      inner.write(draft, expected: expected);
 
   @override
-  Future<void> remove(String id) => inner.remove(id);
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) =>
+      inner.remove(id, ifVersion: ifVersion);
 
   @override
   Future<List<String>> list() => inner.list();
@@ -120,6 +137,16 @@ class _SlowStore implements MemoryStore {
   _SlowStore(this.inner);
 
   final MemoryStore inner;
+  @override
+  String get name => inner.name;
+
+  @override
+  MemoryStoreCapabilities get capabilities => inner.capabilities;
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) =>
+      inner.purgeExpired(now: now);
+
 
   String? _gatedId;
 
@@ -145,21 +172,24 @@ class _SlowStore implements MemoryStore {
   Future<MemoryEnvelope?> read(String id) => inner.read(id);
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) async {
     _inFlight++;
     if (_inFlight > 1) overlapped = true;
-    final gate = _gates.putIfAbsent(envelope.id, Completer<void>.new);
-    if (_gatedId != envelope.id) {
-      _releaseFor(envelope.id);
+    final gate = _gates.putIfAbsent(draft.id, Completer<void>.new);
+    if (_gatedId != draft.id) {
+      _releaseFor(draft.id);
     }
     await gate.future;
-    await inner.write(envelope, expectedRevision: expectedRevision);
-    _inFlight--;
+    try {
+      return await inner.write(draft, expected: expected);
+    } finally {
+      _inFlight--;
+    }
   }
 
   @override
-  Future<void> remove(String id) => inner.remove(id);
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) =>
+      inner.remove(id, ifVersion: ifVersion);
 
   @override
   Future<List<String>> list() => inner.list();

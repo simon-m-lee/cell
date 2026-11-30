@@ -59,20 +59,28 @@ class _FailOnWriteStore implements MemoryStore {
   int writes = 0;
 
   @override
+  String get name => 'fail-on-write';
+
+  @override
+  MemoryStoreCapabilities get capabilities => const MemoryStoreCapabilities();
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) async => 0;
+
+  @override
   Future<MemoryEnvelope?> read(String id) async {
     reads++;
     return null;
   }
 
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
+  Future<MemoryEnvelope> write(MemoryDraft draft, {MemoryVersion? expected}) async {
     writes++;
     throw StateError('replay must never write');
   }
 
   @override
-  Future<void> remove(String id) async {}
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) async {}
 
   @override
   Future<List<String>> list() async => const [];

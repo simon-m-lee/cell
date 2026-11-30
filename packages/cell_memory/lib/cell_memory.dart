@@ -128,7 +128,12 @@ library;
 export 'src/clock.dart'
     show ManualMemoryClock, MemoryClock, SystemMemoryClock;
 export 'src/codec.dart'
-    show MemoryCodec, MemoryNotSerializable, JsonMemoryCodec;
+    show
+    JsonListMemoryCodec,
+    JsonMapMemoryCodec,
+    JsonMemoryCodec,
+    MemoryCodec,
+    MemoryNotSerializable;
 export 'src/envelope.dart' show JsonPayloadKey, MemoryEnvelope;
 export 'src/id.dart' show MemoryIdGrammar;
 export 'src/memory_cell.dart'
@@ -153,10 +158,17 @@ export 'src/scheduler.dart'
     TimerScheduler;
 export 'src/store.dart'
     show
+    MemoryCas,
+    MemoryCasAlreadyApplied,
+    MemoryCasCommit,
+    MemoryCasConflict,
+    MemoryCasResult,
     MemoryConflict,
     MemoryCorrupt,
+    MemoryDraft,
     MemoryIoException,
     MemoryStore,
-    MemoryStoreCas,
-    MemoryStoreException;
+    MemoryStoreCapabilities,
+    MemoryStoreException,
+    MemoryVersion;
 export 'src/stores/in_memory_store.dart' show InMemoryMemoryStore;

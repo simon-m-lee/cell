@@ -1045,26 +1045,30 @@ final class MemoryCell<T> extends CellBase {
     final writeGeneration = _generationForWrite();
     try {
       final encoded = _encodeValue(current);
-      final envelope = MemoryEnvelope(
+      final draft = MemoryDraft(
         id: memoryId,
-        kind: 'value',
-        revision: expected + 1,
         generation: writeGeneration,
-        payload: encoded,
         codec: codec.name,
+        codecVersion: codec.version,
+        payload: encoded,
       );
-      await store.write(envelope, expectedRevision: expected);
+      final committed = await store.write(
+        draft,
+        expected: expected == 0
+            ? null
+            : (revision: expected, generation: writeGeneration),
+      );
       if (_closed || epoch != _writeEpoch) {
         // A remove/unload/close won while the write was in flight. The
         // record the write created was already deleted (or is about to
         // be) — adopt nothing, emit nothing.
         return null;
       }
-      // The store accepted the envelope; its revision is now the store's
-      // revision, whatever else happened in memory meanwhile.
-      _storedRevision = envelope.revision;
-      _storedPayload = envelope.payload;
-      _generation = envelope.generation;
+      // The store assigned the committed revision; adopt it whatever
+      // else happened in memory meanwhile.
+      _storedRevision = committed.revision;
+      _storedPayload = committed.payload;
+      _generation = committed.generation;
       _pendingGeneration = null;
       if (generation == _commitGeneration) {
         _dirty = false;
@@ -1072,11 +1076,11 @@ final class MemoryCell<T> extends CellBase {
         final emitted = memoryStored<T>(
           source: this,
           value: current,
-          revision: envelope.revision,
+          revision: committed.revision,
         );
         _lastEmitted = emitted;
         _emit(emitted);
-        return envelope;
+        return committed;
       }
       // A newer value was committed while the write was in flight: keep the
       // cell dirty and write the newer value next (unless the cell is
@@ -1084,10 +1088,10 @@ final class MemoryCell<T> extends CellBase {
       // not installed as the current payload, and `stored` is emitted only
       // for the value that matches the commit generation above; the
       // caller still gets the envelope the store accepted.
-      _dirty =
-          _payloadKey(_encodeValue(_value)) != _payloadKey(envelope.payload);
+      _dirty = _payloadKey(_encodeValue(_value)) !=
+          _payloadKey(committed.payload);
       if (!_closing) _scheduleWrite();
-      return envelope;
+      return committed;
     } on MemoryConflict catch (e) {
       // Lost-race recovery: if the store holds exactly this attempt's
       // envelope (same generation included), the write actually landed —
@@ -1114,11 +1118,12 @@ final class MemoryCell<T> extends CellBase {
       if (stored != null &&
           stored.sameContent(MemoryEnvelope(
             id: memoryId,
-            kind: 'value',
-            revision: expected + 1,
+            revision: stored.revision,
             generation: writeGeneration,
-            payload: _encodeValue(current),
+            updatedAt: stored.updatedAt,
             codec: codec.name,
+            codecVersion: codec.version,
+            payload: _encodeValue(current),
           ))) {
         _storedRevision = stored.revision;
         _storedPayload = stored.payload;
@@ -1269,24 +1274,20 @@ final class MemoryCell<T> extends CellBase {
         _loaded = true;
         return null;
       }
-      if (envelope.kind != 'value') {
-        throw MemoryCorrupt(
-            'envelope for "$memoryId" has kind "${envelope.kind}"; a '
-                'value cell can only load kind "value"');
-      }
       if (envelope.id != memoryId) {
         throw MemoryCorrupt(
             'envelope id "${envelope.id}" does not match cell '
                 '"$memoryId"');
       }
-      if (envelope.codec != null && envelope.codec != codec.name) {
+      if (envelope.codec != codec.name) {
         throw MemoryCorrupt(
             'envelope for "$memoryId" was written by codec '
                 '"${envelope.codec}" but this cell uses "${codec.name}"');
       }
       final T restored;
       try {
-        restored = codec.decode(envelope.payload);
+        restored = codec.decode(envelope.payload,
+            fromVersion: envelope.codecVersion);
       } on MemoryCorrupt catch (e) {
         _reportError(e);
         rethrow;

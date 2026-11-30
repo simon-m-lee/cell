@@ -160,7 +160,7 @@ void main() {
       await memory.close(); // Cell-level idempotence; must not double-close.
 
       await expectLater(
-        store.read('owned-store'),
+        () => store.read('owned-store'),
         throwsA(isA<StateError>()),
         reason: 'the owned store was closed',
       );
