@@ -125,6 +125,8 @@
 /// ```
 library;
 
+export 'src/clock.dart'
+    show ManualMemoryClock, MemoryClock, SystemMemoryClock;
 export 'src/codec.dart'
     show MemoryCodec, MemoryNotSerializable, JsonMemoryCodec;
 export 'src/envelope.dart' show JsonPayloadKey, MemoryEnvelope;
@@ -144,7 +146,11 @@ export 'src/memory_pulse.dart'
 export 'src/policy.dart' show MemoryWriteMode, MemoryWritePolicy;
 export 'src/remember.dart' show remember;
 export 'src/scheduler.dart'
-    show ManualScheduler, MemoryScheduler, TimerScheduler;
+    show
+    ManualScheduler,
+    MemoryScheduler,
+    MemoryTimerHandle,
+    TimerScheduler;
 export 'src/store.dart'
     show
     MemoryConflict,
@@ -154,5 +160,3 @@ export 'src/store.dart'
     MemoryStoreCas,
     MemoryStoreException;
 export 'src/stores/in_memory_store.dart' show InMemoryMemoryStore;
-
-// ci: memory workflow trigger marker (remove in a later cleanup).
