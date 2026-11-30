@@ -282,10 +282,14 @@ called; commands already queued drain first.
 **Observer effect.** Synchronous and enqueue-only. It never awaits a
 write. Write errors go to `errors`, never into the broadcast.
 
-1. If closed or closing, return. There is no echo guard of our own:
-   `applied` is emitted as a descendant of the triggering domain
-   pulse, so it shares that pulse's root cycle checker, and the
-   framework rejects it if it ever reaches the domain cell again.
+1. If closed or closing, return. Cycle protection is the runtime's
+   own echo guard, verified against the framework: the framework
+   delivers only fresh-root pulses through a cell's own synapses (an
+   in-wave descendant whose root already visited the emitting cell is
+   terminated silently), so `applied` is built as a fresh root whose
+   `source` is the memory cell, and a memory pulse whose source is
+   the memory cell is never adopted again. The domain cell's own
+   `TestCell` gate remains the second line of defense.
 2. Run `project`. A null result suppresses the pulse.
 3. Increment the pulse counter, set `touched`, and set the snapshot
    to dirty.

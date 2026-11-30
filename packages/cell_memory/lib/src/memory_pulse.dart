@@ -135,6 +135,21 @@ enum MemoryEvent {
   /// [MemoryCell.load] may hydrate the cell again (a fresh record with a
   /// new generation).
   removed,
+
+  /// A write lost the compare-and-swap race and the conflict policy
+  /// decided to drop the local change (or `resolve` was called).
+  ///
+  /// The pulse carries the local value that was dropped.
+  conflicted,
+
+  /// A conflict was resolved: the adopted remote value was hydrated
+  /// into the domain cell (or `resolve(keepLocal | takeRemote | merge)`
+  /// landed).
+  resolved,
+
+  /// A write failed with a non-conflict error and the cell entered
+  /// the failed state. Reported on `errors` as well.
+  failed,
 }
 
 /// The structural signal emitted by a [MemoryCell].
@@ -648,10 +663,18 @@ MemoryPulse<T> memoryLoaded<T>({
 
 /// Builds a [MemoryEvent.applied] pulse for [source] carrying [value].
 ///
-/// Used by [MemoryCell] when an accepted pulse becomes the retained value.
-/// Parameters, return shape, and behaviour match [memoryLoaded]; only the
-/// [MemoryPulse.event] differs ([MemoryEvent.applied] instead of
-/// [MemoryEvent.loaded]).
+/// Used by [MemoryCell] when an accepted pulse becomes the retained
+/// value. Parameters, return shape, and behaviour match [memoryLoaded];
+/// only the [MemoryPulse.event] differs ([MemoryEvent.applied] instead
+/// of [MemoryEvent.loaded]).
+///
+/// The pulse is a fresh root: the framework delivers only fresh-root
+/// pulses through a cell's own synapses (an in-wave descendant whose
+/// root already visited the emitting cell is terminated silently).
+/// Wiring memory events back into the domain cell is therefore
+/// suppressed by the runtime's own echo guard — a memory pulse whose
+/// [Pulse.source] is the memory cell is never adopted again — and by
+/// the domain cell's gate, not by root ancestry.
 MemoryPulse<T> memoryApplied<T>({
   required MemoryCell<T> source,
   required T? value,

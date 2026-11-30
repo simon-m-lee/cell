@@ -89,4 +89,27 @@ void main() {
     expect(readOnly.memoryId, 'counter');
     expect(() => readOnly.evolve(step: 'x'), throwsUnsupportedError);
   });
+
+  test('applied is a fresh root whose source is the memory cell (the '
+      'echo-guard anchor)', () async {
+    final domain = Cell.state<int>(initial: 0);
+    MemoryPulse<int>? applied;
+    Cell.observe<Pulse<int>>(
+      source: domain.cell,
+      effect: (pulse) {
+        applied = memoryApplied<int>(
+          source: memory,
+          value: pulse.payload,
+          revision: 0,
+        );
+      },
+    );
+    domain.update(3);
+
+    expect(applied!.payload, 3);
+    expect(applied!.event, MemoryEvent.applied);
+    expect(identical(applied!.source, memory), isTrue,
+        reason: 'the runtime drops a memory pulse whose source is itself, '
+            'which is the wiring-back protection');
+  });
 }

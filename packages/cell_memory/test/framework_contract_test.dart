@@ -31,9 +31,11 @@
 // relies on exactly these semantics: the observer effect must stay
 // enqueue-only (contract 4), the synchronous read must come from a
 // `ValueCell` (contract 3), command completion must not wait on a
-// terminal observation (contract 6), and emitted memory pulses must
-// descend from the domain pulse so the framework's cycle guard can see
-// them (contract 7).
+// terminal observation (contract 6), and a descendant pulse shares its
+// root (contract 7) — the memory runtime emits fresh-root pulses and
+// guards wiring-back with its own source-based echo suppression,
+// because the framework terminates in-wave descendant emissions
+// through the emitting cell's own synapses.
 
 import 'dart:async';
 
