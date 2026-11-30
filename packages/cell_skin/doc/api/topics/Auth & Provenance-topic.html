@@ -46,12 +46,28 @@
   
 <section class="desc markdown">
   <h1 id="howto-auth">HowTo-Auth</h1>
+<p><strong>Remote identity as provenance — authentication, context, authorisation.</strong>
+<em>A guide for human developers and AI prompt agents</em></p>
+<blockquote>
+<p>Verified against <code>cell_skin 1.1.0</code> on <code>cell 3.0.0</code>.</p>
+</blockquote>
+<hr>
+<h2 id="abstract">Abstract</h2>
 <p>Remote identity travels as provenance. <code>SkinAuth</code> checks credentials;
 <code>ContextBridge</code> turns the principal into a framework <code>Context</code>;
 <code>RestAdapter</code> stamps every request with the principal's actor and a
 JSON snapshot. The domain gate reads the caller through the <code>SkinCall</code>
 zone during <code>apply</code>, and the recorded pulse carries the actor into the
 ledger.</p>
+<ul>
+<li><strong>Part I — Human Guide.</strong> Implement an auth, anonymous opt-in, the
+two provenance paths, context bridges, the authorizer hook,
+in-process provenance.</li>
+<li><strong>Part II — AI Coding Agent Decision Tree.</strong> Live signatures,
+procedures, checklist.</li>
+</ul>
+<hr>
+<h1 id="part-i--human-guide">Part I — Human Guide</h1>
 <h2 id="when-to-use">When to use</h2>
 <ul>
 <li>A requirement says "authenticate REST callers", "per-principal
@@ -89,6 +105,26 @@ final adapter = await RestAdapter.bind(
 <p><code>SkinCredentials</code> carries the token <strong>plus transport metadata</strong> —
 peer address, host, user agent — so identity checks can use more than
 the bearer string. Do not use that metadata as the principal id.</p>
+<p>A real-life token lookup might verify a signature, decode a JWT, or
+consult a session store — the interface stays the same:</p>
+<pre class="language-dart"><code class="language-dart">final class JwtAuth implements SkinAuth {
+  final TokenVerifier verifier;
+  JwtAuth(this.verifier);
+
+  @override
+  Future&lt;SkinPrincipal?&gt; authenticate(SkinCredentials credentials) async {
+    final token = credentials.token;
+    if (token == null) return null;
+    final claims = await verifier.verify(token);
+    if (claims == null) return null;
+    return SkinPrincipal(
+      id: claims.subject,
+      roles: claims.roles,
+      claims: {'region': claims.region},
+    );
+  }
+}
+</code></pre>
 <h2 id="anonymous-is-an-explicit-opt-in">Anonymous is an explicit opt-in</h2>
 <pre class="language-dart"><code class="language-dart">RestAdapter.bind(
   membrane: membrane,
@@ -214,6 +250,135 @@ without running the hook again.</p>
 </code></pre>
 <p><code>SkinClient.invoke</code> takes an optional <code>principal</code> and builds the same
 request context through <code>skinPulseContext</code> when no context is supplied.</p>
+<h2 id="common-patterns">Common patterns</h2>
+<ul>
+<li><strong>JWT or session lookup in <code>authenticate</code>, actor checks in gates.</strong>
+The skin authenticates; the graph authorises.</li>
+<li><strong>Stamp claims JSON-encodable.</strong> The principal snapshot travels into
+the ledger row — keep it small and serialisable.</li>
+<li><strong>Return <code>null</code> for unknown credentials.</strong> The adapter converts it to
+401 with <code>WWW-Authenticate</code>; never throw for a bad token.</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<p>❌ <strong>Using a client-controlled header as the principal id.</strong>
+❌ <strong>Throwing from <code>authenticate</code> for bad credentials</strong> — return <code>null</code>.
+❌ <strong>Skipping the authorizer and re-implementing checks per route.</strong>
+❌ <strong>Expecting the zone to survive replay</strong> — replay restores state,
+  not <code>SkinCall.current</code>.
+❌ <strong>Copying the bearer token into the principal snapshot.</strong></p>
+<hr>
+<h1 id="part-ii--ai-coding-agent-decision-tree">Part II — AI Coding Agent Decision Tree</h1>
+<h2 id="how-to-use-this-section">How to use this section</h2>
+<p>Follow the decision tree first. ✅ = post-condition, ⚠️ = failure mode,
+❌ = prohibition, 📋 = canonical template.</p>
+<p><strong>Live signatures (pinned at <code>cell_skin: 1.1.0</code>):</strong></p>
+<pre class="language-dart"><code class="language-dart">abstract interface class SkinAuth {
+  Future&lt;SkinPrincipal?&gt; authenticate(SkinCredentials credentials);
+}
+
+final class SkinCredentials {
+  final String? token;
+  final Map&lt;String, Object?&gt; metadata;
+  const SkinCredentials({String? token,
+      Map&lt;String, Object?&gt; metadata = const {}});
+}
+
+final class SkinPrincipal {
+  final String id;
+  final List&lt;String&gt; roles;
+  final Map&lt;String, Object?&gt; claims;
+  const SkinPrincipal({required String id, List&lt;String&gt; roles = const [],
+      Map&lt;String, Object?&gt; claims = const {}});
+}
+
+final class AllowAllSkinAuth implements SkinAuth { const AllowAllSkinAuth(); }
+
+final class SkinCall {
+  final SkinPrincipal? principal;
+  final PulseContext pulseContext;
+  final DateTime? deadline;
+  static SkinCall? get current;
+}
+
+typedef SkinAuthorizer = Future&lt;bool&gt; Function(
+    SkinPrincipal principal, SkinBinding binding);
+
+// ContextBridge (RestAdapter.bind / SkinMembrane.open):
+//   DescribeContextBridge (default) | SystemContextBridge
+</code></pre>
+<h2 id="decision-tree">Decision tree</h2>
+<ol>
+<li><strong>REST callers need identity?</strong> → implement <code>SkinAuth</code> and pass it to
+<code>RestAdapter.bind</code> (required).</li>
+<li><strong>In-process callers need identity?</strong> → pass <code>context:</code> /
+<code>principal:</code> to <code>SkinMembrane.request</code> / <code>SkinClient.invoke</code>.</li>
+<li><strong>Domain gates must distinguish actors?</strong> → read <code>SkinCall.current</code>
+inside <code>TestCell.action</code>.</li>
+<li><strong>Per-binding allow/deny on the principal?</strong> → pass a
+<code>SkinAuthorizer</code> to <code>SkinMembrane.open</code>.</li>
+<li><strong>System authority needed?</strong> → <code>SystemContextBridge</code>, deliberately.</li>
+</ol>
+<h2 id="procedure-a-implement-authentication">Procedure A: Implement authentication</h2>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">final class MyAuth implements SkinAuth {
+  @override
+  Future&lt;SkinPrincipal?&gt; authenticate(SkinCredentials credentials) async {
+    final token = credentials.token;
+    if (token == null) return null;                 // → 401
+    final subject = await lookupSubject(token);     // app lookup
+    if (subject == null) return null;
+    return SkinPrincipal(
+      id: subject.id,                               // never a header
+      roles: subject.roles,
+      claims: {'region': subject.region},
+    );
+  }
+}
+
+final adapter = await RestAdapter.bind(membrane: membrane, auth: MyAuth());
+</code></pre>
+<p>✅ Post-conditions: <code>auth</code> is non-null; null → 401 +
+<code>WWW-Authenticate</code>; principal id from the token lookup.</p>
+<p>⚠️ Failure modes: throwing from <code>authenticate</code> becomes
+<code>transport_error</code>, not 401; using transport metadata as identity lets
+clients spoof themselves.</p>
+<h2 id="procedure-b-read-the-caller-in-a-gate">Procedure B: Read the caller in a gate</h2>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">@override
+FutureOr&lt;bool&gt; action(Function action, {required Cell host,
+    Arguments? arguments, ApplyCommand? command}) {
+  final principal = SkinCall.current?.principal;
+  return principal != null &amp;&amp; myRule(principal);
+}
+</code></pre>
+<p>✅ Post-condition: the gate reads the zone on the apply stack (works
+across <code>await</code>s inside the function).</p>
+<p>⚠️ Failure modes: replay does not restore the zone — value-based
+checks are the replay-safe path; gates ignoring the zone stay
+actor-unaware.</p>
+<h2 id="procedure-c-wire-an-authorizer">Procedure C: Wire an authorizer</h2>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">await SkinMembrane.open(
+  graph: graph,
+  bindings: bindings,
+  journal: RecordingJournal(),
+  send: (_) {},
+  authorizer: (principal, binding) async =&gt;
+      principal.roles.contains('operator'),
+);
+</code></pre>
+<p>✅ Post-condition: deny → <code>forbidden</code> (403) before the domain gate;
+denials are not cached.</p>
+<p>❌ Prohibitions: the hook must not replace domain gates (<code>true</code> does
+not skip them); no per-route re-implementation.</p>
+<h2 id="verification-checklist">Verification checklist</h2>
+<p>✅ <code>RestAdapter.bind</code> always receives an <code>auth</code>.
+✅ Bad credentials return <code>null</code>, never throw.
+✅ Principal ids derive from verified token data.
+✅ Gates read <code>SkinCall.current</code>; replay-safety documented.
+✅ <code>SkinAuthorizer</code> consulted once per apply, before the domain gate.
+✅ The bearer token never appears in claims or ledger snapshots.
+✅ Code compiles under <code>dart analyze</code>.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><code>HowTo-RestAdapter.md</code> — the 401/<code>WWW-Authenticate</code> contract.</li>

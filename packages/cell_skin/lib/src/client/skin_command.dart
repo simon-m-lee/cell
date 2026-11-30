@@ -32,7 +32,7 @@ enum SkinAction { apply, manifest, verify, adopt }
 /// - The classifier maps everything that is not a command (governed commits,
 ///   domain pulses) to [SkinAction.adopt].
 sealed class SkinCommand<T> extends PulseBase<T> {
-  SkinCommand({super.onComplete}) : super(payload: null);
+  SkinCommand({super.onObservation}) : super(payload: null);
 
   /// The framework's step wrapper delegates `type` through to the wrapped
   /// pulse — reporting `this` is what makes classification work.
@@ -61,7 +61,7 @@ final class SkinApplyCommand extends SkinCommand<Never> {
     required this.wireType,
     this.requestContext,
     this.principal,
-    super.onComplete,
+    super.onObservation,
   });
 
   /// The wire request to cross the membrane.
@@ -84,7 +84,7 @@ final class SkinApplyCommand extends SkinCommand<Never> {
 
 /// The manifest-fetch command.
 final class SkinManifestCommand extends SkinCommand<SkinManifest> {
-  SkinManifestCommand({required this.reply, super.onComplete});
+  SkinManifestCommand({required this.reply, super.onObservation});
 
   /// Completes with the fetched [SkinManifest] or the original error.
   final Completer<SkinManifest> reply;
@@ -92,7 +92,7 @@ final class SkinManifestCommand extends SkinCommand<SkinManifest> {
 
 /// The ledger-verify command.
 final class SkinVerifyCommand extends SkinCommand<void> {
-  SkinVerifyCommand({required this.reply, super.onComplete});
+  SkinVerifyCommand({required this.reply, super.onObservation});
 
   /// Completes with `null` on success or the original error.
   final Completer<void> reply;

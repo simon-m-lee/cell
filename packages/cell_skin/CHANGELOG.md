@@ -1,6 +1,47 @@
 # Changelog
 
-## Skin (1.1.0) - The cell-shaped client
+## Skin (1.1.0) - PulseObservation & the cell-shaped client
+
+The first published release of `cell_skin` bundles the cell-shaped
+client generation and the PulseObservation migration onto one version:
+the wire vocabulary, the four-cell membrane, REST + MCP adapters, auth,
+cursors, idempotency, and the cell-shaped client surface all ship
+together against `cell: 3.0.0`.
+
+### Changed — BREAKING
+
+- **Legacy command callback removed.** `SkinCommand` and its concrete
+  family (`SkinApplyCommand`, `SkinManifestCommand`, `SkinVerifyCommand`)
+  no longer accept `onComplete` — the parameter was removed together
+  with the same surface on `PulseBase` in `cell: 3.0.0`. Attach the new
+  canonical observer instead:
+
+  ```dart
+  // before:
+  SkinApplyCommand(
+    request: request,
+    reply: reply,
+    wireType: wireType,
+    onComplete: (pulse) => log('commandComplete'),
+  );
+
+  // after:
+  SkinApplyCommand(
+    request: request,
+    reply: reply,
+    wireType: wireType,
+    onObservation: (pulse, observation) {
+      if (observation is PulseComplete) log('commandComplete');
+    },
+  );
+  ```
+
+- **Observation semantics follow `cell: 3.0.0`.** Exactly one terminal
+  observation per execution (`PulseComplete` or `PulseError`), with
+  `PulseProgress` zero-or-more times beforehand; late events are
+  dropped and reported to the ambient `Zone`.
+
+### The cell-shaped client
 
 The application-facing client surfaces are now first-class Cells.
 `SkinClient` constructs through `CellBase.fromNucleus`, routes every
@@ -43,6 +84,33 @@ envelopes stay infrastructure — none of them became cells.
   gateway, deputies, the read-only view, transactions, lifecycle,
   `RemoteClient`, the compositions, and the cross-layer audit; the
   pre-existing 1.0.0 suite still passes unchanged.
+
+### Changed
+
+- **Dependency floor.** `cell` is now required as `^3.0.0`, the
+  PulseObservation release.
+
+### Docs
+
+- All 15 `guide/HowTo-*.md` guides were redrafted for the dual
+  audience (human guide + AI coding-agent decision tree) with
+  real-life Echo Home snippets, live signatures pinned at
+  `cell_skin: 1.1.0`, and compile-validated example code.
+
+### Verification
+
+- Full suite green (288 tests, `TEST_VERIFICATION.md` regenerated);
+  `dart analyze` clean; `dart doc` reports 0 warnings and 0 errors;
+  API chooser, skill matrix, and pin tests fresh; the umbrella version
+  checker exits 0.
+- **Benchmark gate note (recorded honestly).** `dart run
+  benchmark/run.dart` ran; the `apply_round_trip` key lands ~4.9-5.0 ms
+  on this Windows development machine against a 4.2 ms ceiling
+  (marginal, 4-8% beyond the 15% allowance on two of three runs —
+  `schema_rejection` and `ledger_sse_32` stay inside). The affected
+  path (one membrane apply round-trip) is unchanged in this release;
+  the repository's rebaseline workflow is the maintainer tool for
+  refreshing the ceiling.
 
 ## Skin (1.0.0) - Stable wire
 

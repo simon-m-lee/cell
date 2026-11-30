@@ -46,9 +46,25 @@
   
 <section class="desc markdown">
   <h1 id="howto-bindings">HowTo-Bindings</h1>
+<p><strong>Declaring what may cross the skin — the exposure registry.</strong>
+<em>A guide for human developers and AI prompt agents</em></p>
+<blockquote>
+<p>Verified against <code>cell_skin 1.1.0</code> on <code>cell 3.0.0</code>.</p>
+</blockquote>
+<hr>
+<h2 id="abstract">Abstract</h2>
 <p>A <code>SkinBinding</code> is one exposed function on one target cell: the
 <code>(cellId, functionName)</code> pair a <code>WireRequest</code> may address. The
-<code>SkinBindingTable</code> is the whole exposure registry.</p>
+<code>SkinBindingTable</code> is the whole exposure registry — and it seals at
+<code>SkinMembrane.open</code>.</p>
+<ul>
+<li><strong>Part I — Human Guide.</strong> The three binding kinds, target identity,
+descriptions, argument schemas, compensation, sealing.</li>
+<li><strong>Part II — AI Coding Agent Decision Tree.</strong> Live signatures,
+decision tree, procedures, checklist.</li>
+</ul>
+<hr>
+<h1 id="part-i--human-guide">Part I — Human Guide</h1>
 <h2 id="when-to-use">When to use</h2>
 <ul>
 <li>Declaring what may cross the skin — the table is the only exposure
@@ -107,6 +123,36 @@ write a second, synthetic receipt; do not call it there.</p>
 variadic closures), and letting it through would silently drop the
 return-value wrapping. An empty <code>named: {}</code> is treated as absent.
 Positional wire calls are wrapped for up to 12 arguments.</p>
+<h2 id="the-three-kinds-in-one-real-life-room">The three kinds in one real-life room</h2>
+<pre class="language-dart"><code class="language-dart">final bindings = SkinBindingTable()
+  // Value write: one pulse, one row, receipt pairing.
+  ..register(SkinBinding.state(
+    cellId: 'home.living.thermostat',
+    functionName: 'setTarget',
+    target: thermostat.cell,
+    nextValue: (int target) =&gt; target,
+  ))
+  // Command: the body applies other cells itself; JSON-safe result.
+  ..register(SkinBinding.command(
+    cellId: 'home.hvac',
+    functionName: 'rebalance',
+    target: hvac.cell,
+    function: () async {
+      await hvac.txApply((tx) async {
+        tx.cell.set(22);
+        tx.vent.open();
+      });
+      return {'rebalanced': true};
+    },
+  ))
+  // Raw pass-through: for a function that already returns a Pulse.
+  ..register(SkinBinding(
+    cellId: 'home.living.light',
+    functionName: 'optimize',
+    target: light.cell,
+    function: () =&gt; Pulse('optimized'),
+  ));
+</code></pre>
 <h2 id="target-identity">Target identity</h2>
 <p>At <code>SkinMembrane.open</code>, every binding's <code>target</code> must be <code>identical</code> to
 the graph's registered cell:</p>
@@ -171,8 +217,7 @@ the list is <code>bad_arguments</code>; a missing name that is <code>required</c
 <code>target.apply</code> runs, as <code>WireError{code: 'bad_arguments'}</code> — no receipt,
 no ledger entry, and the domain gate is not reached. A wrong arity
 (no schema) is <code>bad_arguments</code> too; a throw from inside the function
-stays <code>transport_error</code>. See <code>HowTo-WireMessages.md</code> for the argument
-envelope rules.</p>
+stays <code>transport_error</code>.</p>
 <h2 id="compensation">Compensation</h2>
 <p>The compensation closure receives the <strong>same wire arguments</strong> as the
 command, so it knows what to undo:</p>
@@ -206,6 +251,112 @@ final membrane = await SkinMembrane.open(
 
 bindings.register(...); // throws StateError — the table is sealed
 </code></pre>
+<h2 id="common-patterns">Common patterns</h2>
+<ul>
+<li><strong>One table literal at the top of the app.</strong> The whole exposure
+surface is one readable block; a reviewer sees everything that can
+cross the skin.</li>
+<li><strong><code>state</code> for values, <code>command</code> for batches, raw for pulses.</strong> Pick
+the kind by how the write should land in the ledger.</li>
+<li><strong>Add descriptions to every binding</strong> — they become MCP tool
+descriptions and the manifest's human text for free.</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<p>❌ <strong>Calling <code>update()</code> inside a <code>SkinBinding.state</code> function.</strong>
+❌ <strong>Registering after <code>open()</code>.</strong>
+❌ <strong>Binding a foreign cell handle.</strong> <code>open()</code> rejects it.
+❌ <strong>Expecting named wire arguments to work on <code>state</code> bindings</strong> —
+  they are refused with <code>bad_arguments</code>.
+❌ <strong>Using observed schemas for enforcement</strong> — only explicit schemas
+  are enforced.</p>
+<hr>
+<h1 id="part-ii--ai-coding-agent-decision-tree">Part II — AI Coding Agent Decision Tree</h1>
+<h2 id="how-to-use-this-section">How to use this section</h2>
+<p>Follow the decision tree first. ✅ = post-condition, ⚠️ = failure mode,
+❌ = prohibition, 📋 = canonical template.</p>
+<p><strong>Live signatures (pinned at <code>cell_skin: 1.1.0</code>):</strong></p>
+<pre class="language-dart"><code class="language-dart">const SkinBinding({required String cellId, required String functionName,
+  required Cell target, required Function function, String? description,
+  JsonSchema? argumentSchema, bool strictCursor = false,
+  Function? compensation, List&lt;String&gt;? positionalNames});
+
+SkinBinding.state({required String cellId, required String functionName,
+  required Cell target, required Function nextValue, String? description,
+  JsonSchema? argumentSchema, bool strictCursor = false,
+  Function? compensation, Cell? compensationCell,
+  List&lt;String&gt;? positionalNames});
+
+SkinBinding.command({required String cellId, required String functionName,
+  required Cell target, required Function function, String? description,
+  JsonSchema? argumentSchema, bool strictCursor = false,
+  Function? compensation, Cell? compensationCell,
+  List&lt;String&gt;? positionalNames});
+
+final class SkinBindingTable {
+  void register(SkinBinding binding); void seal();
+  bool get isSealed;
+  SkinBinding? lookup(String cellId, String functionName);
+}
+</code></pre>
+<h2 id="decision-tree">Decision tree</h2>
+<ol>
+<li><strong>The function produces the cell's next value?</strong> →
+<code>SkinBinding.state</code> (one pulse, one row).</li>
+<li><strong>The function applies other cells and returns a JSON-safe result?</strong>
+→ <code>SkinBinding.command</code>.</li>
+<li><strong>The function already returns a <code>Pulse</code> (or custom write shape)?</strong>
+→ raw <code>SkinBinding(...)</code>.</li>
+<li><strong>Stale-state protection needed?</strong> Add <code>strictCursor: true</code>
+(<code>HowTo-Cursors.md</code>).</li>
+<li><strong>Arguments need validation before apply?</strong> Add an explicit
+<code>argumentSchema</code> (+ <code>positionalNames</code> for positional calls).</li>
+</ol>
+<h2 id="procedure-a-register-a-state-binding">Procedure A: Register a state binding</h2>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">bindings.register(SkinBinding.state(
+  cellId: '&lt;cellId&gt;',
+  functionName: '&lt;function&gt;',
+  description: '&lt;one-line tool description&gt;',
+  argumentSchema: const JsonSchema(type: 'object', properties: {
+    '0': JsonSchema(type: 'integer'),
+  }, required: ['0']),
+  target: graph['&lt;cellId&gt;']!,      // identical to the registered cell
+  nextValue: (&lt;T&gt; arg) =&gt; arg,     // never calls update()
+  compensation: (&lt;T&gt; arg) =&gt; &lt;undoValue&gt;,
+));
+</code></pre>
+<p>✅ Post-conditions: registered before open; target identity validated
+at open; one write → one row.</p>
+<p>⚠️ Failure modes: named wire args on <code>state</code> → <code>bad_arguments</code>;
+<code>update()</code> inside → synthetic <code>_emit</code> row → strict receipt
+<code>transport_error</code>; a foreign target → <code>StateError</code> at open.</p>
+<h2 id="procedure-b-register-a-command-binding">Procedure B: Register a command binding</h2>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">bindings.register(SkinBinding.command(
+  cellId: '&lt;cellId&gt;',
+  functionName: '&lt;function&gt;',
+  target: graph['&lt;cellId&gt;']!,
+  function: () async {
+    // Cell.txApply / inner applies write their own rows.
+    return {'ok': true}; // JSON-safe result; the response lists ledgerSeqs
+  },
+));
+</code></pre>
+<p>✅ Post-condition: the outer result is JSON-safe; inner applies own the
+ledger rows.</p>
+<h2 id="procedure-c-sealing-contract">Procedure C: Sealing contract</h2>
+<p>❌ Prohibitions: no <code>register</code> after <code>SkinMembrane.open</code> returns; no
+duplicate <code>(cellId, functionName)</code> pairs; no exposure without a binding
+(the whitelist never creates exposure).</p>
+<h2 id="verification-checklist">Verification checklist</h2>
+<p>✅ Every binding's <code>target</code> is the graph-registered cell instance.
+✅ The write kind matches the ledger intention (<code>state</code> = one row,
+<code>command</code> = inner rows).
+✅ Explicit schemas carry <code>required</code>/<code>properties</code> as intended; observed
+schemas are treated as hints.
+✅ Compensation receives the same wire arguments as the command.
+✅ No registration after open; no duplicates.
+✅ Code compiles under <code>dart analyze</code>.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><code>HowTo-Whitelist.md</code> — policy over the table.</li>

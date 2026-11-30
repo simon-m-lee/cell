@@ -1,10 +1,29 @@
 # HowTo-Testing
 
+**The contract-first suite — fixtures, receipts, REST, replay.**
+*A guide for human developers and AI prompt agents*
+
+> Verified against `cell_skin 1.1.0` on `cell 3.0.0`.
+
+---
+
+## Abstract
+
 The suite is contract-first: wire round-trips, the two code-review
 regression suites, cursor semantics, egress receipt pairing, REST
 conformance over real sockets, SSE cleanup, idempotent retry, and one
 in-process acceptance test that replays membrane-driven applies into a
 fresh graph with zero divergences.
+
+- **Part I — Human Guide.** The fixture, what each suite locks in,
+  testing egress receipts, REST over real sockets, the replay
+  acceptance test, keeping generated files fresh.
+- **Part II — AI Coding Agent Decision Tree.** Procedures and a
+  checklist for AI agents writing new skin tests.
+
+---
+
+# Part I — Human Guide
 
 ## The fixture
 
@@ -111,12 +130,140 @@ then replay the ledger into a fresh graph and assert **zero
 divergences**. That is the whole point of the framework — the skin
 must not break it.
 
+## A new test in six lines
+
+```dart
+test('setTarget pairs its receipt with its own row', () async {
+  final f = await SkinFixture.build();
+  final changes = <WireStateChange>[];
+  final sub = f.membrane.responses.listen((pulse) {
+    if (pulse.payload is WireStateChange) {
+      changes.add(pulse.payload as WireStateChange);
+    }
+  });
+  await f.run(() => f.client
+      .invoke('home.living.thermostat', 'setTarget', positional: [21]));
+  await f.settle();
+  await sub.cancel();
+  expect(changes.single.receipt, isNotNull);
+  expect(changes.single.pendingReceipt, isFalse);
+});
+```
+
 ## Keeping the generated files fresh
 
 ```bash
 python tool/generate_test_verification.py --run-tests  # TEST_VERIFICATION.md
 dart run tool/generate_api_chooser.dart                # lib/doc/api_chooser.dart + skill matrix
 ```
+
+## Common patterns
+
+- **Start from `SkinFixture.build`.** It encodes the sealing order and
+  the ledger scope rules the tests exist to verify.
+- **Always `f.settle()` after an apply.** The router and ledger tail
+  are async; assertions before the drain are racy.
+- **Real sockets for REST.** The conformance suite never mocks the HTTP
+  layer — host, origin, content-type, and CORS behave differently on
+  real sockets.
+
+## Anti-patterns
+
+❌ **Registering custom bindings after `build()`.** The table is sealed.
+❌ **Wrapping the REST handler in `f.run`.** That passes for the wrong
+reason.
+❌ **Borrowing the previous change's receipt.** Each change pairs with
+its own entry.
+❌ **Asserting on the responses stream without `settle()`.**
+
+---
+
+# Part II — AI Coding Agent Decision Tree
+
+## How to use this section
+
+Follow the decision tree first. ✅ = post-condition, ⚠️ = failure mode,
+❌ = prohibition, 📋 = canonical template.
+
+## Decision tree
+
+1. **New unit test for a wire/binding/egress contract?** →
+   Procedure A (fixture-based).
+2. **New REST behaviour?** → Procedure B (real sockets, no `f.run`).
+3. **New acceptance test?** → Procedure C (replay with zero
+   divergences).
+4. **Changed a doc-comment or binding?** → regenerate the generated
+   files and run the pin tests.
+
+## Procedure A: Fixture-based unit test
+
+1. Build the fixture; add custom bindings via `extraBindings` only.
+2. Open the client from `f.membrane`.
+3. Wrap applies in `f.run`, drain with `f.settle()`.
+4. Assert on the exact contract (receipt pairing, cursor codes, egress
+   payloads).
+
+📋 Template:
+
+```dart
+test('<contract>', () async {
+  final f = await SkinFixture.build();
+  final outcome = await f.run(() => f.client.invoke(
+      'home.living.thermostat', 'setTarget', positional: [21]));
+  await f.settle();
+  expect(outcome, isA<ApplyAccepted>());
+});
+```
+
+✅ Post-condition: the assertion pins one contract row from the table
+above.
+
+⚠️ Failure modes: binding registered post-build throws; missing
+`settle()` races the ledger tail.
+
+## Procedure B: REST conformance
+
+1. `RestAdapter.bind` with the auth under test.
+2. Drive `dart:io` `HttpClient` against `adapter.port`.
+3. Never wrap the handler in `f.run` — the router opens the ledger
+   scope itself; that is the assertion.
+
+📋 Template:
+
+```dart
+final adapter = await RestAdapter.bind(membrane: f.membrane, auth: auth);
+final http = HttpClient();
+final req = await http.postUrl(
+    Uri.parse('http://127.0.0.1:${adapter.port}/skin/apply'));
+req.headers.contentType = ContentType.json;
+req.write(jsonEncode(body));
+final res = await req.close();
+expect(res.statusCode, <expected>);
+http.close(force: true);
+```
+
+✅ Post-conditions: real socket; status and body asserted; SSE cleanup
+verified via `adapter.activeSubscriptions`.
+
+## Procedure C: Replay acceptance
+
+1. Apply a scripted sequence through the membrane (or the fixture's
+   scripted client).
+2. Replay the ledger into a fresh graph.
+3. Assert zero divergences.
+
+✅ Post-condition: the replay result records `0` divergences — the
+skin must not break the framework's core promise.
+
+## Verification checklist
+
+✅ The fixture is the only place that assembles the stack in tests.
+✅ Every async apply is followed by `f.settle()`.
+✅ REST tests use real sockets and never `f.run` around the handler.
+✅ Egress assertions check the receipt is the entry's own.
+✅ Generated files regenerated after doc edits
+  (`TEST_VERIFICATION.md`, `api_chooser.dart`, skill matrix).
+✅ Full suite green under `dart test`.
 
 ## See also
 

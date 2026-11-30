@@ -46,10 +46,10 @@
   
 <section class="desc markdown">
   <h1 id="cell_skin-package---test-verification-report">cell_skin package - Test Verification Report</h1>
-<p><strong>Generated:</strong> 2026-11-23
-<strong>Package:</strong> cell_skin (v0.1.0)
-<strong>Test Files Analyzed:</strong> 13
-<strong>Total Tests:</strong> 52 (0 skipped)</p>
+<p><strong>Generated:</strong> 2026-11-30
+<strong>Package:</strong> cell_skin (v1.1.0)
+<strong>Test Files Analyzed:</strong> 45
+<strong>Total Tests:</strong> 288 (0 skipped)</p>
 <hr>
 <h2 id="table-of-contents">Table of contents</h2>
 <ul>
@@ -63,24 +63,57 @@
 <li><a href="#source-under-test-lib">Source Under Test (<code>lib/</code>)</a></li>
 <li><a href="#detailed-test-coverage">Detailed Test Coverage</a>
 <ul>
-<li><a href="#file-1-api_chooser_up_to_date_test.dart-2-tests">api_chooser_up_to_date_test.dart</a></li>
-<li><a href="#file-2-binding_table_test.dart-3-tests">binding_table_test.dart</a></li>
-<li><a href="#file-3-code_review_grok_test.dart-11-tests">code_review_grok_test.dart</a></li>
-<li><a href="#file-4-code_review_test.dart-7-tests">code_review_test.dart</a></li>
-<li><a href="#file-5-cursor_test.dart-1-tests">cursor_test.dart</a></li>
-<li><a href="#file-6-egress_cell_test.dart-3-tests">egress_cell_test.dart</a></li>
-<li><a href="#file-7-exposure_gate_test.dart-1-tests">exposure_gate_test.dart</a></li>
-<li><a href="#file-8-replay_integration_test.dart-1-tests">replay_integration_test.dart</a></li>
-<li><a href="#file-9-rest_conformance_test.dart-1-tests">rest_conformance_test.dart</a></li>
-<li><a href="#file-10-router_cell_test.dart-4-tests">router_cell_test.dart</a></li>
-<li><a href="#file-11-skin_client_test.dart-3-tests">skin_client_test.dart</a></li>
-<li><a href="#file-12-wire_message_test.dart-6-tests">wire_message_test.dart</a></li>
-<li><a href="#file-13-wire_schema_test.dart-9-tests">wire_schema_test.dart</a></li>
+<li><a href="#file-1-api_chooser_up_to_date_test.dart-4-tests">api_chooser_up_to_date_test.dart</a></li>
+<li><a href="#file-2-authorization_test.dart-6-tests">authorization_test.dart</a></li>
+<li><a href="#file-3-binding_table_test.dart-3-tests">binding_table_test.dart</a></li>
+<li><a href="#file-4-code_review_fixes_test.dart-12-tests">code_review_fixes_test.dart</a></li>
+<li><a href="#file-5-code_review_grok_test.dart-11-tests">code_review_grok_test.dart</a></li>
+<li><a href="#file-6-code_review_test.dart-7-tests">code_review_test.dart</a></li>
+<li><a href="#file-7-cursor_test.dart-1-tests">cursor_test.dart</a></li>
+<li><a href="#file-8-egress_cell_test.dart-3-tests">egress_cell_test.dart</a></li>
+<li><a href="#file-9-error_table_produced_test.dart-13-tests">error_table_produced_test.dart</a></li>
+<li><a href="#file-10-exposure_gate_test.dart-1-tests">exposure_gate_test.dart</a></li>
+<li><a href="#file-11-file_idempotency_test.dart-9-tests">file_idempotency_test.dart</a></li>
+<li><a href="#file-12-idempotency_store_test.dart-5-tests">idempotency_store_test.dart</a></li>
+<li><a href="#file-13-idempotency_test.dart-9-tests">idempotency_test.dart</a></li>
+<li><a href="#file-14-ledger_scope_test.dart-8-tests">ledger_scope_test.dart</a></li>
+<li><a href="#file-15-ledger_sse_test.dart-9-tests">ledger_sse_test.dart</a></li>
+<li><a href="#file-16-mcp_names_test.dart-9-tests">mcp_names_test.dart</a></li>
+<li><a href="#file-17-provenance_test.dart-10-tests">provenance_test.dart</a></li>
+<li><a href="#file-18-public_api_test.dart-7-tests">public_api_test.dart</a></li>
+<li><a href="#file-19-ready_test.dart-8-tests">ready_test.dart</a></li>
+<li><a href="#file-20-receipt_identity_test.dart-7-tests">receipt_identity_test.dart</a></li>
+<li><a href="#file-21-replay_integration_test.dart-1-tests">replay_integration_test.dart</a></li>
+<li><a href="#file-22-request_log_test.dart-1-tests">request_log_test.dart</a></li>
+<li><a href="#file-23-rest_conformance_test.dart-1-tests">rest_conformance_test.dart</a></li>
+<li><a href="#file-24-rest_host_cors_test.dart-10-tests">rest_host_cors_test.dart</a></li>
+<li><a href="#file-25-router_cell_test.dart-4-tests">router_cell_test.dart</a></li>
+<li><a href="#file-26-router_queue_test.dart-13-tests">router_queue_test.dart</a></li>
+<li><a href="#file-27-schema_enforcement_test.dart-8-tests">schema_enforcement_test.dart</a></li>
+<li><a href="#file-28-schema_validator_test.dart-10-tests">schema_validator_test.dart</a></li>
+<li><a href="#file-29-security_pass_test.dart-5-tests">security_pass_test.dart</a></li>
+<li><a href="#file-30-composition_test.dart-4-tests">composition_test.dart</a></li>
+<li><a href="#file-31-construction_test.dart-2-tests">construction_test.dart</a></li>
+<li><a href="#file-32-deputy_test.dart-7-tests">deputy_test.dart</a></li>
+<li><a href="#file-33-framework_probes_test.dart-6-tests">framework_probes_test.dart</a></li>
+<li><a href="#file-34-gateway_test.dart-7-tests">gateway_test.dart</a></li>
+<li><a href="#file-35-identity_test.dart-6-tests">identity_test.dart</a></li>
+<li><a href="#file-36-integration_audit_test.dart-5-tests">integration_audit_test.dart</a></li>
+<li><a href="#file-37-lifecycle_test.dart-5-tests">lifecycle_test.dart</a></li>
+<li><a href="#file-38-nucleus_test.dart-5-tests">nucleus_test.dart</a></li>
+<li><a href="#file-39-receptor_test.dart-7-tests">receptor_test.dart</a></li>
+<li><a href="#file-40-remote_cell_test.dart-6-tests">remote_cell_test.dart</a></li>
+<li><a href="#file-41-skin_client_test.dart-3-tests">skin_client_test.dart</a></li>
+<li><a href="#file-42-whitelist_warning_test.dart-4-tests">whitelist_warning_test.dart</a></li>
+<li><a href="#file-43-wire_golden_test.dart-8-tests">wire_golden_test.dart</a></li>
+<li><a href="#file-44-wire_message_test.dart-9-tests">wire_message_test.dart</a></li>
+<li><a href="#file-45-wire_schema_test.dart-9-tests">wire_schema_test.dart</a></li>
 </ul>
 </li>
 <li><a href="#runtime-verification-status">Runtime Verification Status</a>
 <ul>
 <li><a href="#last-dart-test">Last <code>dart test</code></a></li>
+<li><a href="#line-coverage-lib">Line Coverage (<code>lib/</code>)</a></li>
 </ul>
 </li>
 <li><a href="#recommendations">Recommendations</a></li>
@@ -88,11 +121,13 @@
 </ul>
 <hr>
 <h2 id="executive-summary">Executive Summary</h2>
-<p>The cell_skin test suite contains <strong>52 unit tests</strong> across <strong>13 files</strong> in <code>test/</code>. Counts are <code>test(</code> declarations.</p>
-<p>The library under test is <strong>23 source files</strong> in <code>lib/</code>: <strong>3</strong> in top-level barrels (<code>cell_skin.dart</code>, <code>cell_skin_rest.dart</code>); <strong>5</strong> in <code>lib/src/wire/</code> — wire vocabulary and JSON codecs; <strong>5</strong> in <code>lib/src/cells/</code> — the four-cell membrane; <strong>2</strong> in <code>lib/src/binding/</code> — binding table and whitelist; <strong>1</strong> in <code>lib/src/manifest/</code> — tool catalogue and schemas; <strong>2</strong> in <code>lib/src/adapters/</code> — REST and MCP seams; <strong>3</strong> in <code>lib/src/client/</code> — in-process and remote clients; <strong>2</strong> in <code>lib/src/security/</code> — auth SPI and context bridges.</p>
+<p>The cell_skin test suite contains <strong>288 unit tests</strong> across <strong>45 files</strong> in <code>test/</code>. Counts are <code>test(</code> declarations.</p>
+<p>The library under test is <strong>34 source files</strong> in <code>lib/</code>: <strong>4</strong> in top-level barrels (<code>cell_skin.dart</code>, <code>cell_skin_rest.dart</code>); <strong>9</strong> in <code>lib/src/wire/</code> — wire vocabulary and JSON codecs; <strong>5</strong> in <code>lib/src/cells/</code> — the four-cell membrane; <strong>2</strong> in <code>lib/src/binding/</code> — binding table and whitelist; <strong>1</strong> in <code>lib/src/manifest/</code> — tool catalogue and schemas; <strong>3</strong> in <code>lib/src/adapters/</code> — REST and MCP seams; <strong>6</strong> in <code>lib/src/client/</code> — in-process and remote clients; <strong>4</strong> in <code>lib/src/security/</code> — auth SPI and context bridges.</p>
 <p>This file is <strong>generated</strong>. Edit the script flags or the stub sections at the bottom; do not hand-count <code>test(</code>.</p>
 <h3 id="snapshot">Snapshot</h3>
-<p>Last <code>dart test</code> is <strong>green</strong>: <strong>52 passed</strong>, 0 failed (exit 0).</p>
+<p>Last <code>dart test</code> is <strong>green</strong>: <strong>288 passed</strong>, 0 failed (exit 0).</p>
+<p><code>lib/</code> line coverage is <strong>90.5%</strong> (1666 / 1840).</p>
+<p>Below 70%: <code>lib/src/client/skin_error.dart</code>, <code>lib/src/client/skin_client.dart</code>.</p>
 <h3 id="quick-stats">Quick Stats</h3>
 <table>
 <thead>
@@ -104,11 +139,11 @@
 <tbody>
 <tr>
 <td><strong>Total Test Files</strong></td>
-<td>13</td>
+<td>45</td>
 </tr>
 <tr>
 <td><strong>Total Tests</strong></td>
-<td>52</td>
+<td>288</td>
 </tr>
 <tr>
 <td><strong>Skipped</strong></td>
@@ -116,7 +151,7 @@
 </tr>
 <tr>
 <td><strong>Last full run</strong></td>
-<td>52 passed, 0 failed, 0 skipped (exit 0)</td>
+<td>288 passed, 0 failed, 0 skipped (exit 0)</td>
 </tr>
 <tr>
 <td><strong>Test Groups</strong></td>
@@ -124,11 +159,11 @@
 </tr>
 <tr>
 <td><strong>Async-ish tests</strong></td>
-<td>~31 (heuristic)</td>
+<td>~226 (heuristic)</td>
 </tr>
 <tr>
 <td><strong>Line coverage (<code>lib/</code>)</strong></td>
-<td><em>(pass <code>--coverage</code> or provide lcov.info)</em></td>
+<td><strong>90.5%</strong> (1666 / 1840)</td>
 </tr>
 </tbody>
 </table>
@@ -149,13 +184,21 @@
 <tr>
 <td>1</td>
 <td>api_chooser_up_to_date_test.dart</td>
-<td align="right">36</td>
-<td align="right">2</td>
-<td align="right">1.4 KB</td>
+<td align="right">55</td>
+<td align="right">4</td>
+<td align="right">2.1 KB</td>
 <td>api chooser up to date</td>
 </tr>
 <tr>
 <td>2</td>
+<td>authorization_test.dart</td>
+<td align="right">237</td>
+<td align="right">6</td>
+<td align="right">7.2 KB</td>
+<td>authorization</td>
+</tr>
+<tr>
+<td>3</td>
 <td>binding_table_test.dart</td>
 <td align="right">60</td>
 <td align="right">3</td>
@@ -163,55 +206,159 @@
 <td>binding table</td>
 </tr>
 <tr>
-<td>3</td>
-<td>code_review_grok_test.dart</td>
-<td align="right">333</td>
-<td align="right">11</td>
-<td align="right">10.7 KB</td>
-<td>code review grok</td>
-</tr>
-<tr>
 <td>4</td>
-<td>code_review_test.dart</td>
-<td align="right">282</td>
-<td align="right">7</td>
-<td align="right">9.6 KB</td>
-<td>code review</td>
+<td>code_review_fixes_test.dart</td>
+<td align="right">379</td>
+<td align="right">12</td>
+<td align="right">12.0 KB</td>
+<td>code review fixes</td>
 </tr>
 <tr>
 <td>5</td>
-<td>cursor_test.dart</td>
-<td align="right">97</td>
-<td align="right">1</td>
-<td align="right">3.3 KB</td>
-<td>cursor</td>
+<td>code_review_grok_test.dart</td>
+<td align="right">329</td>
+<td align="right">11</td>
+<td align="right">10.5 KB</td>
+<td>code review grok</td>
 </tr>
 <tr>
 <td>6</td>
-<td>egress_cell_test.dart</td>
-<td align="right">109</td>
-<td align="right">3</td>
-<td align="right">3.9 KB</td>
-<td>egress cell</td>
+<td>code_review_test.dart</td>
+<td align="right">277</td>
+<td align="right">7</td>
+<td align="right">9.2 KB</td>
+<td>code review</td>
 </tr>
 <tr>
 <td>7</td>
-<td>exposure_gate_test.dart</td>
-<td align="right">51</td>
+<td>cursor_test.dart</td>
+<td align="right">96</td>
 <td align="right">1</td>
-<td align="right">1.7 KB</td>
-<td>exposure gate</td>
+<td align="right">3.1 KB</td>
+<td>cursor</td>
 </tr>
 <tr>
 <td>8</td>
-<td>replay_integration_test.dart</td>
-<td align="right">58</td>
-<td align="right">1</td>
-<td align="right">2.0 KB</td>
-<td>replay integration</td>
+<td>egress_cell_test.dart</td>
+<td align="right">106</td>
+<td align="right">3</td>
+<td align="right">3.8 KB</td>
+<td>egress cell</td>
 </tr>
 <tr>
 <td>9</td>
+<td>error_table_produced_test.dart</td>
+<td align="right">467</td>
+<td align="right">13</td>
+<td align="right">14.2 KB</td>
+<td>error table produced</td>
+</tr>
+<tr>
+<td>10</td>
+<td>exposure_gate_test.dart</td>
+<td align="right">50</td>
+<td align="right">1</td>
+<td align="right">1.6 KB</td>
+<td>exposure gate</td>
+</tr>
+<tr>
+<td>11</td>
+<td>file_idempotency_test.dart</td>
+<td align="right">392</td>
+<td align="right">9</td>
+<td align="right">13.4 KB</td>
+<td>file idempotency</td>
+</tr>
+<tr>
+<td>12</td>
+<td>idempotency_store_test.dart</td>
+<td align="right">98</td>
+<td align="right">5</td>
+<td align="right">3.2 KB</td>
+<td>idempotency store</td>
+</tr>
+<tr>
+<td>13</td>
+<td>idempotency_test.dart</td>
+<td align="right">475</td>
+<td align="right">9</td>
+<td align="right">14.6 KB</td>
+<td>idempotency</td>
+</tr>
+<tr>
+<td>14</td>
+<td>ledger_scope_test.dart</td>
+<td align="right">330</td>
+<td align="right">8</td>
+<td align="right">11.1 KB</td>
+<td>ledger scope</td>
+</tr>
+<tr>
+<td>15</td>
+<td>ledger_sse_test.dart</td>
+<td align="right">436</td>
+<td align="right">9</td>
+<td align="right">15.3 KB</td>
+<td>ledger sse</td>
+</tr>
+<tr>
+<td>16</td>
+<td>mcp_names_test.dart</td>
+<td align="right">145</td>
+<td align="right">9</td>
+<td align="right">4.8 KB</td>
+<td>mcp names</td>
+</tr>
+<tr>
+<td>17</td>
+<td>provenance_test.dart</td>
+<td align="right">608</td>
+<td align="right">10</td>
+<td align="right">19.5 KB</td>
+<td>provenance</td>
+</tr>
+<tr>
+<td>18</td>
+<td>public_api_test.dart</td>
+<td align="right">173</td>
+<td align="right">7</td>
+<td align="right">5.9 KB</td>
+<td>public api</td>
+</tr>
+<tr>
+<td>19</td>
+<td>ready_test.dart</td>
+<td align="right">377</td>
+<td align="right">8</td>
+<td align="right">12.0 KB</td>
+<td>ready</td>
+</tr>
+<tr>
+<td>20</td>
+<td>receipt_identity_test.dart</td>
+<td align="right">381</td>
+<td align="right">7</td>
+<td align="right">13.7 KB</td>
+<td>receipt identity</td>
+</tr>
+<tr>
+<td>21</td>
+<td>replay_integration_test.dart</td>
+<td align="right">57</td>
+<td align="right">1</td>
+<td align="right">1.9 KB</td>
+<td>replay integration</td>
+</tr>
+<tr>
+<td>22</td>
+<td>request_log_test.dart</td>
+<td align="right">128</td>
+<td align="right">1</td>
+<td align="right">4.4 KB</td>
+<td>request log</td>
+</tr>
+<tr>
+<td>23</td>
 <td>rest_conformance_test.dart</td>
 <td align="right">101</td>
 <td align="right">1</td>
@@ -219,31 +366,175 @@
 <td>rest conformance</td>
 </tr>
 <tr>
-<td>10</td>
+<td>24</td>
+<td>rest_host_cors_test.dart</td>
+<td align="right">426</td>
+<td align="right">10</td>
+<td align="right">13.9 KB</td>
+<td>rest host cors</td>
+</tr>
+<tr>
+<td>25</td>
 <td>router_cell_test.dart</td>
-<td align="right">109</td>
+<td align="right">114</td>
 <td align="right">4</td>
-<td align="right">3.9 KB</td>
+<td align="right">4.2 KB</td>
 <td>router cell</td>
 </tr>
 <tr>
-<td>11</td>
+<td>26</td>
+<td>router_queue_test.dart</td>
+<td align="right">735</td>
+<td align="right">13</td>
+<td align="right">22.7 KB</td>
+<td>router queue</td>
+</tr>
+<tr>
+<td>27</td>
+<td>schema_enforcement_test.dart</td>
+<td align="right">452</td>
+<td align="right">8</td>
+<td align="right">14.7 KB</td>
+<td>schema enforcement</td>
+</tr>
+<tr>
+<td>28</td>
+<td>schema_validator_test.dart</td>
+<td align="right">110</td>
+<td align="right">10</td>
+<td align="right">3.8 KB</td>
+<td>schema validator</td>
+</tr>
+<tr>
+<td>29</td>
+<td>security_pass_test.dart</td>
+<td align="right">351</td>
+<td align="right">5</td>
+<td align="right">12.4 KB</td>
+<td>security pass</td>
+</tr>
+<tr>
+<td>30</td>
+<td>composition_test.dart</td>
+<td align="right">99</td>
+<td align="right">4</td>
+<td align="right">3.2 KB</td>
+<td>composition</td>
+</tr>
+<tr>
+<td>31</td>
+<td>construction_test.dart</td>
+<td align="right">66</td>
+<td align="right">2</td>
+<td align="right">2.8 KB</td>
+<td>construction</td>
+</tr>
+<tr>
+<td>32</td>
+<td>deputy_test.dart</td>
+<td align="right">242</td>
+<td align="right">7</td>
+<td align="right">8.6 KB</td>
+<td>deputy</td>
+</tr>
+<tr>
+<td>33</td>
+<td>framework_probes_test.dart</td>
+<td align="right">350</td>
+<td align="right">6</td>
+<td align="right">11.6 KB</td>
+<td>framework probes</td>
+</tr>
+<tr>
+<td>34</td>
+<td>gateway_test.dart</td>
+<td align="right">180</td>
+<td align="right">7</td>
+<td align="right">6.0 KB</td>
+<td>gateway</td>
+</tr>
+<tr>
+<td>35</td>
+<td>identity_test.dart</td>
+<td align="right">127</td>
+<td align="right">6</td>
+<td align="right">4.4 KB</td>
+<td>identity</td>
+</tr>
+<tr>
+<td>36</td>
+<td>integration_audit_test.dart</td>
+<td align="right">227</td>
+<td align="right">5</td>
+<td align="right">7.7 KB</td>
+<td>integration audit</td>
+</tr>
+<tr>
+<td>37</td>
+<td>lifecycle_test.dart</td>
+<td align="right">182</td>
+<td align="right">5</td>
+<td align="right">6.2 KB</td>
+<td>lifecycle</td>
+</tr>
+<tr>
+<td>38</td>
+<td>nucleus_test.dart</td>
+<td align="right">126</td>
+<td align="right">5</td>
+<td align="right">5.0 KB</td>
+<td>nucleus</td>
+</tr>
+<tr>
+<td>39</td>
+<td>receptor_test.dart</td>
+<td align="right">228</td>
+<td align="right">7</td>
+<td align="right">7.8 KB</td>
+<td>receptor</td>
+</tr>
+<tr>
+<td>40</td>
+<td>remote_cell_test.dart</td>
+<td align="right">155</td>
+<td align="right">6</td>
+<td align="right">5.4 KB</td>
+<td>remote cell</td>
+</tr>
+<tr>
+<td>41</td>
 <td>skin_client_test.dart</td>
-<td align="right">65</td>
+<td align="right">67</td>
 <td align="right">3</td>
 <td align="right">2.1 KB</td>
 <td>skin client</td>
 </tr>
 <tr>
-<td>12</td>
+<td>42</td>
+<td>whitelist_warning_test.dart</td>
+<td align="right">120</td>
+<td align="right">4</td>
+<td align="right">4.1 KB</td>
+<td>whitelist warning</td>
+</tr>
+<tr>
+<td>43</td>
+<td>wire_golden_test.dart</td>
+<td align="right">215</td>
+<td align="right">8</td>
+<td align="right">7.6 KB</td>
+<td>wire golden</td>
+</tr>
+<tr>
+<td>44</td>
 <td>wire_message_test.dart</td>
-<td align="right">109</td>
-<td align="right">6</td>
-<td align="right">3.9 KB</td>
+<td align="right">153</td>
+<td align="right">9</td>
+<td align="right">5.3 KB</td>
 <td>wire message</td>
 </tr>
 <tr>
-<td>13</td>
+<td>45</td>
 <td>wire_schema_test.dart</td>
 <td align="right">108</td>
 <td align="right">9</td>
@@ -253,9 +544,9 @@
 <tr>
 <td><strong>Total</strong></td>
 <td></td>
-<td align="right"><strong>1,518</strong></td>
-<td align="right"><strong>52</strong></td>
-<td align="right"><strong>51.9 KB</strong></td>
+<td align="right"><strong>10,590</strong></td>
+<td align="right"><strong>288</strong></td>
+<td align="right"><strong>352.6 KB</strong></td>
 <td></td>
 </tr>
 </tbody>
@@ -275,51 +566,51 @@
 <tbody>
 <tr>
 <td>top-level barrels (<code>cell_skin.dart</code>, <code>cell_skin_rest.dart</code>)</td>
-<td align="right">3</td>
-<td align="right">140</td>
-<td align="right">8.9 KB</td>
+<td align="right">4</td>
+<td align="right">270</td>
+<td align="right">23.3 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/wire/</code> — wire vocabulary and JSON codecs</td>
-<td align="right">5</td>
-<td align="right">1,223</td>
-<td align="right">43.8 KB</td>
+<td align="right">9</td>
+<td align="right">4,312</td>
+<td align="right">186.7 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/cells/</code> — the four-cell membrane</td>
 <td align="right">5</td>
-<td align="right">965</td>
-<td align="right">34.8 KB</td>
+<td align="right">1,851</td>
+<td align="right">74.5 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/binding/</code> — binding table and whitelist</td>
 <td align="right">2</td>
-<td align="right">319</td>
-<td align="right">11.6 KB</td>
+<td align="right">778</td>
+<td align="right">31.7 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/manifest/</code> — tool catalogue and schemas</td>
 <td align="right">1</td>
-<td align="right">206</td>
-<td align="right">6.9 KB</td>
+<td align="right">368</td>
+<td align="right">15.7 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/adapters/</code> — REST and MCP seams</td>
-<td align="right">2</td>
-<td align="right">862</td>
-<td align="right">29.9 KB</td>
+<td align="right">3</td>
+<td align="right">1,820</td>
+<td align="right">72.5 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/client/</code> — in-process and remote clients</td>
-<td align="right">3</td>
-<td align="right">264</td>
-<td align="right">9.9 KB</td>
+<td align="right">6</td>
+<td align="right">1,636</td>
+<td align="right">59.9 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/security/</code> — auth SPI and context bridges</td>
-<td align="right">2</td>
-<td align="right">170</td>
-<td align="right">6.1 KB</td>
+<td align="right">4</td>
+<td align="right">726</td>
+<td align="right">33.1 KB</td>
 </tr>
 </tbody>
 </table>
@@ -334,125 +625,180 @@
 <tbody>
 <tr>
 <td><code>lib/cell_skin.dart</code></td>
-<td align="right">78</td>
-<td align="right">2.5 KB</td>
+<td align="right">121</td>
+<td align="right">4.9 KB</td>
+</tr>
+<tr>
+<td><code>lib/cell_skin_io.dart</code></td>
+<td align="right">20</td>
+<td align="right">0.6 KB</td>
 </tr>
 <tr>
 <td><code>lib/cell_skin_rest.dart</code></td>
-<td align="right">28</td>
-<td align="right">1.0 KB</td>
-</tr>
-<tr>
-<td><code>lib/doc/api_chooser.dart</code></td>
-<td align="right">34</td>
-<td align="right">5.4 KB</td>
-</tr>
-<tr>
-<td><code>lib/src/adapters/mcp/mcp_adapter.dart</code></td>
-<td align="right">106</td>
-<td align="right">3.5 KB</td>
-</tr>
-<tr>
-<td><code>lib/src/adapters/rest/rest_adapter.dart</code></td>
-<td align="right">756</td>
-<td align="right">26.4 KB</td>
-</tr>
-<tr>
-<td><code>lib/src/binding/skin_binding.dart</code></td>
-<td align="right">258</td>
-<td align="right">9.4 KB</td>
-</tr>
-<tr>
-<td><code>lib/src/binding/skin_whitelist.dart</code></td>
-<td align="right">61</td>
-<td align="right">2.2 KB</td>
-</tr>
-<tr>
-<td><code>lib/src/cells/egress_cell.dart</code></td>
-<td align="right">76</td>
+<td align="right">64</td>
 <td align="right">2.7 KB</td>
 </tr>
 <tr>
+<td><code>lib/doc/api_chooser.dart</code></td>
+<td align="right">65</td>
+<td align="right">15.1 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/adapters/mcp/mcp_adapter.dart</code></td>
+<td align="right">463</td>
+<td align="right">21.0 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/adapters/rest/rest_adapter.dart</code></td>
+<td align="right">1,292</td>
+<td align="right">48.6 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/adapters/rest/skin_request_log.dart</code></td>
+<td align="right">65</td>
+<td align="right">2.8 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/binding/skin_binding.dart</code></td>
+<td align="right">678</td>
+<td align="right">27.7 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/binding/skin_whitelist.dart</code></td>
+<td align="right">100</td>
+<td align="right">4.0 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/cells/egress_cell.dart</code></td>
+<td align="right">194</td>
+<td align="right">7.3 KB</td>
+</tr>
+<tr>
 <td><code>lib/src/cells/inbound_cell.dart</code></td>
-<td align="right">60</td>
-<td align="right">2.1 KB</td>
+<td align="right">96</td>
+<td align="right">3.9 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/cells/mux_cell.dart</code></td>
-<td align="right">47</td>
-<td align="right">1.8 KB</td>
+<td align="right">127</td>
+<td align="right">6.0 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/cells/router_cell.dart</code></td>
-<td align="right">336</td>
-<td align="right">11.5 KB</td>
+<td align="right">731</td>
+<td align="right">28.8 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/cells/skin_membrane.dart</code></td>
-<td align="right">446</td>
-<td align="right">16.7 KB</td>
+<td align="right">703</td>
+<td align="right">28.6 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/client/composition_cells.dart</code></td>
+<td align="right">118</td>
+<td align="right">3.9 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/client/remote_cell.dart</code></td>
-<td align="right">90</td>
-<td align="right">3.3 KB</td>
+<td align="right">205</td>
+<td align="right">6.8 KB</td>
 </tr>
 <tr>
-<td><code>lib/src/client/skin_client.dart</code></td>
-<td align="right">146</td>
-<td align="right">5.7 KB</td>
+<td><code>lib/src/client/skin_client_cell.dart</code></td>
+<td align="right">973</td>
+<td align="right">35.8 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/client/skin_client_cell_deputy.dart</code></td>
+<td align="right">135</td>
+<td align="right">5.0 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/client/skin_command.dart</code></td>
+<td align="right">99</td>
+<td align="right">3.5 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/client/skin_error.dart</code></td>
-<td align="right">28</td>
-<td align="right">0.9 KB</td>
+<td align="right">106</td>
+<td align="right">4.9 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/manifest/skin_manifest.dart</code></td>
-<td align="right">206</td>
-<td align="right">6.9 KB</td>
+<td align="right">368</td>
+<td align="right">15.7 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/security/context_bridge.dart</code></td>
-<td align="right">62</td>
-<td align="right">2.1 KB</td>
+<td align="right">167</td>
+<td align="right">7.7 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/security/skin_auth.dart</code></td>
-<td align="right">108</td>
-<td align="right">4.1 KB</td>
+<td align="right">302</td>
+<td align="right">14.9 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/security/skin_call.dart</code></td>
+<td align="right">194</td>
+<td align="right">7.6 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/security/skin_policy.dart</code></td>
+<td align="right">63</td>
+<td align="right">2.9 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/correlation_id.dart</code></td>
+<td align="right">38</td>
+<td align="right">1.4 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/file_idempotency_store.dart</code></td>
+<td align="right">423</td>
+<td align="right">14.5 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/idempotency_store.dart</code></td>
+<td align="right">242</td>
+<td align="right">8.8 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/wire/wire_ledger.dart</code></td>
-<td align="right">26</td>
-<td align="right">1.1 KB</td>
+<td align="right">46</td>
+<td align="right">2.0 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/wire/wire_message.dart</code></td>
-<td align="right">546</td>
-<td align="right">20.2 KB</td>
+<td align="right">2,406</td>
+<td align="right">114.8 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/wire/wire_outcome.dart</code></td>
-<td align="right">196</td>
-<td align="right">6.6 KB</td>
+<td align="right">261</td>
+<td align="right">10.0 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/wire/wire_receipt.dart</code></td>
-<td align="right">182</td>
-<td align="right">6.3 KB</td>
+<td align="right">222</td>
+<td align="right">8.8 KB</td>
 </tr>
 <tr>
 <td><code>lib/src/wire/wire_schema.dart</code></td>
-<td align="right">273</td>
-<td align="right">9.6 KB</td>
+<td align="right">601</td>
+<td align="right">23.7 KB</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/wire_version.dart</code></td>
+<td align="right">73</td>
+<td align="right">2.8 KB</td>
 </tr>
 </tbody>
 </table>
 <hr>
 <h2 id="detailed-test-coverage">Detailed Test Coverage</h2>
 <p>Generated from <code>group(</code> / <code>test(</code> names. Tighten the prose by hand if needed.</p>
-<h3 id="file-1-api_chooser_up_to_date_testdart-2-tests">File 1: api_chooser_up_to_date_test.dart (2 tests)</h3>
+<h3 id="file-1-api_chooser_up_to_date_testdart-4-tests">File 1: api_chooser_up_to_date_test.dart (4 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -463,7 +809,7 @@
 <tbody>
 <tr>
 <td><em>(all groups)</em></td>
-<td align="right">2</td>
+<td align="right">4</td>
 </tr>
 </tbody>
 </table>
@@ -471,8 +817,34 @@
 <ul>
 <li>lib/doc/api_chooser.dart is generated and up to date</li>
 <li>skill references/api_chooser.md is generated and up to date</li>
+<li>package skill has the install line and the elevator matrix</li>
+<li>every parsed block is pinned at cell_skin: 1.1.0</li>
 </ul>
-<h3 id="file-2-binding_table_testdart-3-tests">File 2: binding_table_test.dart (3 tests)</h3>
+<h3 id="file-2-authorization_testdart-6-tests">File 2: authorization_test.dart (6 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>a hook that refuses does not apply and does not move the ledger</li>
+<li>a hook that allows still runs the domain gate</li>
+<li>a hidden tool stays unknown_tool and skips the hook</li>
+<li>REST sees the token principal and refuses without echoing it</li>
+<li>a hook throw is transport_error with the runtime type only</li>
+<li>a denial is not sticky: the same client id can be allowed later</li>
+</ul>
+<h3 id="file-3-binding_table_testdart-3-tests">File 3: binding_table_test.dart (3 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -493,7 +865,37 @@
 <li>toApplyCommand decodes positional and named wire arguments</li>
 <li>whitelist gates exposure declaratively</li>
 </ul>
-<h3 id="file-3-code_review_grok_testdart-11-tests">File 3: code_review_grok_test.dart (11 tests)</h3>
+<h3 id="file-4-code_review_fixes_testdart-12-tests">File 4: code_review_fixes_test.dart (12 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">12</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>correlation ids are unique across many mints</li>
+<li>two clients in the same microsecond keep their own results</li>
+<li>an empty correlation id is replaced and never shared</li>
+<li>a post-commit strict-receipt violation never applies twice</li>
+<li>named: {} behaves like omitted named on a state binding</li>
+<li>non-empty named on a state binding is bad_arguments</li>
+<li>the authorizer stays command-only: reads are auth-gated</li>
+<li>close gates the router: a queued request never applies</li>
+<li>expired idempotency records are swept, not only on touch</li>
+<li>a 405 carries the Allow header</li>
+<li>a durable-store replay with only outcomeJson is an honest error</li>
+<li>a principal snapshot with non-string claim keys does not throw</li>
+</ul>
+<h3 id="file-5-code_review_grok_testdart-11-tests">File 5: code_review_grok_test.dart (11 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -522,7 +924,7 @@
 <li>SkinMembrane.request rejects notifications instead of timing out</li>
 <li>a binding whose target is not the registered cell is rejected</li>
 </ul>
-<h3 id="file-4-code_review_testdart-7-tests">File 4: code_review_test.dart (7 tests)</h3>
+<h3 id="file-6-code_review_testdart-7-tests">File 6: code_review_test.dart (7 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -547,7 +949,7 @@
 <li>H9: close() stops observers and fails pending requests</li>
 <li>H3: whitelist entries with no binding produce a policy warning</li>
 </ul>
-<h3 id="file-5-cursor_testdart-1-tests">File 5: cursor_test.dart (1 tests)</h3>
+<h3 id="file-7-cursor_testdart-1-tests">File 7: cursor_test.dart (1 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -566,7 +968,7 @@
 <ul>
 <li>a stale lastSeenSeq conflicts before the target apply runs</li>
 </ul>
-<h3 id="file-6-egress_cell_testdart-3-tests">File 6: egress_cell_test.dart (3 tests)</h3>
+<h3 id="file-8-egress_cell_testdart-3-tests">File 8: egress_cell_test.dart (3 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -587,7 +989,38 @@
 <li>unledgered egress marks every change pendingReceipt</li>
 <li>the ledger stream appears as skin.ledger.entry pulses</li>
 </ul>
-<h3 id="file-7-exposure_gate_testdart-1-tests">File 7: exposure_gate_test.dart (1 tests)</h3>
+<h3 id="file-9-error_table_produced_testdart-13-tests">File 9: error_table_produced_test.dart (13 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">13</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>unknown_tool: applying a function that is not bound</li>
+<li>bad_arguments: breaking the declared schema</li>
+<li>cursor_required: a strictCursor binding without lastSeenSeq</li>
+<li>conflict: strictCursor with lastSeenSeq behind the head</li>
+<li>idempotency_conflict: same client id, different body</li>
+<li>forbidden: the authorizer returns false</li>
+<li>queue_timeout: maxQueueWait passed while the router is held</li>
+<li>outcome_unknown: REST requestTimeout shorter than the apply</li>
+<li>queue_full: maxQueued 1 while one apply is blocked</li>
+<li>verify_failed: the tampered-store shape; status stays 500</li>
+<li>host_not_allowed: a foreign Host</li>
+<li>origin_not_allowed: an Origin not in the allow list</li>
+<li>transport_error: a binding that throws</li>
+</ul>
+<h3 id="file-10-exposure_gate_testdart-1-tests">File 10: exposure_gate_test.dart (1 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -606,7 +1039,268 @@
 <ul>
 <li>a whitelisted set hides bound functions from the wire</li>
 </ul>
-<h3 id="file-8-replay_integration_testdart-1-tests">File 8: replay_integration_test.dart (1 tests)</h3>
+<h3 id="file-11-file_idempotency_testdart-9-tests">File 11: file_idempotency_test.dart (9 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>a completed record replays after a second store opens</li>
+<li>a replayed record does not call the function or move the ledger</li>
+<li>the same key with a different body is a conflict, log unchanged</li>
+<li>an expired in-flight lease is taken by the next store</li>
+<li>a live in-flight lease waits within one store</li>
+<li>the TTL boundary is the memory rule: 59 minutes replays, 60 gone</li>
+<li>a strict-receipt failure persists its errorCode across a restart</li>
+<li>a restart against the same ledger file replays the stored seq</li>
+<li>the ledger SSE reopens from a file and honors Last-Event-ID</li>
+</ul>
+<h3 id="file-12-idempotency_store_testdart-5-tests">File 12: idempotency_store_test.dart (5 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>single flight: own, wait, replay</li>
+<li>abort frees the key for a new owner</li>
+<li>an in-flight key is never the eviction victim</li>
+<li>a record past its ttl is claimed anew</li>
+<li>a maxEntries below one is refused</li>
+</ul>
+<h3 id="file-13-idempotency_testdart-9-tests">File 13: idempotency_test.dart (9 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>the same body replays with the current server id</li>
+<li>a reused client id with a different body is 409 and does not apply</li>
+<li>a different cell under the same client id is 409</li>
+<li>a domain rejection is not sticky</li>
+<li>a cursor miss is not sticky</li>
+<li>different actors do not share keys</li>
+<li>an immediate retry waits for the in-flight attempt</li>
+<li>a record past its ttl runs again</li>
+<li>the store cap evicts the oldest completed record</li>
+</ul>
+<h3 id="file-14-ledger_scope_testdart-8-tests">File 14: ledger_scope_test.dart (8 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>REST apply replays</li>
+<li>two REST applies append two rows</li>
+<li>in-process apply still records once</li>
+<li>a rejection appends nothing</li>
+<li>a same-body retry appends nothing</li>
+<li>a strict cursor sees the REST head</li>
+<li>an unledgered membrane does not record and egress stays pending</li>
+<li>a mismatched ledger fails at open</li>
+</ul>
+<h3 id="file-15-ledger_sse_testdart-9-tests">File 15: ledger_sse_test.dart (9 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>Last-Event-ID resumes exclusively, without a query</li>
+<li>?since=0 stays inclusive</li>
+<li>no cursor is live-only</li>
+<li>a row committed during the snapshot is delivered exactly once</li>
+<li>a bad since query is 400; a bad Last-Event-ID is ignored</li>
+<li>frames after detach are real HTTP chunks</li>
+<li>observe frames carry the ledger id and resume with Last-Event-ID</li>
+<li>a poison payload emits an error frame and keeps the subscription</li>
+<li>a hidden cell stays out of the ledger stream</li>
+</ul>
+<h3 id="file-16-mcp_names_testdart-9-tests">File 16: mcp_names_test.dart (9 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">9</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>both forms round-trip a dotted cell id</li>
+<li>other unsafe characters are replaced too</li>
+<li>repeated underscores are not collapsed</li>
+<li>dot-free parts work in both forms</li>
+<li>an unknown name resolves to null and produces the unknown result</li>
+<li>a collision throws before a list is returned</li>
+<li>a dotted collision is caught too</li>
+<li>a name longer than 64 characters throws</li>
+<li>a hidden binding is not a spec and resolves to null</li>
+</ul>
+<h3 id="file-17-provenance_testdart-10-tests">File 17: provenance_test.dart (10 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>a REST apply stores actor skin:alice on the ledger pulse</li>
+<li>the domain gate sees the principal before the body</li>
+<li>the SkinCall zone survives an await inside the binding</li>
+<li>an in-process context carries the actor but no principal</li>
+<li>anonymous callers store skin:anonymous</li>
+<li>the system context bridge does not bypass the domain gate</li>
+<li>a cached retry does not re-enter the gate</li>
+<li>inner command rows carry the caller</li>
+<li>a raw bare pulse is not stamped and the door gate still refuses</li>
+<li>an unledgered membrane still exposes the caller to the gate</li>
+</ul>
+<h3 id="file-18-public_api_testdart-7-tests">File 18: public_api_test.dart (7 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>every exported name is in exactly one list</li>
+<li>no list names a symbol the barrels do not export</li>
+<li>the lists are sorted and overlap-free</li>
+<li>every parsed guide block is pinned at cell_skin: 1.1.0</li>
+<li>every guided block stability matches its catalog list</li>
+<li>FEATURES-Skin.md §3 names every golden error code</li>
+<li>the migration guide carries the three rc sentences</li>
+</ul>
+<h3 id="file-19-ready_testdart-8-tests">File 19: ready_test.dart (8 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>an open membrane with a healthy ledger is ready</li>
+<li>a failing verify is 503 not_ready with exactly {ok, code}</li>
+<li>/ready without a token is 401</li>
+<li>a closed membrane is 503 not_ready</li>
+<li>a foreign Host is 403 on /ready and still 200 on /health</li>
+<li>a missing file-store directory is 503 not_ready</li>
+<li>a verify() that throws is 503 not_ready and logged</li>
+<li>POST /ready is 405 with Allow: GET</li>
+</ul>
+<h3 id="file-20-receipt_identity_testdart-7-tests">File 20: receipt_identity_test.dart (7 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>state id and seq: the wire receipt is the ledger row</li>
+<li>egress carries the same receipt with the binding name</li>
+<li>a retry replays the same receipt id and seq</li>
+<li>setColor writes the color cell</li>
+<li>a command binding reports its inner rows as ledgerSeqs</li>
+<li>a raw update() binding is refused under strict receipts</li>
+<li>a rejection carries no ledgerSeqs and appends nothing</li>
+</ul>
+<h3 id="file-21-replay_integration_testdart-1-tests">File 21: replay_integration_test.dart (1 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -625,7 +1319,26 @@
 <ul>
 <li>membrane-driven applies replay with zero divergences</li>
 </ul>
-<h3 id="file-9-rest_conformance_testdart-1-tests">File 9: rest_conformance_test.dart (1 tests)</h3>
+<h3 id="file-22-request_log_testdart-1-tests">File 22: request_log_test.dart (1 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>samples carry the six fields and never the token</li>
+</ul>
+<h3 id="file-23-rest_conformance_testdart-1-tests">File 23: rest_conformance_test.dart (1 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -644,7 +1357,35 @@
 <ul>
 <li>REST adapter shares the same four cells as MCP</li>
 </ul>
-<h3 id="file-10-router_cell_testdart-4-tests">File 10: router_cell_test.dart (4 tests)</h3>
+<h3 id="file-24-rest_host_cors_testdart-10-tests">File 24: rest_host_cors_test.dart (10 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>a non-loopback bind without allowedHosts is refused</li>
+<li>a foreign Host is 403 host_not_allowed</li>
+<li>a missing Host header is 403</li>
+<li>the host comparison is case-insensitive</li>
+<li>an explicit allowedHosts replaces the loopback defaults</li>
+<li>an unlisted origin is 403 without CORS headers</li>
+<li>a listed origin gets a preflight before auth</li>
+<li>a listed origin is echoed on the real response</li>
+<li>a disallowed preflight method is 405 with the real verbs</li>
+<li>a verify failure is redacted to ok:false + verify_failed</li>
+</ul>
+<h3 id="file-25-router_cell_testdart-4-tests">File 25: router_cell_test.dart (4 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -666,7 +1407,373 @@
 <li>unknown tool produces a WireError with no receipt</li>
 <li>manifest request returns the tool catalogue</li>
 </ul>
-<h3 id="file-11-skin_client_testdart-3-tests">File 11: skin_client_test.dart (3 tests)</h3>
+<h3 id="file-26-router_queue_testdart-13-tests">File 26: router_queue_test.dart (13 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">13</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>a request whose deadline passed does not apply</li>
+<li>a request whose deadline is in the future applies</li>
+<li>maxQueueWait zero disables the queue limit</li>
+<li>the waiter behind a slow command is refused and does not run</li>
+<li>a stored outcome still replays past its deadline</li>
+<li>a queue refusal is not sticky</li>
+<li>dispatch is serial: routerInFlight never exceeds one</li>
+<li>the two 504s: queue_timeout versus outcome_unknown</li>
+<li>maxQueued: 1 refuses the waiter while the apply finishes</li>
+<li>a queue_full refusal never claims the client id</li>
+<li>maxQueued: 0 and -1 throw ArgumentError</li>
+<li>a closed membrane answers closed; the pane getters work</li>
+<li>REST: the flooded caller gets 429 while the apply finishes</li>
+</ul>
+<h3 id="file-27-schema_enforcement_testdart-8-tests">File 27: schema_enforcement_test.dart (8 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>a missing required argument is 422 and appends nothing</li>
+<li>a closed object and enum reject unknown and off values</li>
+<li>a typed null is 422</li>
+<li>a non-index schema demands positionalNames</li>
+<li>an index-keyed schema validates positionals without names</li>
+<li>an out-of-range value stops at the schema, before the gate</li>
+<li>a wrong arity is bad_arguments; a body throw stays transport_error</li>
+<li>an open failure: a positional name outside the closed schema</li>
+</ul>
+<h3 id="file-28-schema_validator_testdart-10-tests">File 28: schema_validator_test.dart (10 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">10</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>a permissive schema accepts anything</li>
+<li>integer is exactly is int</li>
+<li>minimum and maximum are inclusive</li>
+<li>enum allows exactly the listed scalars</li>
+<li>a closed object enforces required, null, and extras</li>
+<li>a nested required failure carries the full path</li>
+<li>items validates every element</li>
+<li>explicit additionalProperties true allows unknown keys</li>
+<li>a 33-deep map hits the depth cap</li>
+<li>an unknown type string fails closed</li>
+</ul>
+<h3 id="file-29-security_pass_testdart-5-tests">File 29: security_pass_test.dart (5 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>no Authorization is 401 and never echoes the auth throw</li>
+<li>a forged principal in the JSON body cannot replace the auth id</li>
+<li>oversized, broken, and untyped bodies are adapter rejections</li>
+<li>a listed-origin preflight needs no Authorization</li>
+<li>a non-null authorizer filters manifest, observe, and ledger</li>
+</ul>
+<h3 id="file-30-composition_testdart-4-tests">File 30: composition_test.dart (4 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>ManifestCell.bindTo reflects the latest manifest the client fetched</li>
+<li>ManifestCell ignores non-manifest pulses</li>
+<li>LedgerCell.bindTo sees ledger entries and stops cleanly</li>
+<li>EgressCell.bindTo sees only pulses for its cell id</li>
+</ul>
+<h3 id="file-31-construction_testdart-2-tests">File 31: construction_test.dart (2 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>SkinClient.open constructs a live cell through fromNucleus</li>
+<li>a fresh nucleus is stored as-is; an activated one is silently</li>
+</ul>
+<h3 id="file-32-deputy_testdart-7-tests">File 32: deputy_test.dart (7 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>default-argument deputy returns the receiver, on the principal and</li>
+<li>a non-descendant DeputyContext throws StateError and creates no</li>
+<li>a narrowed deputy shares the principal identity and runtime; the</li>
+<li>deputy of a deputy only shrinks — a wider set stays rejected</li>
+<li>a deputy action writes once and reaches both registries exactly</li>
+<li>the unmodifiable view seals every mutating method before the gate</li>
+<li>the view reads the shared runtime and its registry never hears</li>
+</ul>
+<h3 id="file-33-framework_probes_testdart-6-tests">File 33: framework_probes_test.dart (6 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>the membrane installs the SkinCall zone</li>
+<li>the step wrapper hides the command runtime type; pulse.type</li>
+<li>a Receptor<cell> host serves an inherited framework deputy</cell></li>
+<li>the dispatcher token is null inside the one-stage chain</li>
+<li>an async validate.action is awaited before Function.apply</li>
+<li>forbidden-pattern marker: returning AND resuming delivers twice</li>
+</ul>
+<h3 id="file-34-gateway_testdart-7-tests">File 34: gateway_test.dart (7 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>every mutating tear-off is in modifiable and maps to its action</li>
+<li>a rejected tear-off surfaces as policy_rejected with zero I/O</li>
+<li>an allowed tear-off runs the membrane and resolves the reply</li>
+<li>instruction failures keep their original types</li>
+<li>the narrowing rule tolerates a foreign host</li>
+<li>observers only ever see event pulses — never commands</li>
+<li>manifest and verify go through the same gate</li>
+</ul>
+<h3 id="file-35-identity_testdart-6-tests">File 35: identity_test.dart (6 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>two opens have distinct runtimes; a write on one leaves the other</li>
+<li>the inherited deputy with default arguments returns this</li>
+<li>unmodifiable is a cached view</li>
+<li>Cell.id is non-empty and never the membrane string identity</li>
+<li>the public surface matches SkinClient exactly</li>
+<li>SkinClient throws SkinError for exposure misses, like SkinClient</li>
+</ul>
+<h3 id="file-36-integration_audit_testdart-5-tests">File 36: integration_audit_test.dart (5 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>the package-wide drive: principal, deputy, view, transaction,</li>
+<li>the SkinCall zone is visible only inside the target gate — never</li>
+<li>pulse identity: command pulses never appear on the membrane stream</li>
+<li>error fidelity: a membrane rejection is a Future.error(SkinError),</li>
+<li>dual visibility: membrane responses and cell synapses carry</li>
+</ul>
+<h3 id="file-37-lifecycle_testdart-5-tests">File 37: lifecycle_test.dart (5 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>Cell.transaction commit through the principal adopts the value</li>
+<li>a commit through a narrowed deputy or the unmodifiable view raises</li>
+<li>close is idempotent, flushes pending replies once with</li>
+<li>an invalidated governed deputy drops the next command before any</li>
+<li>a public apply and a concurrent manifest share one chain and one</li>
+</ul>
+<h3 id="file-38-nucleus_testdart-5-tests">File 38: nucleus_test.dart (5 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>two constructions with different membranes have distinct runtimes</li>
+<li>clone shares the principal runtime and membrane but allocates its</li>
+<li>evolve shares the principal runtime; synapses defaults to enabled</li>
+<li>SkinClientNucleus.evolve is a named constructor</li>
+<li>the runtime turn chain is created once, in the constructor</li>
+</ul>
+<h3 id="file-39-receptor_testdart-7-tests">File 39: receptor_test.dart (7 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>one apply + one observer → exactly one resumed Pulse<wiremessage></wiremessage></li>
+<li>two observers → one callback each</li>
+<li>manifest resolves the reply and emits one secondary manifest event</li>
+<li>an echoed event pulse is silenced: no re-adopt, no broadcast</li>
+<li>a governed commit runs only the adopt action</li>
+<li>two overlapping applies serialize on the turn chain in issue order</li>
+<li>a drop completes the command before any observer and never resumes</li>
+</ul>
+<h3 id="file-40-remote_cell_testdart-6-tests">File 40: remote_cell_test.dart (6 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>RemoteClient.inProcess behaves like RemoteClient.inProcess</li>
+<li>apply routes through the transport closure — never a membrane</li>
+<li>manifest and verify are sealed; ledger is unsupported</li>
+<li>modifiable is narrowed to the apply action</li>
+<li>observe returns the bound observation stream exactly</li>
+<li>a narrowed RemoteClient deputy still rejects the disallowed action</li>
+</ul>
+<h3 id="file-41-skin_client_testdart-3-tests">File 41: skin_client_test.dart (3 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -687,7 +1794,7 @@
 <li>SkinClient throws SkinError for exposure misses</li>
 <li>RemoteClient calls and observes a remote cell in-process</li>
 </ul>
-<h3 id="file-12-wire_message_testdart-6-tests">File 12: wire_message_test.dart (6 tests)</h3>
+<h3 id="file-42-whitelist_warning_testdart-4-tests">File 42: whitelist_warning_test.dart (4 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -698,20 +1805,71 @@
 <tbody>
 <tr>
 <td><em>(all groups)</em></td>
-<td align="right">6</td>
+<td align="right">4</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>hide is quiet about the bindings it omits</li>
+<li>expose warns about what it will expose — and means it</li>
+<li>the typo warning is identical in both modes</li>
+<li>a duplicate registration still throws</li>
+</ul>
+<h3 id="file-43-wire_golden_testdart-8-tests">File 43: wire_golden_test.dart (8 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tests</strong></p>
+<ul>
+<li>every message golden round-trips byte-for-byte (canonical)</li>
+<li>the error directory and skinErrorStatus are the same table</li>
+<li>version behavior: absent and</li>
+<li>manifest correlation ids are optional and omitted when null</li>
+<li>a deadline is queue metadata and stays off the wire</li>
+<li>the fingerprint is unchanged after a round-trip that added wire</li>
+<li>REST: wire</li>
+<li>the ledger-entry codecs round-trip through LedgerEntry</li>
+</ul>
+<h3 id="file-44-wire_message_testdart-9-tests">File 44: wire_message_test.dart (9 tests)</h3>
+<table>
+<thead>
+<tr>
+<th>Category (group)</th>
+<th align="right">Tests in file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(all groups)</em></td>
+<td align="right">9</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Tests</strong></p>
 <ul>
 <li>WireRequest round-trips through JSON</li>
+<li>a WireRequest deadline is queue metadata and drops on the wire</li>
 <li>WireNotification and WireError round-trip</li>
 <li>manifest messages round-trip</li>
 <li>ledger entry message round-trips through the canonical JSON</li>
 <li>unknown kind throws FormatException</li>
 <li>result pulse types follow the taxonomy</li>
+<li>WireResponse round-trips ledgerSeqs</li>
+<li>a Pulse result encodes as its payload</li>
 </ul>
-<h3 id="file-13-wire_schema_testdart-9-tests">File 13: wire_schema_test.dart (9 tests)</h3>
+<h3 id="file-45-wire_schema_testdart-9-tests">File 45: wire_schema_test.dart (9 tests)</h3>
 <table>
 <thead>
 <tr>
@@ -745,16 +1903,48 @@
 <pre class="language-bash"><code class="language-bash">dart pub get
 dart test \
   test/api_chooser_up_to_date_test.dart \
+  test/authorization_test.dart \
   test/binding_table_test.dart \
+  test/code_review_fixes_test.dart \
   test/code_review_grok_test.dart \
   test/code_review_test.dart \
   test/cursor_test.dart \
   test/egress_cell_test.dart \
+  test/error_table_produced_test.dart \
   test/exposure_gate_test.dart \
+  test/file_idempotency_test.dart \
+  test/idempotency_store_test.dart \
+  test/idempotency_test.dart \
+  test/ledger_scope_test.dart \
+  test/ledger_sse_test.dart \
+  test/mcp_names_test.dart \
+  test/provenance_test.dart \
+  test/public_api_test.dart \
+  test/ready_test.dart \
+  test/receipt_identity_test.dart \
   test/replay_integration_test.dart \
+  test/request_log_test.dart \
   test/rest_conformance_test.dart \
+  test/rest_host_cors_test.dart \
   test/router_cell_test.dart \
+  test/router_queue_test.dart \
+  test/schema_enforcement_test.dart \
+  test/schema_validator_test.dart \
+  test/security_pass_test.dart \
+  test/skin_client_cell/composition_test.dart \
+  test/skin_client_cell/construction_test.dart \
+  test/skin_client_cell/deputy_test.dart \
+  test/skin_client_cell/framework_probes_test.dart \
+  test/skin_client_cell/gateway_test.dart \
+  test/skin_client_cell/identity_test.dart \
+  test/skin_client_cell/integration_audit_test.dart \
+  test/skin_client_cell/lifecycle_test.dart \
+  test/skin_client_cell/nucleus_test.dart \
+  test/skin_client_cell/receptor_test.dart \
+  test/skin_client_cell/remote_cell_test.dart \
   test/skin_client_test.dart \
+  test/whitelist_warning_test.dart \
+  test/wire_golden_test.dart \
   test/wire_message_test.dart \
   test/wire_schema_test.dart
 </code></pre>
@@ -770,7 +1960,7 @@ dart test \
 </thead>
 <tbody>
 <tr>
-<td align="right">52</td>
+<td align="right">288</td>
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">0</td>
@@ -779,28 +1969,198 @@ dart test \
 </table>
 <p>Status: <strong>green</strong>.</p>
 <details><summary>tail of test log</summary>
-<pre class="language-dart"><code>0:00 +40: test/code_review_grok_test.dart: a timeout surfaces 504 and a same-id retry does not double-apply                                                                                           
-00:00 +41: test/code_review_grok_test.dart: a timeout surfaces 504 and a same-id retry does not double-apply                                                                                           
-00:00 +42: test/code_review_grok_test.dart: a timeout surfaces 504 and a same-id retry does not double-apply                                                                                           
-00:00 +43: test/code_review_grok_test.dart: a timeout surfaces 504 and a same-id retry does not double-apply                                                                                           
-00:00 +44: test/code_review_grok_test.dart: a timeout surfaces 504 and a same-id retry does not double-apply                                                                                           
-00:00 +45: test/code_review_grok_test.dart: a timeout surfaces 504 and a same-id retry does not double-apply                                                                                           
-00:00 +46: test/code_review_grok_test.dart: a timeout surfaces 504 and a same-id retry does not double-apply                                                                                           
-00:01 +46: test/code_review_grok_test.dart: a timeout surfaces 504 and a same-id retry does not double-apply                                                                                           
-00:01 +47: test/code_review_grok_test.dart: a timeout surfaces 504 and a same-id retry does not double-apply                                                                                           
-00:01 +47: test/code_review_grok_test.dart: SSE streams a frame and releases the subscription on disconnect                                                                                            
-00:01 +48: test/code_review_grok_test.dart: SSE streams a frame and releases the subscription on disconnect                                                                                            
-00:01 +48: test/code_review_grok_test.dart: a request carries its own PulseContext, not system                                                                                                         
-00:01 +49: test/code_review_grok_test.dart: a request carries its own PulseContext, not system                                                                                                         
-00:01 +49: test/code_review_grok_test.dart: the inbound gate rejects non-wire pulses                                                                                                                   
-00:01 +50: test/code_review_grok_test.dart: the inbound gate rejects non-wire pulses                                                                                                                   
-00:01 +50: test/code_review_grok_test.dart: SkinMembrane.request rejects notifications instead of timing out                                                                                           
-00:01 +51: test/code_review_grok_test.dart: SkinMembrane.request rejects notifications instead of timing out                                                                                           
-00:01 +51: test/code_review_grok_test.dart: a binding whose target is not the registered cell is rejected                                                                                              
-00:01 +52: test/code_review_grok_test.dart: a binding whose target is not the registered cell is rejected                                                                                              
-00:01 +52: All tests passed!
+<pre class="language-dart"><code>0:21 +282: test/rest_host_cors_test.dart: an unlisted origin is 403 without CORS headers                                                                                                              
+00:22 +282: test/rest_host_cors_test.dart: an unlisted origin is 403 without CORS headers                                                                                                              
+00:22 +283: test/security_pass_test.dart: a non-null authorizer filters manifest, observe, and ledger                                                                                                  
+00:23 +283: test/security_pass_test.dart: a non-null authorizer filters manifest, observe, and ledger                                                                                                  
+00:24 +283: test/security_pass_test.dart: a non-null authorizer filters manifest, observe, and ledger                                                                                                  
+00:25 +283: test/security_pass_test.dart: a non-null authorizer filters manifest, observe, and ledger                                                                                                  
+00:26 +283: test/security_pass_test.dart: a non-null authorizer filters manifest, observe, and ledger                                                                                                  
+00:27 +283: test/security_pass_test.dart: a non-null authorizer filters manifest, observe, and ledger                                                                                                  
+00:27 +284: test/security_pass_test.dart: a non-null authorizer filters manifest, observe, and ledger                                                                                                  
+00:27 +285: test/security_pass_test.dart: a non-null authorizer filters manifest, observe, and ledger                                                                                                  
+00:28 +285: test/security_pass_test.dart: a non-null authorizer filters manifest, observe, and ledger                                                                                                  
+00:28 +286: test/rest_host_cors_test.dart: a disallowed preflight method is 405 with the real verbs                                                                                                    
+00:29 +286: test/rest_host_cors_test.dart: a disallowed preflight method is 405 with the real verbs                                                                                                    
+00:30 +286: test/rest_host_cors_test.dart: a disallowed preflight method is 405 with the real verbs                                                                                                    
+00:31 +286: test/rest_host_cors_test.dart: a disallowed preflight method is 405 with the real verbs                                                                                                    
+00:32 +286: test/rest_host_cors_test.dart: a disallowed preflight method is 405 with the real verbs                                                                                                    
+00:32 +287: test/rest_host_cors_test.dart: a disallowed preflight method is 405 with the real verbs                                                                                                    
+00:32 +287: test/rest_host_cors_test.dart: a verify failure is redacted to ok:false + verify_failed                                                                                                    
+00:32 +288: test/rest_host_cors_test.dart: a verify failure is redacted to ok:false + verify_failed                                                                                                    
+00:32 +288: All tests passed!
 </code></pre>
 </details>
+<h3 id="line-coverage-lib">Line Coverage (<code>lib/</code>)</h3>
+<p><strong>Overall: 1666 / 1840 lines = 90.5%</strong></p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th align="right">Hit</th>
+<th align="right">Found</th>
+<th align="right">Line %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lib/src/adapters/rest/skin_request_log.dart</code></td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">100.0</td>
+</tr>
+<tr>
+<td><code>lib/src/cells/inbound_cell.dart</code></td>
+<td align="right">9</td>
+<td align="right">9</td>
+<td align="right">100.0</td>
+</tr>
+<tr>
+<td><code>lib/src/cells/mux_cell.dart</code></td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">100.0</td>
+</tr>
+<tr>
+<td><code>lib/src/security/context_bridge.dart</code></td>
+<td align="right">7</td>
+<td align="right">7</td>
+<td align="right">100.0</td>
+</tr>
+<tr>
+<td><code>lib/src/security/skin_auth.dart</code></td>
+<td align="right">5</td>
+<td align="right">5</td>
+<td align="right">100.0</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/idempotency_store.dart</code></td>
+<td align="right">48</td>
+<td align="right">48</td>
+<td align="right">100.0</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/wire_ledger.dart</code></td>
+<td align="right">4</td>
+<td align="right">4</td>
+<td align="right">100.0</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/wire_version.dart</code></td>
+<td align="right">6</td>
+<td align="right">6</td>
+<td align="right">100.0</td>
+</tr>
+<tr>
+<td><code>lib/src/cells/skin_membrane.dart</code></td>
+<td align="right">163</td>
+<td align="right">165</td>
+<td align="right">98.8</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/wire_message.dart</code></td>
+<td align="right">137</td>
+<td align="right">139</td>
+<td align="right">98.6</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/wire_receipt.dart</code></td>
+<td align="right">66</td>
+<td align="right">68</td>
+<td align="right">97.1</td>
+</tr>
+<tr>
+<td><code>lib/src/cells/egress_cell.dart</code></td>
+<td align="right">32</td>
+<td align="right">33</td>
+<td align="right">97.0</td>
+</tr>
+<tr>
+<td><code>lib/src/cells/router_cell.dart</code></td>
+<td align="right">173</td>
+<td align="right">183</td>
+<td align="right">94.5</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/wire_schema.dart</code></td>
+<td align="right">149</td>
+<td align="right">161</td>
+<td align="right">92.5</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/file_idempotency_store.dart</code></td>
+<td align="right">152</td>
+<td align="right">165</td>
+<td align="right">92.1</td>
+</tr>
+<tr>
+<td><code>lib/src/manifest/skin_manifest.dart</code></td>
+<td align="right">64</td>
+<td align="right">71</td>
+<td align="right">90.1</td>
+</tr>
+<tr>
+<td><code>lib/src/adapters/mcp/mcp_adapter.dart</code></td>
+<td align="right">44</td>
+<td align="right">49</td>
+<td align="right">89.8</td>
+</tr>
+<tr>
+<td><code>lib/src/binding/skin_binding.dart</code></td>
+<td align="right">103</td>
+<td align="right">116</td>
+<td align="right">88.8</td>
+</tr>
+<tr>
+<td><code>lib/src/client/remote_cell.dart</code></td>
+<td align="right">14</td>
+<td align="right">16</td>
+<td align="right">87.5</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/wire_outcome.dart</code></td>
+<td align="right">61</td>
+<td align="right">71</td>
+<td align="right">85.9</td>
+</tr>
+<tr>
+<td><code>lib/src/wire/correlation_id.dart</code></td>
+<td align="right">6</td>
+<td align="right">7</td>
+<td align="right">85.7</td>
+</tr>
+<tr>
+<td><code>lib/src/binding/skin_whitelist.dart</code></td>
+<td align="right">11</td>
+<td align="right">13</td>
+<td align="right">84.6</td>
+</tr>
+<tr>
+<td><code>lib/src/adapters/rest/rest_adapter.dart</code></td>
+<td align="right">345</td>
+<td align="right">416</td>
+<td align="right">82.9</td>
+</tr>
+<tr>
+<td><code>lib/src/security/skin_call.dart</code></td>
+<td align="right">32</td>
+<td align="right">40</td>
+<td align="right">80.0</td>
+</tr>
+<tr>
+<td><code>lib/src/client/skin_client.dart</code></td>
+<td align="right">23</td>
+<td align="right">34</td>
+<td align="right">67.6</td>
+</tr>
+<tr>
+<td><code>lib/src/client/skin_error.dart</code></td>
+<td align="right">1</td>
+<td align="right">3</td>
+<td align="right">33.3</td>
+</tr>
+</tbody>
+</table>
 <hr>
 <h2 id="recommendations">Recommendations</h2>
 <ol>
@@ -815,22 +2175,54 @@ dart test \
 <hr>
 <h2 id="appendix-file-locations">Appendix: File Locations</h2>
 <pre class="language-dart"><code>test/
-├── api_chooser_up_to_date_test.dart  (2 tests, 1.4 KB, 36 lines)
+├── api_chooser_up_to_date_test.dart  (4 tests, 2.1 KB, 55 lines)
+├── authorization_test.dart  (6 tests, 7.2 KB, 237 lines)
 ├── binding_table_test.dart  (3 tests, 2.0 KB, 60 lines)
-├── code_review_grok_test.dart  (11 tests, 10.7 KB, 333 lines)
-├── code_review_test.dart  (7 tests, 9.6 KB, 282 lines)
-├── cursor_test.dart  (1 tests, 3.3 KB, 97 lines)
-├── egress_cell_test.dart  (3 tests, 3.9 KB, 109 lines)
-├── exposure_gate_test.dart  (1 tests, 1.7 KB, 51 lines)
-├── replay_integration_test.dart  (1 tests, 2.0 KB, 58 lines)
+├── code_review_fixes_test.dart  (12 tests, 12.0 KB, 379 lines)
+├── code_review_grok_test.dart  (11 tests, 10.5 KB, 329 lines)
+├── code_review_test.dart  (7 tests, 9.2 KB, 277 lines)
+├── cursor_test.dart  (1 tests, 3.1 KB, 96 lines)
+├── egress_cell_test.dart  (3 tests, 3.8 KB, 106 lines)
+├── error_table_produced_test.dart  (13 tests, 14.2 KB, 467 lines)
+├── exposure_gate_test.dart  (1 tests, 1.6 KB, 50 lines)
+├── file_idempotency_test.dart  (9 tests, 13.4 KB, 392 lines)
+├── idempotency_store_test.dart  (5 tests, 3.2 KB, 98 lines)
+├── idempotency_test.dart  (9 tests, 14.6 KB, 475 lines)
+├── ledger_scope_test.dart  (8 tests, 11.1 KB, 330 lines)
+├── ledger_sse_test.dart  (9 tests, 15.3 KB, 436 lines)
+├── mcp_names_test.dart  (9 tests, 4.8 KB, 145 lines)
+├── provenance_test.dart  (10 tests, 19.5 KB, 608 lines)
+├── public_api_test.dart  (7 tests, 5.9 KB, 173 lines)
+├── ready_test.dart  (8 tests, 12.0 KB, 377 lines)
+├── receipt_identity_test.dart  (7 tests, 13.7 KB, 381 lines)
+├── replay_integration_test.dart  (1 tests, 1.9 KB, 57 lines)
+├── request_log_test.dart  (1 tests, 4.4 KB, 128 lines)
 ├── rest_conformance_test.dart  (1 tests, 3.2 KB, 101 lines)
-├── router_cell_test.dart  (4 tests, 3.9 KB, 109 lines)
-├── skin_client_test.dart  (3 tests, 2.1 KB, 65 lines)
-├── wire_message_test.dart  (6 tests, 3.9 KB, 109 lines)
+├── rest_host_cors_test.dart  (10 tests, 13.9 KB, 426 lines)
+├── router_cell_test.dart  (4 tests, 4.2 KB, 114 lines)
+├── router_queue_test.dart  (13 tests, 22.7 KB, 735 lines)
+├── schema_enforcement_test.dart  (8 tests, 14.7 KB, 452 lines)
+├── schema_validator_test.dart  (10 tests, 3.8 KB, 110 lines)
+├── security_pass_test.dart  (5 tests, 12.4 KB, 351 lines)
+├── skin_client_cell/composition_test.dart  (4 tests, 3.2 KB, 99 lines)
+├── skin_client_cell/construction_test.dart  (2 tests, 2.8 KB, 66 lines)
+├── skin_client_cell/deputy_test.dart  (7 tests, 8.6 KB, 242 lines)
+├── skin_client_cell/framework_probes_test.dart  (6 tests, 11.6 KB, 350 lines)
+├── skin_client_cell/gateway_test.dart  (7 tests, 6.0 KB, 180 lines)
+├── skin_client_cell/identity_test.dart  (6 tests, 4.4 KB, 127 lines)
+├── skin_client_cell/integration_audit_test.dart  (5 tests, 7.7 KB, 227 lines)
+├── skin_client_cell/lifecycle_test.dart  (5 tests, 6.2 KB, 182 lines)
+├── skin_client_cell/nucleus_test.dart  (5 tests, 5.0 KB, 126 lines)
+├── skin_client_cell/receptor_test.dart  (7 tests, 7.8 KB, 228 lines)
+├── skin_client_cell/remote_cell_test.dart  (6 tests, 5.4 KB, 155 lines)
+├── skin_client_test.dart  (3 tests, 2.1 KB, 67 lines)
+├── whitelist_warning_test.dart  (4 tests, 4.1 KB, 120 lines)
+├── wire_golden_test.dart  (8 tests, 7.6 KB, 215 lines)
+├── wire_message_test.dart  (9 tests, 5.3 KB, 153 lines)
 ├── wire_schema_test.dart  (9 tests, 4.3 KB, 108 lines)
 </code></pre>
-<p><strong>Total lines of test code:</strong> 1,518</p>
-<p><em>Generated 2026-11-23 by generate_test_verification.py</em></p>
+<p><strong>Total lines of test code:</strong> 10,590</p>
+<p><em>Generated 2026-11-30 by generate_test_verification.py</em></p>
 </section>
 
 

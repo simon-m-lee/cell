@@ -46,23 +46,36 @@
   
 <section class="desc markdown">
   <h1 id="howto-whitelist">HowTo-Whitelist</h1>
+<p><strong>The declarative exposure policy over the binding table.</strong>
+<em>A guide for human developers and AI prompt agents</em></p>
+<blockquote>
+<p>Verified against <code>cell_skin 1.1.0</code> on <code>cell 3.0.0</code>.</p>
+</blockquote>
+<hr>
+<h2 id="abstract">Abstract</h2>
 <p>A <code>SkinWhitelist</code> shrinks the wire surface below "every registered
-binding". It is the declarative exposure policy over the binding table.</p>
+binding". It is one policy object read by the membrane and both
+adapters — applies, egress, <code>/skin/observe/:cellId</code>, and <code>/skin/ledger</code>
+all respect it.</p>
+<ul>
+<li><strong>Part I — Human Guide.</strong> Basic usage, coverage, inverted policy,
+warnings, trust-domain split.</li>
+<li><strong>Part II — AI Coding Agent Decision Tree.</strong> Live signatures,
+procedures, checklist.</li>
+</ul>
+<hr>
+<h1 id="part-i--human-guide">Part I — Human Guide</h1>
 <h2 id="when-to-use">When to use</h2>
 <ul>
-<li>The graph has more bindings than the wire may show: apply, egress,
-<code>/skin/observe/:cellId</code>, and <code>/skin/ledger</code> all respect the
-whitelist.</li>
-<li>You want one policy object that the membrane and both adapters read,
-instead of scattered checks.</li>
+<li>The graph has more bindings than the wire may show.</li>
+<li>You want one policy object instead of scattered checks.</li>
 </ul>
 <h2 id="when-not-to-use">When not to use</h2>
 <ul>
 <li>Creating exposure by listing names. The whitelist never creates
 exposure by itself; a function that is not bound does not exist on
 the wire no matter what the whitelist says. (The one exception is
-<a href="#inverting-the-policy">SkinUnlisted.expose</a>, and it exposes only
-<em>bound</em> bindings.)</li>
+<code>SkinUnlisted.expose</code>, and it exposes only <em>bound</em> bindings.)</li>
 </ul>
 <h2 id="basic-usage">Basic usage</h2>
 <pre class="language-dart"><code class="language-dart">final whitelist = SkinWhitelist({
@@ -108,6 +121,28 @@ membrane.isExposed('home.front.door');       // false — bound but not whitelis
 </tr>
 </tbody>
 </table>
+<h2 id="a-real-life-split-the-service-tool-stays-internal">A real-life split: the service tool stays internal</h2>
+<p>The Echo Home graph has three bound cells — thermostat, light, door —
+but the door's maintenance command must stay off the wire:</p>
+<pre class="language-dart"><code class="language-dart">final bindings = SkinBindingTable()
+  ..register(thermostatBinding)
+  ..register(lightBinding)
+  ..register(SkinBinding(
+    cellId: 'home.front.door',
+    functionName: 'calibrate',
+    target: door.cell,
+    function: () =&gt; true,
+  ));
+
+final whitelist = SkinWhitelist({
+  'home.living.thermostat': {'setTarget'},
+  'home.living.light': {'optimize'},
+  // home.front.door deliberately absent: bound, but not exposed.
+});
+</code></pre>
+<p>Remote callers can command the thermostat and the light; the door's
+calibration is reachable only in-process (<code>membrane.request</code>) — and it
+is listed nowhere on <code>/skin/manifest</code>.</p>
 <h2 id="inverting-the-policy">Inverting the policy</h2>
 <p><code>SkinUnlisted.hide</code> (the default) exposes only listed functions. For a
 "deny the cells I name, allow the rest" policy, opt in:</p>
@@ -140,13 +175,90 @@ them at open time, identically in both modes:</p>
 );
 // whitelist entry "home.front.door.explodeTypo" has no registered binding
 </code></pre>
-<p>Without <code>onPolicyWarning</code>, nothing is printed — warnings are opt-in.</p>
+<p>Without <code>onPolicyWarning</code>, nothing is printed — warnings are opt-in.
+Wire the callback into your logger: a typo silently shrinks the surface
+in <code>hide</code> mode.</p>
 <h2 id="in-process-vs-transport">In-process vs transport</h2>
 <p>The in-process <code>membrane.responses</code> stream keeps the <strong>full</strong> stream —
 callers in the same process are in the same trust domain. The REST
 endpoints are the hostile boundary and enforce the whitelist there.
 Keep anything unexposed out of the whitelist, and it never reaches a
 remote caller.</p>
+<h2 id="common-patterns">Common patterns</h2>
+<ul>
+<li><strong>Whitelist exactly the consumer contract.</strong> One entry per remote
+feature; the manifest, SSE, and ledger follow automatically.</li>
+<li><strong>Use <code>SkinWhitelist.empty</code> for a fully internal membrane.</strong> No cell
+is exposed; in-process callers still work.</li>
+<li><strong>Log <code>onPolicyWarning</code> in production.</strong> Silent typos are the most
+common exposure bug.</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<p>❌ <strong>Expecting the whitelist to create exposure.</strong> Bind first; the
+whitelist can only narrow.
+❌ <strong>Using <code>SkinUnlisted.expose</code> casually.</strong> The warnings exist because
+  the widening is easy to miss.
+❌ <strong>Skipping <code>onPolicyWarning</code> in CI.</strong> A typo then ships silently.
+❌ <strong>Forgetting the in-process stream is unfiltered.</strong> Trust-domain
+  boundaries belong on the REST/SSE layer.</p>
+<hr>
+<h1 id="part-ii--ai-coding-agent-decision-tree">Part II — AI Coding Agent Decision Tree</h1>
+<h2 id="how-to-use-this-section">How to use this section</h2>
+<p>Follow the decision tree first. ✅ = post-condition, ⚠️ = failure mode,
+❌ = prohibition, 📋 = canonical template.</p>
+<p><strong>Live signatures (pinned at <code>cell_skin: 1.1.0</code>):</strong></p>
+<pre class="language-dart"><code class="language-dart">SkinWhitelist(Map&lt;String, Iterable&lt;String&gt;&gt; byCell,
+    {SkinUnlisted unlisted = SkinUnlisted.hide});
+static final SkinWhitelist empty;
+enum SkinUnlisted { hide, expose }
+
+// SkinMembrane:
+bool isExposed(String cellId);
+</code></pre>
+<h2 id="decision-tree">Decision tree</h2>
+<ol>
+<li><strong>Default-deny surface?</strong> → <code>SkinWhitelist(map)</code> with the default
+<code>SkinUnlisted.hide</code>.</li>
+<li><strong>Deny-list style?</strong> → same map plus <code>unlisted: SkinUnlisted.expose</code>,
+and read the open-time warnings.</li>
+<li><strong>Nothing exposed?</strong> → <code>SkinWhitelist.empty</code>.</li>
+<li><strong>Every registered binding already final?</strong> → omit the whitelist
+(null = everything bound is exposed).</li>
+</ol>
+<h2 id="procedure-a-apply-a-default-deny-policy">Procedure A: Apply a default-deny policy</h2>
+<ol>
+<li>Enumerate the remote consumer contract.</li>
+<li>Build the map <code>cellId → {functions}</code> for exactly that contract.</li>
+<li>Pass it to <code>SkinMembrane.open(whitelist: ...)</code> with an
+<code>onPolicyWarning</code> logger.</li>
+</ol>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">final whitelist = SkinWhitelist({
+  '&lt;cellId&gt;': {'&lt;function&gt;'},
+});
+
+final membrane = await SkinMembrane.open(
+  graph: graph,
+  bindings: bindings,
+  whitelist: whitelist,
+  journal: RecordingJournal(),
+  send: (_) {},
+  onPolicyWarning: (warning) =&gt; log.warning(warning),
+);
+</code></pre>
+<p>✅ Post-conditions: <code>membrane.isExposed</code> reflects the map; unlisted
+bound cells are <code>unknown_tool</code> on REST and silent in egress.</p>
+<p>⚠️ Failure modes: a typo entry produces a warning but no exposure —
+always log it; an unlisted-but-bound cell is still reachable
+in-process.</p>
+<p>❌ Prohibitions: no whitelist-only exposure; no divergent checks in
+adapters — the membrane policy is the single source of truth.</p>
+<h2 id="verification-checklist">Verification checklist</h2>
+<p>✅ Every map key names a registered cell; every function is bound.
+✅ <code>onPolicyWarning</code> is wired and warnings are acted on.
+✅ The desired mode (<code>hide</code>/<code>expose</code>) is explicit in code.
+✅ REST and SSE behaviour matches <code>membrane.isExposed</code>.
+✅ In-process trust-domain expectations are documented.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><code>HowTo-Bindings.md</code> — the registry the policy narrows.</li>

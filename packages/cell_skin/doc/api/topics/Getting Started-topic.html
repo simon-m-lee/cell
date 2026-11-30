@@ -46,16 +46,34 @@
   
 <section class="desc markdown">
   <h1 id="howto-start">HowTo-Start</h1>
+<p><strong>Five steps from a bare Cell graph to a remote-capable skin.</strong>
+<em>A guide for human developers and AI prompt agents</em></p>
+<blockquote>
+<p>Verified against <code>cell_skin 1.1.0</code> on <code>cell 3.0.0</code>.</p>
+</blockquote>
+<hr>
+<h2 id="abstract">Abstract</h2>
 <p><code>cell_skin</code> puts a membrane between a <a href="https://pub.dev/packages/cell">Cell</a>
 graph and remote consumers — REST clients, MCP hosts, and Dart clients.
-This guide gets you from a bare graph to your first apply in five steps.</p>
+You keep the graph (gates, ledger, replay) exactly as it is; the skin
+adds a wire surface without touching it.</p>
+<p>This guide is the five-minute path. It is written in two parts:</p>
+<ul>
+<li><strong>Part I — Human Guide.</strong> A runnable walkthrough: graph → binding table
+→ membrane → client cell → egress stream, using the Echo Home scenario
+(a thermostat the whole family of guides reuses).</li>
+<li><strong>Part II — AI Coding Agent Decision Tree.</strong> Procedural rules for AI
+prompt agents generating skin code.</li>
+</ul>
+<hr>
+<h1 id="part-i--human-guide">Part I — Human Guide</h1>
 <h2 id="when-to-use">When to use</h2>
 <ul>
 <li>A requirement says "expose the graph over REST", "stream ledger
 entries", "bind a tool for MCP", or "let remote callers apply
 commands".</li>
-<li>You already have a working <code>Cell</code> graph (gates, ledger, replay) and
-want a wire surface without touching it.</li>
+<li>You already have a working <code>Cell</code> graph and want a wire surface without
+touching it.</li>
 </ul>
 <h2 id="when-not-to-use">When not to use</h2>
 <ul>
@@ -71,19 +89,24 @@ final graph = (CellGraph.builder(graphId: 'home')
       ..register('home.living.thermostat', thermostat.cell))
     .build();
 </code></pre>
+<p>The graph id and the registered names are the wire addresses — choose
+them as a public contract, not an afterthought.</p>
 <h2 id="step-2--a-binding-table">Step 2 — a binding table</h2>
 <pre class="language-dart"><code class="language-dart">import 'package:cell_skin/cell_skin.dart';
 
 final bindings = SkinBindingTable()
-  ..register(SkinBinding(
+  ..register(SkinBinding.state(
     cellId: 'home.living.thermostat',
     functionName: 'setTarget',
     target: thermostat.cell,
-    function: (int target) =&gt; thermostat.update(target),
+    nextValue: (int target) =&gt; target,
   ));
 </code></pre>
-<p>The table is the whole exposure registry. Register everything
-<strong>before</strong> opening the membrane — the table seals at <code>open()</code>.</p>
+<p><code>SkinBinding.state</code> is the canonical write binding: the returned value
+becomes one pulse routed through the target receptor, and the wire
+receipt pairs with that one ledger row. The table is the whole exposure
+registry — register everything <strong>before</strong> opening the membrane; it
+seals at <code>open()</code>.</p>
 <h2 id="step-3--open-the-membrane">Step 3 — open the membrane</h2>
 <pre class="language-dart"><code class="language-dart">final membrane = await SkinMembrane.open(
   graph: graph,
@@ -92,6 +115,9 @@ final bindings = SkinBindingTable()
   send: (_) {}, // your transport's writer (or a no-op for in-process use)
 );
 </code></pre>
+<p><code>open()</code> validates every binding target against the graph, builds the
+four-cell pipeline (inbound → router → egress → outbound) over it, and
+seals the table.</p>
 <h2 id="step-4--drive-it-with-a-client-cell">Step 4 — drive it with a client cell</h2>
 <pre class="language-dart"><code class="language-dart">final client = SkinClient.open(membrane: membrane);
 
@@ -100,16 +126,13 @@ final outcome = await client.invoke(
   'setTarget',
   positional: [21],
 );
-// ApplyAccepted(result: &lt;the function's return value&gt;)
+// ApplyAccepted(result: true) — a real framework ApplyOutcome.
 print('${outcome.runtimeType} -&gt; ${thermostat.cell.value}'); // 21
 </code></pre>
 <p><code>SkinClient</code> is the in-process caller — a real <code>Cell</code> that runs every
 mutation through the framework's <code>apply</code> → <code>validate.action</code> gateway and
 broadcasts one resumed event per command. The method is named <code>invoke</code>,
-not <code>apply</code>, because <code>Cell</code> already owns <code>apply</code> (the command gateway).
-The cell-shaped client replaced the former facade under the same name:
-construct with <code>SkinClient.open(...)</code> and call <code>invoke(...)</code> where the old
-facade had <code>apply(...)</code>.</p>
+not <code>apply</code>, because <code>Cell</code> already owns <code>apply</code> (the command gateway).</p>
 <h2 id="step-5--observe-the-state-change">Step 5 — observe the state change</h2>
 <pre class="language-dart"><code class="language-dart">client.observe('home.living.thermostat').listen((pulse) {
   final change = pulse.payload as WireStateChange;
@@ -118,24 +141,188 @@ facade had <code>apply(...)</code>.</p>
 await client.invoke('home.living.thermostat', 'setTarget', positional: [22]);
 // home.living.thermostat -&gt; 22
 </code></pre>
-<p>Egress is <code>WireStateChange</code> — an observation, not a reply. With a bound
-ledger it carries the ledger entry's own receipt. For a reactive
-composition instead of a stream subscription, use
-<code>EgressCell.bindTo(client, 'home.living.thermostat', effect: ...)</code>.</p>
-<h2 id="where-to-go-next">Where to go next</h2>
+<p>Egress is <code>WireStateChange</code> — an observation, <strong>not a reply</strong>. With a
+bound ledger it carries the ledger entry's own receipt; without one it
+is honest with <code>pendingReceipt: true</code>. For a reactive composition
+instead of a stream subscription:</p>
+<pre class="language-dart"><code class="language-dart">final handle = EgressCell.bindTo(
+  client,
+  'home.living.thermostat',
+  effect: (pulse) {
+    final change = pulse.payload as WireStateChange;
+    print('egress ${change.cellId} -&gt; ${change.payload}');
+  },
+);
+// ... later:
+handle.stop(); // cancel the subscription and the observation
+</code></pre>
+<h2 id="the-whole-echo-home-in-one-listing">The whole Echo Home in one listing</h2>
+<pre class="language-dart"><code class="language-dart">Future&lt;void&gt; main() async {
+  // Domain graph.
+  final thermostat = Cell.state&lt;int&gt;(initial: 20);
+  final graph = (CellGraph.builder(graphId: 'home')
+        ..register('home.living.thermostat', thermostat.cell))
+      .build();
+
+  // Exposure.
+  final bindings = SkinBindingTable()
+    ..register(SkinBinding.state(
+      cellId: 'home.living.thermostat',
+      functionName: 'setTarget',
+      description: 'Sets the target temperature in degrees Celsius.',
+      target: thermostat.cell,
+      nextValue: (int target) =&gt; target,
+    ));
+
+  // The skin.
+  final membrane = await SkinMembrane.open(
+    graph: graph,
+    bindings: bindings,
+    journal: RecordingJournal(),
+    send: (_) {},
+  );
+
+  // The in-process remote caller.
+  final client = SkinClient.open(membrane: membrane);
+  client.observe('home.living.thermostat').listen((pulse) {
+    final change = pulse.payload as WireStateChange;
+    print('egress ${change.cellId} -&gt; ${change.payload}');
+  });
+
+  final outcome = await client.invoke(
+    'home.living.thermostat',
+    'setTarget',
+    positional: [23],
+  );
+  print(outcome); // ApplyAccepted(result: true)
+
+  await membrane.close(); // idempotent; stops egress and fails pendings
+}
+</code></pre>
+<h2 id="common-patterns">Common patterns</h2>
+<ul>
+<li><strong>Expose a command, not the graph.</strong> Every remote reachable mutation
+is a <code>SkinBinding</code>; the graph's internal cells stay private by simply
+not being registered.</li>
+<li><strong>One membrane per process.</strong> Open it once, share it between the REST
+adapter, the MCP seam, and the in-process client — they all sit behind
+the same router.</li>
+<li><strong>Add the ledger when audit matters.</strong> <code>graph.bindLedger</code> turns egress
+into receipt-paired entries and enables <code>strictCursor</code> bindings
+(see <code>HowTo-Egress.md</code> and <code>HowTo-Cursors.md</code>).</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<p>❌ <strong>Registering bindings after <code>open()</code>.</strong> The table seals; late
+registrations throw <code>StateError</code>.
+❌ <strong>Binding a target cell that is not the graph's registered cell.</strong>
+<code>open()</code> validates identity and throws <code>StateError</code>.
+❌ <strong>Using <code>SkinBinding.state</code> with <code>update()</code> inside the function.</strong>
+The write is the pulse the binding routes; a manual <code>update()</code> writes a
+second, synthetic receipt.
+❌ <strong>Treating egress as a reply.</strong> <code>WireStateChange</code> has no correlation
+id and can never complete <code>membrane.request(...)</code>.</p>
+<hr>
+<h1 id="part-ii--ai-coding-agent-decision-tree">Part II — AI Coding Agent Decision Tree</h1>
+<h2 id="how-to-use-this-section">How to use this section</h2>
+<p>Procedural specification for AI prompt agents generating <code>cell_skin</code>
+code. Follow the decision tree first; do not read Part I first. ✅ =
+post-condition, ⚠️ = failure mode, ❌ = prohibition, 📋 = canonical
+template.</p>
+<p><strong>Live signatures (pinned at <code>cell_skin: 1.1.0</code>):</strong></p>
+<pre class="language-dart"><code class="language-dart">SkinBindingTable()..register(SkinBinding.state(
+  cellId: ..., functionName: ..., target: ..., nextValue: ...,
+  description: ..., argumentSchema: ..., strictCursor: ...,
+  compensation: ..., positionalNames: ...));
+
+SkinMembrane.open({
+  required CellGraph graph,
+  required SkinBindingTable bindings,
+  SkinWhitelist? whitelist,
+  Ledger? ledger,
+  required EffectJournal journal,
+  required void Function(Pulse&lt;WireMessage&gt;) send,
+  Context inboundContext = /* least privilege */,
+  Map&lt;String, String&gt;? descriptions,
+  void Function(String)? onPolicyWarning,
+  bool strictReceipts = true,
+  IdempotencyStore? idempotency,
+  SkinAuthorizer? authorizer,
+  int? maxQueued,
+});
+
+SkinClient.open({required SkinMembrane membrane, ...});
+Future&lt;ApplyOutcome&lt;Object?&gt;?&gt; invoke(String cellId, String function,
+    {List&lt;Object?&gt;? positional, Map&lt;String, Object?&gt;? named,
+     int? lastSeenSeq, PulseContext? context, SkinPrincipal? principal});
+Stream&lt;Pulse&lt;WireMessage&gt;&gt; observe(String cellId);
+Stream&lt;Pulse&lt;WireMessage&gt;&gt; ledger({int since = -1});
+</code></pre>
+<h2 id="decision-tree">Decision tree</h2>
+<ol>
+<li><strong>Remote exposure needed?</strong> No → stop; use <code>package:cell</code> alone.
+Yes → Step 2.</li>
+<li><strong>Commands only (no HTTP)?</strong> → open the membrane, use <code>SkinClient</code>
+(§Procedure A).</li>
+<li><strong>HTTP surface needed?</strong> → also <code>RestAdapter.bind</code> (<code>HowTo-RestAdapter.md</code>).</li>
+<li><strong>MCP host integration?</strong> → <code>mcpToolSpecs</code> + an <code>McpAdapter</code>
+(<code>HowTo-McpSeam.md</code>).</li>
+<li><strong>Audit/retry/concurrency requirements?</strong> → ledger
+(<code>HowTo-Egress.md</code>), idempotency store (<code>HowTo-Idempotency.md</code>),
+strict cursors (<code>HowTo-Cursors.md</code>).</li>
+</ol>
+<h2 id="procedure-a-wire-the-minimal-skin">Procedure A: Wire the minimal skin</h2>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>Build the domain graph and register the exposed cells by name.</li>
+<li>Create the <code>SkinBindingTable</code>; register every exposed function with
+the correct binding kind (<code>state</code> for value writes, <code>command</code> for
+JSON-safe commands, raw <code>SkinBinding(...)</code> for pass-throughs).</li>
+<li>Open the membrane with the table and a transport writer.</li>
+<li>Open the in-process client and invoke.</li>
+</ol>
+<p>📋 Canonical template:</p>
+<pre class="language-dart"><code class="language-dart">final bindings = SkinBindingTable()
+  ..register(SkinBinding.state(
+    cellId: '&lt;cellId&gt;',
+    functionName: '&lt;fn&gt;',
+    target: &lt;registeredCell&gt;,
+    nextValue: (&lt;T&gt; arg) =&gt; arg,
+  ));
+
+final membrane = await SkinMembrane.open(
+  graph: graph,
+  bindings: bindings,
+  journal: RecordingJournal(),
+  send: (pulse) =&gt; transport.write(pulse),
+);
+
+final client = SkinClient.open(membrane: membrane);
+final outcome = await client.invoke('&lt;cellId&gt;', '&lt;fn&gt;', positional: [&lt;arg&gt;]);
+</code></pre>
+<p>✅ Post-conditions: the table is registered before <code>open()</code>; the target
+is the graph's registered cell; <code>invoke</code> returns an <code>ApplyOutcome?</code>.</p>
+<p>⚠️ Failure modes: late registration throws (<code>sealed</code>); an unregistered
+cell id yields <code>WireError{code: 'unknown_tool'}</code>; <code>nextValue</code> returning
+a raw value on the wrong binding kind breaks strict receipts.</p>
+<p>❌ Prohibitions: no binding after open, no <code>update()</code> inside
+<code>SkinBinding.state</code>, no <code>apply</code> name on the client (<code>invoke</code> only).</p>
+<h2 id="verification-checklist">Verification checklist</h2>
+<p>✅ <code>SkinBindingTable</code> fully populated before <code>SkinMembrane.open</code>.
+✅ Every binding <code>target</code> is <code>identical</code> to the graph-registered cell.
+✅ Writes use <code>SkinBinding.state</code>; JSON-safe commands use
+<code>SkinBinding.command</code>.
+✅ The client calls <code>invoke</code>, and egress is read from <code>observe</code> /
+<code>EgressCell.bindTo</code>.
+✅ <code>membrane.close()</code> is called on shutdown (idempotent).
+✅ Code compiles under <code>dart analyze</code>; any ambiguity resolved with the
+user.</p>
+<h2 id="see-also">See also</h2>
 <ul>
 <li><code>HowTo-Bindings.md</code> — descriptions, schemas, compensation, cursors.</li>
 <li><code>HowTo-RestAdapter.md</code> — the HTTP surface (<code>cell_skin_rest.dart</code>).</li>
 <li><code>HowTo-Auth.md</code> — principals and per-request provenance.</li>
 <li><code>example/lib/mock/mock_home.dart</code> — the Echo Home membrane end to end.</li>
-<li>Deputies, the read-only view, and <code>RemoteClient</code> — see README's
-"The cell-shaped client (<code>SkinClient</code>)" section.</li>
-</ul>
-<h2 id="see-also">See also</h2>
-<ul>
 <li><code>ARCHITECTURE-Skin.md</code> — the four-cell pipeline and its invariants.</li>
-<li><code>FEATURES-Skin.md</code> — the feature catalog.</li>
-<li><code>DEMO_GUIDE.md</code> — the scripted demo walkthrough.</li>
 </ul>
 </section>
 

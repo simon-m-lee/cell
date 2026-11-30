@@ -46,9 +46,27 @@
   
 <section class="desc markdown">
   <h1 id="howto-wiremessages">HowTo-WireMessages</h1>
-<p><code>WireMessage</code> is the whole wire vocabulary — a sealed hierarchy with
-one variant per intent. Every transport is a <code>Pulse&lt;WireMessage&gt;</code>
-whose <code>type</code> (see <code>SkinPulseTypes</code>) discriminates the variant.</p>
+<p><strong>The sealed wire vocabulary of the skin.</strong>
+<em>A guide for human developers and AI prompt agents</em></p>
+<blockquote>
+<p>Verified against <code>cell_skin 1.1.0</code> on <code>cell 3.0.0</code>.</p>
+</blockquote>
+<hr>
+<h2 id="abstract">Abstract</h2>
+<p><code>WireMessage</code> is the whole wire vocabulary — a sealed hierarchy with one
+variant per intent. Every transport is a <code>Pulse&lt;WireMessage&gt;</code> whose
+<code>type</code> (see <code>SkinPulseTypes</code>) discriminates the variant; the payload
+classes are plain JSON-serialisable objects, so no envelope codec exists
+on top of the framework's <code>PulseCodec</code>.</p>
+<ul>
+<li><strong>Part I — Human Guide.</strong> The variants, the argument envelope, encode
+and decode, response semantics, and a small real-life Echo Home
+session written in messages.</li>
+<li><strong>Part II — AI Coding Agent Decision Tree.</strong> Procedures and live
+signatures for AI prompt agents.</li>
+</ul>
+<hr>
+<h1 id="part-i--human-guide">Part I — Human Guide</h1>
 <h2 id="the-variants">The variants</h2>
 <table>
 <thead>
@@ -96,13 +114,14 @@ whose <code>type</code> (see <code>SkinPulseTypes</code>) discriminates the vari
 </tr>
 </tbody>
 </table>
-<h2 id="argument-envelope">Argument envelope</h2>
+<h2 id="the-argument-envelope">The argument envelope</h2>
 <p><code>WireRequest</code> carries arguments as JSON-decoded maps:</p>
 <ul>
 <li><strong>positional</strong> — an index-keyed map with contiguous keys <code>'0'..'n-1'</code>
 (never JSON insertion order). The REST adapter also accepts a plain
 JSON array.</li>
-<li><strong>named</strong> — keys must be Dart identifiers (<code>[a-zA-Z_$][a-zA-Z0-9_$]*</code>).</li>
+<li><strong>named</strong> — keys must be Dart identifiers
+(<code>[a-zA-Z_$][a-zA-Z0-9_$]*</code>).</li>
 </ul>
 <p>Malformed envelopes — gaps, duplicates, bad names — are rejected with
 <code>WireError{code: 'bad_arguments'}</code> <strong>before</strong> <code>target.apply</code> runs.</p>
@@ -117,6 +136,7 @@ JSON array.</li>
 
 final json = request.toJson();
 final decoded = WireMessage.fromJson(json) as WireRequest;
+print(identical(decoded.cellId, request.cellId)); // true
 </code></pre>
 <p><code>WireMessage.fromJson</code> throws <code>FormatException</code> on unknown kinds and
 malformed fields — never a raw <code>TypeError</code>.</p>
@@ -131,22 +151,172 @@ decoded.outcome;     // null — a live ApplyOutcome needs the live cell
 decoded.outcomeJson; // WireOutcome(kind: 'accepted', result: true)
 </code></pre>
 <p>A decoded response carries the wire form under <code>outcomeJson</code>; the
-constructor asserts <code>pendingReceipt || outcome != null || outcomeJson != null</code>.</p>
+constructor asserts <code>pendingReceipt || outcome != null || outcomeJson != null</code>. Wire clients that only need the outcome read
+<code>outcomeJson</code>; live in-process callers get the real <code>ApplyOutcome</code>.</p>
 <h2 id="errors-have-no-receipts">Errors have no receipts</h2>
 <p><code>WireError</code> exists because an error produced <em>before</em> the target's
 <code>apply</code> has no receipt and must not masquerade as a <code>WireResponse</code>.
 Domain denials are different: <code>ApplyRejected</code> travels inside a
 <code>WireResponse</code> with the domain's real receipt.</p>
+<pre class="language-dart"><code class="language-dart">final preApplyFailure = WireError(
+  correlationId: 'srv-1',
+  code: 'bad_arguments',
+  message: "positional keys must be contiguous '0'..'n-1'",
+);
+// The recipient switches on this, not on a response's outcome.
+</code></pre>
 <h2 id="sanitisation">Sanitisation</h2>
 <p><code>WireOutcome</code> / <code>wireReceiptJson</code> sanitise everything before encoding:
 unencodable results, reasons, and arguments become labelled
 placeholders with <code>resultOmitted</code> / <code>reasonOmitted</code> /
 <code>argumentsOmitted</code> flags. The wire is always JSON-encodable — a
 non-JSON result is reported honestly, never as a post-apply 500.</p>
+<h2 id="a-real-life-session-written-in-messages">A real-life session, written in messages</h2>
+<p>An Echo Home scripted beat — request, response, egress, audit:</p>
+<pre class="language-dart"><code class="language-dart">// 1. The agent commands the thermostat.
+final request = WireRequest(
+  cellId: 'home.living.thermostat',
+  function: 'setTarget',
+  positional: {'0': 21},
+  correlationId: 'srv-7',
+  clientCorrelationId: 'agent-beat-12',
+);
+
+// 2. The membrane answers with the real apply outcome.
+final response = await membrane.request(request); // WireResponse
+
+// 3. Egress announces the new value — an observation, never a reply.
+final change = WireStateChange(
+  cellId: 'home.living.thermostat',
+  payload: 21,
+  receipt: wireReceiptOf(21), // the entry's own receipt (ledgered skin)
+);
+
+// 4. The audit lane carries the ledger row itself.
+final audit = WireLedgerEntry(entry: ledgerEntry);
+</code></pre>
+<h2 id="common-patterns">Common patterns</h2>
+<ul>
+<li><strong>Discriminate on <code>pulse.type</code>.</strong> Transport code switches on
+<code>SkinPulseTypes</code> values first, then pattern-matches the payload
+variant — one taxonomy for every transport.</li>
+<li><strong>Echo <code>clientCorrelationId</code> verbatim.</strong> The caller matches its own
+retries on it; the transport matches on the server-assigned
+<code>correlationId</code>.</li>
+<li><strong>Treat every <code>WireError</code> as "nothing ran".</strong> No receipt exists for
+any of its codes; safe retry semantics follow (see
+<code>HowTo-Idempotency.md</code>).</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<p>❌ <strong>Matching a <code>WireStateChange</code> against a pending request.</strong> Egress
+has no correlation id by design.
+❌ <strong>Wrapping domain denials in <code>WireError</code>.</strong> <code>ApplyRejected</code> belongs
+inside <code>WireResponse</code> — it has a real receipt.
+❌ <strong>Encoding raw exception text on the wire.</strong> Sanitise to labelled
+placeholders; the wire must stay JSON-encodable.
+❌ <strong>Relying on JSON insertion order for positional arguments.</strong> The
+envelope is index-keyed; order is semantic, not incidental.</p>
+<hr>
+<h1 id="part-ii--ai-coding-agent-decision-tree">Part II — AI Coding Agent Decision Tree</h1>
+<h2 id="how-to-use-this-section">How to use this section</h2>
+<p>Follow the decision tree first. ✅ = post-condition, ⚠️ = failure mode,
+❌ = prohibition, 📋 = canonical template.</p>
+<p><strong>Live signatures (pinned at <code>cell_skin: 1.1.0</code>):</strong></p>
+<pre class="language-dart"><code class="language-dart">const WireRequest({required String cellId, required String function,
+  Map&lt;String, Object?&gt;? positional, Map&lt;String, Object?&gt;? named,
+  required String correlationId, String? clientCorrelationId,
+  int? lastSeenSeq, DateTime? deadline});
+
+const WireResponse({required String correlationId,
+  String? clientCorrelationId, ApplyOutcome&lt;Object?&gt;? outcome,
+  WireOutcome? outcomeJson, bool pendingReceipt = false,
+  Map&lt;String, Object?&gt;? receiptJson, List&lt;int&gt;? ledgerSeqs});
+
+const WireStateChange({required String cellId, Object? payload,
+  WireReceipt? receipt, bool pendingReceipt = false});
+
+const WireError({required String correlationId,
+  String? clientCorrelationId, required String code,
+  required String message});
+
+const WireNotification({required String method,
+  Map&lt;String, Object?&gt; params = const {}});
+
+const WireManifestRequest({String? correlationId});
+const WireManifestResponse({required SkinManifest manifest,
+  String? correlationId});
+const WireLedgerEntry({required LedgerEntry entry});
+
+factory WireMessage.fromJson(Map&lt;String, Object?&gt; json);
+Map&lt;String, Object?&gt; toJson(); // on every variant
+</code></pre>
+<h2 id="decision-tree">Decision tree</h2>
+<ol>
+<li><strong>Caller sends a command?</strong> → <code>WireRequest</code>; the transport assigns
+<code>correlationId</code>, the caller supplies <code>clientCorrelationId</code> for retries.</li>
+<li><strong>Server answers a command?</strong> → <code>WireResponse</code> (domain outcome) or
+<code>WireError</code> (pre-apply rejection).</li>
+<li><strong>State changed?</strong> → <code>WireStateChange</code> on <code>skin.egress.&lt;cellId&gt;</code>.</li>
+<li><strong>Audit row?</strong> → <code>WireLedgerEntry</code> on <code>skin.ledger.entry</code>.</li>
+<li><strong>Tool catalogue?</strong> → <code>WireManifestRequest</code> / <code>WireManifestResponse</code>.</li>
+<li><strong>One-way signal?</strong> → <code>WireNotification</code>.</li>
+</ol>
+<h2 id="procedure-a-build-a-request">Procedure A: Build a request</h2>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">final request = WireRequest(
+  cellId: '&lt;cellId&gt;',
+  function: '&lt;function&gt;',
+  positional: {'0': &lt;arg0&gt;, '1': &lt;arg1&gt;}, // contiguous keys
+  correlationId: transportNextId(),        // server-side
+  clientCorrelationId: '&lt;retry-key&gt;',      // caller's id
+);
+</code></pre>
+<p>✅ Post-conditions: positional keys are contiguous strings from <code>'0'</code>;
+<code>correlationId</code> is non-empty; the retry key is stable across retries.</p>
+<p>⚠️ Failure modes: gaps or duplicate positional keys are <code>bad_arguments</code>;
+a reused retry key with a different body is <code>idempotency_conflict</code>.</p>
+<h2 id="procedure-b-decode-a-message">Procedure B: Decode a message</h2>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">final WireMessage message = WireMessage.fromJson(json);
+switch (message) {
+  case WireRequest request: /* ... */
+  case WireResponse response: /* read response.outcomeJson */
+  case WireStateChange change: /* observation */
+  case WireError error: /* nothing ran */
+  default: /* WireNotification / manifests / ledger entries */
+}
+</code></pre>
+<p>✅ Post-condition: the switch is exhaustive over the sealed hierarchy;
+no <code>default</code>-as-catch-all for logic (use it only for the remaining
+variants explicitly).</p>
+<p>⚠️ Failure modes: <code>FormatException</code> on unknown kinds — map it to
+<code>transport_error</code> at the boundary, never to a 500 with raw text.</p>
+<h2 id="procedure-c-report-a-rejection-honestly">Procedure C: Report a rejection honestly</h2>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">final error = WireError(
+  correlationId: request.correlationId,
+  clientCorrelationId: request.clientCorrelationId,
+  code: 'bad_arguments',          // one of the frozen error codes
+  message: 'positional keys must be contiguous',
+);
+</code></pre>
+<p>❌ Prohibitions: no invented codes (see the frozen table in
+<code>HowTo-WireStability.md</code>); no receipts on errors; no raw exception text
+in <code>message</code> (runtime type only).</p>
+<h2 id="verification-checklist">Verification checklist</h2>
+<p>✅ Every constructed message satisfies its constructor's asserts
+(<code>WireResponse</code> needs outcome / outcomeJson / pendingReceipt).
+✅ Positional envelopes use contiguous <code>'0'..'n-1'</code> keys.
+✅ Correlation ids: server-assigned <code>correlationId</code>, echoed
+<code>clientCorrelationId</code>.
+✅ Egress messages carry no correlation ids.
+✅ Decoding handles <code>FormatException</code> at the boundary.
+✅ Unencodable payloads rely on the sanitisation placeholders.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><code>HowTo-Egress.md</code> — the state-change variant in depth.</li>
 <li><code>HowTo-Idempotency.md</code> — correlation and retries.</li>
+<li><code>HowTo-WireStability.md</code> — the frozen wire contract.</li>
 <li><code>FEATURES-Skin.md</code> §3.</li>
 </ul>
 </section>

@@ -1,9 +1,27 @@
 # HowTo-RestAdapter
 
+**The HTTP surface: commands, discovery, SSE, audit, verification.**
+*A guide for human developers and AI prompt agents*
+
+> Verified against `cell_skin 1.1.0` on `cell 3.0.0`.
+
+---
+
+## Abstract
+
 `RestAdapter` is the HTTP surface on top of the membrane — commands,
 discovery, SSE observation, audit streaming, verification, and health.
 It lives in `package:cell_skin/cell_skin_rest.dart` (the main barrel
 stays `dart:io`-free for Flutter web).
+
+- **Part I — Human Guide.** Binding, the route table, curl, the error
+  status map, closed-by-default hardening, SSE cursors, tuning knobs.
+- **Part II — AI Coding Agent Decision Tree.** Live signatures,
+  procedures, checklist.
+
+---
+
+# Part I — Human Guide
 
 ## When to use
 
@@ -13,7 +31,8 @@ stays `dart:io`-free for Flutter web).
 
 ## When not to use
 
-- In-process calls — use `SkinClient` (or `RemoteClient` for a remote handle).
+- In-process calls — use `SkinClient` (or `RemoteClient` for a remote
+  handle).
 - Speaking MCP — `RestAdapter` is not an MCP transport; see
   `HowTo-McpSeam.md`.
 
@@ -58,6 +77,23 @@ curl -N http://127.0.0.1:<port>/skin/observe/home.living.thermostat
 
 Positional arguments accept a plain JSON array or the index-keyed
 object.
+
+## A real-life production binding
+
+```dart
+final adapter = await RestAdapter.bind(
+  membrane: membrane,
+  auth: TokenAuth(),
+  allowedHosts: {'api.example.com'},
+  allowedOrigins: {'https://app.example.com'},
+  maxBodyBytes: 4 * 1024 * 1024,
+  requestTimeout: const Duration(seconds: 10),
+  keepAliveInterval: const Duration(seconds: 5),
+  onRequestLog: (sample) => metrics.record(sample),
+  onServerError: (error, stack) => logger.error(error, stack),
+);
+print('serving on ${adapter.port}');
+```
 
 ## Error status map
 
@@ -147,6 +183,131 @@ a counter wraps the callback.
 `SkinMembrane.open(maxQueued: n)` caps the number of accepted requests
 whose dispatch has not finished; over the cap the caller gets
 `queue_full` (429) immediately and the in-flight apply still finishes.
+
+## Common patterns
+
+- **`/health` for the load balancer, `/ready` for traffic.** Liveness
+  is unauth; readiness verifies the membrane, ledger, and durable store.
+- **Metrics via `onRequestLog`.** One callback, no dependency; wrap it
+  with your counter library.
+- **Browsers need `allowedOrigins`.** Loopback default allows none;
+  CORS preflight is answered before auth.
+
+## Anti-patterns
+
+❌ **Binding a public interface without `allowedHosts`** — the adapter
+throws by design.
+❌ **Serving CORS `*`.** Origins must be exact; the adapter never
+widens.
+❌ **Echoing raw exception text.** `transport_error` carries the
+runtime type only.
+❌ **Polling observe endpoints.** They are SSE streams — subscribe, do
+not poll.
+
+---
+
+# Part II — AI Coding Agent Decision Tree
+
+## How to use this section
+
+Follow the decision tree first. ✅ = post-condition, ⚠️ = failure mode,
+❌ = prohibition, 📋 = canonical template.
+
+**Live signatures (pinned at `cell_skin: 1.1.0`):**
+
+```dart
+static Future<RestAdapter> bind({
+  required SkinMembrane membrane,
+  required SkinAuth auth,
+  ContextBridge contextBridge = const DescribeContextBridge(),
+  Object? address,
+  int port = 0,
+  Set<String>? allowedHosts,
+  Set<String>? allowedOrigins,
+  int maxBodyBytes = 1048576,
+  Duration requestTimeout = Duration(seconds: 30),
+  Duration keepAliveInterval = Duration(seconds: 15),
+  void Function(Object, StackTrace)? onServerError,
+  DateTime Function() clock = DateTime.now,
+  SkinRequestLog? onRequestLog,
+});
+
+final class RestAdapter {
+  final SkinMembrane membrane;
+  int get port;
+  Future<void> close();
+}
+
+typedef SkinRequestLog = void Function(SkinRequestSample sample);
+```
+
+## Decision tree
+
+1. **HTTP surface needed?** → `RestAdapter.bind` with a non-null
+   `auth`.
+2. **Public interface?** → provide `allowedHosts` + `allowedOrigins`.
+3. **SSE consumers?** → document `since` / `Last-Event-ID` cursors.
+4. **Metrics?** → `onRequestLog`.
+5. **Flooding risk?** → `SkinMembrane.open(maxQueued: n)`.
+
+## Procedure A: Bind the adapter
+
+📋 Template:
+
+```dart
+final adapter = await RestAdapter.bind(
+  membrane: membrane,
+  auth: MyAuth(),
+  allowedHosts: {'<public-host>'},
+  allowedOrigins: {'https://<app-origin>'},
+  onServerError: (error, stack) => logger.error(error, stack),
+  onRequestLog: (sample) => metrics.record(sample),
+);
+```
+
+✅ Post-conditions: `auth` non-null; non-loopback binds carry
+`allowedHosts`; the port is known via `adapter.port`.
+
+⚠️ Failure modes: missing/foreign Host → 403 `host_not_allowed`;
+bad Origin → 403 `origin_not_allowed`; a missing auth parameter is a
+compile error.
+
+## Procedure B: Map errors to statuses
+
+✅ Post-conditions: the frozen table in `HowTo-WireStability.md` is
+the single source; `queue_timeout` (did not run) vs `outcome_unknown`
+(may have run) are distinct 504s; `queue_full` is 429.
+
+❌ Prohibitions: no invented codes; no raw exception text in bodies;
+no receipts on error responses.
+
+## Procedure C: Consume SSE
+
+📋 Template (browser):
+
+```js
+const es = new EventSource('/skin/ledger?since=0');
+es.onmessage = (event) => {
+  const message = JSON.parse(event.data); // wire message, wire:"1"
+  // event.lastEventId is the decimal seq for reconnect
+};
+```
+
+✅ Post-condition: reconnect resumes exclusively with
+`Last-Event-ID`.
+
+⚠️ Failure mode: query `since` wins over `Last-Event-ID`; a garbage
+header is ignored, not 400'd.
+
+## Verification checklist
+
+✅ `auth` always provided; loopback vs public host hardening applied.
+✅ Error bodies use the frozen code table and stable 400 codes.
+✅ SSE consumers understand `since` inclusive / `Last-Event-ID`
+exclusive.
+✅ `onRequestLog` receives no tokens, headers, or bodies.
+✅ Shutdown closes the adapter (`await adapter.close()`).
+✅ Code compiles under `dart analyze`.
 
 ## See also
 

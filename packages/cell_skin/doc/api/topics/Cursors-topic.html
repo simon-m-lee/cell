@@ -46,16 +46,31 @@
   
 <section class="desc markdown">
   <h1 id="howto-cursors">HowTo-Cursors</h1>
+<p><strong>Optimistic concurrency — prove you saw the current state first.</strong>
+<em>A guide for human developers and AI prompt agents</em></p>
+<blockquote>
+<p>Verified against <code>cell_skin 1.1.0</code> on <code>cell 3.0.0</code>.</p>
+</blockquote>
+<hr>
+<h2 id="abstract">Abstract</h2>
 <p>Opt-in <code>strictCursor</code> bindings turn the skin into an optimistic
 concurrency surface: a caller must prove it has seen the current state
-before its command runs.</p>
+before its command runs. Cursors are <strong>off</strong> by default — ordinary
+tools keep their simple signature.</p>
+<ul>
+<li><strong>Part I — Human Guide.</strong> Opt-in, exact-equality semantics, the
+client refresh loop, requirements.</li>
+<li><strong>Part II — AI Coding Agent Decision Tree.</strong> Live signatures,
+procedures, checklist.</li>
+</ul>
+<hr>
+<h1 id="part-i--human-guide">Part I — Human Guide</h1>
 <h2 id="when-to-use">When to use</h2>
 <ul>
 <li>Commands that must not run against stale state: configuration
 changes, approvals, anything where "read, then write" needs a
 guarantee.</li>
-<li>Per-binding opt-in — cursors are <strong>off</strong> by default, so ordinary
-tools keep their simple signature.</li>
+<li>Per-binding opt-in — cursors are <strong>off</strong> by default.</li>
 </ul>
 <h2 id="when-not-to-use">When not to use</h2>
 <ul>
@@ -65,11 +80,11 @@ bindings).</li>
 write.</li>
 </ul>
 <h2 id="opt-in">Opt in</h2>
-<pre class="language-dart"><code class="language-dart">SkinBinding(
+<pre class="language-dart"><code class="language-dart">SkinBinding.state(
   cellId: 'home.living.thermostat',
   functionName: 'setTargetStrict',
   target: thermostat.cell,
-  function: (int target) =&gt; thermostat.update(target),
+  nextValue: (int target) =&gt; target,
   strictCursor: true,
 )
 </code></pre>
@@ -108,7 +123,6 @@ narrow.</p>
 <h2 id="client-side">Client side</h2>
 <pre class="language-dart"><code class="language-dart">final client = SkinClient.open(membrane: membrane);
 
-// Read the current head from the ledger stream or the manifest context…
 final outcome = await client.invoke(
   'home.living.thermostat',
   'setTargetStrict',
@@ -119,6 +133,37 @@ final outcome = await client.invoke(
 <p><code>SkinClient.open</code> + <code>invoke</code> is the current spelling of the in-process
 client — <code>invoke</code> is the former facade's <code>apply</code>, renamed because <code>Cell</code>
 already owns <code>apply</code>.</p>
+<h2 id="a-real-life-refresh-and-retry-loop">A real-life refresh-and-retry loop</h2>
+<pre class="language-dart"><code class="language-dart">Future&lt;bool&gt; setTargetOrRefresh(
+  SkinClient client, {
+  required int target,
+}) async {
+  // Track the head from the ledger stream.
+  var lastSeen = -1;
+  final sub = client.ledger().listen((pulse) {
+    final entry = (pulse.payload as WireLedgerEntry).entry;
+    lastSeen = entry.seq;
+  });
+
+  final outcome = await client.invoke(
+    'home.living.thermostat',
+    'setTargetStrict',
+    positional: [target],
+    lastSeenSeq: lastSeen,
+  );
+
+  await sub.cancel();
+
+  if (outcome is ApplyRejected) {
+    final reason = (outcome.reason as Map&lt;String, Object?&gt;?)?['code'];
+    if (reason == 'conflict') {
+      // Refresh the view and retry with the new head.
+      return false; // caller decides: re-read, then retry
+    }
+  }
+  return outcome is ApplyAccepted;
+}
+</code></pre>
 <p>On <code>conflict</code>, the caller refreshes its view (the ledger SSE stream is
 the natural source) and retries.</p>
 <h2 id="requirements">Requirements</h2>
@@ -128,6 +173,76 @@ request conflicts.</li>
 <li>Rejections happen before <code>target.apply</code>: no receipt, no ledger
 entry.</li>
 </ul>
+<h2 id="common-patterns">Common patterns</h2>
+<ul>
+<li><strong>Strict only where stale writes are dangerous.</strong> One strict binding
+for the approval; everything else stays simple.</li>
+<li><strong>Subscribe to <code>client.ledger()</code> as the cursor source.</strong> The stream
+carries <code>WireLedgerEntry</code> with the monotonically increasing seq.</li>
+<li><strong>Map conflicts to a user action.</strong> "Someone else changed this —
+review and retry" is the product behaviour, not an exception log.</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<p>❌ <strong>Strict bindings without a bound ledger</strong> — every call is a 409.
+❌ <strong>Caching <code>lastSeenSeq</code> forever.</strong> Refresh from the ledger stream.
+❌ <strong>Treating <code>conflict</code> as a server bug.</strong> It is the contract working.
+❌ <strong>Using per-cell cursors.</strong> The cursor is the global head by design.</p>
+<hr>
+<h1 id="part-ii--ai-coding-agent-decision-tree">Part II — AI Coding Agent Decision Tree</h1>
+<h2 id="how-to-use-this-section">How to use this section</h2>
+<p>Follow the decision tree first. ✅ = post-condition, ⚠️ = failure mode,
+❌ = prohibition, 📋 = canonical template.</p>
+<p><strong>Live signatures (pinned at <code>cell_skin: 1.1.0</code>):</strong></p>
+<pre class="language-dart"><code class="language-dart">// SkinBinding.state / SkinBinding.command / SkinBinding(...)
+//   all accept: bool strictCursor = false;
+
+SkinClient.invoke(String cellId, String function,
+    {List&lt;Object?&gt;? positional, Map&lt;String, Object?&gt;? named,
+     int? lastSeenSeq, String type = SkinPulseTypes.restApplyRequest,
+     PulseContext? context, SkinPrincipal? principal});
+</code></pre>
+<h2 id="decision-tree">Decision tree</h2>
+<ol>
+<li><strong>Command must refuse stale state?</strong> → <code>strictCursor: true</code> on the
+binding; require the caller's <code>lastSeenSeq</code>.</li>
+<li><strong>Ordinary command?</strong> → leave <code>strictCursor</code> at its <code>false</code>
+default; a missing cursor is fine.</li>
+</ol>
+<h2 id="procedure-a-add-a-strict-binding">Procedure A: Add a strict binding</h2>
+<ol>
+<li>Bind a ledger to the graph.</li>
+<li>Register the binding with <code>strictCursor: true</code>.</li>
+<li>Callers pass <code>lastSeenSeq</code> (the head they observed).</li>
+<li>On <code>conflict</code>, refresh from <code>client.ledger()</code> and retry.</li>
+</ol>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">bindings.register(SkinBinding.state(
+  cellId: '&lt;cellId&gt;',
+  functionName: '&lt;function&gt;',
+  target: graph['&lt;cellId&gt;']!,
+  nextValue: (&lt;T&gt; arg) =&gt; arg,
+  strictCursor: true,
+));
+
+final outcome = await client.invoke(
+  '&lt;cellId&gt;', '&lt;function&gt;',
+  positional: [&lt;arg&gt;],
+  lastSeenSeq: &lt;observedHead&gt;,
+);
+</code></pre>
+<p>✅ Post-conditions: the ledger is bound; missing cursor →
+<code>cursor_required</code> (428); mismatched cursor → <code>conflict</code> (409); no
+receipt and no row on rejection.</p>
+<p>⚠️ Failure modes: without a ledger, every request conflicts; reusing a
+stale head after another caller's commit is the expected conflict.</p>
+<p>❌ Prohibitions: no cursor checks outside the strict-binding path; no
+inventing per-cell cursor semantics.</p>
+<h2 id="verification-checklist">Verification checklist</h2>
+<p>✅ Strict binding registered with a bound ledger.
+✅ Callers pass the observed global head as <code>lastSeenSeq</code>.
+✅ Conflict handling re-reads the ledger stream before retrying.
+✅ Rejection happens before <code>target.apply</code> (no ledger row).
+✅ Code compiles under <code>dart analyze</code>.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><code>HowTo-Bindings.md</code> — where the flag lives.</li>

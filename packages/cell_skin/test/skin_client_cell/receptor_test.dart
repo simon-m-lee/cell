@@ -19,7 +19,8 @@ import '../skin_fixture.dart';
 void main() {
   setUp(CellGraphRegistry.forceReset);
 
-  test('one apply + one observer → exactly one resumed Pulse<WireMessage> '
+  test(
+      'one apply + one observer → exactly one resumed Pulse<WireMessage> '
       'carrying the WireResponse', () async {
     final f = await SkinFixture.build();
     addTearDown(f.membrane.close);
@@ -51,7 +52,8 @@ void main() {
 
     final first = <Pulse<WireMessage>>[];
     final second = <Pulse<WireMessage>>[];
-    final o1 = Cell.observe<Pulse<WireMessage>>(source: cell, effect: first.add);
+    final o1 =
+        Cell.observe<Pulse<WireMessage>>(source: cell, effect: first.add);
     final o2 =
         Cell.observe<Pulse<WireMessage>>(source: cell, effect: second.add);
 
@@ -152,12 +154,10 @@ void main() {
     final cell = SkinClient.open(membrane: f.membrane);
 
     final order = <int>[];
-    final first = cell
-        .invoke('home.living.thermostat', 'setTarget', positional: [20])
-        .then((_) => order.add(1));
-    final second = cell
-        .invoke('home.living.thermostat', 'setTarget', positional: [21])
-        .then((_) => order.add(2));
+    final first = cell.invoke('home.living.thermostat', 'setTarget',
+        positional: [20]).then((_) => order.add(1));
+    final second = cell.invoke('home.living.thermostat', 'setTarget',
+        positional: [21]).then((_) => order.add(2));
 
     await Future.wait([first, second]);
 
@@ -188,7 +188,9 @@ void main() {
       ),
       reply: reply,
       wireType: SkinPulseTypes.restApplyRequest,
-      onComplete: (pulse) => log.add('commandComplete'),
+      onObservation: (pulse, o) {
+        if (o is PulseComplete) log.add('commandComplete');
+      },
     );
     // Attach the listener before the membrane work settles: an error
     // completed on an unlistened future is an unhandled async error.

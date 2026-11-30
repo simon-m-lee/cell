@@ -46,10 +46,25 @@
   
 <section class="desc markdown">
   <h1 id="howto-egress">HowTo-Egress</h1>
+<p><strong>How state changes leave the skin — observations with receipts.</strong>
+<em>A guide for human developers and AI prompt agents</em></p>
+<blockquote>
+<p>Verified against <code>cell_skin 1.1.0</code> on <code>cell 3.0.0</code>.</p>
+</blockquote>
+<hr>
+<h2 id="abstract">Abstract</h2>
 <p>Egress is how state changes leave the skin: <code>skin.egress.&lt;cellId&gt;</code>
 pulses carrying <code>WireStateChange</code>. It is an observation — <strong>not a
 reply</strong> — with no correlation id, so it can never complete a pending
 <code>request()</code>.</p>
+<ul>
+<li><strong>Part I — Human Guide.</strong> The two egress modes, receipt pairing, the
+separate ledger lane, exposure.</li>
+<li><strong>Part II — AI Coding Agent Decision Tree.</strong> Live signatures,
+procedures, checklist.</li>
+</ul>
+<hr>
+<h1 id="part-i--human-guide">Part I — Human Guide</h1>
 <h2 id="when-to-use">When to use</h2>
 <ul>
 <li>Streaming target state to observers: SSE
@@ -77,20 +92,40 @@ await client.invoke('home.living.thermostat', 'setTarget', positional: [21]);
 
 client.observe('home.living.thermostat').listen((pulse) {
   final change = pulse.payload as WireStateChange;
-  change.cellId;        // 'home.living.thermostat'
-  change.payload;       // 21
+  change.cellId;         // 'home.living.thermostat'
+  change.payload;        // 21
   change.pendingReceipt; // false — the entry landed with its receipt
-  change.receipt;       // that entry's own receipt, never an earlier one
+  change.receipt;        // that entry's own receipt, never an earlier one
 });
 </code></pre>
 <p><code>SkinClient.open</code> + <code>invoke</code> is the current spelling of the in-process
 client; <code>observe(cellId)</code> yields <code>Pulse&lt;WireMessage&gt;</code> events whose
-payload is the <code>WireStateChange</code>. For a reactive handle instead of
-a raw stream, <code>EgressCell.bindTo(client, cellId, effect: ...)</code> filters
+payload is the <code>WireStateChange</code>. For a reactive handle instead of a
+raw stream, <code>EgressCell.bindTo(client, cellId, effect: ...)</code> filters
 the same lane behind a start/stop handle.</p>
 <p>Each <code>WireStateChange</code> is built from one ledger entry: the entry's own
 receipt pairs with the entry's own pulse payload (from its canonical
 stored JSON). Two sequential changes carry <strong>different</strong> receipt ids.</p>
+<h2 id="a-real-life-audit-grade-listener">A real-life audit-grade listener</h2>
+<pre class="language-dart"><code class="language-dart">Future&lt;void&gt; watchThermostat(SkinClient client) async {
+  final handle = EgressCell.bindTo(
+    client,
+    'home.living.thermostat',
+    effect: (change) {
+      final state = change.payload as WireStateChange;
+      if (state.pendingReceipt) {
+        ui.show('change observed (no receipt yet)');
+      } else {
+        ui.show(
+            '${state.cellId} -&gt; ${state.payload} '
+            '[receipt ${state.receipt!.id}, seq ${state.receipt!.ledgerSeq}]');
+      }
+    },
+  );
+  // ... later:
+  handle.stop();
+}
+</code></pre>
 <h2 id="unledgered-membranes--honest-pending">Unledgered membranes — honest pending</h2>
 <p>Without a ledger, targets are observed directly and every change is
 <code>pendingReceipt: true</code> — there is no receipt to attach, so none is
@@ -111,6 +146,98 @@ the wire (and <code>/skin/observe/:cellId</code> answers 404).</p>
 themselves — every mutation, in order, with the framework's own
 <code>LedgerEntry.toJson</code> encoding. Denials write no entry; the rejection
 travels as the apply outcome instead.</p>
+<pre class="language-dart"><code class="language-dart">client.ledger().listen((pulse) {
+  final entry = (pulse.payload as WireLedgerEntry).entry;
+  print('ledger ${entry.seq}: ${entry.pulseJson?['payload']}');
+});
+</code></pre>
+<h2 id="common-patterns">Common patterns</h2>
+<ul>
+<li><strong>Ledger + observe = audit-grade UI.</strong> The state lane shows values;
+the ledger lane shows every row in order.</li>
+<li><strong>Treat <code>pendingReceipt</code> as a first-class state.</strong> Unledgered skins
+say "observed, receipt pending" — never fabricate a receipt.</li>
+<li><strong>Use <code>EgressCell.bindTo</code> for widget subscriptions.</strong> The handle's
+<code>stop()</code> is the deterministic unsubscribe.</li>
+</ul>
+<h2 id="anti-patterns">Anti-patterns</h2>
+<p>❌ <strong>Awaiting egress as a reply.</strong> It cannot complete <code>request()</code>.
+❌ <strong>Assuming two changes share a receipt.</strong> Each change pairs with its
+own entry.
+❌ <strong>Reading egress for a whitelisted-off cell.</strong> It never emits.
+❌ <strong>Expecting ledger entries on the observe lane.</strong> They are separate
+streams.</p>
+<hr>
+<h1 id="part-ii--ai-coding-agent-decision-tree">Part II — AI Coding Agent Decision Tree</h1>
+<h2 id="how-to-use-this-section">How to use this section</h2>
+<p>Follow the decision tree first. ✅ = post-condition, ⚠️ = failure mode,
+❌ = prohibition, 📋 = canonical template.</p>
+<p><strong>Live signatures (pinned at <code>cell_skin: 1.1.0</code>):</strong></p>
+<pre class="language-dart"><code class="language-dart">const WireStateChange({required String cellId, Object? payload,
+    WireReceipt? receipt, bool pendingReceipt = false});
+
+const WireLedgerEntry({required LedgerEntry entry});
+
+SkinClient.observe(String cellId) → Stream&lt;Pulse&lt;WireMessage&gt;&gt;;
+SkinClient.ledger({int since = -1}) → Stream&lt;Pulse&lt;WireMessage&gt;&gt;;
+
+abstract final class EgressCell {
+  static EgressHandle&lt;Pulse&lt;WireMessage&gt;&gt; bindTo(SkinClient client,
+      String cellId, {required void Function(Pulse&lt;WireMessage&gt;) effect});
+}
+</code></pre>
+<h2 id="decision-tree">Decision tree</h2>
+<ol>
+<li><strong>State stream needed?</strong> → <code>SkinClient.observe(cellId)</code> /
+<code>EgressCell.bindTo</code>; every event is a <code>WireStateChange</code>.</li>
+<li><strong>Receipt pairing required?</strong> → bind a ledger at
+<code>SkinMembrane.open</code>; then <code>pendingReceipt</code> is <code>false</code> and
+<code>receipt</code> is the entry's own.</li>
+<li><strong>Audit rows needed?</strong> → <code>SkinClient.ledger()</code> — the separate
+<code>WireLedgerEntry</code> lane.</li>
+<li><strong>No ledger?</strong> → honest <code>pendingReceipt: true</code> on every change.</li>
+</ol>
+<h2 id="procedure-a-stream-state-with-receipts">Procedure A: Stream state with receipts</h2>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">final ledger = await graph.bindLedger(
+  store: InMemoryLedgerStore(
+    genesisHash: Ledger.genesisHashOf(graph.id),
+  ),
+);
+final membrane = await SkinMembrane.open(
+  graph: graph, bindings: bindings, ledger: ledger,
+  journal: RecordingJournal(), send: (_) {},
+);
+
+final client = SkinClient.open(membrane: membrane);
+client.observe('&lt;cellId&gt;').listen((pulse) {
+  final change = pulse.payload as WireStateChange;
+  assert(!change.pendingReceipt);      // ledgered
+  assert(change.receipt != null);      // the entry's own receipt
+});
+</code></pre>
+<p>✅ Post-conditions: changes pair with their own entry receipts;
+sequential changes have different receipt ids.</p>
+<p>⚠️ Failure modes: unledgered membranes report <code>pendingReceipt: true</code>;
+whitelisted-off cells emit nothing.</p>
+<p>❌ Prohibitions: no fabricating receipts; no correlating egress with
+requests.</p>
+<h2 id="procedure-b-consume-the-audit-lane">Procedure B: Consume the audit lane</h2>
+<p>📋 Template:</p>
+<pre class="language-dart"><code class="language-dart">client.ledger().listen((pulse) {
+  final entry = (pulse.payload as WireLedgerEntry).entry;
+  // entry.seq, entry.pulseJson — the framework's own encoding.
+});
+</code></pre>
+<p>✅ Post-condition: every mutation appears in order; denials write no
+entry.</p>
+<h2 id="verification-checklist">Verification checklist</h2>
+<p>✅ The ledger is bound when receipt pairing is asserted.
+✅ Observers pattern-match <code>WireStateChange</code> (and tolerate
+<code>pendingReceipt</code>).
+✅ <code>EgressCell.bindTo</code> handles are stopped on teardown.
+✅ Ledger consumption uses the <code>WireLedgerEntry</code> lane, not observe.
+✅ Code compiles under <code>dart analyze</code>.</p>
 <h2 id="see-also">See also</h2>
 <ul>
 <li><code>HowTo-RestAdapter.md</code> — SSE observe/ledger endpoints.</li>
