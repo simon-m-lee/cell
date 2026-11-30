@@ -31,12 +31,16 @@ Future<void> main() async {
     store: store,
     codec: JsonMemoryCodec<int>.identity(),
     project: (pulse) => pulse.payload as int? ?? 0,
-    seed: (loaded) => counter.update(loaded ?? 0),
+    hydrate: (loaded) {
+      counter.update(loaded);
+      return true;
+    },
+    onConflict: const MemoryConflictPolicy.adopt(),
     // Immediate, so the example is deterministic without a sleep.
     policy: const MemoryWritePolicy(mode: MemoryWriteMode.immediate),
   );
 
-  final start = memory.value ?? 0;
+  final start = counter.cell.value ?? 0;
   final next = start + 1;
   counter.update(next);
   // Wait until the scheduled write lands, then detach and keep the file.

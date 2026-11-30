@@ -21,6 +21,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cell/cell.dart';
 import 'package:cell_memory/cell_memory.dart';
 
 const String budgetsPath = 'benchmark/regression-budgets.json';
@@ -69,10 +70,12 @@ Future<void> main() async {
 Future<int> measureOpenCloseRoundTrip() async {
   final store = InMemoryMemoryStore();
   final stopwatch = Stopwatch()..start();
+  final domain = Cell.state<int>(initial: 0);
   final cell = await MemoryCell.open<int>(
+    domain.cell,
     id: 'bench.open',
     store: store,
-    codec: JsonMemoryCodec.identity(),
+    codec: JsonMemoryCodec<int>.identity(),
   );
   await cell.close();
   stopwatch.stop();

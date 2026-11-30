@@ -129,36 +129,45 @@ sealed class MemoryConflictPolicy {
   const MemoryConflictPolicy();
 
   /// Report the conflict and suspend autosave until `resolve`.
-  const factory MemoryConflictPolicy.fail() = _FailConflictPolicy;
+  const factory MemoryConflictPolicy.fail() = FailConflictPolicy;
 
   /// Rebase onto the stored row and retry, at most three attempts.
-  const factory MemoryConflictPolicy.overwrite() = _OverwriteConflictPolicy;
+  const factory MemoryConflictPolicy.overwrite() = OverwriteConflictPolicy;
 
   /// Decode the stored payload, hydrate the domain cell with it, and
   /// drop the local change (the default).
-  const factory MemoryConflictPolicy.adopt() = _AdoptConflictPolicy;
+  const factory MemoryConflictPolicy.adopt() = AdoptConflictPolicy;
 
   /// Compute [merge](local, remote), hydrate, rebase, write.
   const factory MemoryConflictPolicy.merge(
     Object? Function(Object? local, Object? remote) merge,
-  ) = _MergeConflictPolicy;
+  ) = MergeConflictPolicy;
 }
 
-final class _FailConflictPolicy extends MemoryConflictPolicy {
-  const _FailConflictPolicy();
+/// The `fail` conflict policy.
+final class FailConflictPolicy extends MemoryConflictPolicy {
+  /// Creates the policy.
+  const FailConflictPolicy();
 }
 
-final class _OverwriteConflictPolicy extends MemoryConflictPolicy {
-  const _OverwriteConflictPolicy();
+/// The `overwrite` conflict policy.
+final class OverwriteConflictPolicy extends MemoryConflictPolicy {
+  /// Creates the policy.
+  const OverwriteConflictPolicy();
 }
 
-final class _AdoptConflictPolicy extends MemoryConflictPolicy {
-  const _AdoptConflictPolicy();
+/// The `adopt` conflict policy.
+final class AdoptConflictPolicy extends MemoryConflictPolicy {
+  /// Creates the policy.
+  const AdoptConflictPolicy();
 }
 
-final class _MergeConflictPolicy extends MemoryConflictPolicy {
-  const _MergeConflictPolicy(this.merge);
+/// The `merge` conflict policy.
+final class MergeConflictPolicy extends MemoryConflictPolicy {
+  /// Creates the policy with the merge function.
+  const MergeConflictPolicy(this.merge);
 
+  /// Computes the merged value from the local and stored payloads.
   final Object? Function(Object? local, Object? remote) merge;
 }
 
@@ -170,28 +179,35 @@ sealed class MemoryResolution {
 
   /// Keep the local value: rebase the baseline onto the stored row and
   /// write again.
-  const factory MemoryResolution.keepLocal() = _KeepLocalResolution;
+  const factory MemoryResolution.keepLocal() = KeepLocalResolution;
 
   /// Drop the local value: hydrate the domain with the stored payload.
-  const factory MemoryResolution.takeRemote() = _TakeRemoteResolution;
+  const factory MemoryResolution.takeRemote() = TakeRemoteResolution;
 
   /// Hydrate the domain with [merge](local, remote) and write again.
   const factory MemoryResolution.merge(
     Object? Function(Object? local, Object? remote) merge,
-  ) = _MergeResolution;
+  ) = MergeResolution;
 }
 
-final class _KeepLocalResolution extends MemoryResolution {
-  const _KeepLocalResolution();
+/// Keep the local value and write it again.
+final class KeepLocalResolution extends MemoryResolution {
+  /// Creates the resolution.
+  const KeepLocalResolution();
 }
 
-final class _TakeRemoteResolution extends MemoryResolution {
-  const _TakeRemoteResolution();
+/// Drop the local value and hydrate the stored row.
+final class TakeRemoteResolution extends MemoryResolution {
+  /// Creates the resolution.
+  const TakeRemoteResolution();
 }
 
-final class _MergeResolution extends MemoryResolution {
-  const _MergeResolution(this.merge);
+/// Hydrate the merged value and write it.
+final class MergeResolution extends MemoryResolution {
+  /// Creates the resolution with the merge function.
+  const MergeResolution(this.merge);
 
+  /// Computes the merged value from the local and stored payloads.
   final Object? Function(Object? local, Object? remote) merge;
 }
 

@@ -761,3 +761,54 @@ MemoryPulse<T> memoryRemoved<T>({
       source: source,
       timestamp: timestamp,
     );
+
+/// Builds a [MemoryEvent.conflicted] pulse for [source] carrying the
+/// dropped local [value].
+MemoryPulse<T> memoryConflicted<T>({
+  required MemoryCell<T> source,
+  required T? value,
+  required int revision,
+  DateTime? timestamp,
+}) =>
+    _MemoryPulse<T>(
+      event: MemoryEvent.conflicted,
+      memoryId: source.memoryId,
+      revision: revision,
+      payload: value,
+      source: source,
+      timestamp: timestamp,
+    );
+
+/// Builds a [MemoryEvent.resolved] pulse for [source] carrying the
+/// adopted [value].
+MemoryPulse<T> memoryResolved<T>({
+  required MemoryCell<T> source,
+  required T? value,
+  required int revision,
+  DateTime? timestamp,
+}) =>
+    _MemoryPulse<T>(
+      event: MemoryEvent.resolved,
+      memoryId: source.memoryId,
+      revision: revision,
+      payload: value,
+      source: source,
+      timestamp: timestamp,
+    );
+
+/// Builds a [MemoryEvent.failed] pulse for [source] carrying the
+/// unsaved [value].
+MemoryPulse<T> memoryFailed<T>({
+  required MemoryCell<T> source,
+  required T? value,
+  required int revision,
+  DateTime? timestamp,
+}) =>
+    _MemoryPulse<T>(
+      event: MemoryEvent.failed,
+      memoryId: source.memoryId,
+      revision: revision,
+      payload: value,
+      source: source,
+      timestamp: timestamp,
+    );

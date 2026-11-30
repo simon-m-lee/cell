@@ -16,13 +16,15 @@ void main() {
 
   setUp(() async {
     store = InMemoryMemoryStore();
+    final domain = Cell.state<int>(initial: 0);
     memory = await MemoryCell.open<int>(
+      domain.cell,
       id: 'counter',
       store: store,
       codec: JsonMemoryCodec<int>.identity(),
-      initial: 0,
       policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
-      loadOnOpen: false,
+      onConflict: const MemoryConflictPolicy.fail(),
+      restore: false,
     );
   });
 

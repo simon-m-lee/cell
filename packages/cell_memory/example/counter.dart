@@ -60,13 +60,13 @@ Future<void> main(List<String> args) async {
     project: (pulse) => pulse.payload as int?,
     policy: const MemoryWritePolicy(mode: MemoryWriteMode.immediate),
     ownsStore: true,
-    // seed runs after load and before attach, so restoring the total does
-    // not write it back. State starts at 0, and evolve adds, so the stored
-    // total is itself the delta that lands on that total.
-    seed: (loaded) {
-      if (loaded == null || loaded == counter.cell.value) return;
-      counter.update(loaded);
+    // hydrate restores the stored total into the state before the
+    // observer is installed, so restoring does not write it back.
+    hydrate: (loaded) {
+      if (loaded == counter.cell.value) return true;
+      return counter.update(loaded);
     },
+    onConflict: const MemoryConflictPolicy.adopt(),
   );
 
   final loaded = counter.cell.value;

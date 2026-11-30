@@ -156,7 +156,7 @@ export 'src/memory_snapshot.dart'
     MemorySnapshot,
     MemoryStatus;
 export 'src/policy.dart' show MemoryRetry, MemoryWriteMode, MemoryWritePolicy;
-export 'src/remember.dart' show remember;
+export 'src/remember.dart' show remember, rememberState;
 export 'src/scheduler.dart'
     show
     ManualScheduler,
