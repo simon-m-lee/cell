@@ -108,10 +108,13 @@ void main() {
       expect(await store.list(), unorderedEquals(['a', 'b']));
     });
 
-    test('close is one-shot; the second call throws', () async {
+    test('close is idempotent; the second call awaits the same close',
+        () async {
       final store = InMemoryMemoryStore();
-      await store.close();
-      await expectLater(store.close(), throwsA(isA<StateError>()));
+      final firstClose = store.close();
+      final secondClose = store.close();
+      await firstClose;
+      await secondClose;
       await expectLater(store.read('a'), throwsA(isA<StateError>()));
     });
   });

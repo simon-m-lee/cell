@@ -33,7 +33,11 @@ void main() {
 
       expect(() => lifecycle.run(() async => 3),
           throwsA(isA<StateError>()));
-      expect(() => lifecycle.close(), throwsA(isA<StateError>()));
+
+      final secondClose = lifecycle.close();
+      expect(identical(secondClose, closing), isTrue,
+          reason: 'a second close returns the first close future');
+      await secondClose;
     });
 
     test('a synchronous op() failure is a failed future and does not wedge '

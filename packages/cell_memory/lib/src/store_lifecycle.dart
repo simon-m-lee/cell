@@ -18,7 +18,8 @@ import 'dart:async';
 ///   admission while it is queued on a per-id chain.
 /// - A call that has not entered [run] when [close] closes admission
 ///   throws [StateError] with [closedMessage].
-/// - [close] waits for the calls already inside. A second [close] throws.
+/// - [close] waits for the calls already inside and is idempotent: a
+///   second [close] returns the same future.
 /// - [op] is called on the same stack as [run] — the future is recorded
 ///   before [op] runs and before any `await` between the admission check
 ///   and the record, so [close] cannot slip between them.
@@ -54,10 +55,9 @@ import 'dart:async';
 ///   sees a future rejection, not a synchronous throw. This is deliberate:
 ///   an in-flight operation, once admitted, behaves like every other
 ///   future-based operation.
-/// - **[close] is not idempotent.** A second call throws [StateError]
-///   with the same message as a late call. If you need idempotent
-///   shutdown, wrap the call at the backend level; do not expect this
-///   barrier to swallow the second close.
+/// - **[close] is idempotent.** A second call returns the first call's
+///   future and starts no second wait. A late [run] still throws
+///   [StateError] with [closedMessage].
 /// - **Admission closes before the wait.** A call that entered [run]
 ///   before admission closed will finish; a call that arrives after
 ///   admission closes throws. There is no window between "close was
@@ -105,6 +105,8 @@ final class StoreLifecycle {
   final String closedMessage;
 
   bool _accepting = true;
+
+  Future<void>? _closeFuture;
 
   final List<Future<void>> _pending = [];
 
@@ -186,40 +188,45 @@ final class StoreLifecycle {
 
   /// Stops admission and waits for the admitted operations.
   ///
-  /// Closes admission synchronously, then returns a future that completes
-  /// when every in-flight call at the instant of the call has settled.
-  /// Operations that were admitted before admission closed are included;
-  /// operations that arrive after admission closes throw [StateError].
+  /// Closes admission synchronously, then returns a future that
+  /// completes when every in-flight call at the instant of the first
+  /// call has settled. Operations that were admitted before admission
+  /// closed are included; operations that arrive after admission
+  /// closes throw [StateError].
   ///
   /// ### How it works
-  /// 1. Checks admission. If closed, throws [StateError] — a second
-  ///    [close] is not idempotent.
+  /// 1. If already closed, returns the same future the first [close]
+  ///    returned — [close] is idempotent.
   /// 2. Closes admission synchronously, before the wait.
   /// 3. Returns `Future.wait` over a snapshot of the in-flight calls.
-  ///    The snapshot is taken inside the same stack turn as the close,
-  ///    so no [run] can slip between "admission closed" and "in-flight
-  ///    list snapshot".
+  ///    The snapshot is taken inside the same stack turn as the
+  ///    close, so no [run] can slip between "admission closed" and
+  ///    "in-flight list snapshot".
   ///
   /// ### Non-obvious
-  /// - **The close and the snapshot are one atomic step.** A call that
-  ///   was admitted before the close is in the snapshot; a call that
-  ///   arrives after the close throws. There is no window.
-  /// - **A second [close] throws**, it does not silently succeed. That
-  ///   is deliberate: two callers both closing the same store is a bug
-  ///   in the caller, not a state to smooth over.
-  /// - **`close` does not wait for future work.** Once the snapshot is
-  ///   taken, no new calls can be admitted; the future completes when
-  ///   everything in the snapshot settles. If a backend wants a
+  /// - **The close and the snapshot are one atomic step.** A call
+  ///   that was admitted before the close is in the snapshot; a call
+  ///   that arrives after the close throws. There is no window.
+  /// - **A second [close] returns the first close's future**, it does
+  ///   not throw and does not start a second wait. Two callers both
+  ///   closing the same store observe the same shutdown.
+  /// - **`close` does not wait for future work.** Once the snapshot
+  ///   is taken, no new calls can be admitted; the future completes
+  ///   when everything in the snapshot settles. If a backend wants a
   ///   timeout, it must impose one above this call.
   ///
   /// ### Returns:
-  /// A future that completes when all in-flight operations at the moment
-  /// of the call have settled. It never completes with an error — the
-  /// errors belong to the individual operations, not to [close].
+  /// A future that completes when all in-flight operations at the
+  /// moment of the first call have settled. It never completes with
+  /// an error — the errors belong to the individual operations, not
+  /// to [close].
   Future<void> close() {
-    if (!_accepting) throw StateError(closedMessage);
+    final existing = _closeFuture;
+    if (existing != null) return existing;
     _accepting = false; // synchronous, before the wait
-    return Future.wait(inflight);
+    final future = Future.wait(inflight);
+    _closeFuture = future;
+    return future;
   }
 
   void _finish(Completer<void> done) {

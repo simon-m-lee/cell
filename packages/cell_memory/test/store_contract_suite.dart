@@ -123,10 +123,12 @@ void runStoreContractSuite(String name, MemoryStore Function() create) {
       expect(await store.list(), unorderedEquals(['a', 'b']));
     });
 
-    test('close is one-shot; later calls throw StateError', () async {
+    test('close is idempotent; later calls throw StateError', () async {
       final store = create();
-      await store.close();
-      await expectLater(store.close(), throwsA(isA<StateError>()));
+      final firstClose = store.close();
+      final secondClose = store.close();
+      await firstClose;
+      await secondClose;
       await expectLater(store.read('a'), throwsA(isA<StateError>()));
     });
 
