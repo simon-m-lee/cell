@@ -67,10 +67,7 @@ void main() {
       final registry = CellRegistry();
       final counter = Cell.state<int>(initial: 0);
 
-      expect(
-        () => registry.register('', asCell(counter)),
-        throwsArgumentError,
-      );
+      expect(() => registry.register('', asCell(counter)), throwsArgumentError);
     });
 
     test('rejects an id containing whitespace', () {
@@ -126,8 +123,7 @@ void main() {
       expect(
         () => registry.cell<int>('missing'),
         throwsA(
-          isA<CellNotFoundException>()
-              .having((e) => e.id, 'id', 'missing'),
+          isA<CellNotFoundException>().having((e) => e.id, 'id', 'missing'),
         ),
       );
     });

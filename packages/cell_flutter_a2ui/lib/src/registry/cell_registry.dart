@@ -36,11 +36,7 @@ final class CellRegistry {
       throw ArgumentError.value(id, 'id', 'id must be non-empty');
     }
     if (id.contains(_whitespace)) {
-      throw ArgumentError.value(
-        id,
-        'id',
-        'id must not contain whitespace',
-      );
+      throw ArgumentError.value(id, 'id', 'id must not contain whitespace');
     }
     if (!replace && _cells.containsKey(id)) {
       throw CellAlreadyRegisteredException(id);

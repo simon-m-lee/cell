@@ -4,9 +4,10 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-import 'package:a2ui_core/a2ui_core.dart' show A2uiProtocolVersion;
+import 'package:a2ui_core/a2ui_core.dart'
+    show A2uiProtocolVersion, MessageProcessor;
 import 'package:a2ui_flutter/a2ui_flutter.dart';
-import 'package:cell/cell.dart';
+import 'package:a2ui_flutter/basic_catalog.dart' show basicCatalog;
 import 'package:cell_flutter_a2ui/cell_flutter_a2ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,8 +17,7 @@ import 'package:json_schema_builder/json_schema_builder.dart';
 final ComponentImplementation probe = ComponentImplementation(
   name: 'Probe',
   schema: Schema.object(),
-  builder: (context, node, props, buildChild) =>
-      const SizedBox.shrink(),
+  builder: (context, node, props, buildChild) => const SizedBox.shrink(),
 );
 
 void main() {
@@ -91,6 +91,27 @@ void main() {
       final binding = mitosisCatalog(registry: registry);
 
       expect(binding.catalog.functions, isEmpty);
+    });
+
+    testWidgets('createSurface accepts the mitosis catalog id', (tester) async {
+      final registry = CellRegistry();
+      final binding = mitosisCatalog(registry: registry);
+      final processor = MessageProcessor<ComponentImplementation>(
+        catalogs: [basicCatalog(), binding.catalog],
+      );
+      addTearDown(processor.dispose);
+
+      processor.processMessages([
+        {
+          'version': '1.0',
+          'createSurface': {
+            'surfaceId': 'phase0',
+            'catalogId': kMitosisCatalogId,
+          },
+        },
+      ]);
+
+      expect(processor.model.getSurface('phase0'), isNotNull);
     });
   });
 }

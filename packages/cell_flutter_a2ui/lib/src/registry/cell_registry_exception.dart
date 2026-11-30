@@ -45,6 +45,7 @@ final class CellTypeException implements Exception {
   final Type actual;
 
   @override
-  String toString() => 'CellTypeException: "$id" is $actual, '
+  String toString() =>
+      'CellTypeException: "$id" is $actual, '
       'requested $requested';
 }

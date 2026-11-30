@@ -16,10 +16,7 @@ import 'catalog_ids.dart';
 /// component factories added in later phases. Both fields are final.
 final class MitosisCatalogBinding {
   /// Creates a binding from [registry] and [catalog].
-  const MitosisCatalogBinding({
-    required this.registry,
-    required this.catalog,
-  });
+  const MitosisCatalogBinding({required this.registry, required this.catalog});
 
   /// The cells the catalog's component builders look up.
   final CellRegistry registry;
