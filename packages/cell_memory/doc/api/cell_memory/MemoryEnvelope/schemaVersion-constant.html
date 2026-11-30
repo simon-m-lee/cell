@@ -62,14 +62,15 @@
       </section>
       
 <section class="desc markdown">
-  <p>The version of the envelope schema. Unknown versions result in a
-decoding error.</p>
+  <p>The version of the envelope schema. Schema 1 is rejected as
+<a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> on read; this is the fail-closed upgrade
+boundary.</p>
 </section>
 
       
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">static const int schemaVersion = 1;</code></pre>
+  <pre class="language-dart"><code class="language-dart">static const int schemaVersion = 2;</code></pre>
 </section>
 
 
@@ -98,7 +99,7 @@ decoding error.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

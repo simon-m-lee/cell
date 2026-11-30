@@ -59,7 +59,7 @@
         <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
     </ol>
   </div>
-<span class="returntype">void</span>
+<span class="returntype"><a href="../../cell_memory/MemoryTimerHandle-class.html">MemoryTimerHandle</a></span>
 <span class="name ">schedule</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="schedule-param-delay"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">delay</span>, </span></li>
 <li><span class="parameter" id="schedule-param-run"><span class="type-annotation">void</span> <span class="parameter-name">run</span>()</span></li>
 </ol>)
@@ -69,16 +69,9 @@
     </section>
     
 <section class="desc markdown">
-  <p>Schedules <code>run</code> after <code>delay</code>, replacing any pending schedule.</p>
-<p>If a schedule is already pending, it is discarded without firing. If
-no schedule is pending, <code>run</code> is scheduled fresh. Either way, <code>run</code>
-fires at most once, after <code>delay</code> has elapsed.</p>
-<h3 id="parameters">Parameters:</h3>
-<ul>
-<li><code>delay</code>: How long to wait before invoking <code>run</code>.</li>
-<li><code>run</code>: The callback. Runs once, after <code>delay</code>. Its return value is
-ignored.</li>
-</ul>
+  <p>Schedules <code>run</code> to fire once after <code>delay</code>.</p>
+<p>The returned handle cancels exactly this timer. Scheduling several
+timers is allowed; each fires independently at its own due time.</p>
 </section>
 
 
@@ -86,9 +79,11 @@ ignored.</li>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-void schedule(Duration delay, void Function() run) {
-  lastDelay = delay;
-  _run = run;
+MemoryTimerHandle schedule(Duration delay, void Function() run) {
+  if (_disposed) return _DisposedTimerHandle();
+  final timer = _ManualTimer(this, now + delay, run);
+  _timers.add(timer);
+  return timer;
 }</code></pre>
 </section>
 
@@ -117,7 +112,7 @@ void schedule(Duration delay, void Function() run) {
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

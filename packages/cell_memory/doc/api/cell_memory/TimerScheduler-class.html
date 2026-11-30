@@ -55,10 +55,8 @@
 
     
 <section class="desc markdown">
-  <p>A scheduler backed by a real <a href="https://api.flutter.dev/flutter/dart-async/Timer-class.html">Timer</a>.</p>
-<p>The production implementation. Use this outside tests. A debounced
-<a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> in a real app receives this scheduler by default; tests
-pass <a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a> instead so they do not wait on real time.</p>
+  <p>A scheduler backed by real <a href="https://api.flutter.dev/flutter/dart-async/Timer-class.html">Timer</a>s.</p>
+<p>The production implementation. Use this outside tests.</p>
 </section>
 
 
@@ -142,7 +140,20 @@ pass <a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a> ins
 
 </dt>
 <dd>
-  Cancels the pending schedule, if any.
+  Cancels every pending timer without running its callback.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="dispose" class="callable">
+  <span class="name"><a href="../cell_memory/TimerScheduler/dispose.html">dispose</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Releases the scheduler's resources and cancels pending timers.
   <div class="features"><span class="feature">override</span></div>
 
 </dd>
@@ -162,13 +173,13 @@ pass <a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a> ins
 
         <dt id="schedule" class="callable">
   <span class="name"><a href="../cell_memory/TimerScheduler/schedule.html">schedule</a></span><span class="signature">(<wbr><span class="parameter" id="schedule-param-delay"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">delay</span>, </span><span class="parameter" id="schedule-param-run"><span class="type-annotation">void</span> <span class="parameter-name">run</span>()</span>)
-    <span class="returntype parameter">&#8594; void</span>
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryTimerHandle-class.html">MemoryTimerHandle</a></span>
   </span>
   
 
 </dt>
 <dd>
-  Schedules <code>run</code> after <code>delay</code>, replacing any pending schedule.
+  Schedules <code>run</code> to fire once after <code>delay</code>.
   <div class="features"><span class="feature">override</span></div>
 
 </dd>
@@ -236,7 +247,7 @@ pass <a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a> ins
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

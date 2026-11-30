@@ -67,15 +67,13 @@
     </section>
     
 <section class="desc markdown">
-  <p>Whether a newer in-memory value is still unwritten. This is the only
-way a caller can see that <a href="../../cell_memory/MemoryCell/save.html">save</a> persisted an older value and left a
-newer one pending.</p>
+  <p>Whether an accepted pulse is still unwritten.</p>
 </section>
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">bool get dirty =&gt; _nucleus.runtime.dirty;</code></pre>
+  <pre class="language-dart"><code class="language-dart">bool get dirty =&gt; _nucleus.runtime.touched;</code></pre>
 </section>
 
   </section>
@@ -105,7 +103,7 @@ newer one pending.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

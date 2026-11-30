@@ -58,43 +58,15 @@
     </section>
     
 <section class="desc markdown">
-  <p>Creates a codec for types that are natively JSON-compatible.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Use this when <code>T</code> is one of: <code>null</code>, <code>bool</code>, <code>num</code>, <code>String</code>,
-<code>List&lt;dynamic&gt;</code>, or <code>Map&lt;String, dynamic&gt;</code>.</p>
-<h3 id="how-it-works">How it works</h3>
-<ul>
-<li><strong>Encoding</strong>: Returns the value as-is. The storage pipeline will
-typically deep-copy this to prevent memory aliasing.</li>
-<li><strong>Decoding</strong>: Performs a type check and cast. It includes a
-fallback for cross-platform number semantics (e.g., a <code>double</code> stored
-as an <code>int</code> on the web is correctly cast back to <code>double</code>).</li>
-</ul>
+  <p>Legacy alias for <a href="../../cell_memory/JsonMemoryCodec/JsonMemoryCodec.value.html">JsonMemoryCodec.value</a>: a codec for types that
+are natively JSON-compatible.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">factory JsonMemoryCodec.identity() =&gt; JsonMemoryCodec&lt;T&gt;._(
-      (value) =&gt; value,
-      (payload) {
-    if (payload is T) return payload;
-
-    if (payload is num) {
-      try {
-        return payload.toDouble() as T;
-      } catch (_) {}
-    }
-    try {
-      return payload as T;
-    } catch (e) {
-      throw MemoryCorrupt(
-        &#39;payload ${payload.runtimeType} cannot be decoded as $T&#39;,
-      );
-    }
-  },
-);</code></pre>
+  <pre class="language-dart"><code class="language-dart">factory JsonMemoryCodec.identity() =&gt; JsonMemoryCodec&lt;T&gt;.value();</code></pre>
 </section>
 
 
@@ -122,7 +94,7 @@ as an <code>int</code> on the web is correctly cast back to <code>double</code>)
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

@@ -59,17 +59,18 @@
 <li><span class="parameter" id="remember-param-id"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, </span></li>
 <li><span class="parameter" id="remember-param-store"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryStore-class.html">MemoryStore</a></span> <span class="parameter-name">store</span>, </span></li>
 <li><span class="parameter" id="remember-param-codec"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">codec</span>, </span></li>
-<li><span class="parameter" id="remember-param-project"><span>required</span> <span class="type-annotation">T?</span> <span class="parameter-name">project</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-pulse"><span class="type-annotation">Pulse</span> <span class="parameter-name">pulse</span></span></li>
-</ol>), </span></li>
-<li><span class="parameter" id="remember-param-initial"><span class="type-annotation">T?</span> <span class="parameter-name">initial</span>, </span></li>
+<li><span class="parameter" id="remember-param-hydrate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span> <span class="parameter-name">hydrate</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span></span></li>
+</ol>)?, </span></li>
+<li><span class="parameter" id="remember-param-project"><span class="type-annotation">T?</span> <span class="parameter-name">project</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-pulse"><span class="type-annotation">Pulse</span> <span class="parameter-name">pulse</span></span></li>
+</ol>)?, </span></li>
 <li><span class="parameter" id="remember-param-context"><span class="type-annotation">Context</span> <span class="parameter-name">context</span> = <span class="default-value">Context.system</span>, </span></li>
 <li><span class="parameter" id="remember-param-policy"><span class="type-annotation"><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a></span> <span class="parameter-name">policy</span> = <span class="default-value">const MemoryWritePolicy()</span>, </span></li>
-<li><span class="parameter" id="remember-param-loadOnOpen"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">loadOnOpen</span> = <span class="default-value">true</span>, </span></li>
-<li><span class="parameter" id="remember-param-scheduler"><span class="type-annotation"><a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a>?</span> <span class="parameter-name">scheduler</span>, </span></li>
+<li><span class="parameter" id="remember-param-onConflict"><span class="type-annotation"><a href="../cell_memory/MemoryConflictPolicy-class.html">MemoryConflictPolicy</a></span> <span class="parameter-name">onConflict</span> = <span class="default-value">const MemoryConflictPolicy.adopt()</span>, </span></li>
+<li><span class="parameter" id="remember-param-ttl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">ttl</span>, </span></li>
 <li><span class="parameter" id="remember-param-ownsStore"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">ownsStore</span> = <span class="default-value">false</span>, </span></li>
-<li><span class="parameter" id="remember-param-seed"><span class="type-annotation">void</span> <span class="parameter-name">seed</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-loaded"><span class="type-annotation">T?</span> <span class="parameter-name">loaded</span></span></li>
-</ol>)?, </span></li>
-<li><span class="parameter" id="remember-param-skipSaveOnUpdate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">skipSaveOnUpdate</span> = <span class="default-value">false</span>, </span></li>
+<li><span class="parameter" id="remember-param-scheduler"><span class="type-annotation"><a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a>?</span> <span class="parameter-name">scheduler</span>, </span></li>
+<li><span class="parameter" id="remember-param-clock"><span class="type-annotation"><a href="../cell_memory/MemoryClock-class.html">MemoryClock</a>?</span> <span class="parameter-name">clock</span>, </span></li>
+<li><span class="parameter" id="remember-param-testRule"><span class="type-annotation">TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span> <span class="parameter-name">testRule</span> = <span class="default-value">TestCell.allowAll</span>, </span></li>
 </ol>})
 
         
@@ -77,202 +78,28 @@
     </section>
     
 <section class="desc markdown">
-  <p>Opens a memory cell for <code>domain</code>, loads it, and attaches it.</p>
-<p>Sugar for <code>MemoryCell.open</code> + <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a>. <code>project</code> pulls the
-value to store out of the domain pulse. For a <code>Cell.state&lt;T&gt;</code> the
-projection is typically <code>(pulse) =&gt; pulse.payload as T? ?? initial</code>;
-for other shapes the caller supplies the mapping. A failed projection
-throws <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> inside the cell and does not write.</p>
-<p>The returned cell retains the domain's accepted pulses through the
-framework's public observer binding (see the README "Verified against"
-block for why at cell 2.2.0 a <code>Cell.state</code> cannot be linked from
-directly).</p>
-<p><code>seed</code> is the supported way to push a loaded value into the domain
-cell: it is called with <code>memory.value</code> after <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> returns
-and <strong>before</strong> <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a> installs the observer, so a domain
-update inside it is not echoed back into the memory cell. Skipping
-<code>seed</code> leaves the domain at its own initial value; the next domain
-pulse then overwrites memory. If <code>seed</code> or <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a> throws,
-the opened cell is closed (releasing an owned store) before the error
-propagates, so a failed remember leaks nothing.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Use <a href="../cell_memory/remember.html">remember</a> when an existing cell is the source of truth and the
-memory cell should follow its accepted pulses. The typical call is
-inside the composition root: a <code>Cell.state</code> (or any cell) has already
-been created; <a href="../cell_memory/remember.html">remember</a> opens a memory cell bound to it, seeds it from
-the loaded value on the first run, and attaches the observer so every
-later pulse is persisted.</p>
-<p>Use <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> followed by <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a> instead when the
-caller needs to run code between open and attach that <code>seed</code> does not
-cover — for example, wiring downstream listeners on the memory cell, or
-inspecting <a href="../cell_memory/MemoryCell/lastError.html">MemoryCell.lastError</a> before the observer can add traffic.</p>
-<p>Use <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> alone when the domain cell is not created yet, or
-when persistence is driven by direct ingress rather than an upstream
-cell. <a href="../cell_memory/remember.html">remember</a> is only the two-cell shape.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong><a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a></strong> runs with the caller-supplied <code>id</code>, <code>store</code>,
-<code>codec</code>, <code>initial</code>, <code>context</code>, <code>policy</code>, <code>loadOnOpen</code>, <code>scheduler</code>,
-and <code>ownsStore</code>. The cell loads the last envelope (unless
-<code>loadOnOpen: false</code>) and emits <a href="../cell_memory/MemoryEvent.html">MemoryEvent.loaded</a> if a record was
-found.</li>
-<li><strong><code>seed</code> (optional)</strong> runs synchronously with the loaded value. The
-domain cell may update inside it; that update is not echoed back
-into the memory cell because the observer is not installed yet.</li>
-<li><strong><a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a></strong> installs the observer. Every accepted domain
-pulse is projected with <code>project</code> and adopted as the retained value,
-subject to the memory cell's write policy. A pulse that passes the
-memory cell's <code>TestCell</code> gate and whose payload projects and encodes
-also calls <a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a>, unless <code>skipSaveOnUpdate</code> is true.</li>
-<li><strong>Return</strong> — the returned <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> is the same one opened in
-step 1, now wired to the domain. Its <a href="../cell_memory/MemoryCell/loaded.html">MemoryCell.loaded</a>,
-<a href="../cell_memory/MemoryCell/value.html">MemoryCell.value</a>, <a href="../cell_memory/MemoryCell/dirty.html">MemoryCell.dirty</a>, and other public state are
-already correct.</li>
-<li><strong>Failure path</strong> — if <code>seed</code> or <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a> throws, the
-opened cell is closed before the error propagates, so a failed
-<a href="../cell_memory/remember.html">remember</a> does not leak a store or an open cell.</li>
-</ol>
-<h3 id="non-obvious">Non-obvious</h3>
+  <p>Opens a memory cell for <code>domain</code>, restores it, and attaches it.</p>
+<p>Sugar for <code>MemoryCell.open</code> + <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a>. The open restores
+the stored record and hydrates the domain through the cell's
+<code>hydrate</code>; the attach then follows every accepted domain pulse
+through <code>project</code>.</p>
+<p>If <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a> throws, the opened cell is closed (releasing
+an owned store) before the error propagates, so a failed <a href="../cell_memory/remember.html">remember</a>
+leaks nothing.</p>
+<h3 id="parameters">Parameters</h3>
 <ul>
-<li><strong><code>seed</code> runs before attach, deliberately.</strong> The domain must not be
-observed while it is being seeded, or the seed itself would be
-re-recorded as a fresh update. Installing the observer after <code>seed</code>
-is what makes the "load once, follow after" contract work.</li>
-<li><strong>A failed <code>project</code> is <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>, not an exception through
-<a href="../cell_memory/remember.html">remember</a>.</strong> The projection runs inside the cell on the observer
-path, so a projection error is reported on <a href="../cell_memory/MemoryCell/errors.html">MemoryCell.errors</a> and
-the pulse is dropped. A caller that wants to react should subscribe
-to <a href="../cell_memory/MemoryCell/errors.html">MemoryCell.errors</a> after the returned cell is in hand.</li>
-<li><strong><code>project</code> fires once per accepted domain pulse.</strong> If the domain
-cell does not emit on its own initial value, the memory cell starts
-with <code>initial</code> (or the loaded value when <code>loadOnOpen</code> is true), and
-stays there until the domain changes.</li>
-<li><strong>An accepted upstream pulse calls <a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> by default.</strong>
-The domain cell is the upstream this memory cell is bound to. After
-the memory cell's <code>TestCell</code> accepts the pulse and the payload
-projects and encodes, <a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> runs. <code>save</code> cancels a
-pending debounce and writes now; a disabled policy still writes
-nothing. Pass <code>skipSaveOnUpdate</code> to adopt the value and leave the
-write to <code>policy</code> alone — including <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode.explicit</a>.</li>
-<li><strong><code>seed</code> sees the loaded value, not <code>initial</code>.</strong> On the first run,
-<code>seed</code> is called with whatever the store returned — the loaded value
-on a hit, <code>initial</code> on a miss. After a hit, <code>initial</code> is unused; on a
-miss, <code>initial</code> is what <code>seed</code> sees.</li>
-<li><strong>Failure after open closes the cell.</strong> Closing releases an owned
-store (when <code>ownsStore</code> is true) and detaches the observer, so a
-caught <a href="../cell_memory/remember.html">remember</a> failure can be retried after fixing the cause
-without leaking the previous attempt.</li>
+<li><code>domain</code>: the upstream cell whose values are persisted.</li>
+<li><code>hydrate</code>: pushes a restored value back into <code>domain</code>; required
+for the adopt/merge conflict policies. For a <code>Cell.state</code> use
+<a href="../cell_memory/rememberState.html">rememberState</a>, which supplies <code>state.update</code>.</li>
+<li><code>project</code>: maps an accepted domain pulse to the value to store;
+defaults to the pulse payload; returning <code>null</code> suppresses the
+pulse.</li>
+<li><code>onConflict</code>: the conflict policy (<a href="../cell_memory/MemoryConflictPolicy-class.html">MemoryConflictPolicy</a>).</li>
+<li><code>ttl</code>: the expiry of every committed row.</li>
+<li><code>ownsStore</code>: when <code>true</code>, closing the returned cell closes the
+store.</li>
 </ul>
-<h3 id="parameters">Parameters:</h3>
-<ul>
-<li><code>domain</code>: The upstream cell to observe. Every accepted pulse from
-this cell is projected with <code>project</code> and persisted.</li>
-<li><code>id</code>: The stable memory id — the file name or document id. Never
-derived from <code>Cell.id</code>; see <a href="../cell_memory/MemoryIdGrammar-class.html">MemoryIdGrammar</a>.</li>
-<li><code>store</code>: The durable backend. Use <a href="../cell_memory/InMemoryMemoryStore-class.html">InMemoryMemoryStore</a> for tests and
-replay hosts, <code>FileMemoryStore</code> for local disk, or a cloud backend.</li>
-<li><code>codec</code>: How a value of type <code>T</code> is encoded and decoded. Use
-<a href="../cell_memory/JsonMemoryCodec/JsonMemoryCodec.identity.html">JsonMemoryCodec.identity</a> when <code>T</code> is already JSON-shaped, or
-<a href="../cell_memory/JsonMemoryCodec/JsonMemoryCodec.mapped.html">JsonMemoryCodec.mapped</a> with a <code>toJson</code> / <code>fromJson</code> pair.</li>
-<li><code>project</code>: Pulls a <code>T</code> out of a domain <code>Pulse</code>. For a
-<code>Cell.state&lt;T&gt;</code>, the typical form is
-<code>(pulse) =&gt; pulse.payload as T? ?? initial</code>.</li>
-<li><code>initial</code>: The value used when the store is empty. Ignored on a hit;
-<code>seed</code> sees the loaded value, not this.</li>
-<li><code>context</code>: The <code>Context</code> the memory cell runs under. Defaults to
-<code>Context.system</code>.</li>
-<li><code>policy</code>: The write-through configuration. Defaults to
-<a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode.debounced</a> with a 300 ms quiet period. Pass
-<a href="../cell_memory/MemoryWritePolicy/replay-constant.html">MemoryWritePolicy.replay</a> for Causal Replay (no writes).</li>
-<li><code>loadOnOpen</code>: Whether to load the stored value on open. Defaults to
-<code>true</code>; pass <code>false</code> with <a href="../cell_memory/MemoryWritePolicy/replay-constant.html">MemoryWritePolicy.replay</a> during replay.</li>
-<li><code>scheduler</code>: The debounce scheduler. Defaults to <a href="../cell_memory/TimerScheduler-class.html">TimerScheduler</a>;
-tests pass <a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a> for determinism.</li>
-<li><code>ownsStore</code>: Whether closing the returned cell closes <code>store</code>. Pass
-<code>true</code> only when the store was opened for this cell alone.</li>
-<li><code>seed</code>: Optional callback invoked with the loaded value before the
-domain observer is installed. Use it to push the loaded value back
-into the domain cell.</li>
-<li><code>skipSaveOnUpdate</code>: When <code>true</code>, an accepted domain pulse is adopted
-but does not call <a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a>. Writes then follow <code>policy</code>
-only. Defaults to <code>false</code>: a pulse that passes the memory cell's
-<code>TestCell</code> and whose payload is valid is persisted with <code>save</code>.</li>
-</ul>
-<h3 id="returns">Returns:</h3>
-<p>The opened <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> attached to <code>domain</code>. Its loaded value (if
-any) has already been applied and, when <code>seed</code> was provided, also
-pushed into <code>domain</code>. Later domain pulses that pass the <code>TestCell</code>
-gate and validate are persisted with <a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a>, unless
-<code>skipSaveOnUpdate</code> is true — then only <code>policy</code> writes.</p>
-<h3 id="example-persist-a-cellstate-across-restarts">Example: Persist a <code>Cell.state</code> across restarts</h3>
-<pre class="language-dart"><code class="language-dart">final counter = Cell.state&lt;int&gt;(initial: 0);
-
-final memory = await remember&lt;int&gt;(
-  counter.cell,
-  id: 'counter',
-  store: InMemoryMemoryStore(),
-  codec: JsonMemoryCodec&lt;int&gt;.identity(),
-  project: (pulse) =&gt; pulse.payload as int? ?? 0,
-  seed: (loaded) {
-    if (loaded != null) counter.update(loaded);
-  },
-);
-
-counter.update(41);      // gate and payload ok → save()
-// skipSaveOnUpdate: true adopts the value and leaves it dirty
-await memory.close();
-</code></pre>
-<h3 id="see-also">See also</h3>
-<ul>
-<li><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> — the durable cell <a href="../cell_memory/remember.html">remember</a> returns.</li>
-<li><a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> — the lower-level entry point <a href="../cell_memory/remember.html">remember</a> wraps.</li>
-<li><a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a> — the observer binding <a href="../cell_memory/remember.html">remember</a> installs.</li>
-<li><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> — the write policy <a href="../cell_memory/remember.html">remember</a> forwards.</li>
-<li><a href="../cell_memory/MemoryIdGrammar-class.html">MemoryIdGrammar</a> — the stable-id law every id must satisfy.</li>
-</ul>
-<h3 id="ai-agent-guide">AI Agent Guide</h3>
-<p><strong>Layer:</strong> Memory — one-call sugar over <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> and
-<a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a>. Not a Cell factory, not a Flow operator.
-<strong>When to use:</strong> a domain cell already exists and the memory cell
-should follow its accepted pulses. Persist a <code>Cell.state</code>, a
-<code>Cell.derive</code> projection, or any single-upstream value.
-<strong>When NOT to use:</strong></p>
-<ul>
-<li>when persistence is driven by direct ingress rather than an
-upstream cell — use <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> alone;</li>
-<li>when the memory cell is not a follower but the source of truth —
-open it and bind downstream cells to it instead;</li>
-<li>when a collection needs row history — that is <code>cell_tissue</code>, not
-<code>cell_memory</code>.
-<strong>Live signature:</strong> <code>Future&lt;MemoryCell&lt;T&gt;&gt; remember&lt;T&gt;(Cell domain, {required String id, required MemoryStore store, required MemoryCodec&lt;T&gt; codec, required T? Function(Pulse) project, T? initial, Context context = Context.system, MemoryWritePolicy policy = const MemoryWritePolicy(), bool loadOnOpen = true, MemoryScheduler? scheduler, bool ownsStore = false, void Function(T?)? seed, bool skipSaveOnUpdate = false})</code> — pinned
-at <code>cell_memory: 1.1.0</code>.
-<strong>Do NOT confuse with:</strong> <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> (opens without attaching)
-or <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a> (attaches without opening). <a href="../cell_memory/remember.html">remember</a> is the
-two together, plus the optional <code>seed</code> step between them.
-<strong>Guide:</strong> see the memory HowTo for "remembering a <code>Cell.state</code>" and
-"why seed runs before attach".
-<strong>Example:</strong> <code>example/memory_example.dart</code>.
-<strong>Cross-layer:</strong> <a href="../cell_memory/remember.html">remember</a> is the Flow → Memory glue for persistence;
-the <em>decision</em> about what to persist stays in a <code>cell_flow</code> instruction
-that feeds <code>domain</code>.
-<strong>Minimal compilable example</strong></li>
-</ul>
-<pre class="language-dart"><code class="language-dart">final counter = Cell.state&lt;int&gt;(initial: 0);
-final store = InMemoryMemoryStore();
-final memory = await remember&lt;int&gt;(
-  counter.cell,
-  id: 'counter',
-  store: store,
-  codec: JsonMemoryCodec&lt;int&gt;.identity(),
-  project: (pulse) =&gt; pulse.payload as int? ?? 0,
-  seed: (loaded) {
-    if (loaded != null) counter.update(loaded);
-  },
-);
-print(memory.value); // 0
-await memory.close();
-await store.close();
-</code></pre>
 </section>
 
 
@@ -280,41 +107,39 @@ await store.close();
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Future&lt;MemoryCell&lt;T&gt;&gt; remember&lt;T&gt;(
-    Cell domain, {
-      required String id,
-      required MemoryStore store,
-      required MemoryCodec&lt;T&gt; codec,
-      required T? Function(Pulse pulse) project,
-
-      T? initial,
-
-      Context context = Context.system,
-
-      MemoryWritePolicy policy = const MemoryWritePolicy(),
-      bool loadOnOpen = true,
-      MemoryScheduler? scheduler,
-      bool ownsStore = false,
-      void Function(T? loaded)? seed,
-      bool skipSaveOnUpdate = false,
-    }) async {
+  Cell domain, {
+  required String id,
+  required MemoryStore store,
+  required MemoryCodec&lt;T&gt; codec,
+  FutureOr&lt;bool&gt; Function(T value)? hydrate,
+  T? Function(Pulse pulse)? project,
+  Context context = Context.system,
+  MemoryWritePolicy policy = const MemoryWritePolicy(),
+  MemoryConflictPolicy onConflict = const MemoryConflictPolicy.adopt(),
+  Duration? ttl,
+  bool ownsStore = false,
+  MemoryScheduler? scheduler,
+  MemoryClock? clock,
+  TestCell testRule = TestCell.allowAll,
+}) async {
   final memory = await MemoryCell.open&lt;T&gt;(
+    domain,
     id: id,
     store: store,
     codec: codec,
-    initial: initial,
+    hydrate: hydrate,
+    project: project,
     context: context,
     policy: policy,
-    loadOnOpen: loadOnOpen,
-    scheduler: scheduler,
+    onConflict: onConflict,
+    ttl: ttl,
     ownsStore: ownsStore,
+    scheduler: scheduler,
+    clock: clock,
+    testRule: testRule,
   );
   try {
-    if (seed != null) seed(memory.value);
-    await memory.attach(
-      domain,
-      project: project,
-      saveOnUpdate: !skipSaveOnUpdate,
-    );
+    await memory.attach(domain, project: project);
   } catch (_) {
     await memory.close();
     rethrow;
@@ -347,7 +172,7 @@ await store.close();
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

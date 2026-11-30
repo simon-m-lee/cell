@@ -56,24 +56,29 @@
     
 <section class="desc markdown">
   <p>The write-through configuration of a memory cell.</p>
-<p>A <a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> bundles the choices a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> makes about
-when it writes: the <a href="../cell_memory/MemoryWritePolicy/mode.html">mode</a>, the <a href="../cell_memory/MemoryWritePolicy/debounce.html">debounce</a> quiet period for the
-<a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode.debounced</a> mode, and the <a href="../cell_memory/MemoryWritePolicy/enabled.html">enabled</a> switch that can
-disable writing entirely (used during Causal Replay).</p>
-<p>Pass one instance to <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> (or <a href="../cell_memory/remember.html">remember</a>); the cell reads
-it on every write decision. The policy is immutable — the defaults
-below describe the shipped behaviour; pass an explicit value to change
-one.</p>
+<p>A <a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> bundles the choices a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> makes
+about when it writes: the <a href="../cell_memory/MemoryWritePolicy/mode.html">mode</a>, the <a href="../cell_memory/MemoryWritePolicy/debounce.html">debounce</a> quiet period and
+<a href="../cell_memory/MemoryWritePolicy/maxWait.html">maxWait</a> starvation bound for the <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode.debounced</a>
+mode, the <a href="../cell_memory/MemoryWritePolicy/retry.html">retry</a> policy for transient IO failures, and the
+<a href="../cell_memory/MemoryWritePolicy/enabled.html">enabled</a> switch that can disable writing entirely (used during
+Causal Replay).</p>
+<p>Pass one instance to <code>MemoryCell.open</code> (or <code>remember</code>); the cell
+reads it on every write decision. The policy is immutable — the
+defaults below describe the shipped behaviour; pass an explicit
+value to change one.</p>
 <h3 id="when-to-use">When to use</h3>
 <p>Use <a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> when opening a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> and the default
-(debounced, 300 ms) is not the right shape for the value:</p>
+(immediate, transient retries) is not the right shape for the
+value:</p>
 <ul>
-<li>a setting the user cannot lose → <code>mode: immediate</code>;</li>
+<li>a hot pulse stream that only needs the settled value →
+<code>mode: debounced</code>;</li>
 <li>a form the user saves explicitly → <code>mode: explicit</code>;</li>
-<li>a replay host → <a href="../cell_memory/MemoryWritePolicy/replay-constant.html">MemoryWritePolicy.replay</a> (no writes).</li>
+<li>a replay host → <a href="../cell_memory/MemoryWritePolicy/replay-constant.html">MemoryWritePolicy.replay</a> (no writes);</li>
+<li>a backend with strict write budgets → <code>retry: MemoryRetry.none()</code>.</li>
 </ul>
-<p>Pass <code>const MemoryWritePolicy()</code> (the default) for interactive state
-that should coalesce bursts. That is the right answer most of the
+<p>Pass <code>const MemoryWritePolicy()</code> (the default) when durability on
+every accepted pulse matters. That is the right answer most of the
 time.</p>
 <h3 id="how-it-works">How it works</h3>
 <p>A <a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> is read by the <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> on every write
@@ -82,64 +87,34 @@ decision:</p>
 <li><strong><a href="../cell_memory/MemoryWritePolicy/enabled.html">enabled</a></strong> is checked first. If <code>false</code>, no write is ever
 scheduled, regardless of <a href="../cell_memory/MemoryWritePolicy/mode.html">mode</a>.</li>
 <li><strong><a href="../cell_memory/MemoryWritePolicy/mode.html">mode</a></strong> selects the scheduling path: immediate writes on
-ingress; debounced writes after the quiet period; explicit writes
-only on <a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> or <a href="../cell_memory/MemoryCell/unload.html">MemoryCell.unload</a>.</li>
-<li><strong><a href="../cell_memory/MemoryWritePolicy/debounce.html">debounce</a></strong> is the quiet period for the debounced mode only;
-ignored by the other two.</li>
+ingress (coalescing); debounced writes after the quiet period,
+bounded by <a href="../cell_memory/MemoryWritePolicy/maxWait.html">maxWait</a>; explicit writes only on <code>save()</code> or
+<code>unload()</code>.</li>
+<li><strong><a href="../cell_memory/MemoryWritePolicy/retry.html">retry</a></strong> governs transient IO failures; conflicts and
+corruption never retry.</li>
 </ol>
-<p>The policy does not observe the cell, does not store state, and does
-not change after construction. Every write decision reads it fresh, so
-the same policy instance is safe to share across memory cells.</p>
+<p>The policy does not observe the cell, does not store state, and
+does not change after construction. Every write decision reads it
+fresh, so the same policy instance is safe to share across memory
+cells.</p>
 <h3 id="non-obvious">Non-obvious</h3>
 <ul>
-<li><strong><code>enabled: false</code> is not "pause".</strong> A disabled policy means "never
-write", not "write later". The cell stays dirty; the value
-accumulates in memory until the cell is closed or the caller changes
-the policy by opening a new cell. That is correct for replay, and
-almost never correct elsewhere.</li>
-<li><strong><code>debounce</code> is ignored unless <code>mode</code> is <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode.debounced</a>.</strong>
-A policy that sets <code>mode: immediate</code> and <code>debounce: 1s</code> is misleading
-— the debounce value is dead configuration.</li>
-<li><strong>The default debounce is 300 ms, not the Flutter package's 1 s.</strong>
-The two packages are separate; a policy is not portable as a
-zero-change object between them. See <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode.debounced</a>.</li>
-<li><strong>The policy cannot be mutated.</strong> A cell opened with a policy holds
-that policy for its lifetime. Changing the mode means closing the
-cell and opening a new one with the new policy (which loads the same
-durable record).</li>
+<li><strong><code>enabled: false</code> is not "pause".</strong> A disabled policy means
+"never write", not "write later". That is correct for replay,
+and almost never correct elsewhere.</li>
+<li><strong><code>debounce</code> and <code>maxWait</code> are ignored unless <code>mode</code> is
+<a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode.debounced</a>.</strong></li>
+<li><strong>The policy cannot be mutated.</strong> Changing the mode means
+closing the cell and opening a new one with the new policy
+(which loads the same durable record).</li>
 </ul>
 <h3 id="see-also">See also</h3>
 <ul>
 <li><a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a> — the three modes and their contracts.</li>
-<li><a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> — where a policy is passed.</li>
+<li><a href="../cell_memory/MemoryRetry-class.html">MemoryRetry</a> — the retry shape.</li>
 <li><a href="../cell_memory/MemoryWritePolicy/replay-constant.html">MemoryWritePolicy.replay</a> — the zero-write policy for Causal
 Replay.</li>
 </ul>
-<h3 id="ai-agent-guide">AI Agent Guide</h3>
-<p><strong>Layer:</strong> Memory — write configuration. Not a Cell, not a Flow.
-<strong>When to use:</strong> opening a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> or <code>remember</code> call; pass a
-policy when the default (debounced 300 ms) is not right for the value.
-<strong>When NOT to use:</strong> as a runtime switch — the policy is fixed at
-cell construction.
-<strong>Live signature:</strong> <code>const MemoryWritePolicy({MemoryWriteMode mode = MemoryWriteMode.debounced, Duration debounce = const Duration(milliseconds: 300), bool enabled = true})</code> — pinned at
-<code>cell_memory: 1.1.0</code>.
-<strong>Do NOT confuse with:</strong> <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a> (a single field of this
-class) or <code>MemoryCell.dirty</code> (a runtime getter, not a configuration).
-<strong>Guide:</strong> see the memory HowTo for "choosing a write mode".
-<strong>Example:</strong> <code>example/memory_example.dart</code>.
-<strong>Minimal compilable example</strong></p>
-<pre class="language-dart"><code class="language-dart">const policy = MemoryWritePolicy(
-  mode: MemoryWriteMode.immediate,
-);
-final cell = await MemoryCell.open&lt;int&gt;(
-  id: 'counter',
-  store: InMemoryMemoryStore(),
-  codec: JsonMemoryCodec&lt;int&gt;.identity(),
-  policy: policy,
-);
-print(cell.policy.mode); // MemoryWriteMode.immediate
-await cell.close();
-</code></pre>
 </section>
 
 
@@ -149,7 +124,7 @@ await cell.close();
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="MemoryWritePolicy.new" class="callable">
-          <span class="name"><a href="../cell_memory/MemoryWritePolicy/MemoryWritePolicy.html">MemoryWritePolicy</a></span><span class="signature">({<span class="parameter" id="-param-mode"><span class="type-annotation"><a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a></span> <span class="parameter-name">mode</span> = <span class="default-value">MemoryWriteMode.debounced</span>, </span><span class="parameter" id="-param-debounce"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">debounce</span> = <span class="default-value">const Duration(milliseconds: 300)</span>, </span><span class="parameter" id="-param-enabled"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">enabled</span> = <span class="default-value">true</span></span>})</span>
+          <span class="name"><a href="../cell_memory/MemoryWritePolicy/MemoryWritePolicy.html">MemoryWritePolicy</a></span><span class="signature">({<span class="parameter" id="-param-mode"><span class="type-annotation"><a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a></span> <span class="parameter-name">mode</span> = <span class="default-value">MemoryWriteMode.immediate</span>, </span><span class="parameter" id="-param-debounce"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">debounce</span> = <span class="default-value">const Duration(milliseconds: 300)</span>, </span><span class="parameter" id="-param-maxWait"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">maxWait</span> = <span class="default-value">const Duration(seconds: 5)</span>, </span><span class="parameter" id="-param-retry"><span class="type-annotation"><a href="../cell_memory/MemoryRetry-class.html">MemoryRetry</a></span> <span class="parameter-name">retry</span> = <span class="default-value">const MemoryRetry.transient()</span>, </span><span class="parameter" id="-param-enabled"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">enabled</span> = <span class="default-value">true</span></span>})</span>
         </dt>
         <dd>
           Creates a write policy.
@@ -182,9 +157,9 @@ await cell.close();
 
 </dt>
 <dd>
-  When <code>false</code>, no write is ever scheduled — including <code>unload</code>. Pass
-this during Causal Replay. Replay must not write historical pulses
-back to the store.
+  When <code>false</code>, no write is ever scheduled — including <code>unload</code>.
+Pass this during Causal Replay. Replay must not write historical
+pulses back to the store.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -201,6 +176,18 @@ back to the store.
 
 </dd>
 
+        <dt id="maxWait" class="property">
+  <span class="name"><a href="../cell_memory/MemoryWritePolicy/maxWait.html">maxWait</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span>
+  
+
+</dt>
+<dd>
+  The starvation bound for <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode.debounced</a>.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
         <dt id="mode" class="property">
   <span class="name"><a href="../cell_memory/MemoryWritePolicy/mode.html">mode</a></span>
   <span class="signature">&#8594; <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a></span>
@@ -208,7 +195,19 @@ back to the store.
 
 </dt>
 <dd>
-  The write mode. Defaults to <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode.debounced</a>.
+  The write mode. Defaults to <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode.immediate</a>.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="retry" class="property">
+  <span class="name"><a href="../cell_memory/MemoryWritePolicy/retry.html">retry</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryRetry-class.html">MemoryRetry</a></span>
+  
+
+</dt>
+<dd>
+  The retry policy for transient IO failures.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -298,7 +297,7 @@ back to the store.
 </dt>
 <dd>
   A policy that performs zero writes. Use with
-<code>MemoryCell.open(loadOnOpen: false, policy: MemoryWritePolicy.replay)</code>.
+<code>MemoryCell.open(restore: false, policy: MemoryWritePolicy.replay)</code>.
   
 
 </dd>
@@ -328,7 +327,7 @@ back to the store.
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

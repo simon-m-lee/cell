@@ -55,25 +55,24 @@
     <section class="multi-line-signature">
       
       <span class="name ">MemoryEnvelope</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="-param-id"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, </span></li>
-<li><span class="parameter" id="-param-kind"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">kind</span> = <span class="default-value">&#39;value&#39;</span>, </span></li>
 <li><span class="parameter" id="-param-revision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">revision</span>, </span></li>
 <li><span class="parameter" id="-param-generation"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">generation</span>, </span></li>
-<li><span class="parameter" id="-param-updatedAt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">updatedAt</span>, </span></li>
-<li><span class="parameter" id="-param-schema"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">schema</span> = <span class="default-value">schemaVersion</span>, </span></li>
+<li><span class="parameter" id="-param-updatedAt"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a></span> <span class="parameter-name">updatedAt</span>, </span></li>
+<li><span class="parameter" id="-param-expiresAt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">expiresAt</span>, </span></li>
+<li><span class="parameter" id="-param-codec"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">codec</span>, </span></li>
+<li><span class="parameter" id="-param-codecVersion"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">codecVersion</span>, </span></li>
 <li><span class="parameter" id="-param-payload"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span>, </span></li>
-<li><span class="parameter" id="-param-codec"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">codec</span>, </span></li>
 <li><span class="parameter" id="-param-sourceCellId"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">sourceCellId</span>, </span></li>
+<li><span class="parameter" id="-param-meta"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">meta</span>, </span></li>
 </ol>})
     </section>
     
 <section class="desc markdown">
-  <p>Creates a new data envelope for persistent storage.</p>
-<h3 id="how-it-works">How it works</h3>
-<p>Validates that the provided metadata satisfies the structural requirements
-of the storage engine. It ensures the <code>revision</code> is positive, the <code>id</code>
-is not empty, and the <code>generation</code> follows the required 32-character
-hexadecimal format.</p>
-<p>Throws <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> if the envelope structure is invalid.</p>
+  <p>Creates a data envelope for persistent storage.</p>
+<p>Structural mistakes throw <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a>: <code>id</code> must be a
+non-empty string, <code>revision</code> must be positive, <code>generation</code> must
+be 32 lowercase hex characters, <code>codec</code> must be non-empty, and
+<code>codecVersion</code> must be non-negative.</p>
 </section>
 
 
@@ -82,29 +81,49 @@ hexadecimal format.</p>
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">MemoryEnvelope({
   required this.id,
-  this.kind = &#39;value&#39;,
   required this.revision,
   required this.generation,
-  DateTime? updatedAt,
-  this.schema = schemaVersion,
+  required DateTime updatedAt,
+  this.expiresAt,
+  required this.codec,
+  required this.codecVersion,
   required this.payload,
-  this.codec,
   this.sourceCellId,
-}) : updatedAt = (updatedAt ?? DateTime.now()).toUtc() {
-  if (schema != schemaVersion) {
-    throw MemoryCorrupt(&#39;unsupported envelope schema: $schema&#39;);
-  }
-  if (!kinds.contains(kind)) {
-    throw MemoryCorrupt(&#39;unknown envelope kind: $kind&#39;);
+  this.meta,
+}) : updatedAt = updatedAt.toUtc() {
+  if (id.isEmpty) {
+    throw ArgumentError.value(id, &#39;id&#39;, &#39;must not be empty&#39;);
   }
   if (revision &lt; 1) {
-    throw MemoryCorrupt(&#39;revision must be &gt;= 1, got $revision&#39;);
-  }
-  if (id.isEmpty) {
-    throw MemoryCorrupt(&#39;envelope id must not be empty&#39;);
+    throw ArgumentError.value(revision, &#39;revision&#39;, &#39;must be &gt;= 1&#39;);
   }
   if (!generationPattern.hasMatch(generation)) {
-    throw MemoryCorrupt(&#39;generation must be 32 lowercase hex characters&#39;);
+    throw ArgumentError.value(
+      generation,
+      &#39;generation&#39;,
+      &#39;must be 32 lowercase hex characters&#39;,
+    );
+  }
+  if (codec.isEmpty) {
+    throw ArgumentError.value(codec, &#39;codec&#39;, &#39;must not be empty&#39;);
+  }
+  if (codecVersion &lt; 0) {
+    throw ArgumentError.value(
+      codecVersion,
+      &#39;codecVersion&#39;,
+      &#39;must be &gt;= 0&#39;,
+    );
+  }
+  if (meta != null) {
+    for (final key in meta!.keys) {
+      if (key.isEmpty) {
+        throw ArgumentError.value(
+          meta,
+          &#39;meta&#39;,
+          &#39;keys must be non-empty strings&#39;,
+        );
+      }
+    }
   }
 }</code></pre>
 </section>
@@ -134,7 +153,7 @@ hexadecimal format.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

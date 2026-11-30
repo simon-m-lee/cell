@@ -62,69 +62,9 @@
     </section>
     
 <section class="desc markdown">
-  <p>Encodes the current value and writes one envelope at
-<code>revision + 1</code>. Returns <code>null</code> without writing when the value is
-unchanged since the last successful write, and when
-<a href="../../cell_memory/MemoryWritePolicy/enabled.html">MemoryWritePolicy.enabled</a> is <code>false</code>.</p>
-<p>One write, no loop: the write captures the value that is current when
-it starts. If a newer pulse arrived during the <code>await</code>, <a href="../../cell_memory/MemoryCell/save.html">save</a> returns
-the envelope of the value it captured and leaves <a href="../../cell_memory/MemoryCell/dirty.html">dirty</a> true — a
-later <a href="../../cell_memory/MemoryCell/save.html">save</a> (or the next policy write) persists the newer value. No
-<code>StateError</code> for non-convergence exists.</p>
-<p>A successful write emits <a href="../../cell_memory/MemoryEvent.html">MemoryEvent.stored</a>. The value was already
-broadcast by ingress or <a href="../../cell_memory/MemoryCell/load.html">load</a> before this runs. A failed write
-surfaces the error, reports it on <a href="../../cell_memory/MemoryCell/errors.html">errors</a>, and leaves the value
-dirty.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Use <a href="../../cell_memory/MemoryCell/save.html">save</a> to force a write of the current value. The canonical uses
-are:</p>
-<ul>
-<li>flushing on an explicit user action (a "Save" button) under
-<a href="../../cell_memory/MemoryWriteMode.html">MemoryWriteMode.explicit</a>;</li>
-<li>forcing a write in a test that asserts an envelope's revision
-without waiting for the debounce timer;</li>
-<li>forcing a write immediately before a destructive operation.</li>
-</ul>
-<p>Do <strong>not</strong> use <a href="../../cell_memory/MemoryCell/save.html">save</a> as the primary write path. Under
-<a href="../../cell_memory/MemoryWriteMode.html">MemoryWriteMode.immediate</a> or <a href="../../cell_memory/MemoryWriteMode.html">MemoryWriteMode.debounced</a> the policy
-already writes; a bare <a href="../../cell_memory/MemoryCell/save.html">save</a> adds a redundant call. Reach for <a href="../../cell_memory/MemoryCell/save.html">save</a>
-only when the caller needs to control the write moment.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong>Gate</strong> — the framework's integrity check runs against the save
-tear-off.</li>
-<li><strong>Dispatch</strong> — the receptor chain routes the save command to the
-save action body.</li>
-<li><strong>Cancel pending debounce</strong> — a scheduled debounce is cancelled,
-so the save call decides the write moment, not the timer.</li>
-<li><strong>Wait for in-flight write</strong> — the write chain is awaited, so a
-save never races a queued write.</li>
-<li><strong>Dirty check</strong> — a clean cell returns <code>null</code> without touching the
-store.</li>
-<li><strong>Write</strong> — one <code>store.write</code> attempt. A successful write emits
-<a href="../../cell_memory/MemoryEvent.html">MemoryEvent.stored</a>; a conflict throws <a href="../../cell_memory/MemoryConflict-class.html">MemoryConflict</a> on the
-reply channel.</li>
-</ol>
-<h3 id="returns">Returns:</h3>
-<p>A future that completes with the envelope the store accepted, or
-<code>null</code> when the cell was clean or the policy was disabled, or with
-the failure on an error.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong>One attempt, no loop.</strong> If a newer value arrived during the
-<code>await</code>, <a href="../../cell_memory/MemoryCell/save.html">save</a> returns the envelope of the value it captured and
-leaves <a href="../../cell_memory/MemoryCell/dirty.html">dirty</a> true. A later <a href="../../cell_memory/MemoryCell/save.html">save</a> (or the next policy write)
-persists the newer value. A caller that needs a loop must build
-one.</li>
-<li><strong><code>save</code> does not write when the policy is disabled.</strong> A cell
-opened with <a href="../../cell_memory/MemoryWritePolicy/replay-constant.html">MemoryWritePolicy.replay</a> returns <code>null</code> from <a href="../../cell_memory/MemoryCell/save.html">save</a>
-— the policy short-circuits before any store call.</li>
-<li><strong>A successful write emits <a href="../../cell_memory/MemoryEvent.html">MemoryEvent.stored</a> but does not
-re-emit the value.</strong> The value was already broadcast by ingress or
-<a href="../../cell_memory/MemoryCell/load.html">load</a>; <a href="../../cell_memory/MemoryCell/save.html">save</a> only reports the persistence event.</li>
-<li><strong>A failed write leaves the cell dirty.</strong> The next scheduled write
-(or a retried <a href="../../cell_memory/MemoryCell/save.html">save</a>) can complete; nothing is silently discarded.</li>
-</ul>
+  <p>Writes the current domain value when the encoded payload differs
+from the stored baseline. Returns the committed envelope, or
+<code>null</code> when there was nothing to write.</p>
 </section>
 
 
@@ -132,16 +72,19 @@ re-emit the value.</strong> The value was already broadcast by ingress or
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Future&lt;MemoryEnvelope?&gt; save() {
-  final reply = Completer&lt;MemoryEnvelope?&gt;();
-  final ApplyCommand command = (
-  function: _save,
-  arguments: (
-  positionalArguments: null,
-  namedArguments: &lt;Symbol, Object?&gt;{#reply: reply},
-  ),
-  compensation: null,
+  final reply = Completer&lt;Object?&gt;();
+  return _submit&lt;MemoryEnvelope?&gt;(
+    (
+      function: _save,
+      arguments: (
+        positionalArguments: null,
+        namedArguments: {#reply: reply},
+      ),
+      compensation: null,
+    ),
+    reply,
+    &#39;save&#39;,
   );
-  return _submit(command, reply, &#39;save&#39;);
 }</code></pre>
 </section>
 
@@ -170,7 +113,7 @@ re-emit the value.</strong> The value was already broadcast by ingress or
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

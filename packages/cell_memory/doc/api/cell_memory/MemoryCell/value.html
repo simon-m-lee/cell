@@ -59,7 +59,7 @@
   <section id="getter">
     <section class="multi-line-signature">
       
-      <span class="returntype">T?</span>
+      <span class="returntype"><a href="../../cell_memory/MemorySnapshot-class.html">MemorySnapshot</a></span>
       get
       <span class="name ">value</span>
       
@@ -67,15 +67,42 @@
     </section>
     
 <section class="desc markdown">
-  <p>The committed in-process value, or <code>null</code> before the first load and
-after <a href="../../cell_memory/MemoryCell/unload.html">unload</a>. After <a href="../../cell_memory/MemoryCell/unload.html">unload</a>, read <a href="../../cell_memory/MemoryCell/loaded.html">loaded</a> before trusting <a href="../../cell_memory/MemoryCell/value.html">value</a>:
-the durable record, not the in-memory value, is the retained copy.</p>
+  <p>The point-in-time view of the record this cell owns.</p>
+<p>Never a <code>T</code>: the domain cell owns the value.</p>
 </section>
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">T? get value =&gt; _nucleus.runtime.value;</code></pre>
+  <pre class="language-dart"><code class="language-dart">MemorySnapshot get value {
+  final runtime = _nucleus.runtime;
+  final MemoryStatus status;
+  if (runtime.closed) {
+    status = MemoryStatus.closed;
+  } else if (runtime.saveSuspended) {
+    status = MemoryStatus.conflicted;
+  } else if (runtime.lastError != null &amp;&amp; runtime.touched) {
+    status = MemoryStatus.failed;
+  } else if (runtime.writeFuture != null) {
+    status = MemoryStatus.saving;
+  } else if (runtime.touched) {
+    status = MemoryStatus.dirty;
+  } else if (runtime.loaded) {
+    status = MemoryStatus.clean;
+  } else {
+    status = MemoryStatus.unloaded;
+  }
+  return MemorySnapshot(
+    status: status,
+    revision: runtime.revision,
+    generation: runtime.generation,
+    loaded: runtime.loaded,
+    dirty: runtime.touched,
+    attached: runtime.attached,
+    lastError: runtime.lastError,
+    conflict: runtime.conflict,
+  );
+}</code></pre>
 </section>
 
   </section>
@@ -105,7 +132,7 @@ the durable record, not the in-memory value, is the retained copy.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

@@ -75,7 +75,7 @@ persistence reads <a href="../cell_memory/MemoryEvent.html">stored</a>; a listen
 the event happened:</p>
 <ol>
 <li><strong><a href="../cell_memory/MemoryEvent.html">loaded</a></strong> — the store returned an envelope on
-<a href="../cell_memory/MemoryCell/load.html">MemoryCell.load</a> or <code>MemoryCell.open(loadOnOpen: true)</code>.</li>
+<a href="../cell_memory/MemoryCell/load.html">MemoryCell.load</a> or <code>MemoryCell.open(restore: true)</code>.</li>
 <li><strong><a href="../cell_memory/MemoryEvent.html">applied</a></strong> — an accepted pulse became the retained value.</li>
 <li><strong><a href="../cell_memory/MemoryEvent.html">stored</a></strong> — a scheduled write completed successfully.</li>
 <li><strong><a href="../cell_memory/MemoryEvent.html">unloaded</a></strong> — <a href="../cell_memory/MemoryCell/unload.html">MemoryCell.unload</a> flushed and is about to stop
@@ -117,7 +117,7 @@ book.
 happened. Switch on <code>pulse.event</code> to handle the five cases.
 <strong>When NOT to use:</strong> as a state — <a href="../cell_memory/MemoryEvent.html">MemoryEvent</a> describes an operation,
 not a value. The value is on <code>MemoryPulse.payload</code>.
-<strong>Live signature:</strong> <code>enum MemoryEvent</code> — pinned at <code>cell_memory: 1.1.0</code>.
+<strong>Live signature:</strong> <code>enum MemoryEvent</code> — pinned at <code>cell_memory: 1.0.0</code>.
 <strong>Do NOT confuse with:</strong> <code>TissueEvent</code> (a bitmask flag set, a different
 shape) or <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a> (a configuration choice, not an event).
 <strong>Guide:</strong> see the memory HowTo for "listening to a memory cell".
@@ -252,6 +252,47 @@ is always 0 on this event, because there is no stored revision to
 report. The in-memory value is also cleared; a subsequent
 <a href="../cell_memory/MemoryCell/load.html">MemoryCell.load</a> may hydrate the cell again (a fresh record with a
 new generation).</p>
+  
+
+</dd>
+
+            <dt id="conflicted" class="constant">
+    <span class="name ">conflicted</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryEvent.html">MemoryEvent</a></span>
+  
+
+</dt>
+<dd>
+  <p>A write lost the compare-and-swap race and the conflict policy
+decided to drop the local change (or <code>resolve</code> was called).</p>
+<p>The pulse carries the local value that was dropped.</p>
+  
+
+</dd>
+
+            <dt id="resolved" class="constant">
+    <span class="name ">resolved</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryEvent.html">MemoryEvent</a></span>
+  
+
+</dt>
+<dd>
+  <p>A conflict was resolved: the adopted remote value was hydrated
+into the domain cell (or <code>resolve(keepLocal | takeRemote | merge)</code>
+landed).</p>
+  
+
+</dd>
+
+            <dt id="failed" class="constant">
+    <span class="name ">failed</span>
+  <span class="signature">&#8594; const <a href="../cell_memory/MemoryEvent.html">MemoryEvent</a></span>
+  
+
+</dt>
+<dd>
+  <p>A write failed with a non-conflict error and the cell entered
+the failed state. Reported on <code>errors</code> as well.</p>
   
 
 </dd>
@@ -419,7 +460,7 @@ new generation).</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

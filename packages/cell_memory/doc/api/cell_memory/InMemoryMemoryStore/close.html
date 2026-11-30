@@ -67,10 +67,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>Closes the store and prevents further operations.</p>
-<h3 id="how-it-works">How it works</h3>
-<p>Transitions the internal lifecycle state to closed. Subsequent calls to
-<a href="../../cell_memory/InMemoryMemoryStore/read.html">read</a>, <a href="../../cell_memory/InMemoryMemoryStore/write.html">write</a>, <a href="../../cell_memory/InMemoryMemoryStore/remove.html">remove</a>, or <a href="../../cell_memory/InMemoryMemoryStore/list.html">list</a> will throw a <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.</p>
+  <p>Closes the store (C6). Idempotent: a second close returns the
+first close's future. Late calls throw <code>StateError</code>.</p>
 </section>
 
 
@@ -106,7 +104,7 @@ Future&lt;void&gt; close() async =&gt; _lifecycle.close();</code></pre>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

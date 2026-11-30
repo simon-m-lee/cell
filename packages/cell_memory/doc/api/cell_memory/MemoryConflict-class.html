@@ -55,35 +55,13 @@
 
     
 <section class="desc markdown">
-  <p><a href="../cell_memory/MemoryStore/write.html">MemoryStore.write</a> saw a revision or generation other than the one
-the writer expected.</p>
-<p>The store leaves the stored record unchanged. Carries both revisions so
-the caller can decide whether to retry or surface the conflict, and the
-stored row itself when the backend has it in hand (<a href="../cell_memory/MemoryConflict/stored.html">stored</a> is null only
-for hand-written test doubles).</p>
-<p><strong>Not a fault in the system</strong> — a <a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a> is the CAS working
-as designed: a concurrent writer, a stale writer, or a delete-and-
-recreate got in the way and the framework detected it. The correct
-reaction is usually "read the current revision and retry" — never "log
+  <p>The store holds a different version than the writer expected.</p>
+<p>The store leaves the stored record unchanged. <a href="../cell_memory/MemoryConflict/expected.html">expected</a> carries
+the version the writer read; <a href="../cell_memory/MemoryConflict/stored.html">stored</a> carries the row the store
+holds, when the backend has it in hand.</p>
+<p><strong>Not a fault in the system</strong> — a conflict is the CAS working as
+designed. The correct reaction is the conflict policy, never "log
 and give up".</p>
-<h3 id="ai-agent-guide">AI Agent Guide</h3>
-<p><strong>Layer:</strong> Memory — exception type.
-<strong>When to use:</strong> catch it to retry with a fresh expected revision, or
-to surface a lost update to the user. Read <a href="../cell_memory/MemoryConflict/actual.html">actual</a> for the stored
-revision and <a href="../cell_memory/MemoryConflict/stored.html">stored</a> for the stored row (when the backend supplies it).
-<strong>When NOT to use:</strong> as the reaction to an idempotent retry — those are
-no-ops (<a href="../cell_memory/MemoryStoreCas/isIdempotentRetry.html">MemoryStoreCas.isIdempotentRetry</a>) and never raise a conflict.
-<strong>Live signature:</strong> <code>MemoryConflict({required int expected, required int actual, MemoryEnvelope? stored})</code> — pinned at <code>cell_memory: 1.1.0</code>.
-<strong>Do NOT confuse with:</strong> <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> (data is wrong) or
-<a href="../cell_memory/MemoryIoException-class.html">MemoryIoException</a> (IO failed). A conflict means the data is intact and
-the writer is stale.
-<strong>Minimal compilable example</strong></p>
-<pre class="language-dart"><code class="language-dart">try {
-  throw MemoryConflict(expected: 4, actual: 5);
-} on MemoryConflict catch (e) {
-  print('retry from ${e.actual}'); // retry from 5
-}
-</code></pre>
 </section>
 
 
@@ -115,10 +93,10 @@ the writer is stale.
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="MemoryConflict.new" class="callable">
-          <span class="name"><a href="../cell_memory/MemoryConflict/MemoryConflict.html">MemoryConflict</a></span><span class="signature">({<span class="parameter" id="-param-expected"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expected</span>, </span><span class="parameter" id="-param-actual"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">actual</span>, </span><span class="parameter" id="-param-stored"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>?</span> <span class="parameter-name">stored</span></span>})</span>
+          <span class="name"><a href="../cell_memory/MemoryConflict/MemoryConflict.html">MemoryConflict</a></span><span class="signature">({<span class="parameter" id="-param-expected"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryVersion.html">MemoryVersion</a>?</span> <span class="parameter-name">expected</span>, </span><span class="parameter" id="-param-stored"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>?</span> <span class="parameter-name">stored</span></span>})</span>
         </dt>
         <dd>
-          Creates a conflict for <code>expected</code> against <code>actual</code>.
+          Creates a conflict for <code>expected</code> against the stored row.
         </dd>
     </dl>
   </section>
@@ -128,26 +106,14 @@ the writer is stale.
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
-        <dt id="actual" class="property">
-  <span class="name"><a href="../cell_memory/MemoryConflict/actual.html">actual</a></span>
-  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
-  
-
-</dt>
-<dd>
-  The revision the store actually holds (0 when absent).
-  <div class="features"><span class="feature">final</span></div>
-
-</dd>
-
         <dt id="expected" class="property">
   <span class="name"><a href="../cell_memory/MemoryConflict/expected.html">expected</a></span>
-  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryVersion.html">MemoryVersion</a>?</span>
   
 
 </dt>
 <dd>
-  The revision the writer expected.
+  The version the writer expected; null for a create.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -195,8 +161,7 @@ the writer is stale.
 
 </dt>
 <dd>
-  The row the store holds, when the backend can hand it over. Null for
-stores that only report revisions.
+  The row the store holds, when the backend can hand it over.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -286,7 +251,7 @@ stores that only report revisions.
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

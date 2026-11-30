@@ -53,43 +53,39 @@
 </h1></div>
 
     
-      <section class="multi-line-signature">
+
+    
         
+  <section id="getter">
+    <section class="multi-line-signature">
+      
   <div>
     <ol class="annotation-list">
         <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
     </ol>
   </div>
-        <a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>
-        <span class="name ">unmodifiable</span>
-        <div class="features"><span class="feature">late</span><span class="feature">final</span></div>
+      <span class="returntype"><a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+      get
+      <span class="name ">unmodifiable</span>
+      <div class="features"><span class="feature">override</span></div>
 
-      </section>
-      
+    </section>
+    
 <section class="desc markdown">
-  <p>The cached read-only view. Sealed methods throw before <code>apply</code>, so the
-store is never touched through this projection.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong>The view is cached.</strong> Repeated reads return the same
-<code>UnmodifiableMemoryCell</code> instance; calling <a href="../../cell_memory/MemoryCell/unmodifiable.html">unmodifiable</a> twice
-does not allocate twice.</li>
-<li><strong>The seals are on the method, not on the gate.</strong> A
-read-only view rejects every durability method before the framework
-action path runs, so a caller that bypasses the gate cannot write
-through the view. See <code>UnmodifiableMemoryCell</code> for the seal list.</li>
-</ul>
+  <p>A read-only view sharing this cell's runtime. Every durability
+method returns a future that completes with <a href="https://api.flutter.dev/flutter/dart-core/UnsupportedError-class.html">UnsupportedError</a>.</p>
 </section>
 
-      
+    
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-late final MemoryCell&lt;T&gt; unmodifiable = UnmodifiableMemoryCell&lt;T&gt;._(this);</code></pre>
+MemoryCell&lt;T&gt; get unmodifiable =&gt; UnmodifiableMemoryCell._(this);</code></pre>
 </section>
 
+  </section>
 
-    
+
 </div> <!-- /.main-content -->
 <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
   <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
@@ -114,7 +110,7 @@ late final MemoryCell&lt;T&gt; unmodifiable = UnmodifiableMemoryCell&lt;T&gt;._(
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

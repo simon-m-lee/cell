@@ -60,19 +60,19 @@
     </ol>
   </div>
 <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
-<span class="name ">remove</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span></li>
-</ol>)
+<span class="name ">remove</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, {</span></li>
+<li><span class="parameter" id="remove-param-ifVersion"><span class="type-annotation"><a href="../../cell_memory/MemoryVersion.html">MemoryVersion</a>?</span> <span class="parameter-name">ifVersion</span>, </span></li>
+</ol>})
 
       <div class="features"><span class="feature">override</span></div>
 
     </section>
     
 <section class="desc markdown">
-  <p>Deletes a record file from the storage directory.</p>
-<h3 id="how-it-works">How it works</h3>
-<p>Deletes both the primary <code>.json</code> file and any associated <code>.tmp</code> file
-for the given <code>id</code>. This operation is idempotent; it succeeds if the
-files do not exist.</p>
+  <p>Deletes the durable record for <code>id</code>.</p>
+<p>Removing an absent id succeeds. When <code>ifVersion</code> is given, a
+stored row that does not match it throws <a href="../../cell_memory/MemoryConflict-class.html">MemoryConflict</a> and is
+left in place.</p>
 </section>
 
 
@@ -80,30 +80,23 @@ files do not exist.</p>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Future&lt;void&gt; remove(String id) async {
-  return _lifecycle.run(() =&gt; _perId(id, () async {
-    final single = _singleFile;
-    if (single != null) {
-      final envelope = await _readSingle(id);
-      if (envelope == null) return;
-      try {
-        if (await single.exists()) await single.delete();
-      } on FileSystemException catch (e) {
-        throw MemoryIoException(&#39;cannot delete ${single.path}&#39;,
-            path: single.path, cause: e);
-      }
-      await _deleteQuietly(File(&#39;${single.path}.tmp&#39;));
-      return;
-    }
+Future&lt;void&gt; remove(String id, {MemoryVersion? ifVersion}) {
+  checkId(id);
+  return _lifecycle.run(() =&gt; _serializer.run(id, () async {
+    await _checkCaseCollision(id);
     final file = _fileFor(id);
-    final tmp = _tmpFor(id);
-    try {
-      if (await file.exists()) await file.delete();
-      if (await tmp.exists()) await tmp.delete();
-    } on FileSystemException catch (e) {
-      throw MemoryIoException(&#39;cannot delete ${file.path}&#39;,
-          path: file.path, cause: e);
+    if (!await file.exists()) return;
+    if (ifVersion != null) {
+      final existing = await _readEnvelopeFile(file);
+      if (existing != null &amp;&amp;
+          !_isExpired(existing) &amp;&amp;
+          (existing.revision != ifVersion.revision ||
+              existing.generation != ifVersion.generation)) {
+        throw MemoryConflict(expected: ifVersion, stored: existing);
+      }
     }
+    await _delete(file);
+    _nameIndex.remove(&#39;$id.json&#39;);
   }));
 }</code></pre>
 </section>
@@ -133,7 +126,7 @@ Future&lt;void&gt; remove(String id) async {
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

@@ -54,14 +54,13 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">MemoryConflict</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="-param-expected"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expected</span>, </span></li>
-<li><span class="parameter" id="-param-actual"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">actual</span>, </span></li>
+      <span class="name ">MemoryConflict</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="-param-expected"><span>required</span> <span class="type-annotation"><a href="../../cell_memory/MemoryVersion.html">MemoryVersion</a>?</span> <span class="parameter-name">expected</span>, </span></li>
 <li><span class="parameter" id="-param-stored"><span class="type-annotation"><a href="../../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>?</span> <span class="parameter-name">stored</span>, </span></li>
 </ol>})
     </section>
     
 <section class="desc markdown">
-  <p>Creates a conflict for <code>expected</code> against <code>actual</code>.</p>
+  <p>Creates a conflict for <code>expected</code> against the stored row.</p>
 </section>
 
 
@@ -70,9 +69,13 @@
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">MemoryConflict({
   required this.expected,
-  required this.actual,
   this.stored,
-}) : super(&#39;expected revision $expected, store holds $actual&#39;);</code></pre>
+}) : super(
+        expected == null
+            ? &#39;create conflict: the row already exists&#39;
+            : &#39;expected revision ${expected.revision} &#39;
+                &#39;(generation ${expected.generation})&#39;,
+      );</code></pre>
 </section>
 
 
@@ -100,7 +103,7 @@
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

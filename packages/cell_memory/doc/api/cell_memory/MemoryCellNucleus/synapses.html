@@ -69,9 +69,6 @@
 <section class="desc markdown">
   <p>Default-enabled records store the <code>Synapses.enabled</code> flyweight; the
 real set is materialized once on first access.</p>
-<p>Copied from <code>ValueNucleus</code> so repeated reads never rebuild a
-registry — a fresh <code>Synapses</code> per read would silently drop every
-observer linked before the read.</p>
 </section>
 
       
@@ -107,7 +104,7 @@ late final Synapses synapses = _resolveSynapses();</code></pre>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

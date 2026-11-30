@@ -54,8 +54,10 @@
 
     <section class="multi-line-signature">
       const
-      <span class="name ">MemoryWritePolicy</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="-param-mode"><span class="type-annotation"><a href="../../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a></span> <span class="parameter-name">mode</span> = <span class="default-value">MemoryWriteMode.debounced</span>, </span></li>
+      <span class="name ">MemoryWritePolicy</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="-param-mode"><span class="type-annotation"><a href="../../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a></span> <span class="parameter-name">mode</span> = <span class="default-value">MemoryWriteMode.immediate</span>, </span></li>
 <li><span class="parameter" id="-param-debounce"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">debounce</span> = <span class="default-value">const Duration(milliseconds: 300)</span>, </span></li>
+<li><span class="parameter" id="-param-maxWait"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">maxWait</span> = <span class="default-value">const Duration(seconds: 5)</span>, </span></li>
+<li><span class="parameter" id="-param-retry"><span class="type-annotation"><a href="../../cell_memory/MemoryRetry-class.html">MemoryRetry</a></span> <span class="parameter-name">retry</span> = <span class="default-value">const MemoryRetry.transient()</span>, </span></li>
 <li><span class="parameter" id="-param-enabled"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">enabled</span> = <span class="default-value">true</span>, </span></li>
 </ol>})
     </section>
@@ -64,9 +66,14 @@
   <p>Creates a write policy.</p>
 <h3 id="parameters">Parameters:</h3>
 <ul>
-<li><code>mode</code>: The write mode. Defaults to <a href="../../cell_memory/MemoryWriteMode.html">MemoryWriteMode.debounced</a>.</li>
+<li><code>mode</code>: The write mode. Defaults to <a href="../../cell_memory/MemoryWriteMode.html">MemoryWriteMode.immediate</a>.</li>
 <li><code>debounce</code>: The quiet period for <a href="../../cell_memory/MemoryWriteMode.html">MemoryWriteMode.debounced</a>.
 Defaults to 300 ms. Ignored by the other modes.</li>
+<li><code>maxWait</code>: The longest a debounced write may be postponed.
+Defaults to 5 s. Ignored by the other modes.</li>
+<li><code>retry</code>: The retry policy for transient IO failures. Defaults
+to <a href="../../cell_memory/MemoryRetry/MemoryRetry.transient.html">MemoryRetry.transient</a>. Never applied to conflicts or
+corruption.</li>
 <li><code>enabled</code>: Whether writes are scheduled at all. Defaults to
 <code>true</code>. Pass <code>false</code> (or <a href="../../cell_memory/MemoryWritePolicy/replay-constant.html">MemoryWritePolicy.replay</a>) for Causal
 Replay, where historical pulses must not be written back.</li>
@@ -78,8 +85,10 @@ Replay, where historical pulses must not be written back.</li>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">const MemoryWritePolicy({
-  this.mode = MemoryWriteMode.debounced,
+  this.mode = MemoryWriteMode.immediate,
   this.debounce = const Duration(milliseconds: 300),
+  this.maxWait = const Duration(seconds: 5),
+  this.retry = const MemoryRetry.transient(),
   this.enabled = true,
 });</code></pre>
 </section>
@@ -109,7 +118,7 @@ Replay, where historical pulses must not be written back.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

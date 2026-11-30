@@ -80,7 +80,7 @@
 ///   - when in-memory persistence is enough for the lifetime of one
 ///     process (use [InMemoryMemoryStore] from the web-safe library).
 /// **Live signature:** `library cell_memory_io;` — pinned at
-/// `cell_memory: 1.1.0`.
+/// `cell_memory: 1.0.0`.
 /// **Do NOT confuse with:** `package:cell_memory/cell_memory.dart` (the
 /// web-safe core this library extends) — the two imports are meant to be
 /// used together, not interchangeably. Do not import `cell_memory_io.dart`

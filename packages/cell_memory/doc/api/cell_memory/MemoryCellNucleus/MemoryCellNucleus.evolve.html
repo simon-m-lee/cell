@@ -68,43 +68,8 @@
     
 <section class="desc markdown">
   <p>A derivative blueprint sharing <code>principal</code>'s runtime and slots.</p>
-<p>Same shape as <code>ValueNucleus.evolve</code> — a named constructor, not a
-method — and also omits <code>others</code>. <code>synapses</code> defaults to the enabled
-flyweight so the derivative keeps a working egress registry instead
-of falling through the mask to <code>Synapses.disabled</code>.</p>
-<h3 id="parameters">Parameters:</h3>
-<ul>
-<li><code>bind</code>: An optional new upstream cell. <code>null</code> keeps the principal's
-<code>bind</code>.</li>
-<li><code>context</code>: A new <code>Context</code>. <code>null</code> keeps the principal's <code>context</code>.</li>
-<li><code>receptor</code>: A new receptor. <code>null</code> keeps the principal's receptor.</li>
-<li><code>testRule</code>: A new integrity gate. <code>null</code> keeps the principal's.</li>
-<li><code>synapses</code>: A new egress configuration. <code>null</code> defaults to
-<code>Synapses.enabled</code> (not the principal's <code>synapses</code>, because a
-derivative should not silently inherit an egress registry it may
-not intend to observe).</li>
-<li><code>ephemeralPolicy</code>: A new lifecycle policy. <code>null</code> keeps the
-principal's.</li>
-<li><code>user</code>: New user metadata. <code>null</code> keeps the principal's.</li>
-<li><code>overrideNucleus</code>: A complete overriding nucleus. When supplied,
-the caller's other parameters are ignored and the supplied
-nucleus's local record is used verbatim.</li>
-<li><code>principal</code>: The nucleus this one derives from. Required. Its
-<a href="../../cell_memory/MemoryCellNucleus/runtime.html">runtime</a> and <a href="../../cell_memory/MemoryCellNucleus/slots.html">slots</a> are the ones this derivative resolves to.</li>
-</ul>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong>The derivative has no local <code>runtime</code> or <code>slots</code>.</strong> Both getters
-walk to <code>principal</code>. A new value written through the derivative is
-the principal's value.</li>
-<li><strong><code>overrideNucleus</code> is all-or-nothing.</strong> When supplied, the other
-parameters are not merged into it; the supplied nucleus's record is
-used as-is.</li>
-<li><strong><code>synapses</code> defaults to enabled, not to the principal's.</strong> This
-differs from the other fields, which default to the principal's.
-The intent is that a derivative starts with a working egress
-registry unless the caller explicitly passes <code>Synapses.disabled</code>.</li>
-</ul>
+<p>Same shape as <code>ValueNucleus.evolve</code>. <code>synapses</code> defaults to
+enabled so the derivative keeps a working egress registry.</p>
 </section>
 
 
@@ -161,7 +126,7 @@ principal: principal,
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

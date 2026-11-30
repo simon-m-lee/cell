@@ -62,15 +62,14 @@
     </section>
     
 <section class="desc markdown">
-  <p>Converts the envelope to a JSON map with a deterministic key order.</p>
+  <p>Converts the envelope to a JSON map with a deterministic key
+order.</p>
 <h3 id="how-it-works">How it works</h3>
-<p>To ensure that the generated JSON is consistent across different platforms
-(critical for digital signatures and byte-level comparisons), this method:</p>
-<ol>
-<li>Orders keys strictly: <code>schema</code>, <code>id</code>, <code>kind</code>, <code>revision</code>, etc.</li>
-<li>Canonicalizes the <a href="../../cell_memory/MemoryEnvelope/payload.html">payload</a> using <a href="../../cell_memory/JsonPayloadKey/canonical.html">JsonPayloadKey.canonical</a>,
-ensuring nested Map keys are sorted alphabetically.</li>
-</ol>
+<p>Keys are ordered strictly: <code>schema</code>, <code>id</code>, <code>revision</code>,
+<code>generation</code>, <code>updatedAt</code>, <code>expiresAt</code>, <code>codec</code>, <code>codecVersion</code>,
+<code>payload</code>, <code>sourceCellId</code>, <code>meta</code>. The payload is canonicalized
+with <a href="../../cell_memory/JsonPayloadKey/canonical.html">JsonPayloadKey.canonical</a>; a payload whose map keys are not
+strings throws <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> — they are never stringified.</p>
 </section>
 
 
@@ -78,15 +77,18 @@ ensuring nested Map keys are sorted alphabetically.</li>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Map&lt;String, Object?&gt; toJson() =&gt; {
-  &#39;schema&#39;: schema,
+  &#39;schema&#39;: schemaVersion,
   &#39;id&#39;: id,
-  &#39;kind&#39;: kind,
   &#39;revision&#39;: revision,
   &#39;generation&#39;: generation,
   &#39;updatedAt&#39;: updatedAt.toUtc().toIso8601String(),
-  if (codec != null) &#39;codec&#39;: codec,
-  if (sourceCellId != null) &#39;sourceCellId&#39;: sourceCellId,
+  if (expiresAt != null)
+    &#39;expiresAt&#39;: expiresAt!.toUtc().toIso8601String(),
+  &#39;codec&#39;: codec,
+  &#39;codecVersion&#39;: codecVersion,
   &#39;payload&#39;: JsonPayloadKey.canonical(payload),
+  if (sourceCellId != null) &#39;sourceCellId&#39;: sourceCellId,
+  if (meta != null) &#39;meta&#39;: meta,
 };</code></pre>
 </section>
 
@@ -115,7 +117,7 @@ ensuring nested Map keys are sorted alphabetically.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

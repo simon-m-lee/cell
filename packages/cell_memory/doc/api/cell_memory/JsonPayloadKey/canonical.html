@@ -66,12 +66,13 @@
   <p>Recursively transforms a value into a canonical JSON structure.</p>
 <h3 id="how-it-works">How it works</h3>
 <ol>
-<li><strong>Maps</strong>: Converted to <a href="https://api.flutter.dev/flutter/dart-collection/SplayTreeMap-class.html">SplayTreeMap</a>, which sorts keys alphabetically.</li>
+<li><strong>Maps</strong>: Converted to <a href="https://api.flutter.dev/flutter/dart-collection/SplayTreeMap-class.html">SplayTreeMap</a>, which sorts keys
+alphabetically. Non-string keys throw <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a>.</li>
 <li><strong>Lists</strong>: Elements are recursively processed.</li>
-<li><strong>Prinitives</strong>: Returned as-is.</li>
+<li><strong>Primitives</strong>: Returned as-is.</li>
 </ol>
-<p>This ensures that <code>{ "a": 1, "b": 2 }</code> and <code>{ "b": 2, "a": 1 }</code> result
-in the same output.</p>
+<p>This ensures that <code>{ "a": 1, "b": 2 }</code> and <code>{ "b": 2, "a": 1 }</code>
+result in the same output.</p>
 </section>
 
 
@@ -82,7 +83,15 @@ in the same output.</p>
   if (value is Map) {
     final sorted = SplayTreeMap&lt;String, Object?&gt;();
     for (final entry in value.entries) {
-      sorted[entry.key.toString()] = canonical(entry.value);
+      final key = entry.key;
+      if (key is! String) {
+        throw ArgumentError.value(
+          key,
+          &#39;payload&#39;,
+          &#39;map keys must be strings, got ${key.runtimeType}&#39;,
+        );
+      }
+      sorted[key] = canonical(entry.value);
     }
     return sorted;
   }
@@ -118,7 +127,7 @@ in the same output.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

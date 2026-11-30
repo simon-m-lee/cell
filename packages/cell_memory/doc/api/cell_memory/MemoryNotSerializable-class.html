@@ -55,19 +55,13 @@
 
     
 <section class="desc markdown">
-  <p>An exception thrown when a value cannot be serialized into a JSON-compatible
-format.</p>
-<p>This exception ensures that non-serializable objects—such as closures,
-live cell instances, or database connections—are caught before they are
-passed to a <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>. This prevents storage backends from writing
-corrupted or useless data (like the string <code>"Instance of '...'"</code>).</p>
-<h3 id="when-to-use">When to use</h3>
-<ul>
-<li><strong>Validation</strong>: Throw this inside <a href="../cell_memory/MemoryCodec/encode.html">MemoryCodec.encode</a> if the input
-cannot be safely represented in the target storage format.</li>
-<li><strong>Pre-flight Checks</strong>: Use this to stop the storage pipeline before
-any I/O operations are initiated.</li>
-</ul>
+  <p>An exception thrown when a value cannot be serialized into a
+JSON-compatible format.</p>
+<p>This exception ensures that non-serializable objects — such as
+closures, live cell instances, or database connections — are caught
+before they are passed to a <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>. This prevents storage
+backends from writing corrupted or useless data (like the string
+<code>"Instance of '...'"</code>).</p>
 </section>
 
 
@@ -232,7 +226,7 @@ any I/O operations are initiated.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

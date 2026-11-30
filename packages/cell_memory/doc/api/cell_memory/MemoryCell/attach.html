@@ -58,7 +58,6 @@
 <span class="name ">attach</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="attach-param-upstream"><span class="type-annotation">Cell</span> <span class="parameter-name">upstream</span>, {</span></li>
 <li><span class="parameter" id="attach-param-project"><span class="type-annotation">T?</span> <span class="parameter-name">project</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-pulse"><span class="type-annotation">Pulse</span> <span class="parameter-name">pulse</span></span></li>
 </ol>)?, </span></li>
-<li><span class="parameter" id="attach-param-saveOnUpdate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">saveOnUpdate</span> = <span class="default-value">false</span>, </span></li>
 </ol>})
 
       
@@ -66,85 +65,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>Wires <code>upstream</code> into this cell through the framework's public
-observer binding — the seam Phase 0 verified for sources whose
-synapses are not publicly reachable (a <code>Cell.state</code>).</p>
-<p>Every accepted upstream pulse is projected with <code>project</code> (default:
-<code>pulse.payload as T</code>) and retained. Attaching twice throws
-<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>; call <a href="../../cell_memory/MemoryCell/detach.html">detach</a> first.</p>
-<p>Synchronous validators adopt inline (delivery stays synchronous);
-asynchronous validators are serialised on a FIFO chain so pulses are
-adopted in arrival order, never completion order, and a rejecting
-validator reports on <a href="../../cell_memory/MemoryCell/errors.html">errors</a>.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Use <a href="../../cell_memory/MemoryCell/attach.html">attach</a> to make this memory cell follow an upstream domain
-cell. Every accepted upstream pulse is projected and persisted per
-the write policy. The canonical use is <code>remember</code>, which calls
-<a href="../../cell_memory/MemoryCell/attach.html">attach</a> after <a href="../../cell_memory/MemoryCell/open.html">MemoryCell.open</a>.</p>
-<p>Do <strong>not</strong> use <a href="../../cell_memory/MemoryCell/attach.html">attach</a> when the caller wants to bind the memory
-cell as a <em>source</em> — that is <code>Cell.state</code>'s <code>bind</code> parameter on the
-downstream cell, not <a href="../../cell_memory/MemoryCell/attach.html">attach</a>. Do not use <a href="../../cell_memory/MemoryCell/attach.html">attach</a> when the memory
-cell is already attached — <a href="../../cell_memory/MemoryCell/detach.html">detach</a> first.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong>Gate</strong> — the framework's integrity check runs against the
-attach tear-off.</li>
-<li><strong>Dispatch</strong> — the receptor chain routes the attach command to
-the attach action body.</li>
-<li><strong>Enqueue</strong> — the action body enqueues on the turn chain.</li>
-<li><strong>Already-attached check</strong> — an already-attached cell throws
-<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> from the reply channel.</li>
-<li><strong>Install observer</strong> — a <code>Cell.observe</code> effect is installed on
-<code>upstream</code>. The effect runs the cell's <code>TestCell</code> against each
-pulse; a synchronous validator adopts inline, an asynchronous
-one is serialised on the ingress chain. A pulse that passes the
-gate and whose payload projects and encodes is retained. When
-<code>saveOnUpdate</code> is true, that acceptance also calls <a href="../../cell_memory/MemoryCell/save.html">save</a>.</li>
-<li><strong>Return</strong> — the returned future completes when the observer is
-installed.</li>
-</ol>
-<h3 id="parameters">Parameters:</h3>
-<ul>
-<li><code>upstream</code>: The cell to observe. Required. Its accepted pulses
-become this memory cell's ingress. This is the upstream the cell
-is bound to for durability — not the nucleus <code>bind</code>, which is a
-separate secondary upstream.</li>
-<li><code>project</code>: How to pull a value of type <code>T</code> out of an upstream
-pulse. Defaults to <code>pulse.payload as T?</code>. A failed projection is
-reported on <a href="../../cell_memory/MemoryCell/errors.html">errors</a> and does not write.</li>
-<li><code>saveOnUpdate</code>: When true, a pulse that passes this cell's
-<code>TestCell</code> and whose payload is valid calls <a href="../../cell_memory/MemoryCell/save.html">save</a>. Defaults to
-<code>false</code>, so an attached cell still writes only according to
-<a href="../../cell_memory/MemoryCell/policy.html">policy</a>. <a href="../../cell_memory/remember.html">remember</a> passes true unless <code>skipSaveOnUpdate</code> is set.</li>
-</ul>
-<h3 id="returns">Returns:</h3>
-<p>A future that completes when the observer is installed, or with the
-failure on an error.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong>Asynchronous validators are serialised.</strong> A <code>TestCell</code> that
-returns a <code>Future&lt;bool&gt;</code> (rare) does not race other pulses; the
-ingress chain ensures adoption in arrival order, not completion
-order. A rejecting async validator reports on <a href="../../cell_memory/MemoryCell/errors.html">errors</a> without
-adopting.</li>
-<li><strong>The observer is not attached during the open path.</strong> <a href="../../cell_memory/MemoryCell/attach.html">attach</a>
-is a separate call; the memory cell is not implicitly attached to
-anything. <code>remember</code> calls <a href="../../cell_memory/MemoryCell/attach.html">attach</a> explicitly.</li>
-<li><strong><code>project</code> is not called on the open path.</strong> The loaded value
-from <a href="../../cell_memory/MemoryCell/load.html">load</a> bypasses <code>project</code>; <code>project</code> is only for pulses
-delivered through the observer. A caller whose projection is
-required for every pulse must arrange for a second <code>project</code>
-application where the value is consumed (typically by making the
-downstream cell re-project through <code>Cell.derive</code>).</li>
-<li><strong>A detached observer's in-flight async validation is dropped.</strong>
-The attach token is compared before the validation result is
-adopted; a detach during a slow async validation discards the
-result.</li>
-<li><strong><code>saveOnUpdate</code> does not replace the policy.</strong> <a href="../../cell_memory/MemoryCell/save.html">save</a> cancels a
-pending debounce and writes the accepted value now. With the flag
-off, only <a href="../../cell_memory/MemoryCell/policy.html">policy</a> writes. A disabled policy (<code>replay</code>) makes
-<a href="../../cell_memory/MemoryCell/save.html">save</a> return without a store call.</li>
-</ul>
+  <p>Wires <code>upstream</code> through <code>Cell.observe</code>: every upstream pulse is
+projected and adopted. Throws <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> when already attached.</p>
 </section>
 
 
@@ -154,23 +76,24 @@ off, only <a href="../../cell_memory/MemoryCell/policy.html">policy</a> writes. 
   <pre class="language-dart"><code class="language-dart">Future&lt;void&gt; attach(
   Cell upstream, {
   T? Function(Pulse pulse)? project,
-  bool saveOnUpdate = false,
 }) {
-  final reply = Completer&lt;void&gt;();
-  final ApplyCommand command = (
-  function: _attach,
-  arguments: (
-  positionalArguments: null,
-  namedArguments: &lt;Symbol, Object?&gt;{
-    #reply: reply,
-    #source: upstream,
-    #project: project,
-    #saveOnUpdate: saveOnUpdate,
-  },
-  ),
-  compensation: null,
+  final reply = Completer&lt;Object?&gt;();
+  return _submit&lt;void&gt;(
+    (
+      function: _attach,
+      arguments: (
+        positionalArguments: null,
+        namedArguments: {
+          #reply: reply,
+          #source: upstream,
+          #project: project,
+        },
+      ),
+      compensation: null,
+    ),
+    reply,
+    &#39;attach&#39;,
   );
-  return _submit(command, reply, &#39;attach&#39;);
 }</code></pre>
 </section>
 
@@ -199,7 +122,7 @@ off, only <a href="../../cell_memory/MemoryCell/policy.html">policy</a> writes. 
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

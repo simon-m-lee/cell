@@ -67,7 +67,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>Closes the store and prevents further I/O.</p>
+  <p>Closes the store (C6). Idempotent: a second close returns the
+first close's future. Late calls throw <code>StateError</code>.</p>
 </section>
 
 
@@ -103,7 +104,7 @@ Future&lt;void&gt; close() async =&gt; _lifecycle.close();</code></pre>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

@@ -62,59 +62,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>Flushes if loaded, detaches, closes the errors stream, and closes the
-store only when <a href="../../cell_memory/MemoryCell/ownsStore.html">ownsStore</a> is <code>true</code>. Idempotent, including two calls
-made before the first turn runs.</p>
-<p>Ingress latches the moment this method returns its future. A failed
-flush still closes the cell; the error is rethrown and the owned
-store is still asked to close. <a href="../../cell_memory/MemoryCell/close.html">close</a> after <a href="../../cell_memory/MemoryCell/unload.html">unload</a> does not flush
-again — it releases the owned store the failed flush did not.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Use <a href="../../cell_memory/MemoryCell/close.html">close</a> when the caller is done with the cell for the lifetime
-of the process: a shutdown handler, a test teardown, a route
-disposal that will not re-open the same cell. The cell becomes
-terminal; every subsequent operation throws <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.</p>
-<p>Do <strong>not</strong> use <a href="../../cell_memory/MemoryCell/close.html">close</a> to pause or unload — that is <a href="../../cell_memory/MemoryCell/unload.html">unload</a>. Do not
-use <a href="../../cell_memory/MemoryCell/close.html">close</a> to delete the record — that is <a href="../../cell_memory/MemoryCell/remove.html">remove</a>. Do not use
-<a href="../../cell_memory/MemoryCell/close.html">close</a> to close a store shared with another cell — call the store's
-own <code>close()</code> from the composition root instead.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong>Latch ingress</strong> — the cell stops accepting new pulses.</li>
-<li><strong>Flush</strong> — if the cell was loaded, a final flush runs: the
-in-flight write is awaited; if still dirty, one more write is
-attempted.</li>
-<li><strong>Emit</strong> — on a clean flush, <a href="../../cell_memory/MemoryEvent.html">MemoryEvent.unloaded</a> is emitted
-with the last value.</li>
-<li><strong>Drop runtime state</strong> — the observer is detached, <a href="../../cell_memory/MemoryCell/value.html">value</a> is
-cleared, every flag resets.</li>
-<li><strong>Close the errors stream</strong> — <a href="../../cell_memory/MemoryCell/errors.html">errors</a> completes; no further
-errors can be reported.</li>
-<li><strong>Close the store (conditional)</strong> — when <a href="../../cell_memory/MemoryCell/ownsStore.html">ownsStore</a> is <code>true</code>,
-the store is closed exactly once. A store-close error does not
-replace the flush error the caller already owns.</li>
-</ol>
-<h3 id="returns">Returns:</h3>
-<p>A future that completes when the cell is fully closed and the owned
-store (if any) is closed, or with the failure on an error. The cell
-is closed even on failure.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong><code>close</code> is idempotent up to the completion.</strong> Two calls made
-before the first one finishes both return futures that complete
-successfully; a call made after the first one completes throws
-<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.</li>
-<li><strong><code>close</code> after <a href="../../cell_memory/MemoryCell/unload.html">unload</a> does not re-flush.</strong> The cell is already
-unloaded; <a href="../../cell_memory/MemoryCell/close.html">close</a> only releases the owned store (which <a href="../../cell_memory/MemoryCell/unload.html">unload</a>
-deliberately did not do). A caller that unloaded and then closed
-pays no second flush.</li>
-<li><strong><code>ownsStore</code> is the gate.</strong> A cell opened with <code>ownsStore: false</code>
-(the default) leaves the store open. The composition root owns the
-store's lifetime in that case.</li>
-<li><strong>The store closes even when the flush threw.</strong> The store-close
-error is held on <a href="../../cell_memory/MemoryCell/lastError.html">lastError</a>; the caller's original flush error is
-preserved on the returned future.</li>
-</ul>
+  <p>Flushes once, releases an owned store, and stops emitting.
+Idempotent, including two calls made before the first one runs.</p>
 </section>
 
 
@@ -122,16 +71,19 @@ preserved on the returned future.</li>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Future&lt;void&gt; close() {
-  final reply = Completer&lt;void&gt;();
-  final ApplyCommand command = (
-  function: _close,
-  arguments: (
-  positionalArguments: null,
-  namedArguments: &lt;Symbol, Object?&gt;{#reply: reply},
-  ),
-  compensation: null,
+  final reply = Completer&lt;Object?&gt;();
+  return _submit&lt;void&gt;(
+    (
+      function: _close,
+      arguments: (
+        positionalArguments: null,
+        namedArguments: {#reply: reply},
+      ),
+      compensation: null,
+    ),
+    reply,
+    &#39;close&#39;,
   );
-  return _submit(command, reply, &#39;close&#39;);
 }</code></pre>
 </section>
 
@@ -160,7 +112,7 @@ preserved on the returned future.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

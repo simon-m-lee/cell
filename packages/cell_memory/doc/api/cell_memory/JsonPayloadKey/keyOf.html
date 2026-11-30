@@ -65,9 +65,12 @@
 <section class="desc markdown">
   <p>Returns a canonical JSON string representation of the <code>payload</code>.</p>
 <h3 id="how-it-works">How it works</h3>
-<p>Converts the payload to a canonical form (sorting Map keys) and then
-encodes it to a JSON string. This string is suitable for use as a
-cache key or for detecting changes in state.</p>
+<p>Converts the payload to a canonical form (sorting Map keys) and
+then encodes it to a JSON string. This string is suitable for use
+as a cache key or for detecting changes in state.</p>
+<p>A payload that is not JSON-encodable throws <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>; a
+map with non-string keys throws <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> — keys are never
+stringified.</p>
 </section>
 
 
@@ -108,7 +111,7 @@ cache key or for detecting changes in state.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

@@ -67,15 +67,13 @@
     </section>
     
 <section class="desc markdown">
-  <p>Whether a callback is currently pending.</p>
-<p><code>true</code> between a <a href="../../cell_memory/ManualScheduler/schedule.html">schedule</a> call and the next <a href="../../cell_memory/ManualScheduler/elapse.html">elapse</a>, <a href="../../cell_memory/ManualScheduler/cancel.html">cancel</a>, or
-second <a href="../../cell_memory/ManualScheduler/schedule.html">schedule</a> call. <code>false</code> after a fired callback.</p>
+  <p>Whether at least one timer is pending.</p>
 </section>
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">bool get isPending =&gt; _run != null;</code></pre>
+  <pre class="language-dart"><code class="language-dart">bool get isPending =&gt; _timers.isNotEmpty;</code></pre>
 </section>
 
   </section>
@@ -105,7 +103,7 @@ second <a href="../../cell_memory/ManualScheduler/schedule.html">schedule</a> ca
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

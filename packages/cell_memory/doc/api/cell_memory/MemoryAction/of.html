@@ -64,32 +64,12 @@
     
 <section class="desc markdown">
   <p>The action an incoming pulse selects.</p>
-<p>The framework's receptor pipeline wraps every non-composite pulse in
-a step wrapper before the chain runs, so <code>pulse is MemoryCommand</code> is
-false inside the dispatcher. The wrapper delegates <code>Pulse.type</code>, and
-a <code>MemoryCommand</code> reports itself as its own type tag — that is the
-classification seam. A governed pulse (the <code>Cell.transaction</code> commit
-path) and everything else, including a domain <a href="../../cell_memory/MemoryPulse-class.html">MemoryPulse</a>, select
-<a href="../../cell_memory/MemoryAction.html">apply</a>; the adopt body already drops removed and unloaded memory
-events and echoes.</p>
-<h3 id="parameters">Parameters:</h3>
-<ul>
-<li><code>pulse</code>: The pulse to classify. Required. A <code>MemoryCommand</code> selects
-its own action; everything else selects <a href="../../cell_memory/MemoryAction.html">apply</a>.</li>
-</ul>
-<h3 id="returns">Returns:</h3>
-<p>The <a href="../../cell_memory/MemoryAction.html">MemoryAction</a> the dispatcher should invoke for <code>pulse</code>.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong>The step wrapper is why this method reads <code>pulse.type</code>.</strong> A
-direct <code>pulse is MemoryCommand</code> check would be false inside the
-dispatcher for a command the caller submitted, because the
-framework wrapped it. Reading <code>Pulse.type</code> crosses the wrapper.</li>
-<li><strong>Everything that is not a command selects <a href="../../cell_memory/MemoryAction.html">apply</a>.</strong> A transaction
-commit, a domain <a href="../../cell_memory/MemoryPulse-class.html">MemoryPulse</a> from a chained memory cell, and any
-other pulse all fall into the adopt path. The adopt body's own
-guards (echo suppression, memory-event filtering) do the rest.</li>
-</ul>
+<p>The framework's receptor pipeline wraps every non-composite pulse
+in a step wrapper before the chain runs, so <code>pulse is MemoryCommand</code> is false inside the dispatcher. The wrapper
+delegates <code>Pulse.type</code>, and a <code>MemoryCommand</code> reports itself as
+its own type tag — that is the classification seam. Everything
+else, including a transaction commit and a domain <a href="../../cell_memory/MemoryPulse-class.html">MemoryPulse</a>,
+selects <a href="../../cell_memory/MemoryAction.html">apply</a>; the adopt body drops its own echoes.</p>
 </section>
 
 
@@ -128,7 +108,7 @@ guards (echo suppression, memory-event filtering) do the rest.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

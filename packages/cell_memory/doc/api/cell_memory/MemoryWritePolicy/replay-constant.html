@@ -63,28 +63,17 @@
       
 <section class="desc markdown">
   <p>A policy that performs zero writes. Use with
-<code>MemoryCell.open(loadOnOpen: false, policy: MemoryWritePolicy.replay)</code>.</p>
-<p>Equivalent to <code>const MemoryWritePolicy(enabled: false)</code>. The <a href="../../cell_memory/MemoryWritePolicy/mode.html">mode</a>
-and <a href="../../cell_memory/MemoryWritePolicy/debounce.html">debounce</a> fields default to their usual values but are never
-read because <a href="../../cell_memory/MemoryWritePolicy/enabled.html">enabled</a> is <code>false</code>.</p>
+<code>MemoryCell.open(restore: false, policy: MemoryWritePolicy.replay)</code>.</p>
+<p>Equivalent to <code>const MemoryWritePolicy(enabled: false)</code>. The
+remaining fields keep their defaults but are never read because
+<a href="../../cell_memory/MemoryWritePolicy/enabled.html">enabled</a> is <code>false</code>.</p>
 <h3 id="when-to-use">When to use</h3>
-<p>In a Causal Replay host: open the cell with <code>loadOnOpen: false</code> so
-the historical value is not loaded, pass <a href="../../cell_memory/MemoryWritePolicy/replay-constant.html">replay</a> so the historical
-pulses are not written back, and feed the recorded pulses through
-the cell. The cell emits the same <a href="../../cell_memory/MemoryPulse-class.html">MemoryPulse</a>s the original run
-emitted, without duplicating writes to the durable store.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong><code>loadOnOpen: false</code> is part of the replay contract.</strong> Passing
-<a href="../../cell_memory/MemoryWritePolicy/replay-constant.html">replay</a> without <code>loadOnOpen: false</code> still loads the last stored
-value, which is usually not what a replay host wants (it should
-start from <a href="../../cell_memory/MemoryCell/open.html">MemoryCell.open</a>'s <a href="../../cell_memory/MemoryCell/open.html">MemoryCell.open</a> <code>initial</code>, not
-the current durable value).</li>
-<li><strong>Replay is not a write barrier on <code>save()</code>.</strong> A caller that calls
-<a href="../../cell_memory/MemoryCell/save.html">MemoryCell.save</a> directly on a cell opened with <a href="../../cell_memory/MemoryWritePolicy/replay-constant.html">replay</a> still
-gets <code>null</code> back (no write); the policy short-circuits before any
-store call. See <a href="../../cell_memory/MemoryCell/save.html">MemoryCell.save</a>'s contract.</li>
-</ul>
+<p>In a Causal Replay host: open the cell with <code>restore: false</code> so
+the historical value is not loaded, pass <a href="../../cell_memory/MemoryWritePolicy/replay-constant.html">replay</a> so the
+historical pulses are not written back, and feed the recorded
+pulses through the cell. The cell emits the same memory pulses
+the original run emitted, without duplicating writes to the
+durable store.</p>
 </section>
 
       
@@ -119,7 +108,7 @@ store call. See <a href="../../cell_memory/MemoryCell/save.html">MemoryCell.save
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

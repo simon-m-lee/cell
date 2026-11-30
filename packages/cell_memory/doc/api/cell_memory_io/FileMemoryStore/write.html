@@ -59,9 +59,9 @@
         <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
     </ol>
   </div>
-<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
-<span class="name ">write</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="write-param-envelope"><span class="type-annotation"><a href="../../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span> <span class="parameter-name">envelope</span>, {</span></li>
-<li><span class="parameter" id="write-param-expectedRevision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expectedRevision</span>, </span></li>
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span>&gt;</span></span>
+<span class="name ">write</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="write-param-draft"><span class="type-annotation"><a href="../../cell_memory/MemoryDraft-class.html">MemoryDraft</a></span> <span class="parameter-name">draft</span>, {</span></li>
+<li><span class="parameter" id="write-param-expected"><span class="type-annotation"><a href="../../cell_memory/MemoryVersion.html">MemoryVersion</a>?</span> <span class="parameter-name">expected</span>, </span></li>
 </ol>})
 
       <div class="features"><span class="feature">override</span></div>
@@ -69,17 +69,16 @@
     </section>
     
 <section class="desc markdown">
-  <p>Writes a record to the file system using atomic replacement.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li>Compares the current file revision with <code>expectedRevision</code>.</li>
-<li>Serializes the <code>envelope</code> to a <code>.tmp</code> file and flushes it to disk.</li>
-<li>Renames the <code>.tmp</code> file to the target <code>.json</code> name.</li>
-</ol>
-<h3 id="errors">Errors</h3>
-<p>Throws <a href="../../cell_memory/MemoryConflict-class.html">MemoryConflict</a> if the revision check fails.
-Throws <a href="../../cell_memory/MemoryIoException-class.html">MemoryIoException</a> if filesystem permissions or hardware issues
-prevent the write or rename.</p>
+  <p>Atomically installs <code>draft</code> under the rules of <a href="../../cell_memory/MemoryCas/decide.html">MemoryCas.decide</a>
+and returns the committed envelope (C2).</p>
+<p><code>expected</code> is the version the writer read: <code>null</code> means "the row
+must be absent" (a create); otherwise the store compares revision
+and generation. The store assigns the next revision and the
+commit instant.</p>
+<p><strong>Throws:</strong> <a href="../../cell_memory/MemoryConflict-class.html">MemoryConflict</a> when the decide step refuses the
+write (the stored row rides on the exception when available);
+<a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> on a malformed existing row; <a href="../../cell_memory/MemoryIoException-class.html">MemoryIoException</a>
+on backend IO failure.</p>
 </section>
 
 
@@ -87,26 +86,56 @@ prevent the write or rename.</p>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Future&lt;void&gt; write(MemoryEnvelope envelope,
-    {required int expectedRevision}) async {
-  return _lifecycle.run(() =&gt; _perId(envelope.id, () {
-    final single = _singleFile;
-    if (single != null) {
-      return _commit(
-        single,
-        File(&#39;${single.path}.tmp&#39;),
-        envelope,
-        expectedRevision,
-        singleFile: true,
-      );
+Future&lt;MemoryEnvelope&gt; write(MemoryDraft draft, {MemoryVersion? expected}) {
+  checkId(draft.id);
+  return _lifecycle.run(() =&gt; _serializer.run(draft.id, () async {
+    await _ensureDirectory();
+    await _checkCaseCollision(draft.id);
+
+    final file = _fileFor(draft.id);
+    MemoryEnvelope? existing;
+    if (await file.exists()) {
+      existing = await _readEnvelopeFile(file);
+      if (existing != null &amp;&amp; existing.id != draft.id) {
+        throw MemoryCorrupt(&#39;envelope id &quot;${existing.id}&quot; does not &#39;
+            &#39;match file &quot;${draft.id}&quot;&#39;);
+      }
+      if (existing != null &amp;&amp; _isExpired(existing)) {
+        existing = null; &#47;&#47; expired is equivalent to absent
+      }
     }
-    return _commit(
-      _fileFor(envelope.id),
-      _tmpFor(envelope.id),
-      envelope,
-      expectedRevision,
-      singleFile: false,
+
+    final now = _clock.now();
+    final decision = MemoryCas.decide(
+      stored: existing,
+      draft: draft,
+      expected: expected,
+      updatedAt: now,
     );
+    switch (decision) {
+      case MemoryCasCommit(:final nextRevision):
+        final generation =
+            draft.generation ?? MemoryEnvelope.mintGeneration();
+        final committed = MemoryEnvelope(
+          id: draft.id,
+          revision: nextRevision,
+          generation: generation,
+          updatedAt: now,
+          expiresAt: draft.expiresAt,
+          codec: draft.codec,
+          codecVersion: draft.codecVersion,
+          payload: draft.payload,
+          sourceCellId: draft.sourceCellId,
+          meta: draft.meta,
+        );
+        await _writeAtomically(file, committed);
+        _nameIndex.add(&#39;${draft.id}.json&#39;);
+        return committed;
+      case MemoryCasAlreadyApplied(:final stored):
+        return stored;
+      case MemoryCasConflict(:final stored):
+        throw MemoryConflict(expected: expected, stored: stored);
+    }
   }));
 }</code></pre>
 </section>
@@ -136,7 +165,7 @@ Future&lt;void&gt; write(MemoryEnvelope envelope,
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

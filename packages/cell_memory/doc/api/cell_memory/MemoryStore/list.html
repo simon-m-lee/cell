@@ -62,14 +62,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>Ids this store currently holds. Order is unspecified.</p>
-<p><strong>Snapshot semantics:</strong> implementations must return a settled view —
-a write that was already in flight when <a href="../../cell_memory/MemoryStore/list.html">list</a> was called is either
-fully included or fully absent. The shipped stores satisfy this by
-waiting for their in-flight operations before scanning.</p>
-<p>A malformed id in the store (e.g. a file whose name fails
-<a href="../../cell_memory/MemoryIdGrammar-class.html">MemoryIdGrammar</a>) is <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>, not a silent omission: a store
-with unreadable records is a store a caller must be told about.</p>
+  <p>Ids this store currently holds, as a settled snapshot excluding
+expired rows (C3, C7). Order is unspecified.</p>
 </section>
 
 
@@ -104,7 +98,7 @@ with unreadable records is a store a caller must be told about.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

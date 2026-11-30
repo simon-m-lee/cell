@@ -60,18 +60,19 @@
     </ol>
   </div>
 <span class="returntype">T</span>
-<span class="name ">decode</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="decode-param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span></span></li>
-</ol>)
+<span class="name ">decode</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="decode-param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span>, {</span></li>
+<li><span class="parameter" id="decode-param-fromVersion"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">fromVersion</span>, </span></li>
+</ol>})
 
       <div class="features"><span class="feature">override</span></div>
 
     </section>
     
 <section class="desc markdown">
-  <p>Decodes a stored payload back into the application type <code>T</code>.</p>
-<h3 id="errors">Errors</h3>
-<p>Throws <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> if the payload structure does not match
-the expected format for <code>T</code>.</p>
+  <p>Decodes a stored payload back into <code>T</code>.</p>
+<p><code>fromVersion</code> is the <code>codecVersion</code> recorded in the envelope.
+Implementations must reject a version newer than their own with
+<a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> (unsupported).</p>
 </section>
 
 
@@ -79,7 +80,34 @@ the expected format for <code>T</code>.</p>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-T decode(Object? payload) =&gt; _fromJson(payload);</code></pre>
+T decode(Object? payload, {required int fromVersion}) {
+  if (fromVersion &gt; version) {
+    throw MemoryCorrupt(
+      &#39;codec $name v$fromVersion is newer than this package knows &#39;
+      &#39;(v$version)&#39;,
+    );
+  }
+  if (fromVersion &lt; version) {
+    final migration = migrations[fromVersion];
+    if (migration != null) {
+      final migrated = migration(payload);
+      if (migrated != null) return migrated;
+    }
+    &#47;&#47; No migration for this version step: try decoding directly and
+    &#47;&#47; let the caller see a corrupt payload rather than a silent
+    &#47;&#47; misread.
+  }
+  try {
+    return _fromJson(payload);
+  } on MemoryCorrupt {
+    rethrow;
+  } on FormatException catch (e) {
+    throw MemoryCorrupt(&#39;malformed payload for $T: $e&#39;);
+  } on TypeError catch (e) {
+    throw MemoryCorrupt(&#39;payload ${payload.runtimeType} cannot be &#39;
+        &#39;decoded as $T: $e&#39;);
+  }
+}</code></pre>
 </section>
 
 
@@ -107,7 +135,7 @@ T decode(Object? payload) =&gt; _fromJson(payload);</code></pre>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

@@ -56,19 +56,8 @@
     
 <section class="desc markdown">
   <p>Base type of the store exception hierarchy.</p>
-<p>Subtypes: <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>, <a href="../cell_memory/MemoryIoException-class.html">MemoryIoException</a>, and <a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a>.</p>
-<h3 id="ai-agent-guide">AI Agent Guide</h3>
-<p><strong>Layer:</strong> Memory — exception base. Not a supported public API for
-pattern matching beyond the three concrete subtypes.
-<strong>When to use:</strong> catch <a href="../cell_memory/MemoryStoreException-class.html">MemoryStoreException</a> when the reaction is the
-same for all store failures ("log and retry the whole operation"); catch
-a concrete subtype when the reaction depends on the kind of failure.
-<strong>When NOT to use:</strong> <code>catch (e)</code> on raw <code>Object</code> — the sealed hierarchy
-exists so every store failure is one of exactly three shapes.
-<strong>Live signature:</strong> <code>sealed class MemoryStoreException implements Exception</code> — pinned at <code>cell_memory: 1.1.0</code>.
-<strong>Do NOT confuse with:</strong> <code>StateError</code> from a closed store (that is a
-lifecycle error, not a store failure), or <code>ArgumentError</code> from
-<a href="../cell_memory/MemoryIdGrammar/check.html">MemoryIdGrammar.check</a> (invalid input, not corrupt data).</p>
+<p>Subtypes: <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>, <a href="../cell_memory/MemoryIoException-class.html">MemoryIoException</a>, and
+<a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a>.</p>
 </section>
 
 
@@ -227,7 +216,7 @@ lifecycle error, not a store failure), or <code>ArgumentError</code> from
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

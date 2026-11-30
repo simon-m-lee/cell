@@ -56,76 +56,57 @@
 
     
 <section class="desc markdown">
-  <p>Schedules the debounced store write for a memory cell.</p>
-<p>The production default is <a href="../cell_memory/TimerScheduler-class.html">TimerScheduler</a>. Tests pass <a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a>
-and call <a href="../cell_memory/ManualScheduler/elapse.html">ManualScheduler.elapse</a>; no test waits out the debounce window
-on a real timer.</p>
+  <p>A timer seam for memory writes.</p>
+<p>The production default is <a href="../cell_memory/TimerScheduler-class.html">TimerScheduler</a>. Tests pass
+<a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a>, a virtual-time scheduler with no real timers:
+<a href="../cell_memory/ManualScheduler/advance.html">ManualScheduler.advance</a> moves the clock forward and fires exactly
+the timers that became due, in due order. No test waits out a
+debounce window on a real timer.</p>
 <h3 id="when-to-use">When to use</h3>
-<p>Use <a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a> when writing a <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> backend, or a test
-double, that needs to drive the debounced write path of a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>
-deterministically. Pass a <a href="../cell_memory/TimerScheduler-class.html">TimerScheduler</a> in production; pass a
-<a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a> in tests.</p>
-<p>Do <strong>not</strong> use <a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a> as a general-purpose timer or clock.
-It is a one-shot replace-or-fire scheduler scoped to the memory write
-path, not a recurring timer.</p>
+<p>Use <a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a> when writing a <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> backend or a test
+double that must drive the debounced write path deterministically.
+Pass a <a href="../cell_memory/TimerScheduler-class.html">TimerScheduler</a> in production; pass a <a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a> in
+tests.</p>
+<p>Do <strong>not</strong> use <a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a> as a general-purpose timer. It is a
+one-shot timer pool scoped to the memory write path.</p>
 <h3 id="how-it-works">How it works</h3>
 <ol>
-<li><strong><a href="../cell_memory/MemoryScheduler/schedule.html">schedule</a></strong> starts a new schedule for the given delay. Any
-pending schedule is discarded — this is replace, not append.</li>
-<li><strong>Fire</strong> — when the delay elapses, the scheduled callback runs once
-and the schedule becomes empty. There is no "reschedule" between
-runs; the caller must call <a href="../cell_memory/MemoryScheduler/schedule.html">schedule</a> again.</li>
-<li><strong><a href="../cell_memory/MemoryScheduler/cancel.html">cancel</a></strong> discards the pending schedule without running it. If
-nothing is pending, <a href="../cell_memory/MemoryScheduler/cancel.html">cancel</a> is a no-op.</li>
+<li><strong><a href="../cell_memory/MemoryScheduler/schedule.html">schedule</a></strong> registers a one-shot timer for the given delay and
+returns a <a href="../cell_memory/MemoryTimerHandle-class.html">MemoryTimerHandle</a>. Unlike the old replace-only
+contract, several timers can be pending at once — a debounce
+timer and a <code>maxWait</code> timer coexist by design.</li>
+<li><strong>Fire</strong> — when the delay elapses, the callback runs once. The
+timer is consumed; the caller schedules again if it needs a
+repeat.</li>
+<li><strong><a href="../cell_memory/MemoryScheduler/cancel.html">cancel</a></strong> drops every pending timer without running it.
+Individual timers can be dropped through their handle without
+touching the others.</li>
+<li><strong><a href="../cell_memory/MemoryScheduler/dispose.html">dispose</a></strong> releases the scheduler's resources. After dispose,
+<a href="../cell_memory/MemoryScheduler/schedule.html">schedule</a> is a no-op that returns a cancelled handle.</li>
 </ol>
 <h3 id="non-obvious">Non-obvious</h3>
 <ul>
-<li><strong>Schedule replaces, never appends.</strong> A second <a href="../cell_memory/MemoryScheduler/schedule.html">schedule</a> call before
-the first fires discards the first. That is the debounce contract: a
-new input resets the window.</li>
-<li><strong>The callback runs at most once per <a href="../cell_memory/MemoryScheduler/schedule.html">schedule</a> call.</strong> A scheduler
-that fires twice for one <a href="../cell_memory/MemoryScheduler/schedule.html">schedule</a> is broken; a test double that
-does so would mask a real debounce bug.</li>
-<li><strong>No error channel.</strong> If the scheduled callback throws, the throw is
-reported to the zone it runs in. The scheduler itself does not catch
-it; a caller that needs error isolation wraps the callback.</li>
-<li><strong>No clock surface.</strong> The scheduler does not expose "now" or "when
-the pending schedule fires". A test that needs to know reads
-<a href="../cell_memory/ManualScheduler/lastDelay.html">ManualScheduler.lastDelay</a>; production code does not need to.</li>
+<li><strong>The callback runs at most once per <a href="../cell_memory/MemoryScheduler/schedule.html">schedule</a> call.</strong> A
+scheduler that fires twice for one schedule is broken; a test
+double that does so would mask a real debounce bug.</li>
+<li><strong>No error channel.</strong> If a callback throws, the throw is reported
+to the zone it runs in. The scheduler does not catch it; a caller
+that needs error isolation wraps the callback.</li>
+<li><strong>Virtual time is strict.</strong> <a href="../cell_memory/ManualScheduler/advance.html">ManualScheduler.advance</a> fires only
+timers whose due time has arrived, and never the same timer twice.
+A callback that is not yet due stays pending.</li>
 </ul>
 <h3 id="see-also">See also</h3>
 <ul>
-<li><a href="../cell_memory/TimerScheduler-class.html">TimerScheduler</a> — the production implementation backed by a real
-<a href="https://api.flutter.dev/flutter/dart-async/Timer-class.html">Timer</a>.</li>
+<li><a href="../cell_memory/TimerScheduler-class.html">TimerScheduler</a> — the production implementation backed by real
+<a href="https://api.flutter.dev/flutter/dart-async/Timer-class.html">Timer</a>s.</li>
 <li><a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a> — the deterministic test implementation.</li>
-<li><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> — the policy that decides when a memory cell
+<li><a href="../cell_memory/MemoryTimerHandle-class.html">MemoryTimerHandle</a> — the per-timer cancel surface.</li>
+<li><code>MemoryWritePolicy</code> — the policy that decides when a memory cell
 calls <a href="../cell_memory/MemoryScheduler/schedule.html">schedule</a>.</li>
+<li><code>MemoryClock</code> — the wall-clock seam, separate from this timer
+seam.</li>
 </ul>
-<h3 id="ai-agent-guide">AI Agent Guide</h3>
-<p><strong>Layer:</strong> Memory — write-timing seam. Not a Cell, not a Flow, not a
-Tissue book.
-<strong>When to use:</strong> a new <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> backend, or a test that needs to
-control the debounce window deterministically.
-<strong>When NOT to use:</strong> general timing — use a real <code>Timer</code> or a
-<code>Stream.periodic</code>. This interface exists only to make the debounced
-memory write testable.
-<strong>Live signature:</strong> <code>abstract interface class MemoryScheduler</code> —
-pinned at <code>cell_memory: 1.1.0</code>.
-<strong>Do NOT confuse with:</strong> <code>Timer</code> (Dart's timer) or <code>Stream.periodic</code>
-(recurring). <a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a> is a one-shot replace-or-fire scheduler
-for the memory write path.
-<strong>Guide:</strong> see the memory HowTo for "testing debounced writes".
-<strong>Example:</strong> <code>test/scheduler_test.dart</code>.
-<strong>Cross-layer:</strong> none — scheduler choice is a memory-internal seam.
-<strong>Minimal compilable example</strong></p>
-<pre class="language-dart"><code class="language-dart">final s = ManualScheduler();
-var fired = 0;
-s.schedule(const Duration(milliseconds: 300), () =&gt; fired++);
-print(s.isPending);   // true
-s.elapse();
-print(fired);         // 1
-print(s.isPending);   // false
-</code></pre>
 </section>
 
 
@@ -197,7 +178,20 @@ print(s.isPending);   // false
 
 </dt>
 <dd>
-  Cancels the pending schedule, if any.
+  Cancels every pending timer without running its callback.
+  
+
+</dd>
+
+        <dt id="dispose" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryScheduler/dispose.html">dispose</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Releases the scheduler's resources and cancels pending timers.
   
 
 </dd>
@@ -217,13 +211,13 @@ print(s.isPending);   // false
 
         <dt id="schedule" class="callable">
   <span class="name"><a href="../cell_memory/MemoryScheduler/schedule.html">schedule</a></span><span class="signature">(<wbr><span class="parameter" id="schedule-param-delay"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">delay</span>, </span><span class="parameter" id="schedule-param-run"><span class="type-annotation">void</span> <span class="parameter-name">run</span>()</span>)
-    <span class="returntype parameter">&#8594; void</span>
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryTimerHandle-class.html">MemoryTimerHandle</a></span>
   </span>
   
 
 </dt>
 <dd>
-  Schedules <code>run</code> after <code>delay</code>, replacing any pending schedule.
+  Schedules <code>run</code> to fire once after <code>delay</code>.
   
 
 </dd>
@@ -291,7 +285,7 @@ print(s.isPending);   // false
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

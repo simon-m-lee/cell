@@ -55,37 +55,40 @@
 
     
 <section class="desc markdown">
-  <p>The standardized data container for all <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> persistence operations.</p>
-<p>This class defines the strict schema used to wrap application data before it is
-written to a storage backend. By using a unified envelope, the framework
-ensures that state remains portable across different storage providers
-(e.g., local files, databases, or cloud storage).</p>
-<p>Backends do not invent their own schema beyond how they persist this
-map. The envelope is schema 1: <code>schema</code>, <code>id</code>, <code>kind</code>, <code>revision</code>,
-<code>generation</code>, <code>updatedAt</code>, <code>codec</code>, <code>sourceCellId</code>, <code>payload</code> — in that
-key order when serialised, with null optionals omitted.</p>
-<p><a href="../cell_memory/MemoryEnvelope/payload.html">payload</a> is the JSON-encoded form of the retained value; it is never a
-Dart object. <a href="../cell_memory/MemoryEnvelope/revision.html">revision</a> is monotonic per <a href="../cell_memory/MemoryEnvelope/id.html">id</a>, starting at 1; <code>0</code> is not
-written — it means "absent" as an <code>expectedRevision</code>.</p>
-<p><a href="../cell_memory/MemoryEnvelope/generation.html">generation</a> is the life of the record: minted once on the create and
-copied onto every later revision. <code>remove</code> ends the life; the next
-create mints a new one. A writer that carries a stale generation after
-a delete-and-recreate is a conflict, closing the revision-number ABA
-hole.</p>
-<h3 id="serialized-structure">Serialized Structure</h3>
-<p>To ensure deterministic output and stable file comparisons, the envelope
-follows a strict key order during serialization: <code>schema</code>, <code>id</code>, <code>kind</code>,
-<code>revision</code>, <code>generation</code>, <code>updatedAt</code>, <code>codec</code>, <code>sourceCellId</code>, and <code>payload</code>.</p>
-<h3 id="concurrency-and-versioning">Concurrency and Versioning</h3>
+  <p>The standardized data container for all <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> persistence
+operations.</p>
+<p>The envelope is <strong>schema 2</strong>: <code>schema</code>, <code>id</code>, <code>revision</code>,
+<code>generation</code>, <code>updatedAt</code>, <code>expiresAt?</code>, <code>codec</code>, <code>codecVersion</code>,
+<code>payload</code>, <code>sourceCellId?</code>, <code>meta?</code> — in that key order when
+serialised, with null optionals omitted.</p>
+<p><a href="../cell_memory/MemoryEnvelope/payload.html">payload</a> is the JSON-encoded form of the retained value; it is
+never a Dart object. <a href="../cell_memory/MemoryEnvelope/revision.html">revision</a> is monotonic per <a href="../cell_memory/MemoryEnvelope/id.html">id</a>, starting at
+1; <code>0</code> is never written — it means "absent" as an <code>expected</code>
+revision. <a href="../cell_memory/MemoryEnvelope/generation.html">generation</a> is the life of the record: minted once on
+the create and copied onto every later revision. <code>remove</code> ends the
+life; the next create mints a new one. A writer that carries a
+stale generation after a delete-and-recreate is a conflict,
+closing the revision-number ABA hole.</p>
+<h3 id="error-split">Error split</h3>
+<p>A <strong>caller mistake</strong> — a bad id, a non-positive revision, a
+malformed generation, a missing timestamp or codec — throws
+<a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> at construction. A <strong>stored-data problem</strong> —
+schema 1, unknown top-level keys, wrong field types, a malformed
+timestamp string — throws <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> from <a href="../cell_memory/MemoryEnvelope/fromJson.html">fromJson</a>. The two
+classes are deliberately separate: the caller can fix the first
+without touching the store, and the second names a corrupt row.</p>
+<h3 id="non-obvious">Non-obvious</h3>
 <ul>
-<li><strong>Revision</strong>: A monotonic counter that increments with every update. It
-is used for optimistic concurrency control to prevent lost updates.</li>
-<li><strong>Generation</strong>: A unique identifier representing the specific "life" of
-a record. It is created when a record is first saved and remains the same
-across all updates. If a record is deleted and recreated, a new
-generation is assigned. This prevents "ABA" errors where a stale writer
-might accidentally update a newer record that happens to have the same
-revision number.</li>
+<li><strong><code>updatedAt</code> has no default.</strong> The store or the caller supplies
+the commit instant; the envelope never reads <code>DateTime.now()</code>.
+That keeps writes reproducible under an injected clock.</li>
+<li><strong>Unknown <code>meta</code> keys are ignored</strong> on read. <code>meta</code> is the open
+extension point: new keys can appear in newer writers without
+breaking older readers. Unknown <em>top-level</em> keys are
+<code>MemoryCorrupt</code> — that is the schema boundary.</li>
+<li><strong><code>codecVersion</code> travels with the payload.</strong> A newer codec
+version than the reader knows is <code>MemoryCorrupt(unsupported)</code> at
+decode time, never a silent misread.</li>
 </ul>
 </section>
 
@@ -96,10 +99,10 @@ revision number.</li>
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="MemoryEnvelope.new" class="callable">
-          <span class="name"><a href="../cell_memory/MemoryEnvelope/MemoryEnvelope.html">MemoryEnvelope</a></span><span class="signature">({<span class="parameter" id="-param-id"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, </span><span class="parameter" id="-param-kind"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">kind</span> = <span class="default-value">&#39;value&#39;</span>, </span><span class="parameter" id="-param-revision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">revision</span>, </span><span class="parameter" id="-param-generation"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">generation</span>, </span><span class="parameter" id="-param-updatedAt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">updatedAt</span>, </span><span class="parameter" id="-param-schema"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">schema</span> = <span class="default-value">schemaVersion</span>, </span><span class="parameter" id="-param-payload"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span>, </span><span class="parameter" id="-param-codec"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">codec</span>, </span><span class="parameter" id="-param-sourceCellId"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">sourceCellId</span></span>})</span>
+          <span class="name"><a href="../cell_memory/MemoryEnvelope/MemoryEnvelope.html">MemoryEnvelope</a></span><span class="signature">({<span class="parameter" id="-param-id"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, </span><span class="parameter" id="-param-revision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">revision</span>, </span><span class="parameter" id="-param-generation"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">generation</span>, </span><span class="parameter" id="-param-updatedAt"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a></span> <span class="parameter-name">updatedAt</span>, </span><span class="parameter" id="-param-expiresAt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">expiresAt</span>, </span><span class="parameter" id="-param-codec"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">codec</span>, </span><span class="parameter" id="-param-codecVersion"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">codecVersion</span>, </span><span class="parameter" id="-param-payload"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span>, </span><span class="parameter" id="-param-sourceCellId"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">sourceCellId</span>, </span><span class="parameter" id="-param-meta"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">meta</span></span>})</span>
         </dt>
         <dd>
-          Creates a new data envelope for persistent storage.
+          Creates a data envelope for persistent storage.
         </dd>
     </dl>
   </section>
@@ -111,12 +114,37 @@ revision number.</li>
     <dl class="properties">
         <dt id="codec" class="property">
   <span class="name"><a href="../cell_memory/MemoryEnvelope/codec.html">codec</a></span>
-  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
   
 
 </dt>
 <dd>
-  Optional name of the codec used to encode the payload.
+  The name of the codec that encoded <a href="../cell_memory/MemoryEnvelope/payload.html">payload</a>.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="codecVersion" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/codecVersion.html">codecVersion</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  The version of the codec that encoded <a href="../cell_memory/MemoryEnvelope/payload.html">payload</a>.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="expiresAt" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/expiresAt.html">expiresAt</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span>
+  
+
+</dt>
+<dd>
+  When the record expires, if a <code>ttl</code> was set. Expired records are
+equivalent to absent.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -157,14 +185,14 @@ revision number.</li>
 
 </dd>
 
-        <dt id="kind" class="property">
-  <span class="name"><a href="../cell_memory/MemoryEnvelope/kind.html">kind</a></span>
-  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+        <dt id="meta" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/meta.html">meta</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span>
   
 
 </dt>
 <dd>
-  The record type; currently defaults to <code>value</code>.
+  An open extension map. Unknown keys are ignored by readers.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -205,18 +233,6 @@ revision number.</li>
 
 </dd>
 
-        <dt id="schema" class="property">
-  <span class="name"><a href="../cell_memory/MemoryEnvelope/schema.html">schema</a></span>
-  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
-  
-
-</dt>
-<dd>
-  The internal version of the envelope structure.
-  <div class="features"><span class="feature">final</span></div>
-
-</dd>
-
         <dt id="sourceCellId" class="property">
   <span class="name"><a href="../cell_memory/MemoryEnvelope/sourceCellId.html">sourceCellId</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
@@ -225,6 +241,7 @@ revision number.</li>
 </dt>
 <dd>
   Optional identifier for the component that produced this data.
+Refreshed from the domain cell id on every write.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -236,7 +253,8 @@ revision number.</li>
 
 </dt>
 <dd>
-  The UTC timestamp identifying when this record was committed to storage.
+  The UTC timestamp identifying when this record was committed to
+storage. Supplied by the store or the caller, never defaulted.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -271,8 +289,7 @@ revision number.</li>
 
 </dt>
 <dd>
-  Compares the core contents of two envelopes to determine if they
-represent the same state.
+  Compares the canonical content of two envelopes.
   
 
 </dd>
@@ -285,7 +302,8 @@ represent the same state.
 
 </dt>
 <dd>
-  Converts the envelope to a JSON map with a deterministic key order.
+  Converts the envelope to a JSON map with a deterministic key
+order.
   
 
 </dd>
@@ -337,7 +355,8 @@ represent the same state.
 
 </dt>
 <dd>
-  Validation pattern for record generations (16 bytes as a hex string).
+  Validation pattern for record generations (16 bytes as a hex
+string).
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -382,18 +401,6 @@ identify a record's lifecycle.
   <section class="summary offset-anchor" id="constants">
     <h2>Constants</h2>
     <dl class="properties">
-        <dt id="kinds" class="constant">
-    <span class="name "><a href="../cell_memory/MemoryEnvelope/kinds-constant.html">kinds</a></span>
-  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>
-  
-
-</dt>
-<dd>
-  The set of supported record types. Currently, only <code>value</code> is supported.
-  
-
-</dd>
-
         <dt id="schemaVersion" class="constant">
     <span class="name "><a href="../cell_memory/MemoryEnvelope/schemaVersion-constant.html">schemaVersion</a></span>
   <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
@@ -401,8 +408,9 @@ identify a record's lifecycle.
 
 </dt>
 <dd>
-  The version of the envelope schema. Unknown versions result in a
-decoding error.
+  The version of the envelope schema. Schema 1 is rejected as
+<a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> on read; this is the fail-closed upgrade
+boundary.
   
 
 </dd>
@@ -432,7 +440,7 @@ decoding error.
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

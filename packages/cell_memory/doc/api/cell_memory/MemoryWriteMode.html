@@ -60,69 +60,47 @@
     
 <section class="desc markdown">
   <p>When an accepted pulse schedules its store write.</p>
-<p>Three modes, each with a distinct contract: <a href="../cell_memory/MemoryWriteMode.html">immediate</a> writes on every
-accepted pulse; <a href="../cell_memory/MemoryWriteMode.html">debounced</a> coalesces bursts behind a quiet period;
-<a href="../cell_memory/MemoryWriteMode.html">explicit</a> writes only on <a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> or <a href="../cell_memory/MemoryCell/unload.html">MemoryCell.unload</a>.</p>
+<p>Three modes, each with a distinct contract: <a href="../cell_memory/MemoryWriteMode.html">immediate</a> (the
+default) writes on every accepted pulse, coalescing while a write
+is already in flight; <a href="../cell_memory/MemoryWriteMode.html">debounced</a> coalesces bursts behind a quiet
+period with a <a href="../cell_memory/MemoryWritePolicy/maxWait.html">MemoryWritePolicy.maxWait</a> starvation bound;
+<a href="../cell_memory/MemoryWriteMode.html">explicit</a> writes only on <code>save()</code> or <code>unload()</code>.</p>
 <h3 id="when-to-use">When to use</h3>
-<p>Read <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a> when deciding how a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> should write:</p>
+<p>Read <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a> when deciding how a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> should
+write:</p>
 <ul>
 <li><strong>immediate</strong> — the value must be durable the moment the pulse
-lands. Suitable for a low-frequency setting or a state the app must
-never lose on a crash.</li>
+lands. Crash-safe by default; a burst coalesces into one
+in-flight write.</li>
 <li><strong>debounced</strong> — the value changes in bursts and only the settled
-value needs to survive. The default for interactive state (search
-input, form fields, sliders).</li>
-<li><strong>explicit</strong> — the app decides when persistence happens (e.g. a
-"Save" button). Suitable for form drafts where the user expects
-control over when the change is durable.</li>
+value needs to survive, but <code>maxWait</code> still bounds how long a
+write may be postponed. Opt-in for hot paths.</li>
+<li><strong>explicit</strong> — the app decides when persistence happens (for
+example a "Save" button).</li>
 </ul>
 <h3 id="how-it-works">How it works</h3>
-<p>Each mode governs the write scheduling of an accepted pulse. The pulse
-itself is always adopted as the in-memory value first; the mode only
-decides whether, and when, a store write follows. In all three modes,
-<a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> forces a write if the cell is dirty, and
-<a href="../cell_memory/MemoryCell/unload.html">MemoryCell.unload</a> flushes one last write if the policy allows it.</p>
+<p>Each mode governs the write scheduling of an accepted pulse. The
+pulse itself is always adopted first; the mode only decides
+whether, and when, a store write follows. In all three modes
+<code>save()</code> forces a write if the cell is dirty, and <code>unload()</code>
+flushes one last write if the policy allows it.</p>
 <h3 id="non-obvious">Non-obvious</h3>
 <ul>
-<li><strong>The 300 ms default is not the Flutter default.</strong> The Flutter
-<code>cell_memory</code> package uses a 1 s debounce; this package uses 300 ms
-so a single write reaches disk well within a typical frame budget
-on the platforms this package targets. The two packages must not be
-confused — pass an explicit <code>debounce</code> to match the other's default
-if porting a policy between them.</li>
-<li><strong>A rejected pulse does not write in any mode.</strong> The mode governs
-the write of an <em>accepted</em> pulse; a pulse rejected by the memory
-cell's ingress validation writes nothing regardless of mode.</li>
+<li><strong>A rejected pulse does not write in any mode.</strong> The mode
+governs the write of an <em>accepted</em> pulse only.</li>
 <li><strong><code>enabled: false</code> overrides every mode.</strong> A policy with
-<code>enabled: false</code> (such as <a href="../cell_memory/MemoryWritePolicy/replay-constant.html">MemoryWritePolicy.replay</a>) never writes,
-even <a href="../cell_memory/MemoryWriteMode.html">immediate</a>. That is the point — see the <code>enabled</code> field on
-<a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a>.</li>
+<code>enabled: false</code> (such as <a href="../cell_memory/MemoryWritePolicy/replay-constant.html">MemoryWritePolicy.replay</a>) never
+writes, even <a href="../cell_memory/MemoryWriteMode.html">immediate</a>.</li>
+<li><strong><code>immediate</code> coalesces.</strong> A second pulse that arrives while a
+write is in flight does not start a second store call; the flush
+re-reads the domain value and one follow-up write covers it.</li>
 </ul>
 <h3 id="see-also">See also</h3>
 <ul>
 <li><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> — the configuration that carries a mode.</li>
-<li><a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> — forces a write regardless of mode.</li>
-<li><a href="../cell_memory/MemoryCell/unload.html">MemoryCell.unload</a> — flushes a final write if the policy allows.</li>
+<li><a href="../cell_memory/MemoryWritePolicy/maxWait.html">MemoryWritePolicy.maxWait</a> — the starvation bound.</li>
+<li><a href="../cell_memory/MemoryWritePolicy/retry.html">MemoryWritePolicy.retry</a> — the retry policy.</li>
 </ul>
-<h3 id="ai-agent-guide">AI Agent Guide</h3>
-<p><strong>Layer:</strong> Memory — write-timing decision. Not a Cell, not a Flow.
-<strong>When to use:</strong> pick the mode when constructing a <a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a>
-for a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>. Default to <a href="../cell_memory/MemoryWriteMode.html">debounced</a> for interactive state;
-<a href="../cell_memory/MemoryWriteMode.html">immediate</a> when durability on every pulse is the point; <a href="../cell_memory/MemoryWriteMode.html">explicit</a>
-when the app must control the moment of persistence.
-<strong>When NOT to use:</strong> as a runtime switch — a mode is fixed at policy
-construction; a cell is opened with one policy. Changing the mode means
-opening a new cell.
-<strong>Live signature:</strong> <code>enum MemoryWriteMode</code> — pinned at
-<code>cell_memory: 1.1.0</code>.
-<strong>Do NOT confuse with:</strong> <a href="../cell_memory/MemoryWritePolicy/enabled.html">MemoryWritePolicy.enabled</a> (a global off
-switch that overrides the mode) or <a href="../cell_memory/MemoryWritePolicy/debounce.html">MemoryWritePolicy.debounce</a> (the
-quiet period used only by <a href="../cell_memory/MemoryWriteMode.html">debounced</a>).
-<strong>Guide:</strong> see the memory HowTo for "choosing a write mode".
-<strong>Example:</strong> <code>example/memory_example.dart</code>.
-<strong>Cross-layer:</strong> the mode is a persistence policy; the <em>business</em> rule
-for when a value changes is a <code>cell_flow</code> instruction on the upstream
-domain cell.</p>
 </section>
 
 
@@ -161,11 +139,13 @@ domain cell.</p>
 
 </dt>
 <dd>
-  <p>Persist on every accepted pulse.</p>
-<p>A write is scheduled the moment an accepted pulse is adopted. There
-is no coalescing: a burst of N accepted pulses schedules N writes,
-each capturing the value current at its turn. Use when the
-durability of every pulse matters more than write volume.</p>
+  <p>Persist on every accepted pulse, coalescing while a write is in
+flight.</p>
+<p>A write is scheduled the moment an accepted pulse is adopted. If
+a write is already running, the new pulse only re-touches the
+cell; the running flush reads the live domain value, so one
+follow-up write covers every pulse that landed during it. This
+is the default mode.</p>
   
 
 </dd>
@@ -177,13 +157,12 @@ durability of every pulse matters more than write volume.</p>
 
 </dt>
 <dd>
-  <p>Coalesce bursts. Default quiet period: 300 ms (shorter than the
-Flutter package's 1 s default; the two packages must not be
-confused).</p>
+  <p>Coalesce bursts behind a quiet period, bounded by <code>maxWait</code>.</p>
 <p>A write is scheduled after the cell has been quiet for
-<a href="../cell_memory/MemoryWritePolicy/debounce.html">MemoryWritePolicy.debounce</a>. A new accepted pulse inside the quiet
-window restarts the timer, so only the settled value is written.
-This is the default mode.</p>
+<a href="../cell_memory/MemoryWritePolicy/debounce.html">MemoryWritePolicy.debounce</a>. A new accepted pulse inside the
+quiet window restarts the timer. No matter how dense the pulse
+stream, the oldest pending write fires after
+<a href="../cell_memory/MemoryWritePolicy/maxWait.html">MemoryWritePolicy.maxWait</a>.</p>
   
 
 </dd>
@@ -195,13 +174,11 @@ This is the default mode.</p>
 
 </dt>
 <dd>
-  <p>Only <code>save()</code> and <code>unload()</code> write. Link still delivers pulses into
-the memory cell's in-memory value.</p>
-<p>No write is scheduled by ingress. The in-memory value still updates
-on every accepted pulse (the cell is "dirty"), but persistence
-happens only when <a href="../cell_memory/MemoryCell/save.html">MemoryCell.save</a> is called or
-<a href="../cell_memory/MemoryCell/unload.html">MemoryCell.unload</a> flushes. Use when the user expects an explicit
-save action.</p>
+  <p>Only <code>save()</code> and <code>unload()</code> write.</p>
+<p>No write is scheduled by ingress. The cell is still marked dirty
+on every accepted pulse, but persistence happens only when
+<code>save()</code> is called or <code>unload()</code> flushes. Use when the user
+expects an explicit save action.</p>
   
 
 </dd>
@@ -369,7 +346,7 @@ save action.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

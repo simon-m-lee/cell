@@ -68,14 +68,10 @@
     </section>
     
 <section class="desc markdown">
-  <p>Retrieves a record from the store by its ID.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li>Validates the ID structure via <a href="../../cell_memory/MemoryIdGrammar-class.html">MemoryIdGrammar</a>.</li>
-<li>Verifies the store is open via the lifecycle manager.</li>
-<li>Accesses the record within the ID's serialized execution chain.</li>
-<li>Returns a deep copy of the envelope to prevent external mutation.</li>
-</ol>
+  <p>Reads the envelope stored under <code>id</code>, or <code>null</code> when absent or
+expired (C1, C3).</p>
+<p><strong>Throws:</strong> <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> on unreadable or malformed data;
+<code>StateError</code> after close.</p>
 </section>
 
 
@@ -83,11 +79,13 @@
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Future&lt;MemoryEnvelope?&gt; read(String id) async {
+Future&lt;MemoryEnvelope?&gt; read(String id) {
   MemoryIdGrammar.check(id);
-  return _lifecycle.run(() =&gt; _perId(id, () async {
+  return _lifecycle.run(() =&gt; _serializer.run(id, () async {
     final stored = _entries[id];
-    return stored == null ? null : _copyOf(stored);
+    if (stored == null) return null;
+    if (_isExpired(stored, _clock.now())) return null;
+    return _copyOf(stored);
   }));
 }</code></pre>
 </section>
@@ -117,7 +115,7 @@ Future&lt;MemoryEnvelope?&gt; read(String id) async {
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

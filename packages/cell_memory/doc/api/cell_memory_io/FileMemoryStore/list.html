@@ -67,14 +67,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>Lists all record IDs currently stored in the directory.</p>
-<h3 id="how-it-works">How it works</h3>
-<p>Scans the directory for files ending in <code>.json</code>. It waits for any
-in-flight writes to finish before performing the scan to ensure a
-settled snapshot of the storage state.</p>
-<h3 id="errors">Errors</h3>
-<p>Throws <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> if it encounters a file with an invalid ID
-or a case-sensitivity collision.</p>
+  <p>Ids this store currently holds, as a settled snapshot excluding
+expired rows (C3, C7). Order is unspecified.</p>
 </section>
 
 
@@ -82,11 +76,58 @@ or a case-sensitivity collision.</p>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Future&lt;List&lt;String&gt;&gt; list() async {
+Future&lt;List&lt;String&gt;&gt; list() {
   final prior = _lifecycle.inflight;
   return _lifecycle.run(() async {
     await Future.wait(prior);
-    return _listBody();
+    if (!await _root.exists()) return const [];
+    final ids = &lt;String&gt;[];
+    final bad = &lt;String&gt;[];
+    _nameIndex.clear();
+    try {
+      await for (final entry in _root.list()) {
+        if (entry is! File) continue;
+        final name = entry.uri.pathSegments.last;
+        if (name.endsWith(&#39;.tmp&#39;)) {
+          await _deleteQuietly(entry);
+          continue;
+        }
+        if (!name.endsWith(&#39;.json&#39;)) continue;
+        _nameIndex.add(name);
+        final id = name.substring(0, name.length - &#39;.json&#39;.length);
+        if (!MemoryIdGrammar.isValid(id)) {
+          bad.add(name);
+          continue;
+        }
+        final envelope = await _readEnvelopeFile(entry);
+        if (envelope == null) continue;
+        if (_isExpired(envelope)) continue;
+        if (envelope.id != id) {
+          bad.add(name);
+          continue;
+        }
+        ids.add(id);
+      }
+    } on FileSystemException catch (e) {
+      throw MemoryIoException(&#39;cannot list ${_root.path}&#39;,
+          path: _root.path, cause: e);
+    }
+    final seen = &lt;String, String&gt;{};
+    for (final id in List&lt;String&gt;.of(ids)) {
+      final key = id.toLowerCase();
+      final priorId = seen[key];
+      if (priorId != null) {
+        bad.add(&#39;$id.json (collides with $priorId.json)&#39;);
+        ids.remove(id);
+      } else {
+        seen[key] = id;
+      }
+    }
+    if (bad.isNotEmpty) {
+      bad.sort();
+      throw MemoryCorrupt(&#39;bad ids in ${_root.path}: ${bad.join(&#39;, &#39;)}&#39;);
+    }
+    return ids;
   });
 }</code></pre>
 </section>
@@ -116,7 +157,7 @@ Future&lt;List&lt;String&gt;&gt; list() async {
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

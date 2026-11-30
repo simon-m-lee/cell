@@ -424,7 +424,7 @@ dependencies:
   cell_flow: ^1.3.0
   cell_tissue: ^3.0.0
   cell_skin: ^1.1.1          # network boundary: REST + MCP over the graph
-  cell_memory: ^1.1.0        # durable values across restarts
+  cell_memory: ^1.0.0        # durable values across restarts
   cell_flutter: ^1.2.0       # Flutter apps
 ```
 
@@ -552,7 +552,7 @@ dart run example/stability_search_demo.dart
 | `cell_flow` | `1.3.0` | Stable — on pub.dev |
 | `cell_tissue` | `3.0.0` | Stable — on pub.dev (Tissue serialization) |
 | `cell_skin` | `1.1.1` | Stable — network boundary (REST + MCP adapters, cell-shaped client) |
-| `cell_memory` | `1.1.0` | Stable — durable state (`MemoryCell`, in-memory and file stores) |
+| `cell_memory` | `1.0.0` | Stable — durable state (`MemoryCell`, in-memory and file stores) |
 | `cell_memory_firebase` | `1.0.0` | Firestore-backed `MemoryStore` |
 | `cell_flutter` | `1.2.0` | Stable — on pub.dev |
 | `cell_flutter_persistence` | `0.1.1` | New — on pub.dev |

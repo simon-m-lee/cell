@@ -55,7 +55,7 @@
     <section class="multi-line-signature">
       
 <span class="returntype">void</span>
-<span class="name ">elapse</span>(<wbr>[<ol class="parameter-list single-line"> <li><span class="parameter" id="elapse-param-dt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">dt</span> = <span class="default-value">Duration.zero</span></span></li>
+<span class="name ">elapse</span>(<wbr>[<ol class="parameter-list single-line"> <li><span class="parameter" id="elapse-param-dt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">dt</span></span></li>
 </ol>])
 
       
@@ -63,27 +63,26 @@
     </section>
     
 <section class="desc markdown">
-  <p>Fires the pending callback, if any, as if <code>dt</code> had elapsed.</p>
-<p>Adds <code>dt</code> to <a href="../../cell_memory/ManualScheduler/elapsed.html">elapsed</a>, then runs the pending callback exactly once
-and clears it. A no-op if nothing is pending. Does not fire the
-callback twice for a single <a href="../../cell_memory/ManualScheduler/schedule.html">schedule</a> call.</p>
-<h3 id="parameters">Parameters:</h3>
-<ul>
-<li><code>dt</code>: How much fake time has passed. Defaults to <a href="https://api.flutter.dev/flutter/dart-core/Duration/zero-constant.html">Duration.zero</a>;
-the callback fires regardless of <code>dt</code>'s value, but <a href="../../cell_memory/ManualScheduler/elapsed.html">elapsed</a>
-accumulates it so tests can assert cumulative time.</li>
-</ul>
+  <p>Convenience spelling of <a href="../../cell_memory/ManualScheduler/advance.html">advance</a>.</p>
+<p>With <code>dt</code> omitted, advances to the earliest pending timer and
+fires it — the gesture tests use to wait out a debounce window.
+With <code>dt</code> given, behaves exactly like <a href="../../cell_memory/ManualScheduler/advance.html">advance</a>.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">void elapse([Duration dt = Duration.zero]) {
-  elapsed += dt;
-  final run = _run;
-  _run = null;
-  if (run != null) run();
+  <pre class="language-dart"><code class="language-dart">void elapse([Duration? dt]) {
+  if (dt != null) {
+    advance(dt);
+    return;
+  }
+  if (_timers.isEmpty) return;
+  final earliest = _timers
+      .map((timer) =&gt; timer.due)
+      .reduce((a, b) =&gt; a &lt; b ? a : b);
+  advance(earliest - now);
 }</code></pre>
 </section>
 
@@ -112,7 +111,7 @@ accumulates it so tests can assert cumulative time.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

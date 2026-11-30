@@ -55,40 +55,40 @@
 
     
 <section class="desc markdown">
-  <p>A deterministic scheduler for tests.</p>
-<p><a href="../cell_memory/ManualScheduler/schedule.html">schedule</a> stores the pending callback; <a href="../cell_memory/ManualScheduler/elapse.html">elapse</a> fires it as if the
-delay had passed. <a href="../cell_memory/ManualScheduler/lastDelay.html">lastDelay</a> records the most recent schedule's delay
-and <a href="../cell_memory/ManualScheduler/elapsed.html">elapsed</a> accumulates every elapse, so tests can assert both.</p>
+  <p>A deterministic, virtual-time scheduler for tests.</p>
+<p><a href="../cell_memory/ManualScheduler/schedule.html">schedule</a> registers a timer on a virtual timeline; nothing fires
+until <a href="../cell_memory/ManualScheduler/advance.html">advance</a> (or <a href="../cell_memory/ManualScheduler/elapse.html">elapse</a>) moves the timeline forward. Timers
+fire in due order, and a timer that is not yet due stays pending —
+advancing time never fires it early.</p>
 <h3 id="when-to-use">When to use</h3>
 <p>Use <a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a> in tests that exercise the debounced
-<a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a>. Pass it to <code>MemoryCell.open</code> (or <code>remember</code>) in
-place of the production <a href="../cell_memory/TimerScheduler-class.html">TimerScheduler</a>; no test should wait out a
-real 300 ms debounce window.</p>
+<a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> or the <code>maxWait</code> bound. Pass it to
+<code>MemoryCell.open</code> (or <code>remember</code>) in place of the production
+<a href="../cell_memory/TimerScheduler-class.html">TimerScheduler</a>; no test should wait on real time.</p>
 <h3 id="how-it-works">How it works</h3>
 <ol>
-<li><strong><a href="../cell_memory/ManualScheduler/schedule.html">schedule</a></strong> records the callback and <a href="../cell_memory/ManualScheduler/lastDelay.html">lastDelay</a>. Nothing fires.</li>
-<li><strong><a href="../cell_memory/ManualScheduler/elapse.html">elapse</a></strong> adds <code>dt</code> to <a href="../cell_memory/ManualScheduler/elapsed.html">elapsed</a> and, if a callback is pending,
-fires it once and clears it. A second <a href="../cell_memory/ManualScheduler/elapse.html">elapse</a> with no intervening
-<a href="../cell_memory/ManualScheduler/schedule.html">schedule</a> is a no-op.</li>
-<li><strong><a href="../cell_memory/ManualScheduler/cancel.html">cancel</a></strong> clears the pending callback without firing it.</li>
+<li><strong><a href="../cell_memory/ManualScheduler/schedule.html">schedule</a></strong> records the callback with its due time
+(<code>now + delay</code>).</li>
+<li><strong><a href="../cell_memory/ManualScheduler/advance.html">advance</a></strong> moves <a href="../cell_memory/ManualScheduler/now.html">now</a> forward by <code>dt</code> and fires every timer
+whose due time has arrived, in due order. Firing a timer removes
+it; a callback that schedules a new timer during an advance sees
+the remaining timeline.</li>
+<li><strong><a href="../cell_memory/ManualScheduler/elapse.html">elapse</a></strong> is the convenience spelling: with no argument it
+advances to the earliest pending timer and fires it (the old
+"wait out the debounce window" gesture); with an argument it is
+exactly <a href="../cell_memory/ManualScheduler/advance.html">advance</a>.</li>
+<li><strong><a href="../cell_memory/ManualScheduler/cancel.html">cancel</a></strong> drops every pending timer; each <a href="../cell_memory/MemoryTimerHandle-class.html">MemoryTimerHandle</a>
+drops only its own.</li>
 </ol>
 <h3 id="non-obvious">Non-obvious</h3>
 <ul>
-<li><strong>No real time passes.</strong> <a href="../cell_memory/ManualScheduler/elapse.html">elapse</a> is instantaneous; it does not
-sleep. <a href="../cell_memory/ManualScheduler/elapsed.html">elapsed</a> and <a href="../cell_memory/ManualScheduler/lastDelay.html">lastDelay</a> are bookkeeping, not wall-clock
-time.</li>
-<li><strong>Schedule replaces.</strong> A second <a href="../cell_memory/ManualScheduler/schedule.html">schedule</a> before an <a href="../cell_memory/ManualScheduler/elapse.html">elapse</a>
-discards the first callback, matching <a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a>'s contract.</li>
-<li><strong>A fired callback is cleared.</strong> After <a href="../cell_memory/ManualScheduler/elapse.html">elapse</a> runs the pending
-callback, <a href="../cell_memory/ManualScheduler/isPending.html">isPending</a> reads <code>false</code>; a second <a href="../cell_memory/ManualScheduler/elapse.html">elapse</a> runs nothing
-until a new <a href="../cell_memory/ManualScheduler/schedule.html">schedule</a> is called.</li>
-</ul>
-<h3 id="see-also">See also</h3>
-<ul>
-<li><a href="../cell_memory/TimerScheduler-class.html">TimerScheduler</a> — the production implementation.</li>
-<li><a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a> — the interface both implement.</li>
-<li><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> — the policy that decides when a memory cell
-calls <a href="../cell_memory/ManualScheduler/schedule.html">schedule</a>.</li>
+<li><strong>No real time passes.</strong> <a href="../cell_memory/ManualScheduler/advance.html">advance</a> is instantaneous; it does not
+sleep.</li>
+<li><strong>Strict due time.</strong> Advancing by less than a timer's remaining
+delay leaves it pending. The old behavior — firing the pending
+callback regardless of the elapsed amount — is gone.</li>
+<li><strong>Order is deterministic.</strong> Two timers due at the same virtual
+instant fire in schedule order.</li>
 </ul>
 </section>
 
@@ -132,18 +132,6 @@ calls <a href="../cell_memory/ManualScheduler/schedule.html">schedule</a>.</li>
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
-        <dt id="elapsed" class="property">
-  <span class="name"><a href="../cell_memory/ManualScheduler/elapsed.html">elapsed</a></span>
-  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span>
-  
-
-</dt>
-<dd>
-  The total elapse time across <a href="../cell_memory/ManualScheduler/elapse.html">elapse</a> calls.
-  <div class="features"><span class="feature">getter/setter pair</span></div>
-
-</dd>
-
         <dt id="hashCode" class="property inherited">
   <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
@@ -163,20 +151,32 @@ calls <a href="../cell_memory/ManualScheduler/schedule.html">schedule</a>.</li>
 
 </dt>
 <dd>
-  Whether a callback is currently pending.
+  Whether at least one timer is pending.
   <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
 
-        <dt id="lastDelay" class="property">
-  <span class="name"><a href="../cell_memory/ManualScheduler/lastDelay.html">lastDelay</a></span>
-  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span>
+        <dt id="now" class="property">
+  <span class="name"><a href="../cell_memory/ManualScheduler/now.html">now</a></span>
+  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span>
   
 
 </dt>
 <dd>
-  The delay of the most recent <a href="../cell_memory/ManualScheduler/schedule.html">schedule</a>.
+  The current virtual time.
   <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+        <dt id="pendingCount" class="property">
+  <span class="name"><a href="../cell_memory/ManualScheduler/pendingCount.html">pendingCount</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  The number of pending timers.
+  <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
 
@@ -201,6 +201,20 @@ calls <a href="../cell_memory/ManualScheduler/schedule.html">schedule</a>.</li>
       id="instance-methods">
     <h2>Methods</h2>
     <dl class="callables">
+        <dt id="advance" class="callable">
+  <span class="name"><a href="../cell_memory/ManualScheduler/advance.html">advance</a></span><span class="signature">(<wbr><span class="parameter" id="advance-param-dt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">dt</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Moves virtual time forward by <code>dt</code> and fires every timer that
+became due, in due order.
+  
+
+</dd>
+
         <dt id="cancel" class="callable">
   <span class="name"><a href="../cell_memory/ManualScheduler/cancel.html">cancel</a></span><span class="signature">(<wbr>)
     <span class="returntype parameter">&#8594; void</span>
@@ -209,20 +223,33 @@ calls <a href="../cell_memory/ManualScheduler/schedule.html">schedule</a>.</li>
 
 </dt>
 <dd>
-  Cancels the pending schedule, if any.
+  Cancels every pending timer without running its callback.
   <div class="features"><span class="feature">override</span></div>
 
 </dd>
 
-        <dt id="elapse" class="callable">
-  <span class="name"><a href="../cell_memory/ManualScheduler/elapse.html">elapse</a></span><span class="signature">(<wbr>[<span class="parameter" id="elapse-param-dt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">dt</span> = <span class="default-value">Duration.zero</span></span>])
+        <dt id="dispose" class="callable">
+  <span class="name"><a href="../cell_memory/ManualScheduler/dispose.html">dispose</a></span><span class="signature">(<wbr>)
     <span class="returntype parameter">&#8594; void</span>
   </span>
   
 
 </dt>
 <dd>
-  Fires the pending callback, if any, as if <code>dt</code> had elapsed.
+  Releases the scheduler's resources and cancels pending timers.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="elapse" class="callable">
+  <span class="name"><a href="../cell_memory/ManualScheduler/elapse.html">elapse</a></span><span class="signature">(<wbr>[<span class="parameter" id="elapse-param-dt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">dt</span></span>])
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Convenience spelling of <a href="../cell_memory/ManualScheduler/advance.html">advance</a>.
   
 
 </dd>
@@ -242,13 +269,13 @@ calls <a href="../cell_memory/ManualScheduler/schedule.html">schedule</a>.</li>
 
         <dt id="schedule" class="callable">
   <span class="name"><a href="../cell_memory/ManualScheduler/schedule.html">schedule</a></span><span class="signature">(<wbr><span class="parameter" id="schedule-param-delay"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">delay</span>, </span><span class="parameter" id="schedule-param-run"><span class="type-annotation">void</span> <span class="parameter-name">run</span>()</span>)
-    <span class="returntype parameter">&#8594; void</span>
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryTimerHandle-class.html">MemoryTimerHandle</a></span>
   </span>
   
 
 </dt>
 <dd>
-  Schedules <code>run</code> after <code>delay</code>, replacing any pending schedule.
+  Schedules <code>run</code> to fire once after <code>delay</code>.
   <div class="features"><span class="feature">override</span></div>
 
 </dd>
@@ -316,7 +343,7 @@ calls <a href="../cell_memory/ManualScheduler/schedule.html">schedule</a>.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

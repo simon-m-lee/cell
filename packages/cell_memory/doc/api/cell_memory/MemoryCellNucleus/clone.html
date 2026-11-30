@@ -72,21 +72,9 @@
     </section>
     
 <section class="desc markdown">
-  <p>A peer blueprint sharing this nucleus's runtime: new local record,
-cloned receptor, a real registry unless the principal is disabled, and
-no local <code>others</code> (a local <code>others</code> would allocate a second runtime).</p>
-<p>Follows <code>ValueNucleus.clone</code>. The returned nucleus walks the principal
-chain for <a href="../../cell_memory/MemoryCellNucleus/runtime.html">runtime</a> and <a href="../../cell_memory/MemoryCellNucleus/slots.html">slots</a>, so a deputy built from this clone
-shares the principal's durability state.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong>A clone with a disabled principal stays disabled.</strong> The
-conditional on <code>synapses</code> preserves the principal's disabled state
-rather than silently re-enabling egress.</li>
-<li><strong><code>forceLock</code> follows the principal's lock, not the primary
-default.</strong> A clone keeps the same atomic-isolation posture as its
-principal.</li>
-</ul>
+  <p>A peer blueprint sharing this nucleus's runtime.</p>
+<p>No local <code>others</code> — a local <code>others</code> would allocate a second
+runtime, which is exactly what a peer must not do.</p>
 </section>
 
     
@@ -139,7 +127,7 @@ MemoryCellNucleus&lt;T&gt; get clone {
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

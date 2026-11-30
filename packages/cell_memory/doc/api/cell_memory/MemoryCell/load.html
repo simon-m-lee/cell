@@ -54,7 +54,7 @@
 
     <section class="multi-line-signature">
       
-<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">T?</span>&gt;</span></span>
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_memory/LoadResult-class.html">LoadResult</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
 <span class="name ">load</span>(<wbr>)
 
       
@@ -62,82 +62,33 @@
     </section>
     
 <section class="desc markdown">
-  <p>Reads the store. If an envelope exists, decodes it, adopts its
-revision, and emits one <a href="../../cell_memory/MemoryPulse-class.html">MemoryPulse</a> of <a href="../../cell_memory/MemoryEvent.html">MemoryEvent.loaded</a>. If
-absent, keeps <code>initial</code>, emits nothing, and does not write.</p>
-<p>A corrupt envelope — bad bytes, an unknown schema, a non-<code>value</code>
-kind, or a codec mismatch — throws <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> and leaves the
-previous value untouched. <a href="../../cell_memory/MemoryCell/load.html">load</a> runs through <code>Cell.apply</code>: the
-<code>TestCell</code> gate vets the load tear-off before the instruction reads
-the store, and a rejected tear-off surfaces as a <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.</p>
-<p>If a pulse is accepted while the read is in flight, the loaded value
-is dropped but the envelope's revision and payload are still adopted:
-the store holds them, and every later write must count from there.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Use <a href="../../cell_memory/MemoryCell/load.html">load</a> to re-hydrate a cell that was <a href="../../cell_memory/MemoryCell/unload.html">unload</a>ed (after a
-<a href="../../cell_memory/MemoryCell/close.html">close</a>, the cell is terminal and cannot be reloaded). Use it after
-opening with <code>loadOnOpen: false</code> when the caller wants to inspect the
-open path before loading. Use it in a Causal Replay host when the
-first pass must not read the store.</p>
-<p>Do <strong>not</strong> use <a href="../../cell_memory/MemoryCell/load.html">load</a> to detect whether a record exists — a missing
-record is a successful load with no emission, not an error. Read
-<a href="../../cell_memory/MemoryCell/loaded.html">loaded</a> after the future completes for a hit-or-miss signal.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong>Gate</strong> — <code>Cell.apply</code> runs the <code>TestCell</code> gate against the load
-tear-off. A rejected tear-off surfaces as a <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> on the
-returned future.</li>
-<li><strong>Dispatch</strong> — the receptor chain routes the load command to the
-load action body.</li>
-<li><strong>Enqueue</strong> — the action body enqueues on the turn chain, so a
-concurrent save, unload, or close is ordered relative to the
-load.</li>
-<li><strong>Read</strong> — the store is read. A miss (<code>null</code>) sets <a href="../../cell_memory/MemoryCell/loaded.html">loaded</a> and
-returns without emitting. A hit decodes and adopts the envelope.</li>
-<li><strong>Emit</strong> — on a hit with no intervening commit, <a href="../../cell_memory/MemoryEvent.html">MemoryEvent.loaded</a> is emitted with the decoded value and the envelope's
-revision.</li>
-<li><strong>Reply</strong> — the returned future completes with the loaded value
-(or the current <a href="../../cell_memory/MemoryCell/value.html">value</a> on a miss).</li>
-</ol>
-<h3 id="returns">Returns:</h3>
-<p>A future that completes with the loaded value on a hit, with the
-current <a href="../../cell_memory/MemoryCell/value.html">value</a> on a miss, or with the failure on an error.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong>A pulse accepted during the read wins the value.</strong> The store's
-revision and payload are still adopted, but the loaded value is
-dropped — a concurrent ingress pulse already updated the cell, and
-the in-memory value must not be replaced by an older read.</li>
-<li><strong>The read does not adopt a generation for a fresh record.</strong> The
-generation is only populated by a hit; a miss leaves <a href="../../cell_memory/MemoryCell/revision.html">revision</a> at
-0 and <a href="../../cell_memory/MemoryCell/loaded.html">loaded</a> at <code>true</code> without a create attempt.</li>
-<li><strong>Codec mismatch is a <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>.</strong> A record written by one
-codec and read through another is an error, not a silent
-reinterpretation. The cell's codec name is recorded on the
-envelope; a mismatch is caught before the payload is decoded.</li>
-<li><strong><code>load</code> never calls <code>Cell.apply</code> for the <em>value</em>.</strong> The loaded
-value is adopted directly; the framework gate only vets the load
-<em>operation</em>. That is deliberate — the store is already the retained
-record; a second gate over the value would reject records a
-previous run accepted.</li>
-</ul>
+  <p>Reads the store, adopts the stored baseline, and hydrates the
+domain cell with the restored value.</p>
+<p>A miss keeps the domain value and returns
+<code>LoadResult(restored: null, applied: false)</code>. A corrupt row throws
+<a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>. If a pulse arrived while the read was in flight,
+the baseline is still adopted but the restored value is not
+hydrated — the live value wins.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">Future&lt;T?&gt; load() {
-  final reply = Completer&lt;T?&gt;();
-  final ApplyCommand command = (
-  function: _load,
-  arguments: (
-  positionalArguments: null,
-  namedArguments: &lt;Symbol, Object?&gt;{#reply: reply},
-  ),
-  compensation: null,
+  <pre class="language-dart"><code class="language-dart">Future&lt;LoadResult&lt;T&gt;&gt; load() {
+  final reply = Completer&lt;Object?&gt;();
+  return _submit&lt;LoadResult&lt;T&gt;&gt;(
+    (
+      function: _load,
+      arguments: (
+        positionalArguments: null,
+        namedArguments: {#reply: reply},
+      ),
+      compensation: null,
+    ),
+    reply,
+    &#39;load&#39;,
   );
-  return _submit(command, reply, &#39;load&#39;);
 }</code></pre>
 </section>
 
@@ -166,7 +117,7 @@ previous run accepted.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

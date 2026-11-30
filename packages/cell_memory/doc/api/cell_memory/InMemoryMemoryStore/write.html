@@ -59,9 +59,9 @@
         <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
     </ol>
   </div>
-<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
-<span class="name ">write</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="write-param-envelope"><span class="type-annotation"><a href="../../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span> <span class="parameter-name">envelope</span>, {</span></li>
-<li><span class="parameter" id="write-param-expectedRevision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expectedRevision</span>, </span></li>
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span>&gt;</span></span>
+<span class="name ">write</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="write-param-draft"><span class="type-annotation"><a href="../../cell_memory/MemoryDraft-class.html">MemoryDraft</a></span> <span class="parameter-name">draft</span>, {</span></li>
+<li><span class="parameter" id="write-param-expected"><span class="type-annotation"><a href="../../cell_memory/MemoryVersion.html">MemoryVersion</a>?</span> <span class="parameter-name">expected</span>, </span></li>
 </ol>})
 
       <div class="features"><span class="feature">override</span></div>
@@ -69,20 +69,16 @@
     </section>
     
 <section class="desc markdown">
-  <p>Writes an envelope to the store using optimistic concurrency control.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong>Idempotency Check</strong>: If the provided envelope is identical to the
-existing record, the write succeeds without performing any logic.</li>
-<li><strong>CAS Validation</strong>: Verifies that the <code>expectedRevision</code> matches the
-current revision in the store.</li>
-<li><strong>Generation Check</strong>: Ensures that the record's lifecycle ID
-(generation) has not changed unexpectedly.</li>
-<li><strong>Commit</strong>: Stores a deep copy of the envelope in the internal map.</li>
-</ol>
-<h3 id="errors">Errors</h3>
-<p>Throws <a href="../../cell_memory/MemoryConflict-class.html">MemoryConflict</a> if the revisions do not match or if a
-generation mismatch occurs.</p>
+  <p>Atomically installs <code>draft</code> under the rules of <a href="../../cell_memory/MemoryCas/decide.html">MemoryCas.decide</a>
+and returns the committed envelope (C2).</p>
+<p><code>expected</code> is the version the writer read: <code>null</code> means "the row
+must be absent" (a create); otherwise the store compares revision
+and generation. The store assigns the next revision and the
+commit instant.</p>
+<p><strong>Throws:</strong> <a href="../../cell_memory/MemoryConflict-class.html">MemoryConflict</a> when the decide step refuses the
+write (the stored row rides on the exception when available);
+<a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> on a malformed existing row; <a href="../../cell_memory/MemoryIoException-class.html">MemoryIoException</a>
+on backend IO failure.</p>
 </section>
 
 
@@ -90,21 +86,42 @@ generation mismatch occurs.</p>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Future&lt;void&gt; write(MemoryEnvelope envelope,
-    {required int expectedRevision}) async {
-  MemoryIdGrammar.check(envelope.id);
-  return _lifecycle.run(() =&gt; _perId(envelope.id, () async {
-    final existing = _entries[envelope.id];
-    if (MemoryStoreCas.isIdempotentRetry(
-        existing, envelope, expectedRevision)) {
-      return;
+Future&lt;MemoryEnvelope&gt; write(MemoryDraft draft, {MemoryVersion? expected}) {
+  MemoryIdGrammar.check(draft.id);
+  return _lifecycle.run(() =&gt; _serializer.run(draft.id, () async {
+    final now = _clock.now();
+    var existing = _entries[draft.id];
+    if (existing != null &amp;&amp; _isExpired(existing, now)) {
+      existing = null; &#47;&#47; expired is equivalent to absent (C3)
     }
-    final storedRevision = existing?.revision ?? 0;
-    MemoryStoreCas.checkRevision(storedRevision, expectedRevision,
-        stored: existing);
-    MemoryStoreCas.checkGeneration(existing, envelope, expectedRevision);
-    MemoryStoreCas.checkNumbering(envelope, expectedRevision);
-    _entries[envelope.id] = _copyOf(envelope);
+    final decision = MemoryCas.decide(
+      stored: existing,
+      draft: draft,
+      expected: expected,
+      updatedAt: now,
+    );
+    switch (decision) {
+      case MemoryCasCommit(:final nextRevision):
+        final generation = draft.generation ?? MemoryEnvelope.mintGeneration();
+        final committed = MemoryEnvelope(
+          id: draft.id,
+          revision: nextRevision,
+          generation: generation,
+          updatedAt: now,
+          expiresAt: draft.expiresAt,
+          codec: draft.codec,
+          codecVersion: draft.codecVersion,
+          payload: draft.payload,
+          sourceCellId: draft.sourceCellId,
+          meta: draft.meta,
+        );
+        _entries[draft.id] = _copyOf(committed);
+        return committed;
+      case MemoryCasAlreadyApplied(:final stored):
+        return _copyOf(stored);
+      case MemoryCasConflict(:final stored):
+        throw MemoryConflict(expected: expected, stored: stored);
+    }
   }));
 }</code></pre>
 </section>
@@ -134,7 +151,7 @@ Future&lt;void&gt; write(MemoryEnvelope envelope,
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

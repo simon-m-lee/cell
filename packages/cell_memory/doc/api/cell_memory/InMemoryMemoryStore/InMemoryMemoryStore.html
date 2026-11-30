@@ -54,12 +54,23 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">InMemoryMemoryStore</span>(<wbr>)
+      <span class="name ">InMemoryMemoryStore</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="-param-clock"><span class="type-annotation"><a href="../../cell_memory/MemoryClock-class.html">MemoryClock</a></span> <span class="parameter-name">clock</span> = <span class="default-value">const SystemMemoryClock()</span>, </span></li>
+</ol>})
     </section>
     
+<section class="desc markdown">
+  <p>Creates an in-memory store.</p>
+<p><code>clock</code> decides what "now" is for expiry; tests pass a
+<a href="../../cell_memory/ManualMemoryClock-class.html">ManualMemoryClock</a>, production takes the default.</p>
+</section>
 
 
     
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">InMemoryMemoryStore({MemoryClock clock = const SystemMemoryClock()})
+    : _clock = clock;</code></pre>
+</section>
 
 
   </div> <!-- /.main-content -->
@@ -86,7 +97,7 @@
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

@@ -68,11 +68,10 @@
     </section>
     
 <section class="desc markdown">
-  <p>Reads a record from the file system.</p>
-<h3 id="how-it-works">How it works</h3>
-<p>In directory mode, it resolves the file path from the ID and reads the
-JSON. If a <code>.tmp</code> file is found alongside a valid <code>.json</code> file, the
-<code>.tmp</code> file is deleted as it represents a failed previous write.</p>
+  <p>Reads the envelope stored under <code>id</code>, or <code>null</code> when absent or
+expired (C1, C3).</p>
+<p><strong>Throws:</strong> <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> on unreadable or malformed data;
+<code>StateError</code> after close.</p>
 </section>
 
 
@@ -80,13 +79,20 @@ JSON. If a <code>.tmp</code> file is found alongside a valid <code>.json</code> 
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Future&lt;MemoryEnvelope?&gt; read(String id) async {
-  return _lifecycle.run(() =&gt; _perId(id, () {
-    final single = _singleFile;
-    if (single != null) {
-      return _readSingle(id);
+Future&lt;MemoryEnvelope?&gt; read(String id) {
+  checkId(id);
+  return _lifecycle.run(() =&gt; _serializer.run(id, () async {
+    await _checkCaseCollision(id);
+    final file = _fileFor(id);
+    if (!await file.exists()) return null;
+    final envelope = await _readEnvelopeFile(file);
+    if (envelope == null) return null; &#47;&#47; expired or unacknowledged tmp
+    if (envelope.id != id) {
+      throw MemoryCorrupt(
+          &#39;envelope id &quot;${envelope.id}&quot; does not match file &quot;$id&quot;&#39;);
     }
-    return _readById(id);
+    if (_isExpired(envelope)) return null;
+    return envelope;
   }));
 }</code></pre>
 </section>
@@ -116,7 +122,7 @@ Future&lt;MemoryEnvelope?&gt; read(String id) async {
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

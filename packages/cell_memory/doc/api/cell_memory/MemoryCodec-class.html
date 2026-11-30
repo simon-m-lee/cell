@@ -56,26 +56,22 @@
 
     
 <section class="desc markdown">
-  <p>A translation layer that converts application types to and from the
-JSON-compatible formats stored in a <code>MemoryEnvelope</code>.</p>
-<p>This interface decouples the high-level types used by a <code>Cell</code> from
-the low-level representation required by storage backends.</p>
-<h3 id="when-to-use">When to use</h3>
-<ul>
-<li><strong>Custom Types</strong>: Implement this when a cell's state uses complex
-classes that need custom serialization logic.</li>
-<li><strong>Backend Abstraction</strong>: Use this to ensure that all backends
-(files, databases, memory) see the same data shape regardless of
-the original object's structure.</li>
-</ul>
-<h3 id="how-it-works">How it works</h3>
+  <p>A translation layer that converts application types to and from
+the JSON-compatible formats stored in a <a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>.</p>
+<p>This interface decouples the high-level types used by a <code>Cell</code>
+from the low-level representation required by storage backends.</p>
+<h3 id="the-contract">The contract</h3>
 <ol>
-<li><strong>Encoding</strong>: <a href="../cell_memory/MemoryCodec/encode.html">encode</a> transforms a type <code>T</code> into a plain JSON
-structure (null, bool, num, String, List, or Map).</li>
-<li><strong>Decoding</strong>: <a href="../cell_memory/MemoryCodec/decode.html">decode</a> reconstructs <code>T</code> from the stored payload.</li>
-<li><strong>Error Handling</strong>: The codec is responsible for throwing
-<a href="../cell_memory/MemoryNotSerializable-class.html">MemoryNotSerializable</a> during encoding and <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> during
-decoding if data integrity is compromised.</li>
+<li><strong>Encoding:</strong> <a href="../cell_memory/MemoryCodec/encode.html">encode</a> transforms <code>T</code> into a plain JSON
+structure (null, bool, num, String, List, or Map). A value the
+codec cannot represent throws <a href="../cell_memory/MemoryNotSerializable-class.html">MemoryNotSerializable</a>.</li>
+<li><strong>Decoding:</strong> <a href="../cell_memory/MemoryCodec/decode.html">decode</a> reconstructs <code>T</code> from the stored payload
+with the stored <code>codecVersion</code>.</li>
+<li><strong>Round trip:</strong> whatever <a href="../cell_memory/MemoryCodec/encode.html">encode</a> writes, <a href="../cell_memory/MemoryCodec/decode.html">decode</a> reads back.
+<a href="../cell_memory/MemoryCodec/verifyOnWrite.html">verifyOnWrite</a> asserts the invariant in debug and tests.</li>
+<li><strong>Error taxonomy:</strong> only <code>FormatException</code>, <code>TypeError</code> and
+<code>MemoryCorrupt</code> thrown by <a href="../cell_memory/MemoryCodec/decode.html">decode</a> classify as <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>.
+Any other exception is a codec bug and propagates unchanged.</li>
 </ol>
 </section>
 
@@ -89,6 +85,8 @@ decoding if data integrity is compromised.</li>
 
           <dt>Implementers</dt>
           <dd><ul class="comma-separated clazz-relationships">
+              <li><a href="../cell_memory/JsonListMemoryCodec-class.html">JsonListMemoryCodec</a></li>
+              <li><a href="../cell_memory/JsonMapMemoryCodec-class.html">JsonMapMemoryCodec</a></li>
               <li><a href="../cell_memory/JsonMemoryCodec-class.html">JsonMemoryCodec</a></li>
           </ul></dd>
 
@@ -106,6 +104,18 @@ decoding if data integrity is compromised.</li>
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
+        <dt id="acceptsNull" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCodec/acceptsNull.html">acceptsNull</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether <a href="../cell_memory/MemoryCodec/encode.html">encode</a> accepts a null domain value.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
         <dt id="hashCode" class="property inherited">
   <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
@@ -125,7 +135,7 @@ decoding if data integrity is compromised.</li>
 
 </dt>
 <dd>
-  The unique name of the codec (e.g., <code>json</code>).
+  The unique name of the codec, recorded in the envelope.
   <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
@@ -142,6 +152,18 @@ decoding if data integrity is compromised.</li>
 
 </dd>
 
+        <dt id="version" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCodec/version.html">version</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  The current version of this codec.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
     </dl>
   </section>
 
@@ -152,14 +174,14 @@ decoding if data integrity is compromised.</li>
     <h2>Methods</h2>
     <dl class="callables">
         <dt id="decode" class="callable">
-  <span class="name"><a href="../cell_memory/MemoryCodec/decode.html">decode</a></span><span class="signature">(<wbr><span class="parameter" id="decode-param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span></span>)
+  <span class="name"><a href="../cell_memory/MemoryCodec/decode.html">decode</a></span><span class="signature">(<wbr><span class="parameter" id="decode-param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span>, {</span><span class="parameter" id="decode-param-fromVersion"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">fromVersion</span></span>})
     <span class="returntype parameter">&#8594; T</span>
   </span>
   
 
 </dt>
 <dd>
-  Decodes a stored payload back into the application type <code>T</code>.
+  Decodes a stored payload back into <code>T</code>.
   
 
 </dd>
@@ -173,6 +195,21 @@ decoding if data integrity is compromised.</li>
 </dt>
 <dd>
   Encodes a value to a JSON-compatible format.
+  
+
+</dd>
+
+        <dt id="migrate" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryCodec/migrate.html">migrate</a></span><span class="signature">(<wbr><span class="parameter" id="migrate-param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span>, </span><span class="parameter" id="migrate-param-fromVersion"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">fromVersion</span></span>)
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Migrates a payload written by an older codec version, when this
+codec knows how. Returning a non-null value marks the record
+touched so the migrated payload is written back.
   
 
 </dd>
@@ -227,6 +264,23 @@ decoding if data integrity is compromised.</li>
     </dl>
   </section>
     
+  <section class="summary offset-anchor" id="static-properties">
+    <h2>Static Properties</h2>
+    <dl class="properties">
+        <dt id="verifyOnWrite" class="property">
+  <span class="name"><a href="../cell_memory/MemoryCodec/verifyOnWrite.html">verifyOnWrite</a></span>
+  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Debug assertion of the round-trip invariant.
+  <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+    </dl>
+  </section>
     
     
 
@@ -253,7 +307,7 @@ decoding if data integrity is compromised.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

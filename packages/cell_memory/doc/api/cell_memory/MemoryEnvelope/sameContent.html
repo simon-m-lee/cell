@@ -63,14 +63,11 @@
     </section>
     
 <section class="desc markdown">
-  <p>Compares the core contents of two envelopes to determine if they
-represent the same state.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Used for idempotent retries. This ignores informational metadata
-like <code>updatedAt</code> and <code>sourceCellId</code>.</p>
-<h3 id="how-it-works">How it works</h3>
-<p>If the <code>generation</code> or <code>revision</code> differs, the envelopes are considered
-different even if the payloads are identical.</p>
+  <p>Compares the canonical content of two envelopes.</p>
+<p>Two envelopes are content-equal when their generation, codec,
+codec version and canonical payload agree — revision and
+<code>updatedAt</code> are excluded, so a lost-response retry of the same
+content is recognized.</p>
 </section>
 
 
@@ -79,10 +76,9 @@ different even if the payloads are identical.</p>
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">bool sameContent(MemoryEnvelope other) =&gt;
     other.id == id &amp;&amp;
-        other.kind == kind &amp;&amp;
-        other.revision == revision &amp;&amp;
         other.generation == generation &amp;&amp;
         other.codec == codec &amp;&amp;
+        other.codecVersion == codecVersion &amp;&amp;
         _payloadKey(other.payload) == _payloadKey(payload);</code></pre>
 </section>
 
@@ -111,7 +107,7 @@ different even if the payloads are identical.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

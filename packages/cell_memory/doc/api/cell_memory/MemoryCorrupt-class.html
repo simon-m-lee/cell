@@ -55,30 +55,11 @@
 
     
 <section class="desc markdown">
-  <p>Stored data is unreadable: bad JSON, an unknown schema, a lone <code>.tmp</code>
-file, a decode failure, or an envelope that fails strict validation.</p>
-<p><strong>Not a transient error.</strong> A <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> means the durable record is
-wrong and will remain wrong on retry — only a caller-initiated repair
-(<code>remove</code> + re-create, or a migration) can clear it. A retry loop around
-a <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> will spin forever.</p>
-<h3 id="ai-agent-guide">AI Agent Guide</h3>
-<p><strong>Layer:</strong> Memory — exception type.
-<strong>When to use:</strong> catch it to surface a corrupt record to the user or a
-migration tool; the caller decides whether to delete and re-create.
-<strong>When NOT to use:</strong> as the reaction to a transient backend failure —
-that is <a href="../cell_memory/MemoryIoException-class.html">MemoryIoException</a>; or to a lost CAS race — that is
-<a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a>.
-<strong>Live signature:</strong> <code>const MemoryCorrupt(String message)</code> — pinned at
-<code>cell_memory: 1.1.0</code>.
-<strong>Do NOT confuse with:</strong> <a href="../cell_memory/MemoryIoException-class.html">MemoryIoException</a> (IO failed; bytes may
-still be recoverable) or <a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a> (CAS loser; data is intact).
-<strong>Minimal compilable example</strong></p>
-<pre class="language-dart"><code class="language-dart">try {
-  throw const MemoryCorrupt('bad payload');
-} on MemoryCorrupt catch (e) {
-  print(e.message); // bad payload
-}
-</code></pre>
+  <p>Stored data is unreadable: bad JSON, an unknown schema, a decode
+failure, or an envelope that fails strict validation.</p>
+<p><strong>Not a transient error.</strong> A <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> means the durable
+record is wrong and will remain wrong on retry — only a
+caller-initiated repair can clear it.</p>
 </section>
 
 
@@ -245,7 +226,7 @@ still be recoverable) or <a href="../cell_memory/MemoryConflict-class.html">Memo
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

@@ -71,68 +71,10 @@
     </section>
     
 <section class="desc markdown">
-  <p>Creates a governed, memory-typed projection of this cell that shares
-its runtime.</p>
-<p>The returned deputy's rule is chained additively on top of this cell's
-rule — permissions can only narrow. Default arguments return <code>this</code>.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Use <a href="../../cell_memory/MemoryCell/deputy.html">deputy</a> when handing a memory cell to a consumer that should
-observe the value but be allowed only a subset of durability
-actions — typically a UI listener that may read but not write, or a
-module that may save but not remove.</p>
-<p>Do <strong>not</strong> use <a href="../../cell_memory/MemoryCell/deputy.html">deputy</a> when the caller needs the full durability
-surface. Pass the principal cell instead. Do not use it as a security
-boundary against a trusted caller — that is not its purpose. A
-<a href="../../cell_memory/MemoryCell/deputy.html">deputy</a> narrows the actions; it does not seal the methods.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong>Causal check</strong> — a new <code>DeputyContext</code> must be a direct
-descendant of the current one, otherwise the call throws a
-<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>. That is the same check the framework's own deputy
-performs; it uses the published <code>Context.lineage</code> surface because
-the framework's own ancestry check reads a private field.</li>
-<li><strong>Identity preservation</strong> — when no attenuation is requested
-(<code>ephemeralPolicy</code> is null, <code>context</code> and <code>testRule</code> are the
-defaults, <code>synapses</code> is default), <a href="../../cell_memory/MemoryCell/deputy.html">deputy</a> returns <code>this</code>. A
-no-op deputy is not created.</li>
-<li><strong>Deputy construction</strong> — otherwise a memory-typed deputy is
-returned. It shares the principal's runtime, store, and codec,
-narrows the actions via the caller's <code>testRule</code> (chained on top of
-the principal's), and mirrors its result pulses to the principal's
-registry.</li>
-</ol>
-<h3 id="parameters">Parameters:</h3>
-<ul>
-<li><code>ephemeralPolicy</code>: An optional lifecycle policy on the deputy.
-Defaults to <code>null</code>.</li>
-<li><code>context</code>: The deputy's <code>DeputyContext</code>. Must be a direct
-descendant of this cell's context when both are non-system.
-Defaults to <code>DeputyContext.system</code> (no escalation check).</li>
-<li><code>testRule</code>: The narrowing rule. Chained additively on top of the
-principal's rule. Defaults to <code>TestCell.allowAll</code> (no narrowing).</li>
-<li><code>synapses</code>: The deputy's egress configuration. Defaults to
-<code>Synapses.enabled</code>.</li>
-</ul>
-<h3 id="returns">Returns:</h3>
-<p><code>this</code> when no attenuation is requested, otherwise a memory-typed
-deputy sharing the principal's runtime.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong>Escalation is impossible by construction.</strong> The context check
-runs before any deputy is built; a caller cannot construct a
-deputy with a broader context than the principal's. A testRule is
-chained additively; a caller cannot widen permissions by passing
-a permissive rule.</li>
-<li><strong>No-op deputy returns <code>this</code>, not a copy.</strong> Identity preservation
-is the default: a caller that does not attenuate gets back the
-principal, not a peer. That keeps <code>identical(deputy, principal)</code>
-true for the common case and avoids an unnecessary allocation per
-deputy.</li>
-<li><strong>The mirror is per-callback, not per-pulse.</strong> A pulse resumed on
-a deputy reaches the principal's registry first and the deputy's
-second. Each registry receives exactly one callback for the pulse;
-no observer sees the same pulse twice.</li>
-</ul>
+  <p>Creates a governed, memory-typed projection of this cell that
+shares its runtime. The deputy's rule is chained additively on top
+of this cell's rule — permissions can only narrow. Default
+arguments return <code>this</code>.</p>
 </section>
 
 
@@ -142,35 +84,16 @@ no observer sees the same pulse twice.</li>
   <pre class="language-dart"><code class="language-dart">@override
 FutureOr&lt;MemoryCell&lt;T&gt;&gt; deputy({
   EphemeralPolicy? ephemeralPolicy,
-  covariant DeputyContext context = DeputyContext.system,
-  covariant TestCell testRule = TestCell.allowAll,
+  DeputyContext context = DeputyContext.system,
+  TestCell testRule = TestCell.allowAll,
   Synapses synapses = Synapses.enabled,
 }) {
-  &#47;&#47; Causal Integrity: the security context cannot escalate or bypass.
-  &#47;&#47; Same StateError as the framework deputies. The framework reads its
-  &#47;&#47; library-private `_parent`; the published surface exposes ancestry
-  &#47;&#47; only through `lineage`, so the check compares the Mandate.version &#47;
-  &#47;&#47; identity lineages (a direct child adds exactly one version entry and
-  &#47;&#47; shares every base entry).
-  if (!identical(context, DeputyContext.system) &amp;&amp;
-      !identical(this.context, DeputyContext.system) &amp;&amp;
-      !_isDirectDescendant(context, this.context)) {
-    throw StateError(
-      &#39;Causal Integrity Violation: The new DeputyContext must be a direct &#39;
-          &#39;descendant of the current context.&#39;,
-    );
-  }
-
-  &#47;&#47; Identity preservation: no proxy when no attenuation was requested.
-  final bool isAttenuationRequested = ephemeralPolicy != null ||
-      !identical(context, DeputyContext.system) ||
-      !identical(testRule, TestCell.allowAll) ||
-      !identical(synapses, Synapses.enabled);
-
-  if (!isAttenuationRequested) {
+  if (identical(testRule, TestCell.allowAll) &amp;&amp;
+      identical(context, DeputyContext.system) &amp;&amp;
+      ephemeralPolicy == null &amp;&amp;
+      identical(synapses, Synapses.enabled)) {
     return this;
   }
-
   return _MemoryCellDeputy&lt;T&gt;(
     this,
     context: context,
@@ -206,7 +129,7 @@ FutureOr&lt;MemoryCell&lt;T&gt;&gt; deputy({
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

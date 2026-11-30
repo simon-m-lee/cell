@@ -57,104 +57,44 @@
     
 <section class="desc markdown">
   <p>The durable backend contract for <code>cell_memory</code>.</p>
-<p>Contract:</p>
+<p>Contract clauses (all enforced by the conformance battery):</p>
 <ul>
-<li><a href="../cell_memory/MemoryStore/write.html">write</a> is atomic per id. Readers never observe a torn envelope.</li>
-<li><a href="../cell_memory/MemoryStore/write.html">write</a> is compare-and-swap on <code>expectedRevision</code>. Two writers that
-both read revision 4 cannot both install revision 5; the loser gets
-<a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a>.</li>
-<li><a href="../cell_memory/MemoryStore/write.html">write</a> of an equal <code>(id, revision, payload)</code> when <code>expectedRevision</code>
-already matches is a successful no-op.</li>
-<li><a href="../cell_memory/MemoryStore/read.html">read</a> returns <code>null</code> when the id is absent. It throws on corrupt data.</li>
-<li><a href="../cell_memory/MemoryStore/close.html">close</a> may be called once; later calls throw <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.</li>
-<li>Implementations are safe for concurrent calls on the same id; they
-serialise per id. Different ids do not share a lock.</li>
+<li><strong>C1</strong> <a href="../cell_memory/MemoryStore/read.html">read</a> is side-effect free and returns a defensive copy. A
+decoded value never aliases a stored row.</li>
+<li><strong>C2</strong> <a href="../cell_memory/MemoryStore/write.html">write</a> is atomic per id and runs <a href="../cell_memory/MemoryCas/decide.html">MemoryCas.decide</a>
+inside the atomic section. The store assigns the revision.</li>
+<li><strong>C3</strong> Expired is equivalent to absent for read, write, CAS and
+list. Creating over an expired row succeeds.</li>
+<li><strong>C4</strong> Typed errors only: <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>, <a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a>,
+<a href="../cell_memory/MemoryIoException-class.html">MemoryIoException</a> and <code>StateError</code> after close. Invalid UTF-8
+is <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>.</li>
+<li><strong>C5</strong> Ids are validated against <code>MemoryIdGrammar</code> before any
+IO, in every mode.</li>
+<li><strong>C6</strong> <a href="../cell_memory/MemoryStore/close.html">close</a> is idempotent, drains admitted calls, and later
+calls throw <code>StateError</code>.</li>
+<li><strong>C7</strong> <a href="../cell_memory/MemoryStore/list.html">list</a> is a settled snapshot, excludes expired rows, and
+names malformed entries in a <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>.</li>
+<li><strong>C8</strong> Cross-process atomicity is claimed only if
+<a href="../cell_memory/MemoryStoreCapabilities/crossProcessCas.html">MemoryStoreCapabilities.crossProcessCas</a> is true.</li>
 </ul>
 <h3 id="when-to-use">When to use</h3>
-<p>Use <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> when writing a new durable backend, or take a
-<code>MemoryStore</code> parameter to stay backend-agnostic. The shipped backends —
-<a href="../cell_memory_io/FileMemoryStore-class.html">FileMemoryStore</a>, <a href="../cell_memory/InMemoryMemoryStore-class.html">InMemoryMemoryStore</a>, and any future Firestore
-backend — honour the same contract unchanged, so application code that
-depends on <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> does not need to know which backend it holds.</p>
-<p>Do <strong>not</strong> use <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> as the primary user surface. Application
-code depends on <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>, which consumes a store internally; the
-store is the port the cell is built on, not the cell itself.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong>Read</strong> — <a href="../cell_memory/MemoryStore/read.html">read</a> returns the envelope stored under an id, or <code>null</code>
-when absent. It throws <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> on unreadable bytes; it never
-throws <a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a> (a read does not race with itself).</li>
-<li><strong>Write</strong> — <a href="../cell_memory/MemoryStore/write.html">write</a> installs an envelope only when the stored
-revision equals <code>expectedRevision</code>. <code>0</code> means "must be absent".
-Otherwise it throws <a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a> and leaves the stored record
-unchanged. The envelope's revision must be <code>expectedRevision + 1</code>,
-and its generation must match the stored row's.</li>
-<li><strong>Remove</strong> — <a href="../cell_memory/MemoryStore/remove.html">remove</a> deletes the record. A concurrent writer sees
-a <a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a> on its next <a href="../cell_memory/MemoryStore/write.html">write</a> via the generation mismatch,
-which is the intended detection.</li>
-<li><strong>Close</strong> — <a href="../cell_memory/MemoryStore/close.html">close</a> stops admission and waits for in-flight calls
-already admitted. It is not idempotent; a second close throws
-<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.</li>
-</ol>
+<p>Implement <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> when writing a new durable backend, or take
+a <code>MemoryStore</code> parameter to stay backend-agnostic. The shipped
+backends honour the same contract unchanged.</p>
+<p>Do <strong>not</strong> use <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> as the primary user surface.
+Application code depends on <code>MemoryCell</code>, which consumes a store
+internally.</p>
 <h3 id="non-obvious">Non-obvious</h3>
 <ul>
-<li><strong>The contract is the portability guarantee.</strong> A backend that skips
-<a href="../cell_memory/MemoryStoreCas-class.html">MemoryStoreCas</a> has broken the contract — a value written by that
-backend can no longer be loaded by another. Every shipped backend
-uses <a href="../cell_memory/MemoryStoreCas-class.html">MemoryStoreCas</a> unchanged.</li>
-<li><strong>Atomicity and CAS are separate concerns.</strong> Atomic-per-id (no torn
-reads) is a backend obligation. CAS on <a href="../cell_memory/MemoryEnvelope/revision.html">MemoryEnvelope.revision</a> is
-a caller obligation enforced by <a href="../cell_memory/MemoryStoreCas-class.html">MemoryStoreCas</a>. A backend that
-implements atomicity but not CAS loses concurrent writes silently.</li>
-<li><strong>Per-id locking is in-process.</strong> A backend that must survive two
-processes writing the same id (one app instance plus one scheduler,
-say) needs a cross-process lock — a file lock, a backend transaction
-— in addition to this interface. The contract does not demand it.</li>
+<li><strong>The store assigns revisions.</strong> A writer proposes a <a href="../cell_memory/MemoryDraft-class.html">MemoryDraft</a>
+and an expected <a href="../cell_memory/MemoryVersion.html">MemoryVersion</a>; the store decides <code>commit</code>,
+<code>alreadyApplied</code> or <code>conflict</code> through <a href="../cell_memory/MemoryCas/decide.html">MemoryCas.decide</a> and
+numbers the committed envelope itself. Caller numbering bugs are
+impossible.</li>
+<li><strong>One rule engine.</strong> Every backend runs the same pure
+<code>MemoryCas.decide</code>, so the conflict rules cannot drift between
+backends.</li>
 </ul>
-<p>See also:</p>
-<ul>
-<li><a href="../cell_memory/MemoryStoreCas-class.html">MemoryStoreCas</a> — the shared compare-and-swap rules every backend
-uses before writing.</li>
-<li><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a> — the document every backend persists.</li>
-<li><a href="../cell_memory/MemoryStoreException-class.html">MemoryStoreException</a> — the sealed base of every backend error.</li>
-<li><a href="../cell_memory_io/FileMemoryStore-class.html">FileMemoryStore</a> — the <code>dart:io</code> backend.</li>
-<li><a href="../cell_memory/InMemoryMemoryStore-class.html">InMemoryMemoryStore</a> — the in-memory test double.</li>
-</ul>
-<h3 id="ai-agent-guide">AI Agent Guide</h3>
-<p><strong>Layer:</strong> Memory — the backend port. Not a Cell, not a Flow, not a
-Tissue book. A store persists one <a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a> per id.
-<strong>When to use:</strong> implement a new durable backend; or take a
-<code>MemoryStore</code> parameter to stay backend-agnostic.
-<strong>When NOT to use:</strong></p>
-<ul>
-<li>as the primary user surface — callers should depend on
-<a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>, which uses a store internally;</li>
-<li>when the collection is a book with row history — that is
-<code>cell_tissue</code>, not <code>cell_memory</code>;</li>
-<li>when the write needs to be visible on another process — the port is
-in-process and does not carry a cross-process lock.
-<strong>Live signature:</strong> <code>abstract interface class MemoryStore</code> — pinned at
-<code>cell_memory: 1.1.0</code>.
-<strong>Do NOT confuse with:</strong> <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> (the Cell wrapper that consumes a
-store) or the core <code>cell</code> package (reactive graph, no persistence).
-<strong>Guide:</strong> see the memory HowTo for "writing a new MemoryStore backend".
-<strong>Example:</strong> <code>example/memory_example.dart</code>.
-<strong>Cross-layer:</strong> a store never decides policy — the write policy is on
-<a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> and the value movement is on <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>; a store
-only commits or conflicts.
-<strong>Minimal compilable example</strong></li>
-</ul>
-<pre class="language-dart"><code class="language-dart">final MemoryStore store = InMemoryMemoryStore();
-final env = MemoryEnvelope(
-  id: 'k',
-  revision: 1,
-  generation: MemoryEnvelope.mintGeneration(),
-  payload: 7,
-);
-await store.write(env, expectedRevision: 0);
-print((await store.read('k'))?.payload); // 7
-await store.close();
-</code></pre>
 </section>
 
 
@@ -181,10 +121,22 @@ await store.close();
     
     
   <section
-      class="summary offset-anchor inherited"
+      class="summary offset-anchor"
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
+        <dt id="capabilities" class="property">
+  <span class="name"><a href="../cell_memory/MemoryStore/capabilities.html">capabilities</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryStoreCapabilities-class.html">MemoryStoreCapabilities</a></span>
+  
+
+</dt>
+<dd>
+  What this backend can guarantee.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
         <dt id="hashCode" class="property inherited">
   <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
@@ -194,6 +146,18 @@ await store.close();
 <dd class="inherited">
   The hash code for this object.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="name" class="property">
+  <span class="name"><a href="../cell_memory/MemoryStore/name.html">name</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  The backend's display name.
+  <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
 
@@ -226,8 +190,8 @@ await store.close();
 
 </dt>
 <dd>
-  Closes the store. The first call closes it; later calls throw
-<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.
+  Closes the store (C6). Idempotent: a second close returns the
+first close's future. Late calls throw <code>StateError</code>.
   
 
 </dd>
@@ -240,7 +204,8 @@ await store.close();
 
 </dt>
 <dd>
-  Ids this store currently holds. Order is unspecified.
+  Ids this store currently holds, as a settled snapshot excluding
+expired rows (C3, C7). Order is unspecified.
   
 
 </dd>
@@ -258,6 +223,19 @@ await store.close();
 
 </dd>
 
+        <dt id="purgeExpired" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryStore/purgeExpired.html">purgeExpired</a></span><span class="signature">(<wbr>{<span class="parameter" id="purgeExpired-param-now"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">now</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Removes every expired row and returns how many were removed.
+  
+
+</dd>
+
         <dt id="read" class="callable">
   <span class="name"><a href="../cell_memory/MemoryStore/read.html">read</a></span><span class="signature">(<wbr><span class="parameter" id="read-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>?</span>&gt;</span></span>
@@ -266,20 +244,21 @@ await store.close();
 
 </dt>
 <dd>
-  Reads the envelope stored under <code>id</code>, or <code>null</code> when absent.
+  Reads the envelope stored under <code>id</code>, or <code>null</code> when absent or
+expired (C1, C3).
   
 
 </dd>
 
         <dt id="remove" class="callable">
-  <span class="name"><a href="../cell_memory/MemoryStore/remove.html">remove</a></span><span class="signature">(<wbr><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)
+  <span class="name"><a href="../cell_memory/MemoryStore/remove.html">remove</a></span><span class="signature">(<wbr><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, {</span><span class="parameter" id="remove-param-ifVersion"><span class="type-annotation"><a href="../cell_memory/MemoryVersion.html">MemoryVersion</a>?</span> <span class="parameter-name">ifVersion</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
   </span>
   
 
 </dt>
 <dd>
-  Deletes the durable record for <code>id</code>. Removing an absent id succeeds.
+  Deletes the durable record for <code>id</code>.
   
 
 </dd>
@@ -298,16 +277,15 @@ await store.close();
 </dd>
 
         <dt id="write" class="callable">
-  <span class="name"><a href="../cell_memory/MemoryStore/write.html">write</a></span><span class="signature">(<wbr><span class="parameter" id="write-param-envelope"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span> <span class="parameter-name">envelope</span>, {</span><span class="parameter" id="write-param-expectedRevision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expectedRevision</span></span>})
-    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  <span class="name"><a href="../cell_memory/MemoryStore/write.html">write</a></span><span class="signature">(<wbr><span class="parameter" id="write-param-draft"><span class="type-annotation"><a href="../cell_memory/MemoryDraft-class.html">MemoryDraft</a></span> <span class="parameter-name">draft</span>, {</span><span class="parameter" id="write-param-expected"><span class="type-annotation"><a href="../cell_memory/MemoryVersion.html">MemoryVersion</a>?</span> <span class="parameter-name">expected</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span>&gt;</span></span>
   </span>
   
 
 </dt>
 <dd>
-  Installs <code>envelope</code> only when the stored revision equals
-<code>expectedRevision</code>. <code>0</code> means "must be absent". Otherwise throws
-<a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a> and leaves the stored record unchanged.
+  Atomically installs <code>draft</code> under the rules of <a href="../cell_memory/MemoryCas/decide.html">MemoryCas.decide</a>
+and returns the committed envelope (C2).
   
 
 </dd>
@@ -362,7 +340,7 @@ await store.close();
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

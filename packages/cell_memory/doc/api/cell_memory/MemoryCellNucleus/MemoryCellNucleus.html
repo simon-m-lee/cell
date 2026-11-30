@@ -68,33 +68,9 @@
     
 <section class="desc markdown">
   <p>Creates the blueprint of one opened memory cell.</p>
-<p>The defaults mirror what <a href="../../cell_memory/MemoryCell/open.html">MemoryCell.open</a> passes to <code>CellBase</code> today:
-<code>forceLock: true</code>, <code>Context.system</code>, <code>TestCell.allowAll</code>, no <code>bind</code>,
-and no <code>EphemeralPolicy</code>. Do not change them here — a change to one
-of these defaults changes the open behaviour of every existing
-memory cell.</p>
-<h3 id="parameters">Parameters:</h3>
-<ul>
-<li><code>slots</code>: The immutable per-open configuration. Required. Carries
-the <code>MemoryCellSlots</code> record that becomes the nucleus's <code>others</code>
-overflow slot.</li>
-<li><code>bind</code>: An optional secondary upstream cell. Defaults to <code>null</code>.
-This is <em>not</em> the durability binding — that is
-<a href="../../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a>.</li>
-<li><code>context</code>: The <code>Context</code> the cell runs under. Defaults to
-<code>Context.system</code>.</li>
-<li><code>receptor</code>: The transformation pipeline. Defaults to
-<code>Receptor.passThrough</code>.</li>
-<li><code>testRule</code>: The integrity gate. Defaults to <code>TestCell.allowAll</code>.</li>
-<li><code>synapses</code>: The egress network. Defaults to <code>Synapses.enabled</code>.</li>
-<li><code>ephemeralPolicy</code>: The lifecycle policy. Defaults to <code>null</code>
-(infinite life).</li>
-<li><code>user</code>: Optional free-form user metadata on the nucleus. Defaults
-to <code>null</code>.</li>
-<li><code>forceLock</code>: Whether to give the cell its own private lock.
-Defaults to <code>true</code> for memory cells; see the class-level
-non-obvious note.</li>
-</ul>
+<p>The defaults mirror what <a href="../../cell_memory/MemoryCell/open.html">MemoryCell.open</a> passes to <code>CellBase</code>:
+<code>forceLock: true</code>, <code>Context.system</code>, <code>TestCell.allowAll</code>, no
+<code>bind</code>, and no <code>EphemeralPolicy</code>.</p>
 </section>
 
 
@@ -151,7 +127,7 @@ local: NucleusBase.mask(
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

@@ -63,28 +63,10 @@
     </section>
     
 <section class="desc markdown">
-  <p>The durability action <code>fn</code> tears off, or <code>null</code> when <code>fn</code> is not one
-of this cell's action tear-offs (including <code>Cell.apply</code>).</p>
-<p>Tear-offs are per instance, so identity — not equality — is the test:
-a deputy's save tear-off is never identical to the principal's, by
-construction.</p>
-<h3 id="parameters">Parameters:</h3>
-<ul>
-<li><code>fn</code>: The function to classify. Typically a tear-off submitted to a
-cell's <code>apply</code>.</li>
-</ul>
-<h3 id="returns">Returns:</h3>
-<p>The matching <a href="../../cell_memory/MemoryAction.html">MemoryAction</a>, or <code>null</code> when <code>fn</code> is not one of this
-cell's action tear-offs.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong>The comparison is by identity, not by equality.</strong> Two
-tear-offs that call the same method are not equal under <code>==</code>;
-identity is the only test that catches the deputy case, where the
-tear-off is a distinct object on a distinct cell instance.</li>
-<li><strong><code>Cell.apply</code> itself returns <code>null</code>.</strong> It is not a durability
-action; it is the framework method that submits commands.</li>
-</ul>
+  <p>The durability action <code>fn</code> tears off, or <code>null</code> when <code>fn</code> is not
+one of this cell's action tear-offs (including <code>Cell.apply</code>).</p>
+<p>Tear-offs are per instance, so identity — not equality — is the
+test: a deputy's tear-off is never identical to the principal's.</p>
 </section>
 
 
@@ -94,6 +76,7 @@ action; it is the framework method that submits commands.</li>
   <pre class="language-dart"><code class="language-dart">MemoryAction? actionOf(Function fn) {
   if (identical(fn, _load)) return MemoryAction.load;
   if (identical(fn, _save)) return MemoryAction.save;
+  if (identical(fn, _resolve)) return MemoryAction.resolve;
   if (identical(fn, _unload)) return MemoryAction.unload;
   if (identical(fn, _attach)) return MemoryAction.attach;
   if (identical(fn, _detach)) return MemoryAction.detach;
@@ -128,7 +111,7 @@ action; it is the framework method that submits commands.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

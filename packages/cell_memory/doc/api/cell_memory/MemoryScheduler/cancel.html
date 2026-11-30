@@ -62,10 +62,9 @@
     </section>
     
 <section class="desc markdown">
-  <p>Cancels the pending schedule, if any.</p>
-<p>After this call, <a href="../../cell_memory/ManualScheduler/isPending.html">ManualScheduler.isPending</a> reads <code>false</code> and any
-pending callback will not fire. A no-op if nothing is pending. Does
-not affect a callback that is already running.</p>
+  <p>Cancels every pending timer without running its callback.</p>
+<p>A no-op when nothing is pending. Does not affect a callback that
+is already running.</p>
 </section>
 
 
@@ -100,7 +99,7 @@ not affect a callback that is already running.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

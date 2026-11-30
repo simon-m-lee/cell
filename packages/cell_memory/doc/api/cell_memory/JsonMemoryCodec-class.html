@@ -55,9 +55,17 @@
 
     
 <section class="desc markdown">
-  <p>A standard implementation of <a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a> for JSON data structures.</p>
-<p>Provides built-in support for types that are already JSON-compatible
-or types that provide <code>toJson</code>/<code>fromJson</code> mapping methods.</p>
+  <p>The standard <a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a> implementation for JSON data
+structures.</p>
+<p>Typed constructors cover the three shapes:</p>
+<ul>
+<li><a href="../cell_memory/JsonMemoryCodec/JsonMemoryCodec.value.html">JsonMemoryCodec.value</a> — primitive values.</li>
+<li><code>JsonMemoryCodec.list</code> / <code>JsonMemoryCodec.map</code> — typed
+collections whose elements are cast on decode, so a
+<code>List&lt;int&gt;</code> or <code>Map&lt;String, int&gt;</code> loads from a JSON array/object.</li>
+<li><a href="../cell_memory/JsonMemoryCodec/JsonMemoryCodec.of.html">JsonMemoryCodec.of</a> — custom <code>toJson</code>/<code>fromJson</code> pairs with
+versions and migrations.</li>
+</ul>
 </section>
 
 
@@ -90,14 +98,31 @@ or types that provide <code>toJson</code>/<code>fromJson</code> mapping methods.
           <span class="name"><a href="../cell_memory/JsonMemoryCodec/JsonMemoryCodec.identity.html">JsonMemoryCodec.identity</a></span><span class="signature">()</span>
         </dt>
         <dd>
-          Creates a codec for types that are natively JSON-compatible.
+          Legacy alias for <a href="../cell_memory/JsonMemoryCodec/JsonMemoryCodec.value.html">JsonMemoryCodec.value</a>: a codec for types that
+are natively JSON-compatible.
             <div class="constructor-modifier features">factory</div>
         </dd>
         <dt id="JsonMemoryCodec.mapped" class="callable">
           <span class="name"><a href="../cell_memory/JsonMemoryCodec/JsonMemoryCodec.mapped.html">JsonMemoryCodec.mapped</a></span><span class="signature">({<span class="parameter" id="mapped-param-toJson"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">toJson</span>(<span class="parameter" id="param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span></span>), </span><span class="parameter" id="mapped-param-fromJson"><span>required</span> <span class="type-annotation">T</span> <span class="parameter-name">fromJson</span>(<span class="parameter" id="param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span></span>)</span>})</span>
         </dt>
         <dd>
-          Creates a codec using custom mapping functions.
+          Legacy alias for <a href="../cell_memory/JsonMemoryCodec/JsonMemoryCodec.of.html">JsonMemoryCodec.of</a>: a codec using custom
+mapping functions.
+            <div class="constructor-modifier features">factory</div>
+        </dd>
+        <dt id="JsonMemoryCodec.of" class="callable">
+          <span class="name"><a href="../cell_memory/JsonMemoryCodec/JsonMemoryCodec.of.html">JsonMemoryCodec.of</a></span><span class="signature">({<span class="parameter" id="of-param-toJson"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">toJson</span>(<span class="parameter" id="param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span></span>), </span><span class="parameter" id="of-param-fromJson"><span>required</span> <span class="type-annotation">T</span> <span class="parameter-name">fromJson</span>(<span class="parameter" id="param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span></span>), </span><span class="parameter" id="of-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;json&#39;</span>, </span><span class="parameter" id="of-param-version"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">version</span> = <span class="default-value">1</span>, </span><span class="parameter" id="of-param-acceptsNull"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">acceptsNull</span> = <span class="default-value">false</span>, </span><span class="parameter" id="of-param-migrations"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>, <span class="type-parameter">T? Function<span class="signature">(<span class="parameter" id="param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span></span>)</span></span>&gt;</span></span> <span class="parameter-name">migrations</span> = <span class="default-value">const {}</span></span>})</span>
+        </dt>
+        <dd>
+          Creates a codec using custom mapping functions, versions and
+migrations.
+            <div class="constructor-modifier features">factory</div>
+        </dd>
+        <dt id="JsonMemoryCodec.value" class="callable">
+          <span class="name"><a href="../cell_memory/JsonMemoryCodec/JsonMemoryCodec.value.html">JsonMemoryCodec.value</a></span><span class="signature">({<span class="parameter" id="value-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;json&#39;</span>, </span><span class="parameter" id="value-param-version"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">version</span> = <span class="default-value">1</span>, </span><span class="parameter" id="value-param-acceptsNull"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">acceptsNull</span> = <span class="default-value">false</span></span>})</span>
+        </dt>
+        <dd>
+          Creates a codec for primitive JSON values.
             <div class="constructor-modifier features">factory</div>
         </dd>
     </dl>
@@ -108,6 +133,18 @@ or types that provide <code>toJson</code>/<code>fromJson</code> mapping methods.
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
+        <dt id="acceptsNull" class="property">
+  <span class="name"><a href="../cell_memory/JsonMemoryCodec/acceptsNull.html">acceptsNull</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether <a href="../cell_memory/JsonMemoryCodec/encode.html">encode</a> accepts a null domain value.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
         <dt id="hashCode" class="property inherited">
   <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
@@ -120,6 +157,18 @@ or types that provide <code>toJson</code>/<code>fromJson</code> mapping methods.
 
 </dd>
 
+        <dt id="migrations" class="property">
+  <span class="name"><a href="../cell_memory/JsonMemoryCodec/migrations.html">migrations</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>, <span class="type-parameter">T? Function<span class="signature">(<span class="parameter" id="param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span></span>)</span></span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  Migration steps keyed by the version they read.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
         <dt id="name" class="property">
   <span class="name"><a href="../cell_memory/JsonMemoryCodec/name.html">name</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
@@ -127,8 +176,8 @@ or types that provide <code>toJson</code>/<code>fromJson</code> mapping methods.
 
 </dt>
 <dd>
-  The unique name of the codec (e.g., <code>json</code>).
-  <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
+  The unique name of the codec, recorded in the envelope.
+  <div class="features"><span class="feature">final</span></div>
 
 </dd>
 
@@ -144,6 +193,18 @@ or types that provide <code>toJson</code>/<code>fromJson</code> mapping methods.
 
 </dd>
 
+        <dt id="version" class="property">
+  <span class="name"><a href="../cell_memory/JsonMemoryCodec/version.html">version</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  The current version of this codec.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
     </dl>
   </section>
 
@@ -154,14 +215,14 @@ or types that provide <code>toJson</code>/<code>fromJson</code> mapping methods.
     <h2>Methods</h2>
     <dl class="callables">
         <dt id="decode" class="callable">
-  <span class="name"><a href="../cell_memory/JsonMemoryCodec/decode.html">decode</a></span><span class="signature">(<wbr><span class="parameter" id="decode-param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span></span>)
+  <span class="name"><a href="../cell_memory/JsonMemoryCodec/decode.html">decode</a></span><span class="signature">(<wbr><span class="parameter" id="decode-param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span>, {</span><span class="parameter" id="decode-param-fromVersion"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">fromVersion</span></span>})
     <span class="returntype parameter">&#8594; T</span>
   </span>
   
 
 </dt>
 <dd>
-  Decodes a stored payload back into the application type <code>T</code>.
+  Decodes a stored payload back into <code>T</code>.
   <div class="features"><span class="feature">override</span></div>
 
 </dd>
@@ -175,6 +236,21 @@ or types that provide <code>toJson</code>/<code>fromJson</code> mapping methods.
 </dt>
 <dd>
   Encodes a value to a JSON-compatible format.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="migrate" class="callable">
+  <span class="name"><a href="../cell_memory/JsonMemoryCodec/migrate.html">migrate</a></span><span class="signature">(<wbr><span class="parameter" id="migrate-param-payload"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span>, </span><span class="parameter" id="migrate-param-fromVersion"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">fromVersion</span></span>)
+    <span class="returntype parameter">&#8594; T?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Migrates a payload written by an older codec version, when this
+codec knows how. Returning a non-null value marks the record
+touched so the migrated payload is written back.
   <div class="features"><span class="feature">override</span></div>
 
 </dd>
@@ -230,6 +306,38 @@ or types that provide <code>toJson</code>/<code>fromJson</code> mapping methods.
   </section>
     
     
+  <section class="summary offset-anchor" id="static-methods">
+    <h2>Static Methods</h2>
+    <dl class="callables">
+        <dt id="listOf" class="callable">
+  <span class="name"><a href="../cell_memory/JsonMemoryCodec/listOf.html">listOf</a></span><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="listOf-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;json&#39;</span>, </span><span class="parameter" id="listOf-param-version"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">version</span> = <span class="default-value">1</span>, </span><span class="parameter" id="listOf-param-acceptsNull"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">acceptsNull</span> = <span class="default-value">false</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a codec for <code>List&lt;E&gt;</code> values via <a href="../cell_memory/JsonListMemoryCodec-class.html">JsonListMemoryCodec</a>.
+  
+
+</dd>
+
+        <dt id="mapOf" class="callable">
+  <span class="name"><a href="../cell_memory/JsonMemoryCodec/mapOf.html">mapOf</a></span><span class="signature">&lt;<wbr><span class="type-parameter">V</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="mapOf-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">name</span> = <span class="default-value">&#39;json&#39;</span>, </span><span class="parameter" id="mapOf-param-version"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">version</span> = <span class="default-value">1</span>, </span><span class="parameter" id="mapOf-param-acceptsNull"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">acceptsNull</span> = <span class="default-value">false</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">V</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Creates a codec for <code>Map&lt;String, V&gt;</code> values via
+<a href="../cell_memory/JsonMapMemoryCodec-class.html">JsonMapMemoryCodec</a>.
+  
+
+</dd>
+
+    </dl>
+  </section>
     
 
   </div> <!-- /.main-content -->
@@ -255,7 +363,7 @@ or types that provide <code>toJson</code>/<code>fromJson</code> mapping methods.
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

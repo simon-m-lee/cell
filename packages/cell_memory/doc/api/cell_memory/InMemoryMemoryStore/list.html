@@ -67,11 +67,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>Returns a snapshot list of all IDs currently stored in the memory store.</p>
-<h3 id="how-it-works">How it works</h3>
-<p>To ensure a settled snapshot, this method captures all currently in-flight
-operations and waits for them to complete before returning the list of keys.
-This guarantees that writes initiated before <a href="../../cell_memory/InMemoryMemoryStore/list.html">list</a> are reflected in the result.</p>
+  <p>Ids this store currently holds, as a settled snapshot excluding
+expired rows (C3, C7). Order is unspecified.</p>
 </section>
 
 
@@ -79,13 +76,15 @@ This guarantees that writes initiated before <a href="../../cell_memory/InMemory
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Future&lt;List&lt;String&gt;&gt; list() async {
+Future&lt;List&lt;String&gt;&gt; list() {
   final prior = _lifecycle.inflight;
   return _lifecycle.run(() async {
-    &#47;&#47; A settled snapshot: operations that entered before list() finish
-    &#47;&#47; first, so records are included or excluded as whole writes.
     await Future.wait(prior);
-    return _entries.keys.toList(growable: false);
+    final now = _clock.now();
+    return [
+      for (final entry in _entries.entries)
+        if (!_isExpired(entry.value, now)) entry.key,
+    ];
   });
 }</code></pre>
 </section>
@@ -115,7 +114,7 @@ Future&lt;List&lt;String&gt;&gt; list() async {
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

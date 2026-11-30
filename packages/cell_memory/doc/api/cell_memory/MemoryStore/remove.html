@@ -55,28 +55,26 @@
     <section class="multi-line-signature">
       
 <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
-<span class="name ">remove</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span></li>
-</ol>)
+<span class="name ">remove</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, {</span></li>
+<li><span class="parameter" id="remove-param-ifVersion"><span class="type-annotation"><a href="../../cell_memory/MemoryVersion.html">MemoryVersion</a>?</span> <span class="parameter-name">ifVersion</span>, </span></li>
+</ol>})
 
       
 
     </section>
     
 <section class="desc markdown">
-  <p>Deletes the durable record for <code>id</code>. Removing an absent id succeeds.</p>
-<p><strong>Not a CAS operation</strong>: <a href="../../cell_memory/MemoryStore/remove.html">remove</a> does not check a revision. A
-concurrent writer that read the record before the delete will see a
-<a href="../../cell_memory/MemoryConflict-class.html">MemoryConflict</a> on its next <a href="../../cell_memory/MemoryStore/write.html">write</a> (generation mismatch), which is
-the intended detection — the delete is the "lose" and the concurrent
-writer is the loser. Use <a href="../../cell_memory/MemoryCell/remove.html">MemoryCell.remove</a> to get the full drain,
-fence, and delete sequence; a raw <a href="../../cell_memory/MemoryStore/remove.html">remove</a> is the backend primitive.</p>
+  <p>Deletes the durable record for <code>id</code>.</p>
+<p>Removing an absent id succeeds. When <code>ifVersion</code> is given, a
+stored row that does not match it throws <a href="../../cell_memory/MemoryConflict-class.html">MemoryConflict</a> and is
+left in place.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">Future&lt;void&gt; remove(String id);</code></pre>
+  <pre class="language-dart"><code class="language-dart">Future&lt;void&gt; remove(String id, {MemoryVersion? ifVersion});</code></pre>
 </section>
 
 
@@ -104,7 +102,7 @@ fence, and delete sequence; a raw <a href="../../cell_memory/MemoryStore/remove.
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

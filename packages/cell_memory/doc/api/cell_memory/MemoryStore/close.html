@@ -62,14 +62,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>Closes the store. The first call closes it; later calls throw
-<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.</p>
-<p><a href="../../cell_memory/MemoryStore/close.html">close</a> waits for the calls already admitted; a call that started
-before <a href="../../cell_memory/MemoryStore/close.html">close</a> and is queued on a per-id chain still finishes. After
-<a href="../../cell_memory/MemoryStore/close.html">close</a> returns, every subsequent <a href="../../cell_memory/MemoryStore/read.html">read</a>, <a href="../../cell_memory/MemoryStore/write.html">write</a>, <a href="../../cell_memory/MemoryStore/remove.html">remove</a>, <a href="../../cell_memory/MemoryStore/list.html">list</a>,
-or <a href="../../cell_memory/MemoryStore/close.html">close</a> throws <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a> (message supplied by the backend at
-construction). The backend never reopens — a closed store is a
-terminal state.</p>
+  <p>Closes the store (C6). Idempotent: a second close returns the
+first close's future. Late calls throw <code>StateError</code>.</p>
 </section>
 
 
@@ -104,7 +98,7 @@ terminal state.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

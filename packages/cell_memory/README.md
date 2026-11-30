@@ -20,7 +20,7 @@ depends on Flutter, `sqflite`, or Firebase.
 
 Read this before opening any other page.
 
-1. **Version pin:** `cell 3.0.0`, `cell_memory 1.1.0`.
+1. **Version pin:** `cell 3.0.0`, `cell_memory 1.0.0`.
 2. **Entry points:** `MemoryCell.open`, `remember`, `MemoryWritePolicy`,
    `MemoryPulse`, `MemoryEnvelope`, `MemoryAction`, `MemoryCell.allow`.
 3. **Layer guides:** the umbrella pipeline is
@@ -153,7 +153,7 @@ Add `cell_memory` to your `pubspec.yaml`:
 ```yaml
 dependencies:
   cell: ^3.0.0
-  cell_memory: ^1.1.0
+  cell_memory: ^1.0.0
 ```
 
 Then run:
@@ -589,7 +589,7 @@ Static frame (the zero-divergence beat):
 
 ## Status & Known Gaps
 
-**1.1.0**, verified against `cell 2.2.0`
+**1.0.0**, verified against `cell 2.2.0`
 (2026-11-28). See
 [CHANGELOG.md](https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/CHANGELOG.md).
 

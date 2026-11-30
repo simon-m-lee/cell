@@ -62,17 +62,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>Creates a codec using custom mapping functions.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Use this for domain objects that have explicit serialization
-requirements but still target JSON storage.</p>
-<h3 id="how-it-works">How it works</h3>
-<ul>
-<li><strong>toJson</strong>: Converts the object to a JSON-compatible Map or List.</li>
-<li><strong>fromJson</strong>: Reconstructs the object from the JSON payload.</li>
-<li><strong>Validation</strong>: During <a href="../../cell_memory/JsonMemoryCodec/encode.html">encode</a>, the result of <code>toJson</code> is
-verified to be strictly JSON-encodable.</li>
-</ul>
+  <p>Legacy alias for <a href="../../cell_memory/JsonMemoryCodec/JsonMemoryCodec.of.html">JsonMemoryCodec.of</a>: a codec using custom
+mapping functions.</p>
 </section>
 
 
@@ -83,20 +74,7 @@ verified to be strictly JSON-encodable.</li>
   required Object? Function(T value) toJson,
   required T Function(Object? payload) fromJson,
 }) =&gt;
-    JsonMemoryCodec&lt;T&gt;._(
-      toJson,
-          (payload) {
-        try {
-          return fromJson(payload);
-        } on MemoryCorrupt {
-          rethrow;
-        } catch (e) {
-          throw MemoryCorrupt(
-            &#39;payload ${payload.runtimeType} cannot be decoded as $T: $e&#39;,
-          );
-        }
-      },
-    );</code></pre>
+    JsonMemoryCodec&lt;T&gt;.of(toJson: toJson, fromJson: fromJson);</code></pre>
 </section>
 
 
@@ -124,7 +102,7 @@ verified to be strictly JSON-encodable.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

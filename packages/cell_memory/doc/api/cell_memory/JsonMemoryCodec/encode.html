@@ -69,9 +69,6 @@
     
 <section class="desc markdown">
   <p>Encodes a value to a JSON-compatible format.</p>
-<h3 id="errors">Errors</h3>
-<p>Must throw <a href="../../cell_memory/MemoryNotSerializable-class.html">MemoryNotSerializable</a> if the value contains types that
-cannot be represented in JSON.</p>
 </section>
 
 
@@ -82,14 +79,25 @@ cannot be represented in JSON.</p>
 Object? encode(T value) {
   final mapped = _toJson(value);
   try {
-    &#47;&#47; Validates and deep-copies the object by passing it through
-    &#47;&#47; a JSON encode&#47;decode cycle. This ensures the stored data
-    &#47;&#47; is a plain JSON structure and never aliases the original [value].
-    return jsonDecode(jsonEncode(mapped));
+    &#47;&#47; Validates and deep-copies the object by passing it through a
+    &#47;&#47; JSON encode&#47;decode cycle. This ensures the stored data is a
+    &#47;&#47; plain JSON structure and never aliases the original value.
+    final encoded = jsonDecode(jsonEncode(mapped));
+    if (MemoryCodec.verifyOnWrite) {
+      final decoded = decode(encoded, fromVersion: version);
+      final reencoded = jsonDecode(jsonEncode(_toJson(decoded)));
+      if (!jsonPayloadEquals(reencoded, encoded)) {
+        throw StateError(
+          &#39;round-trip violation in codec $name: &#39;
+          &#39;encode(decode(encode($value))) != encode($value)&#39;,
+        );
+      }
+    }
+    return encoded;
   } on JsonUnsupportedObjectError catch (e) {
     throw MemoryNotSerializable(
       &#39;value of type ${value.runtimeType} mapped to a payload that is &#39;
-          &#39;not JSON-encodable: $e&#39;,
+      &#39;not JSON-encodable: $e&#39;,
     );
   }
 }</code></pre>
@@ -120,7 +128,7 @@ Object? encode(T value) {
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

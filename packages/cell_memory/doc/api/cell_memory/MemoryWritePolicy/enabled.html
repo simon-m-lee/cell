@@ -62,13 +62,11 @@
       </section>
       
 <section class="desc markdown">
-  <p>When <code>false</code>, no write is ever scheduled — including <code>unload</code>. Pass
-this during Causal Replay. Replay must not write historical pulses
-back to the store.</p>
+  <p>When <code>false</code>, no write is ever scheduled — including <code>unload</code>.
+Pass this during Causal Replay. Replay must not write historical
+pulses back to the store.</p>
 <p>Overrides <a href="../../cell_memory/MemoryWritePolicy/mode.html">mode</a> entirely: a disabled policy never writes, even
-<a href="../../cell_memory/MemoryWriteMode.html">MemoryWriteMode.immediate</a>. The cell stays dirty and the value
-accumulates in memory until the cell is closed; that is the correct
-shape for replay, and almost never correct elsewhere.</p>
+<a href="../../cell_memory/MemoryWriteMode.html">MemoryWriteMode.immediate</a>.</p>
 </section>
 
       
@@ -103,7 +101,7 @@ shape for replay, and almost never correct elsewhere.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

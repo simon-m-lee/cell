@@ -118,8 +118,17 @@ mutation surface of this node.</p>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Iterable&lt;Function&gt; get modifiable =&gt;
-    {apply&lt;dynamic&gt;, _load, _save, _unload, _attach, _detach, _close, _remove};</code></pre>
+Iterable&lt;Function&gt; get modifiable =&gt; {
+  apply&lt;dynamic&gt;,
+  _load,
+  _save,
+  _resolve,
+  _unload,
+  _attach,
+  _detach,
+  _close,
+  _remove,
+};</code></pre>
 </section>
 
   </section>
@@ -149,7 +158,7 @@ Iterable&lt;Function&gt; get modifiable =&gt;
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

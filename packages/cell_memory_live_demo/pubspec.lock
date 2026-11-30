@@ -52,7 +52,7 @@ packages:
       path: "../cell_memory"
       relative: true
     source: path
-    version: "1.1.0"
+    version: "1.0.0"
   cell_memory_firebase:
     dependency: "direct main"
     description:

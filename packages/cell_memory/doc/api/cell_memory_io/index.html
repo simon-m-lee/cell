@@ -138,7 +138,7 @@ exports only the file store;</li>
 <li>when in-memory persistence is enough for the lifetime of one
 process (use <a href="../cell_memory/InMemoryMemoryStore-class.html">InMemoryMemoryStore</a> from the web-safe library).
 <strong>Live signature:</strong> <code>library cell_memory_io;</code> — pinned at
-<code>cell_memory: 1.1.0</code>.
+<code>cell_memory: 1.0.0</code>.
 <strong>Do NOT confuse with:</strong> <code>package:cell_memory/cell_memory.dart</code> (the
 web-safe core this library extends) — the two imports are meant to be
 used together, not interchangeably. Do not import <code>cell_memory_io.dart</code>
@@ -181,8 +181,8 @@ Future&lt;void&gt; main() async {
 
 </dt>
 <dd>
-  A persistent implementation of <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> that stores data as JSON files
-using <code>dart:io</code>.
+  A persistent <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> that stores one JSON file per record in
+a directory: <code>&lt;root&gt;/&lt;id&gt;.json</code>.
 </dd>
 
       </dl>
@@ -224,7 +224,7 @@ using <code>dart:io</code>.
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

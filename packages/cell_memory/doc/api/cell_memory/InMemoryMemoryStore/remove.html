@@ -60,19 +60,19 @@
     </ol>
   </div>
 <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
-<span class="name ">remove</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span></li>
-</ol>)
+<span class="name ">remove</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, {</span></li>
+<li><span class="parameter" id="remove-param-ifVersion"><span class="type-annotation"><a href="../../cell_memory/MemoryVersion.html">MemoryVersion</a>?</span> <span class="parameter-name">ifVersion</span>, </span></li>
+</ol>})
 
       <div class="features"><span class="feature">override</span></div>
 
     </section>
     
 <section class="desc markdown">
-  <p>Removes a record from the store.</p>
-<h3 id="how-it-works">How it works</h3>
-<p>Deletes the entry from the internal map within the record's serialized
-execution chain. This operation is idempotent; removing a non-existent
-ID does nothing and returns successfully.</p>
+  <p>Deletes the durable record for <code>id</code>.</p>
+<p>Removing an absent id succeeds. When <code>ifVersion</code> is given, a
+stored row that does not match it throws <a href="../../cell_memory/MemoryConflict-class.html">MemoryConflict</a> and is
+left in place.</p>
 </section>
 
 
@@ -80,9 +80,20 @@ ID does nothing and returns successfully.</p>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Future&lt;void&gt; remove(String id) async {
+Future&lt;void&gt; remove(String id, {MemoryVersion? ifVersion}) {
   MemoryIdGrammar.check(id);
-  return _lifecycle.run(() =&gt; _perId(id, () async {
+  return _lifecycle.run(() =&gt; _serializer.run(id, () async {
+    final stored = _entries[id];
+    if (stored == null) return;
+    if (_isExpired(stored, _clock.now())) {
+      _entries.remove(id);
+      return;
+    }
+    if (ifVersion != null &amp;&amp;
+        (stored.revision != ifVersion.revision ||
+            stored.generation != ifVersion.generation)) {
+      throw MemoryConflict(expected: ifVersion, stored: stored);
+    }
     _entries.remove(id);
   }));
 }</code></pre>
@@ -113,7 +124,7 @@ Future&lt;void&gt; remove(String id) async {
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

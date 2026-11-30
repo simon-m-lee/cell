@@ -55,86 +55,20 @@
     
 <section class="desc markdown">
   <p>The <code>Nucleus</code> blueprint of a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>.</p>
-<p>Constructed like <code>ValueNucleus</code>: the immutable slots live in the <code>others</code>
-overflow slot and are inherited by walking <a href="../cell_memory/MemoryCellNucleus/principal.html">principal</a>. <a href="../cell_memory/MemoryCellNucleus/clone.html">clone</a> and
-<a href="../cell_memory/MemoryCellNucleus/MemoryCellNucleus.evolve.html">evolve</a> allocate no runtime — <a href="../cell_memory/MemoryCellNucleus/runtime.html">runtime</a> resolves through the principal
-chain, which is what the deputy pattern needs.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Read <a href="../cell_memory/MemoryCellNucleus-class.html">MemoryCellNucleus</a> when inspecting a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>'s underlying
-blueprint, or when extending the memory cell with a new blueprint
-variant (a <code>clone</code> used by a deputy, an <code>evolve</code> used by a derived
-read-only view). Application code opens a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>; it does not
-construct a nucleus.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong><a href="../cell_memory/MemoryCellNucleus-class.html">MemoryCellNucleus</a></strong> — the primary constructor takes a
-<code>MemoryCellSlots</code> record and the usual nucleus parameters (<code>bind</code>,
-<code>context</code>, <code>receptor</code>, <code>testRule</code>, <code>synapses</code>, <code>ephemeralPolicy</code>,
-<code>user</code>, <code>forceLock</code>). It folds them into the nucleus record, with
-the slots in the <code>others</code> overflow slot.</li>
-<li><strong><a href="../cell_memory/MemoryCellNucleus/runtime.html">runtime</a></strong> and <strong><a href="../cell_memory/MemoryCellNucleus/slots.html">slots</a></strong> — both resolve through the principal
-chain. On a primary nucleus the local record holds them; on a clone
-or evolve the local record has no <code>others</code>, so the getter walks to
-<a href="../cell_memory/MemoryCellNucleus/principal.html">principal</a> and returns <em>that</em> nucleus's runtime and slots. Two
-opens therefore never share a runtime, but a deputy always does.</li>
-<li><strong><a href="../cell_memory/MemoryCellNucleus/clone.html">clone</a></strong> — allocates a peer blueprint with a fresh local record,
-a cloned receptor, and a real <a href="../cell_memory/MemoryCellNucleus/synapses.html">synapses</a> registry unless the
-principal was disabled. No local <code>others</code>, deliberately — a local
-<code>others</code> would allocate a second runtime, which is exactly what a
-peer must not do.</li>
-<li><strong><a href="../cell_memory/MemoryCellNucleus/MemoryCellNucleus.evolve.html">evolve</a></strong> — the named constructor. Same shape as
-<code>ValueNucleus.evolve</code>: a derivative blueprint sharing <a href="../cell_memory/MemoryCellNucleus/principal.html">principal</a>'s
-runtime and slots. <code>synapses</code> defaults to the enabled flyweight so
-the derivative keeps a working egress registry instead of falling
-through the mask to <code>Synapses.disabled</code>.</li>
-</ol>
+<p>Constructed like <code>ValueNucleus</code>: the immutable slots live in the
+<code>others</code> overflow slot and are inherited by walking <a href="../cell_memory/MemoryCellNucleus/principal.html">principal</a>.
+<a href="../cell_memory/MemoryCellNucleus/clone.html">clone</a> and <a href="../cell_memory/MemoryCellNucleus/MemoryCellNucleus.evolve.html">evolve</a> allocate no runtime — <a href="../cell_memory/MemoryCellNucleus/runtime.html">runtime</a> resolves through
+the principal chain, which is what the deputy pattern needs.</p>
 <h3 id="non-obvious">Non-obvious</h3>
 <ul>
-<li><strong><a href="../cell_memory/MemoryCellNucleus/synapses.html">synapses</a> is materialized once, on first access.</strong> The stored
-value is the <code>Synapses.enabled</code> flyweight by default; the real
-<code>Synapses</code> instance is created the first time the getter is read and
-cached. Repeated reads return the same registry — a fresh one per
-read would silently drop every observer that was linked before.</li>
-<li><strong>A <a href="../cell_memory/MemoryCellNucleus/clone.html">clone</a> and an <a href="../cell_memory/MemoryCellNucleus/MemoryCellNucleus.evolve.html">evolve</a> both omit local <code>others</code>.</strong> This is what
-makes the principal walk work: without it, the getter would find a
-local (empty) slots record and return that instead of the principal's.</li>
-<li><strong><code>forceLock</code> defaults to <code>true</code> on the primary constructor.</strong> A
-<a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> is created with its own lock so that concurrent writes
-are serialised per cell; the default is intentionally different from
-the general-purpose <code>Cell</code> factory's <code>false</code>.</li>
-<li><strong>Do not change the primary constructor's defaults.</strong> They mirror what
-<a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> passes to <code>CellBase</code> today. The framework may rely
-on them; changing one here would change the open behaviour of every
-existing cell.</li>
-<li><strong>A <code>bind</code> here is the upstream cell, not the durability binding.</strong>
-The upstream the memory cell <em>persists</em> is installed by
-<a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a>, not by the nucleus <code>bind</code>. A nucleus <code>bind</code> is a
-secondary upstream; most memory cells do not need one.</li>
+<li><strong><a href="../cell_memory/MemoryCellNucleus/synapses.html">synapses</a> is materialized once, on first access.</strong></li>
+<li><strong>A <a href="../cell_memory/MemoryCellNucleus/clone.html">clone</a> and an <a href="../cell_memory/MemoryCellNucleus/MemoryCellNucleus.evolve.html">evolve</a> both omit local <code>others</code>.</strong> This is
+what makes the principal walk work.</li>
+<li><strong><code>forceLock</code> defaults to <code>true</code></strong>: concurrent writes are
+serialised per cell.</li>
+<li><strong>A nucleus <code>bind</code> is the upstream cell, not the durability
+binding</strong> — that is <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a>.</li>
 </ul>
-<h3 id="see-also">See also</h3>
-<ul>
-<li><code>MemoryCellSlots</code> — the immutable record this nucleus carries.</li>
-<li><code>MemoryRuntime</code> — the single mutable holder that record points at.</li>
-<li><code>ValueNucleus</code> — the state-cell analogue this blueprint follows.</li>
-<li><a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> — where a nucleus is created and activated.</li>
-</ul>
-<h3 id="ai-agent-guide">AI Agent Guide</h3>
-<p><strong>Layer:</strong> Memory — the blueprint of a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>. Not a Cell, not a
-Flow, not a Tissue book.
-<strong>When to use:</strong> inspecting a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>'s underlying blueprint, or
-extending the memory cell with a new blueprint variant (a <code>clone</code> used
-by a deputy, an <code>evolve</code> used by a derived read-only view).
-<strong>When NOT to use:</strong> application code — a caller opens a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>;
-the nucleus is internal to the open path.
-<strong>Live signature:</strong> <code>class MemoryCellNucleus&lt;T&gt; extends NucleusBase</code> —
-pinned at <code>cell_memory: 1.1.0</code>.
-<strong>Do NOT confuse with:</strong> <code>MemoryCellSlots</code> (the immutable record the
-nucleus carries) or <code>MemoryRuntime</code> (the mutable state that record
-points at). <a href="../cell_memory/MemoryCellNucleus-class.html">MemoryCellNucleus</a> is the blueprint; <code>MemoryCellSlots</code> is
-its immutable configuration; <code>MemoryRuntime</code> is its mutable state.
-<strong>Guide:</strong> see the memory HowTo for "the two-holds split".
-<strong>Cross-layer:</strong> none — memory-internal. A Cell or Flow never sees a
-<a href="../cell_memory/MemoryCellNucleus-class.html">MemoryCellNucleus</a> directly.</p>
 </section>
 
 
@@ -217,9 +151,7 @@ for this node's reactive logic.
 
 </dt>
 <dd>
-  A peer blueprint sharing this nucleus's runtime: new local record,
-cloned receptor, a real registry unless the principal is disabled, and
-no local <code>others</code> (a local <code>others</code> would allocate a second runtime).
+  A peer blueprint sharing this nucleus's runtime.
   <div class="features"><span class="feature">no setter</span><span class="feature">override</span></div>
 
 </dd>
@@ -371,7 +303,7 @@ associated <code>Cell</code>.
 
 </dt>
 <dd>
-  The mutable holder.
+  The mutable holder; walks to <a href="../cell_memory/MemoryCellNucleus/principal.html">principal</a> on a clone or evolve.
   <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
@@ -395,7 +327,7 @@ associated <code>Cell</code>.
 
 </dt>
 <dd>
-  The immutable per-open configuration.
+  The immutable per-open configuration; walks to <a href="../cell_memory/MemoryCellNucleus/principal.html">principal</a>.
   <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
@@ -549,7 +481,7 @@ custom property extensions for the associated <code>Cell</code>.
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

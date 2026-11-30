@@ -64,50 +64,14 @@
     
 <section class="desc markdown">
   <p>A <code>TestCell</code> that allows only the durability actions in <code>allow</code>.</p>
-<p>The only narrowing surface: a function passes only when the host maps
-it to an allowed action; a <code>MemoryCommand</code> always passes (its tear-off
-was already gated by <code>apply</code>, and rejecting here would hang the public
-method on its own reply completer); any other pulse passes only when
-<a href="../../cell_memory/MemoryAction.html">MemoryAction.apply</a> is allowed; everything else (arguments, link
-objects) passes. Installed through <code>TestCell.chain</code> — a plain
-<code>TestCell(rule)</code> never consults its rule for the action function.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Use <code>allow</code> when building a <code>TestCell</code> that should narrow a memory
-cell to a subset of durability actions — for example a "read-only"
-rule that permits <a href="../../cell_memory/MemoryAction.html">MemoryAction.load</a> but not <a href="../../cell_memory/MemoryAction.html">MemoryAction.save</a>.</p>
-<p>Do <strong>not</strong> use <code>allow</code> for a plain action rule. The chained structure
-it produces is specifically what makes the gate read the action
-function; a bare <code>TestCell(rule)</code> is fine for non-memory cells.</p>
-<h3 id="how-it-works">How it works</h3>
-<p>The returned <code>TestCell</code> is a single-element <code>TestCell.chain</code> whose
-rule branches on the object's runtime type:</p>
-<ol>
-<li>A <code>MemoryCommand</code> always passes — the tear-off that built it was
-already gated by <code>Cell.apply</code>, and re-rejecting here would leave
-the public method waiting on its reply completer forever.</li>
-<li>A bare <code>Pulse</code> passes only when <a href="../../cell_memory/MemoryAction.html">MemoryAction.apply</a> is in
-<code>allow</code> — the pulse will reach the adopt path.</li>
-<li>A <a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a> passes only when <a href="../../cell_memory/MemoryCell/actionOf.html">actionOf</a> maps it to an allowed
-action. Any function not recognized by <a href="../../cell_memory/MemoryCell/actionOf.html">actionOf</a> is rejected.</li>
-<li>Everything else (arguments, link objects, user data) passes.</li>
-</ol>
-<h3 id="parameters">Parameters:</h3>
-<ul>
-<li><code>allow</code>: The set of <a href="../../cell_memory/MemoryAction.html">MemoryAction</a>s to permit. Required.</li>
-</ul>
-<h3 id="returns">Returns:</h3>
-<p>A <code>TestCell</code> that narrows a memory cell to <code>allow</code>.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong>The <code>MemoryCommand</code> branch is not the caller's gate.</strong> By the
-time a command reaches the chain, its tear-off has already been
-vetted by <code>Cell.apply</code>. Rejecting the command here would be
-redundant for the tear-off and destructive for the reply — the
-caller would hang waiting for a completer that never completes.</li>
-<li><strong><code>allow: {}</code> does not make a cell unmodifiable.</strong> It narrows
-the durability actions but does not seal the methods themselves; a
-caller that wants a sealed view uses <a href="../../cell_memory/MemoryCell/unmodifiable.html">unmodifiable</a> instead.</li>
-</ul>
+<p>The only narrowing surface: a function passes only when the host
+maps it to an allowed action; a <code>MemoryCommand</code> always passes (its
+tear-off was already gated by <code>apply</code>); any other pulse passes
+only when <a href="../../cell_memory/MemoryAction.html">MemoryAction.apply</a> is allowed. Everything else fails
+closed — the framework's non-action shapes (null compensation/user
+slots, the apply arguments record, and the reply completer inside
+command arguments) are exempted explicitly because the command
+they belong to already passed the gate.</p>
 </section>
 
 
@@ -127,7 +91,24 @@ caller that wants a sealed view uses <a href="../../cell_memory/MemoryCell/unmod
           }
           return false;
         }
-        return true;
+        &#47;&#47; The framework vets the command&#39;s arguments record through
+        &#47;&#47; this rule after the command itself passed: the record is
+        &#47;&#47; not an action surface and must stay permitted. A null
+        &#47;&#47; compensation&#47;user slot is equally not an action surface.
+        if (object == null) return true;
+        if (object is ({
+          Map&lt;Symbol, Object?&gt;? namedArguments,
+          List&lt;Object?&gt;? positionalArguments,
+        })) {
+          return true;
+        }
+        &#47;&#47; The reply completer travels in the command&#39;s named
+        &#47;&#47; arguments; it is a completion channel, not an action
+        &#47;&#47; surface, and the command already passed the gate.
+        if (object is Completer) return true;
+        &#47;&#47; Fail-closed: an object this gate does not recognize is
+        &#47;&#47; denied, not allowed by default.
+        return false;
       }),
     ]);</code></pre>
 </section>
@@ -157,7 +138,7 @@ caller that wants a sealed view uses <a href="../../cell_memory/MemoryCell/unmod
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

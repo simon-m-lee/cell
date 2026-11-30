@@ -66,7 +66,7 @@ import 'memory_cell.dart';
 /// happened. Switch on `pulse.event` to handle the five cases.
 /// **When NOT to use:** as a state — [MemoryEvent] describes an operation,
 /// not a value. The value is on [MemoryPulse.payload].
-/// **Live signature:** `enum MemoryEvent` — pinned at `cell_memory: 1.1.0`.
+/// **Live signature:** `enum MemoryEvent` — pinned at `cell_memory: 1.0.0`.
 /// **Do NOT confuse with:** `TissueEvent` (a bitmask flag set, a different
 /// shape) or [MemoryWriteMode] (a configuration choice, not an event).
 /// **Guide:** see the memory HowTo for "listening to a memory cell".
@@ -223,7 +223,7 @@ enum MemoryEvent {
 /// **When NOT to use:** as a construction target — every pulse comes from
 /// a [MemoryCell] operation; do not `new MemoryPulse(...)`.
 /// **Live signature:** `abstract interface class MemoryPulse<T> implements
-/// Pulse<T>` — pinned at `cell_memory: 1.1.0`.
+/// Pulse<T>` — pinned at `cell_memory: 1.0.0`.
 /// **Do NOT confuse with:** [MemoryEnvelope] (the stored document, not
 /// the signal) or `Pulse` (the framework base, no memory metadata).
 /// **Guide:** see the memory HowTo for "listening to a memory cell".
@@ -344,7 +344,7 @@ abstract interface class MemoryPulse<T> implements Pulse<T> {
 /// together.
 /// **Live signature:** `abstract interface class CollectiveMemoryPulse<T>
 /// implements MemoryPulse<Iterable<Pulse<T>>>, CollectivePulse<T>` —
-/// pinned at `cell_memory: 1.1.0`.
+/// pinned at `cell_memory: 1.0.0`.
 /// **Do NOT confuse with:** `CollectivePulse` (the framework base, no
 /// memory metadata) or [MemoryPulse] (a single pulse, not a bundle).
 /// **Guide:** see the memory HowTo for "aggregating memory pulses".
@@ -414,7 +414,7 @@ abstract interface class CollectiveMemoryPulse<T>
 /// a caller observes; nobody outside the package needs to build one.
 /// **Live signature:** `abstract class MemoryPulseBase<T> extends
 /// PulseBase<T> implements MemoryPulse<T>` — pinned at
-/// `cell_memory: 1.1.0`.
+/// `cell_memory: 1.0.0`.
 /// **Do NOT confuse with:** [PulseBase] (the framework base without memory
 /// metadata) or [MemoryPulse] (the interface).
 abstract class MemoryPulseBase<T> extends PulseBase<T>

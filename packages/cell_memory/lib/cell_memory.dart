@@ -100,7 +100,7 @@
 ///   - as a substitute for a `cell_tissue` book — memory stores one value
 ///     per id, not a collection.
 /// **Live signature:** `library cell_memory;` — pinned at
-/// `cell_memory: 1.1.0`.
+/// `cell_memory: 1.0.0`.
 /// **Do NOT confuse with:** the core `cell` library (reactive graph, no
 /// persistence), `cell_memory_io` (the `dart:io` backend split), or
 /// `cell_tissue` (collection history, not single-value durability).

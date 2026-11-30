@@ -64,10 +64,10 @@
     
 <section class="desc markdown">
   <p>Decodes a JSON map into a <a href="../../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a> with strict validation.</p>
-<h3 id="how-it-works">How it works</h3>
-<p>This method performs a "fail-fast" validation. It throws <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> if
-any required keys are missing, if unknown keys are present, or if values
-(like revision numbers or timestamps) do not meet the schema requirements.</p>
+<p>Stored-data problems throw <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>: schema 1 or any other
+unknown schema, unknown top-level keys, missing required keys,
+wrong field types, and malformed timestamps. Unknown keys inside
+<a href="../../cell_memory/MemoryEnvelope/meta.html">meta</a> are ignored.</p>
 </section>
 
 
@@ -78,13 +78,14 @@ any required keys are missing, if unknown keys are present, or if values
   const required = {
     &#39;schema&#39;,
     &#39;id&#39;,
-    &#39;kind&#39;,
     &#39;revision&#39;,
     &#39;generation&#39;,
     &#39;updatedAt&#39;,
+    &#39;codec&#39;,
+    &#39;codecVersion&#39;,
   };
-  const optional = {&#39;codec&#39;, &#39;sourceCellId&#39;};
-  const all = {...required, ...optional, &#39;payload&#39;};
+  const optional = {&#39;expiresAt&#39;, &#39;sourceCellId&#39;, &#39;meta&#39;, &#39;payload&#39;};
+  const all = {...required, ...optional};
   final unknown = json.keys.where((k) =&gt; !all.contains(k)).toList()..sort();
   if (unknown.isNotEmpty) {
     throw MemoryCorrupt(&#39;unknown envelope keys: ${unknown.join(&#39;, &#39;)}&#39;);
@@ -106,10 +107,6 @@ any required keys are missing, if unknown keys are present, or if values
   if (id is! String || id.isEmpty) {
     throw MemoryCorrupt(&#39;envelope id must be a non-empty string&#39;);
   }
-  final kind = json[&#39;kind&#39;];
-  if (kind is! String || !kinds.contains(kind)) {
-    throw MemoryCorrupt(&#39;unknown envelope kind: $kind&#39;);
-  }
   final revision = json[&#39;revision&#39;];
   if (revision is! int || revision &lt; 1) {
     throw MemoryCorrupt(&#39;revision must be an int &gt;= 1, got $revision&#39;);
@@ -118,35 +115,39 @@ any required keys are missing, if unknown keys are present, or if values
   if (generation is! String || !generationPattern.hasMatch(generation)) {
     throw MemoryCorrupt(&#39;generation must be 32 lowercase hex characters&#39;);
   }
-  final updatedAtRaw = json[&#39;updatedAt&#39;];
-  if (updatedAtRaw is! String) {
-    throw MemoryCorrupt(&#39;updatedAt must be an ISO-8601 string&#39;);
-  }
-  final DateTime updatedAt;
-  try {
-    updatedAt = DateTime.parse(updatedAtRaw).toUtc();
-  } on FormatException {
-    throw MemoryCorrupt(&#39;malformed updatedAt: $updatedAtRaw&#39;);
-  }
+  final updatedAt = _parseInstant(json[&#39;updatedAt&#39;], &#39;updatedAt&#39;);
+  final expiresAtRaw = json[&#39;expiresAt&#39;];
+  final DateTime? expiresAt = expiresAtRaw == null
+      ? null
+      : _parseInstant(expiresAtRaw, &#39;expiresAt&#39;);
   final codec = json[&#39;codec&#39;];
-  if (codec != null &amp;&amp; codec is! String) {
-    throw MemoryCorrupt(&#39;codec must be a string when present&#39;);
+  if (codec is! String || codec.isEmpty) {
+    throw MemoryCorrupt(&#39;codec must be a non-empty string&#39;);
+  }
+  final codecVersion = json[&#39;codecVersion&#39;];
+  if (codecVersion is! int || codecVersion &lt; 0) {
+    throw MemoryCorrupt(&#39;codecVersion must be an int &gt;= 0&#39;);
   }
   final sourceCellId = json[&#39;sourceCellId&#39;];
   if (sourceCellId != null &amp;&amp; sourceCellId is! String) {
     throw MemoryCorrupt(&#39;sourceCellId must be a string when present&#39;);
   }
+  final meta = json[&#39;meta&#39;];
+  if (meta != null &amp;&amp; meta is! Map) {
+    throw MemoryCorrupt(&#39;meta must be a map when present&#39;);
+  }
 
   return MemoryEnvelope(
     id: id,
-    kind: kind,
     revision: revision,
     generation: generation,
     updatedAt: updatedAt,
-    schema: schema,
+    expiresAt: expiresAt,
+    codec: codec,
+    codecVersion: codecVersion,
     payload: json[&#39;payload&#39;],
-    codec: codec as String?,
     sourceCellId: sourceCellId as String?,
+    meta: meta == null ? null : Map&lt;String, Object?&gt;.from(meta as Map),
   );
 }</code></pre>
 </section>
@@ -176,7 +177,7 @@ any required keys are missing, if unknown keys are present, or if values
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

@@ -63,36 +63,6 @@
     
 <section class="desc markdown">
   <p>Stops the upstream wiring created by <a href="../../cell_memory/MemoryCell/attach.html">attach</a>. Idempotent.</p>
-<h3 id="when-to-use">When to use</h3>
-<p>Use <a href="../../cell_memory/MemoryCell/detach.html">detach</a> when the caller wants to stop the memory cell from
-following an upstream cell without unloading the memory cell itself
-— for example a temporary pause where the memory cell keeps its
-current value but stops accepting new ones.</p>
-<p>Do <strong>not</strong> use <a href="../../cell_memory/MemoryCell/detach.html">detach</a> when the caller wants to dispose the memory
-cell — that is <a href="../../cell_memory/MemoryCell/unload.html">unload</a> or <a href="../../cell_memory/MemoryCell/close.html">close</a>. Do not use it to detach a cell
-that was never attached — a no-op is fine, but a caller that
-expected a change should check <a href="../../cell_memory/MemoryCell/attached.html">attached</a> first.</p>
-<h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong>Gate</strong> — the framework's integrity check runs against the
-detach tear-off.</li>
-<li><strong>Enqueue</strong> — the action body enqueues on the turn chain.</li>
-<li><strong>Close check</strong> — a closed cell throws <a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.</li>
-<li><strong>Detach</strong> — the observer is stopped and cleared; an in-flight
-async validation is invalidated.</li>
-</ol>
-<h3 id="returns">Returns:</h3>
-<p>A future that completes when the observer is stopped.</p>
-<h3 id="non-obvious">Non-obvious</h3>
-<ul>
-<li><strong>Idempotent.</strong> Detaching a cell that is not attached is a no-op;
-the future still completes successfully.</li>
-<li><strong>A detached cell keeps its value.</strong> The current <a href="../../cell_memory/MemoryCell/value.html">value</a> remains;
-only future pulses from the (former) upstream are dropped.</li>
-<li><strong>In-flight async validations are discarded.</strong> The attach token is
-cleared, so a slow validator's result cannot adopt after the
-detach.</li>
-</ul>
 </section>
 
 
@@ -100,16 +70,19 @@ detach.</li>
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Future&lt;void&gt; detach() {
-  final reply = Completer&lt;void&gt;();
-  final ApplyCommand command = (
-  function: _detach,
-  arguments: (
-  positionalArguments: null,
-  namedArguments: &lt;Symbol, Object?&gt;{#reply: reply},
-  ),
-  compensation: null,
+  final reply = Completer&lt;Object?&gt;();
+  return _submit&lt;void&gt;(
+    (
+      function: _detach,
+      arguments: (
+        positionalArguments: null,
+        namedArguments: {#reply: reply},
+      ),
+      compensation: null,
+    ),
+    reply,
+    &#39;detach&#39;,
   );
-  return _submit(command, reply, &#39;detach&#39;);
 }</code></pre>
 </section>
 
@@ -138,7 +111,7 @@ detach.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

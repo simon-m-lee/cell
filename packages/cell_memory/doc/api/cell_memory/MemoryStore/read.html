@@ -63,15 +63,10 @@
     </section>
     
 <section class="desc markdown">
-  <p>Reads the envelope stored under <code>id</code>, or <code>null</code> when absent.</p>
-<p><strong>Throws:</strong> <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> on unreadable bytes, an unknown schema, or
-any strict-validation failure. Never throws <a href="../../cell_memory/MemoryConflict-class.html">MemoryConflict</a> — a
-missing id is <code>null</code>, not a conflict, because a read does not race
-with itself.</p>
-<p><strong>Consistency:</strong> the returned <a href="../../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a> is the whole record
-(payload included), not a reference. Mutating the returned map cannot
-change what a subsequent <a href="../../cell_memory/MemoryStore/read.html">read</a> returns. This is the "no torn reads"
-half of the atomicity guarantee.</p>
+  <p>Reads the envelope stored under <code>id</code>, or <code>null</code> when absent or
+expired (C1, C3).</p>
+<p><strong>Throws:</strong> <a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> on unreadable or malformed data;
+<code>StateError</code> after close.</p>
 </section>
 
 
@@ -106,7 +101,7 @@ half of the atomicity guarantee.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

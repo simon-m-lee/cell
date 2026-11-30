@@ -67,10 +67,17 @@
     
 <section class="desc markdown">
   <p>Builds a <a href="../cell_memory/MemoryEvent.html">MemoryEvent.applied</a> pulse for <code>source</code> carrying <code>value</code>.</p>
-<p>Used by <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> when an accepted pulse becomes the retained value.
-Parameters, return shape, and behaviour match <a href="../cell_memory/memoryLoaded.html">memoryLoaded</a>; only the
-<a href="../cell_memory/MemoryPulse/event.html">MemoryPulse.event</a> differs (<a href="../cell_memory/MemoryEvent.html">MemoryEvent.applied</a> instead of
-<a href="../cell_memory/MemoryEvent.html">MemoryEvent.loaded</a>).</p>
+<p>Used by <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> when an accepted pulse becomes the retained
+value. Parameters, return shape, and behaviour match <a href="../cell_memory/memoryLoaded.html">memoryLoaded</a>;
+only the <a href="../cell_memory/MemoryPulse/event.html">MemoryPulse.event</a> differs (<a href="../cell_memory/MemoryEvent.html">MemoryEvent.applied</a> instead
+of <a href="../cell_memory/MemoryEvent.html">MemoryEvent.loaded</a>).</p>
+<p>The pulse is a fresh root: the framework delivers only fresh-root
+pulses through a cell's own synapses (an in-wave descendant whose
+root already visited the emitting cell is terminated silently).
+Wiring memory events back into the domain cell is therefore
+suppressed by the runtime's own echo guard — a memory pulse whose
+<code>Pulse.source</code> is the memory cell is never adopted again — and by
+the domain cell's gate, not by root ancestry.</p>
 </section>
 
 
@@ -117,7 +124,7 @@ Parameters, return shape, and behaviour match <a href="../cell_memory/memoryLoad
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>

@@ -56,31 +56,9 @@
     
 <section class="desc markdown">
   <p>A file or backend IO failure, wrapped with the path when known.</p>
-<p><strong>The underlying error is preserved on <a href="../cell_memory/MemoryIoException/cause.html">cause</a>.</strong> A <a href="../cell_memory/MemoryIoException-class.html">MemoryIoException</a>
-is the durable port's contract-shaped wrapper around an
-implementation-specific error (e.g. a <code>FileSystemException</code> on the file
-backend, a Firestore <code>FirebaseException</code> on the cloud backend). A caller
-that wants to distinguish "disk full" from "permission denied" reads
-<a href="../cell_memory/MemoryIoException/cause.html">cause</a>; a caller that only wants "the write failed, retry" reads the
-exception type.</p>
-<h3 id="ai-agent-guide">AI Agent Guide</h3>
-<p><strong>Layer:</strong> Memory — exception type.
-<strong>When to use:</strong> catch it to retry or report a backend IO failure
-(disk full, permission, network). Read <a href="../cell_memory/MemoryIoException/cause.html">cause</a> for the specific error.
-<strong>When NOT to use:</strong> for corrupt data — that is <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>; or for
-a CAS loser — that is <a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a>. An IO error means the IO failed,
-not that the data is wrong.
-<strong>Live signature:</strong> <code>MemoryIoException(String message, {String? path, Object? cause})</code> — pinned at <code>cell_memory: 1.1.0</code>.
-<strong>Do NOT confuse with:</strong> <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> (data is wrong) or
-<a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a> (concurrent writer won).
-<strong>Minimal compilable example</strong></p>
-<pre class="language-dart"><code class="language-dart">try {
-  throw MemoryIoException('disk full', path: '/data/x.json');
-} on MemoryIoException catch (e) {
-  print(e.path);  // /data/x.json
-  print(e.cause); // null
-}
-</code></pre>
+<p>The underlying error is preserved on <a href="../cell_memory/MemoryIoException/cause.html">cause</a>. <a href="../cell_memory/MemoryIoException/retryable.html">retryable</a> marks
+transient failures the write policy may retry; <code>MemoryConflict</code>
+and <code>MemoryCorrupt</code> are never retried regardless.</p>
 </section>
 
 
@@ -112,10 +90,11 @@ not that the data is wrong.
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="MemoryIoException.new" class="callable">
-          <span class="name"><a href="../cell_memory/MemoryIoException/MemoryIoException.html">MemoryIoException</a></span><span class="signature">(<span class="parameter" id="-param-message"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">message</span>, {</span><span class="parameter" id="-param-path"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">path</span>, </span><span class="parameter" id="-param-cause"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">cause</span></span>})</span>
+          <span class="name"><a href="../cell_memory/MemoryIoException/MemoryIoException.html">MemoryIoException</a></span><span class="signature">(<span class="parameter" id="-param-message"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">message</span>, {</span><span class="parameter" id="-param-path"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">path</span>, </span><span class="parameter" id="-param-cause"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">cause</span>, </span><span class="parameter" id="-param-retryable"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">retryable</span> = <span class="default-value">true</span></span>})</span>
         </dt>
         <dd>
-          Creates an IO error with an optional <code>path</code> and <code>cause</code>.
+          Creates an IO error with an optional <code>path</code>, <code>cause</code> and
+<code>retryable</code> flag.
         </dd>
     </dl>
   </section>
@@ -169,6 +148,19 @@ not that the data is wrong.
 </dt>
 <dd>
   The path the IO touched, when known.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="retryable" class="property">
+  <span class="name"><a href="../cell_memory/MemoryIoException/retryable.html">retryable</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether a retry might succeed. Corruption and conflicts are
+never retried; transient backend failures are.
   <div class="features"><span class="feature">final</span></div>
 
 </dd>
@@ -270,7 +262,7 @@ not that the data is wrong.
 <footer>
   <span class="no-break">
     cell_memory
-      1.1.0
+      1.0.0
   </span>
   
 </footer>
