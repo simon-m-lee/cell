@@ -22,7 +22,7 @@ import 'package:cell_flutter/testing.dart';       // test-only: pump/emit/assert
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.24%2B-blue.svg)](https://flutter.dev)
 [![License](https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-blue.svg)](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/LICENSE)
-[![Version](https://img.shields.io/badge/cell__flutter-1.1.0-blue.svg)](#status)
+[![Version](https://img.shields.io/badge/cell__flutter-1.2.0-blue.svg)](#status)
 [![Status](https://img.shields.io/badge/Status-Stable-green.svg)](#status)
 
 This is the Flutter binding for the Cell Framework (Mitosis). Sibling packages add the core graph, stream combinators, and collections; this package adds the widget layer.
@@ -198,7 +198,7 @@ From pub.dev:
 ```yaml
 dependencies:
   cell: ^3.0.0
-  cell_flutter: ^1.1.0  # stable — see Status below
+  cell_flutter: ^1.2.0  # stable — see Status below
 ```
 
 From git:
@@ -456,13 +456,18 @@ forgotten observation-link disposal, collection selectors without
 
 ## Status
 
-**1.1.0 — stable.** The 1.0.2 production-readiness work is complete
+**1.2.0 — stable.** Since 1.1.0: `CellListView.reverse` (both the
+`.builder` and `.keyed` variants) pins index 0 to the visual bottom —
+the orientation live feeds need — and the dependency floor is
+`cell: ^3.0.0` (PulseObservation). No public API changes.
+
+The 1.0.2 production-readiness work is complete.
 Completing it delivered: the `cell_flutter_router` (`0.1.1`) and
 `cell_flutter_persistence` (`0.1.1`) ecosystem packages, microbenchmark baselines
 with a 15% regression gate (`benchmark/`, `tool/benchmark.dart`), CI
 workflows for analysis/coverage/benchmarks/publish dry-runs
 (`.github/workflows/cell_flutter*.yml`), and the full documentation
-set. The suite is 364 tests (1 intentionally skipped: the release-mode devtools path) with ≥95% line coverage of `lib/`; the
+set. The suite is 372 tests (1 intentionally skipped: the release-mode devtools path) with ≥95% line coverage of `lib/`; the
 golden suite is regeneration-checked in CI; `dart doc` is warning-free.
 
 The 1.0.x API freeze covers every public symbol in `cell_flutter.dart`

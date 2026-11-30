@@ -93,16 +93,16 @@ actual propagation to the callback.</li>
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">const InstructionBase.future(
     O? Function(I pulse,
-            {C? cell,
-            dynamic user,
-            void Function({required Pulse? result, required dynamic token})?
-                future,
-            dynamic token})
-        instruction,
+        {C? cell,
+        dynamic user,
+        void Function({required Pulse? result, required dynamic token})?
+        future,
+        dynamic token})
+    instruction,
     {dynamic user})
     : _record = user != null
-          ? (long: instruction, user: user)
-          : (long: instruction);</code></pre>
+    ? (long: instruction, user: user)
+    : (long: instruction);</code></pre>
 </section>
 
 
@@ -130,7 +130,7 @@ actual propagation to the callback.</li>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.1.0
+      1.2.0
   </span>
   
 </footer>

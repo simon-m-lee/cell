@@ -310,7 +310,7 @@ dependencies; nothing conflicts:
 dependencies:
   flutter_riverpod: ^3.0.0     # existing screens keep working
   cell: ^3.0.0
-  cell_flutter: ^1.1.0
+  cell_flutter: ^1.2.0
 ```
 
 **`ProviderScope` and `CellScope` coexist.** Wrap the app in both; migrated

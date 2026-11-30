@@ -57,10 +57,12 @@
 /// builder hook that routes pulses through a selector.
 ///
 /// ### Status
-/// **1.1.0 — stable.** The public API of this barrel and of
+/// **1.2.0 — stable.** The public API of this barrel and of
 /// `hooks.dart` is frozen since 1.0.0 per the semver policy in
-/// `CONTRIBUTING.md`; breaking changes require a 2.0.0. The authoritative
-/// status, limitations, and benchmark notes live in
+/// `CONTRIBUTING.md`; breaking changes require a 2.0.0. This release
+/// adds `CellListView.reverse` and raises the dependency floor to
+/// `cell: ^3.0.0` (PulseObservation) without API changes. The
+/// authoritative status, limitations, and benchmark notes live in
 /// [README.md *Status*](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/README.md#status)
 /// and the [CHANGELOG](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/CHANGELOG.md) —
 /// this doc deliberately carries no release numbers or test counts.
@@ -71,7 +73,7 @@
 /// `IngressHandle` / `StateHandle` families, `Context`, `EphemeralPolicy`,
 /// `TestCell`, `Receptor`, `Synapses`, `Nucleus`, and the `Apply*`
 /// command/receipt/outcome types. **The surface is wholesale**: anything a
-/// `cell ^2.x` minor release adds to the core barrel becomes reachable
+/// `cell ^3.x` minor release adds to the core barrel becomes reachable
 /// here without a `cell_flutter` version bump. Known name hazard: the
 /// core's `Context` collides with `package:path`'s `Context` — import
 /// selectively (`show` / `hide`) when both are in scope.

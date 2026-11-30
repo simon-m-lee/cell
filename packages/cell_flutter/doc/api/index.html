@@ -61,7 +61,7 @@ import 'package:cell_flutter/testing.dart';       // test-only: pump/emit/assert
 </blockquote>
 <p><a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.24%2B-blue.svg" alt="Flutter"></a>
 <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/LICENSE"><img src="https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-blue.svg" alt="License"></a>
-<a href="#status"><img src="https://img.shields.io/badge/cell__flutter-1.1.0-blue.svg" alt="Version"></a>
+<a href="#status"><img src="https://img.shields.io/badge/cell__flutter-1.2.0-blue.svg" alt="Version"></a>
 <a href="#status"><img src="https://img.shields.io/badge/Status-Stable-green.svg" alt="Status"></a></p>
 <p>This is the Flutter binding for the Cell Framework (Mitosis). Sibling packages add the core graph, stream combinators, and collections; this package adds the widget layer.</p>
 <h2 id="see-it-live">See it live</h2>
@@ -255,8 +255,8 @@ expect(find.text('5'), findsOneWidget);
 <h2 id="install">Install</h2>
 <p>From pub.dev:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
-  cell: ^2.2.0
-  cell_flutter: ^1.1.0  # stable — see Status below
+  cell: ^3.0.0
+  cell_flutter: ^1.2.0  # stable — see Status below
 </code></pre>
 <p>From git:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
@@ -689,7 +689,11 @@ forgotten observation-link disposal, collection selectors without
 <code>equals</code>).</p>
 <hr>
 <h2 id="status">Status</h2>
-<p><strong>1.1.0 — stable.</strong> The 1.0.2 production-readiness work is complete
+<p><strong>1.2.0 — stable.</strong> Since 1.1.0: <code>CellListView.reverse</code> (both the
+<code>.builder</code> and <code>.keyed</code> variants) pins index 0 to the visual bottom —
+the orientation live feeds need — and the dependency floor is
+<code>cell: ^3.0.0</code> (PulseObservation). No public API changes.</p>
+<p>The 1.0.2 production-readiness work is complete.
 Completing it delivered: the <code>cell_flutter_router</code> (<code>0.1.1</code>) and
 <code>cell_flutter_persistence</code> (<code>0.1.1</code>) ecosystem packages, microbenchmark baselines
 with a 15% regression gate (<code>benchmark/</code>, <code>tool/benchmark.dart</code>), CI
@@ -799,7 +803,7 @@ dart doc .
 <footer>
   <span class="no-break">
     cell_flutter
-      1.1.0
+      1.2.0
   </span>
   
 </footer>

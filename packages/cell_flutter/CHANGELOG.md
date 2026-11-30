@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
+
+Minor release — live-feed list orientation and the PulseObservation
+dependency floor. No public API changes: everything here is additive
+or a constraint update, so the 1.0.x API freeze is untouched.
 
 - **`CellListView.reverse`** — both the `.builder` and `.keyed` variants
   now accept `reverse`, mirroring `ListView.builder`'s flag. With
@@ -8,6 +12,13 @@
   pinned to the newest item — the orientation live feeds need (chat
   transcripts, audit logs, telemetry streams). Added for the
   `cell_skin` Echo Home live demo.
+
+- **Dependency floor.** `cell` is now required as `^3.0.0`, the
+  PulseObservation release. No `cell_flutter` API changes: widgets keep
+  their own callbacks, and pulse-level `onComplete` / `onError` /
+  `onProgress` no longer exist upstream — govern pulses with
+  `onObservation` instead. Consumers on older `cell` releases must
+  upgrade the core package to `^3.0.0` when they adopt this version.
 
 ## 1.1.0
 

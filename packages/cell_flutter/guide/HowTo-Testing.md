@@ -12,7 +12,7 @@ it resolves automatically — just keep `cell_flutter` in your
 
 ```yaml
 dev_dependencies:
-  cell_flutter: ^1.1.0
+  cell_flutter: ^1.2.0
 ```
 
 ## Extension cheatsheet

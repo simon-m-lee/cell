@@ -112,10 +112,12 @@ a current value (<a href="../cell_flutter/CellBuilder-class.html">CellBuilder</a
 that owns an egress, an extension that returns a paired handle, or a
 builder hook that routes pulses through a selector.</p>
 <h3 id="status">Status</h3>
-<p><strong>1.1.0 — stable.</strong> The public API of this barrel and of
+<p><strong>1.2.0 — stable.</strong> The public API of this barrel and of
 <code>hooks.dart</code> is frozen since 1.0.0 per the semver policy in
-<code>CONTRIBUTING.md</code>; breaking changes require a 2.0.0. The authoritative
-status, limitations, and benchmark notes live in
+<code>CONTRIBUTING.md</code>; breaking changes require a 2.0.0. This release
+adds <code>CellListView.reverse</code> and raises the dependency floor to
+<code>cell: ^3.0.0</code> (PulseObservation) without API changes. The
+authoritative status, limitations, and benchmark notes live in
 <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/README.md#status">README.md <em>Status</em></a>
 and the <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/CHANGELOG.md">CHANGELOG</a> —
 this doc deliberately carries no release numbers or test counts.</p>
@@ -125,7 +127,7 @@ this doc deliberately carries no release numbers or test counts.</p>
 <code>IngressHandle</code> / <code>StateHandle</code> families, <code>Context</code>, <code>EphemeralPolicy</code>,
 <code>TestCell</code>, <code>Receptor</code>, <code>Synapses</code>, <code>Nucleus</code>, and the <code>Apply*</code>
 command/receipt/outcome types. <strong>The surface is wholesale</strong>: anything a
-<code>cell ^2.x</code> minor release adds to the core barrel becomes reachable
+<code>cell ^3.x</code> minor release adds to the core barrel becomes reachable
 here without a <code>cell_flutter</code> version bump. Known name hazard: the
 core's <code>Context</code> collides with <code>package:path</code>'s <code>Context</code> — import
 selectively (<code>show</code> / <code>hide</code>) when both are in scope.</p>
@@ -1152,6 +1154,14 @@ serving as a specialized <strong>Ranked Execution Buffer</strong> for the reacti
   Canonical serialiser for <a href="../cell_flutter/Pulse-class.html">Pulse</a>.
 </dd>
 
+          <dt id="PulseComplete">
+  <span class="name "><a href="../cell_flutter/PulseComplete-class.html">PulseComplete</a></span> 
+
+</dt>
+<dd>
+  The terminal event for a governed <a href="../cell_flutter/Pulse-class.html">Pulse</a> that finished successfully.
+</dd>
+
           <dt id="PulseContext">
   <span class="name "><a href="../cell_flutter/PulseContext-class.html">PulseContext</a></span> 
 
@@ -1176,6 +1186,30 @@ chain.
 <dd>
   A governance policy that defines the <strong>Lifecycle Constraints</strong> and <strong>Termination Logic</strong>
 for a <a href="../cell_flutter/Pulse-class.html">Pulse</a> as it traverses the reactive graph.
+</dd>
+
+          <dt id="PulseError">
+  <span class="name "><a href="../cell_flutter/PulseError-class.html">PulseError</a></span> 
+
+</dt>
+<dd>
+  The terminal event for a governed <a href="../cell_flutter/Pulse-class.html">Pulse</a> that failed.
+</dd>
+
+          <dt id="PulseObservation">
+  <span class="name "><a href="../cell_flutter/PulseObservation-class.html">PulseObservation</a></span> 
+
+</dt>
+<dd>
+  A passive, one-way report about a governed <a href="../cell_flutter/Pulse-class.html">Pulse</a>'s execution.
+</dd>
+
+          <dt id="PulseProgress">
+  <span class="name "><a href="../cell_flutter/PulseProgress-class.html">PulseProgress</a></span> 
+
+</dt>
+<dd>
+  A non-terminal progress report for a governed <a href="../cell_flutter/Pulse-class.html">Pulse</a>.
 </dd>
 
           <dt id="PulseReconstructor">
@@ -2787,7 +2821,7 @@ participant cell, or a rejected command at commit time.
 <footer>
   <span class="no-break">
     cell_flutter
-      1.1.0
+      1.2.0
   </span>
   
 </footer>

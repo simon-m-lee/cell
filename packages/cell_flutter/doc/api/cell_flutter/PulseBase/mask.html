@@ -62,9 +62,7 @@
 <li><span class="parameter" id="mask-param-timestamp"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">timestamp</span>, </span></li>
 <li><span class="parameter" id="mask-param-source"><span class="type-annotation"><a href="../../cell_flutter/Cell-class.html">Cell</a>?</span> <span class="parameter-name">source</span>, </span></li>
 <li><span class="parameter" id="mask-param-step"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">step</span>, </span></li>
-<li><span class="parameter" id="mask-param-onComplete"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onComplete</span>, </span></li>
-<li><span class="parameter" id="mask-param-onError"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onError</span>, </span></li>
-<li><span class="parameter" id="mask-param-onProgress"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onProgress</span>, </span></li>
+<li><span class="parameter" id="mask-param-onObservation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a>?</span> <span class="parameter-name">onObservation</span>, </span></li>
 <li><span class="parameter" id="mask-param-priority"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a>?</span> <span class="parameter-name">priority</span>, </span></li>
 <li><span class="parameter" id="mask-param-user"><span class="type-annotation">dynamic</span> <span class="parameter-name">user</span>, </span></li>
 <li><span class="parameter" id="mask-param-pulse"><span class="type-annotation"><a href="../../cell_flutter/Pulse-class.html">Pulse</a>?</span> <span class="parameter-name">pulse</span>, </span></li>
@@ -89,9 +87,7 @@
   DateTime? timestamp,
   Cell? source,
   String? step,
-  Function? onComplete,
-  Function? onError,
-  Function? onProgress,
+  Function? onObservation,
   int? priority,
   dynamic user,
   Pulse? pulse,
@@ -209,27 +205,21 @@
     _ =&gt; ()
   };
 
-  final callbackMask = ((onComplete != null ? 1 : 0) |
-      (onError != null ? 2 : 0) |
-      (onProgress != null ? 4 : 0));
+  &#47;&#47; Wrap the canonical observer with the terminal latch and the zone
+  &#47;&#47; resilience contract. The dispatcher is stored once on the root
+  &#47;&#47; record, so every descendant of the lineage shares exactly one
+  &#47;&#47; latch and one dispatch path. The raw observer is stored next to
+  &#47;&#47; it so the codec can name the non-serialisable field.
+  final observation = _composeObservation(onObservation);
+
+  final callbackMask = (onObservation != null ? 8 : 0);
 
   final callbacks = switch (callbackMask) {
     0 =&gt; (),
-    1 =&gt; (onComplete: onComplete, branches: Box&lt;int&gt;(1)),
-    2 =&gt; (onError: onError),
-    3 =&gt; (onComplete: onComplete, branches: Box&lt;int&gt;(1), onError: onError),
-    4 =&gt; (onProgress: onProgress),
-    5 =&gt; (
-        onComplete: onComplete,
+    8 =&gt; (
+        onObservation: onObservation,
         branches: Box&lt;int&gt;(1),
-        onProgress: onProgress
-      ),
-    6 =&gt; (onError: onError, onProgress: onProgress),
-    7 =&gt; (
-        onComplete: onComplete,
-        branches: Box&lt;int&gt;(1),
-        onError: onError,
-        onProgress: onProgress
+        observation: observation
       ),
     _ =&gt; ()
   };
@@ -677,7 +667,7 @@
 <footer>
   <span class="no-break">
     cell_flutter
-      1.1.0
+      1.2.0
   </span>
   
 </footer>
