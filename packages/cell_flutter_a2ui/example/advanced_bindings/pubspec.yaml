@@ -1,0 +1,38 @@
+name: advanced_bindings
+description: >-
+  cell_flutter_a2ui example: CellList over a TissueList, CellAsync, the
+  field prop, and the CellDataModelAdapter.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+  flutter: '>=3.38.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cell: ^3.1.0
+  cell_tissue: ^3.0.1
+  cell_flutter_a2ui:
+    path: ../..
+
+# Local workspace resolution: the example builds against the sibling
+# checkouts, like the package it demonstrates.
+dependency_overrides:
+  cell:
+    path: ../../../cell
+  cell_flutter:
+    path: ../../../cell_flutter
+  cell_tissue:
+    path: ../../../cell_tissue
+  cell_flow:
+    path: ../../../cell_flow
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
