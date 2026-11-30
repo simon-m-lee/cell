@@ -409,7 +409,7 @@ The umbrella package re-exports the three core layers in one import:
 
 ```yaml
 dependencies:
-  mitosis: ^3.2.0
+  mitosis: ^3.3.0
 ```
 
 ```dart
@@ -428,7 +428,7 @@ dependencies:
   cell_flutter: ^1.1.0       # Flutter apps
 ```
 
-> ℹ️ These are the stable versions on pub.dev — `mitosis` `3.2.0` together with `cell` `2.2.0`, `cell_flow` `1.2.0`, `cell_tissue` `2.0.0`, and the `cell_flutter` family (`cell_flutter` `1.1.0`; `cell_flutter_persistence` `0.1.1`, `cell_flutter_router` `0.1.1`, `cell_flutter_lints` `0.1.1`, `cell_flutter_audit` `0.1.3`, `cell_flutter_devtools` `0.1.0`). `cell_skin` and `cell_memory` join the package set at `1.1.0`; check their pub.dev pages for the current published version.
+> ℹ️ These are the stable versions on pub.dev — `mitosis` `3.3.0` together with `cell` `3.0.0`, `cell_flow` `1.3.0`, `cell_tissue` `3.0.0`, `cell_skin` `1.1.0` (the network boundary), and the `cell_flutter` family (`cell_flutter` `1.1.0`; `cell_flutter_persistence` `0.1.1`, `cell_flutter_router` `0.1.1`, `cell_flutter_lints` `0.1.1`, `cell_flutter_audit` `0.1.3`, `cell_flutter_devtools` `0.1.0`). `cell_memory` is repository-private for now and joins the published set when it ships.
 
 Each framework package ships an official **Agent Skill** for AI coding
 agents — install them with `dart run skills@ get cell`,
@@ -547,7 +547,7 @@ dart run example/stability_search_demo.dart
 
 | Package | Version | Status |
 |---|---|---|
-| `mitosis` | `3.2.0` | Stable — on pub.dev |
+| `mitosis` | `3.3.0` | Stable — on pub.dev |
 | `cell` | `3.0.0` | Stable — on pub.dev (Causal Replay + Pulse serialization) |
 | `cell_flow` | `1.3.0` | Stable — on pub.dev |
 | `cell_tissue` | `3.0.0` | Stable — on pub.dev (Tissue serialization) |

@@ -1,5 +1,26 @@
 # Changelog
 
+## Mitosis (3.3.0) - cell_skin joins pub.dev
+
+The **network boundary ships**: **`cell_skin` `1.1.0`** is now
+published — the first public release of the package. It bundles the
+cell-shaped client generation and the PulseObservation migration on one
+version against `cell: 3.0.0`: the `Pulse<WireMessage>` wire vocabulary
+(frozen at `wire: "1"`), the four-cell membrane (ingress → router →
+egress/outbound), the binding table with exposure whitelist, strict
+cursors and idempotency stores, `RestAdapter` (REST + SSE) and the MCP
+seam, receipt-paired egress and ledger streams, and the cell-shaped
+clients (`SkinClient`, `RemoteClient`, `ManifestCell` / `LedgerCell` /
+`EgressCell`). Its 15 `guide/HowTo-*.md` guides ship in the dual
+audience format with compile-validated snippets. The re-exported surface
+of `mitosis` is unchanged, so the bump is **MINOR (3.2.0 → 3.3.0)** —
+driven by the package set, not by the Mitose pipeline.
+**`cell_memory` stays repository-private for now.**
+
+- **Version sweep:** pins and status claims brought current
+  (`mitosis` `3.3.0`, `cell_skin` `1.1.0` published; the pub.dev status
+  note now names the actual stable set).
+
 ## Mitosis (3.2.0) - PulseObservation family release
 
 The core family moves to the **PulseObservation** generation: **`cell`
