@@ -14,6 +14,16 @@ cellId is a literal registry key, not a data binding.
 - CellText: show cellId, with optional prefix, suffix, and empty fallback.
 - CellButton: on press, emit payload (string) into cellId. cellId must be an ingress that accepts strings.
 - CellTextField: two-way bind a string cellId.
+- CellList: one row per element of a TissueList cellId.
+  titleField and subtitleField are literal map keys.
+  Rows are not nested components.
+- CellAsync: cellId is an async cell. Shows progress, the value, or the error.
+- CellValue and CellText take an optional literal field.
+  field is one key on a map value, not a path.
+
+cellId and field are registry and map keys, not data bindings.
+To put a cell into the surface data model, the host uses CellDataModelAdapter.
+Do not assume a cell appears in the data model unless the host listed it.
 
 Do not invent cell ids. Use only ids the host listed.
 Prefer a basic-catalog Text or Button when the value is not in the registry.

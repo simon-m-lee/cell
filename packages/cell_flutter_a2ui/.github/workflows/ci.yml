@@ -26,3 +26,9 @@ jobs:
         working-directory: example/mixed_surface
       - run: flutter test
         working-directory: example/mixed_surface
+      - run: flutter pub get
+        working-directory: example/advanced_bindings
+      - run: flutter analyze --fatal-infos
+        working-directory: example/advanced_bindings
+      - run: flutter test
+        working-directory: example/advanced_bindings

@@ -5,18 +5,19 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 import 'package:a2ui_flutter/a2ui_flutter.dart';
-import 'package:cell_flutter/cell_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
 
 import '../../registry/cell_registry.dart';
-import '../../registry/cell_registry_exception.dart';
-import 'binding_error.dart';
+import 'field_selector.dart';
 
 /// The `CellValue` component: shows the current value of a registry cell.
 ///
-/// Deliberately untyped: any [Cell] renders as its stringified value, so a
-/// `ValueCell<int>` and a derived cell both work. Null and empty are blank.
+/// Without [field] it is deliberately untyped: any `Cell` renders as its
+/// stringified value. With the optional literal `field` prop the cell
+/// must be a `ValueCell` of a string-keyed map; the one key is selected
+/// with `CellSelector`, so changes to other keys do not rebuild this row.
+/// Null and empty are blank.
 ComponentImplementation cellValueComponent(CellRegistry registry) {
   return ComponentImplementation(
     name: 'CellValue',
@@ -25,6 +26,7 @@ ComponentImplementation cellValueComponent(CellRegistry registry) {
       'properties': <String, Object?>{
         'component': <String, Object?>{'const': 'CellValue'},
         'cellId': <String, Object?>{'type': 'string'},
+        'field': <String, Object?>{'type': 'string'},
       },
       'required': <Object?>['component', 'cellId'],
     }),
@@ -32,19 +34,13 @@ ComponentImplementation cellValueComponent(CellRegistry registry) {
     allowedChildren: const [],
     builder: (context, node, props, buildChild) {
       final String cellId = props.string('cellId') ?? '';
-      final Cell cell;
-      try {
-        cell = registry.anyCell(cellId);
-      } on CellNotFoundException {
-        return CellBindingError(
-          component: 'CellValue',
-          id: cellId,
-          message: 'no cell',
-        );
-      }
-      return CellValueBuilder<Object?>(
-        cell: cell,
-        builder: (BuildContext context, Object? value) =>
+      final String? field = props.string('field');
+      return buildCellFieldDisplay(
+        registry: registry,
+        component: 'CellValue',
+        cellId: cellId,
+        field: field,
+        buildValue: (BuildContext context, Object? value) =>
             Text('${value ?? ''}'),
       );
     },

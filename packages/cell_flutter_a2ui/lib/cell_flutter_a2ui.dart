@@ -11,6 +11,10 @@ export 'src/catalog/catalog_ids.dart' show kMitosisCatalogId;
 export 'src/catalog/instructions.dart' show kMitosisCatalogInstructions;
 export 'src/catalog/mitosis_catalog.dart'
     show MitosisCatalogBinding, mitosisCatalog;
+export 'src/model/cell_data_model_adapter.dart' show CellDataModelAdapter;
+export 'src/model/cell_model_binding.dart' show CellModelBinding;
+export 'src/model/cell_model_direction.dart' show CellModelDirection;
+export 'src/model/cell_model_sync_error.dart' show CellModelSyncError;
 export 'src/processor/mitosis_processor.dart' show MitosisMessageProcessor;
 export 'src/registry/cell_registry.dart' show CellRegistry;
 export 'src/registry/cell_registry_exception.dart'

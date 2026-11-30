@@ -11,3 +11,11 @@
 - Add `kMitosisCatalogInstructions` and `CellRegistry.emitString`.
 - `mitosisCatalog` is no longer empty.
 - Add the `example/mixed_surface` demo app.
+
+## 0.0.3
+
+- Add `CellList` and `CellAsync`.
+- `CellValue` and `CellText` take an optional `field`.
+- Add `CellDataModelAdapter`. Components still do not write the data
+  model.
+- Add the `example/advanced_bindings` demo app.

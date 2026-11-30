@@ -62,7 +62,7 @@ void main() {
       expect(binding.registry, same(registry));
     });
 
-    test('ships the four built-in components in order', () {
+    test('ships the six built-in components in order', () {
       final registry = CellRegistry();
       final binding = mitosisCatalog(registry: registry);
 
@@ -71,6 +71,8 @@ void main() {
         'CellText',
         'CellButton',
         'CellTextField',
+        'CellList',
+        'CellAsync',
       ]);
     });
 
@@ -97,6 +99,9 @@ void main() {
 
       expect(binding.catalog.instructions, kMitosisCatalogInstructions);
       expect(binding.catalog.instructions, contains('literal registry key'));
+      expect(binding.catalog.instructions, contains('CellList'));
+      expect(binding.catalog.instructions, contains('field'));
+      expect(binding.catalog.instructions, contains('CellDataModelAdapter'));
     });
 
     test('does not duplicate the basic catalog functions', () {

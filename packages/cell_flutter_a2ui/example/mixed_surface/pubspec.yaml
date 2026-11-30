@@ -23,6 +23,10 @@ dependency_overrides:
     path: ../../../cell
   cell_flutter:
     path: ../../../cell_flutter
+  cell_tissue:
+    path: ../../../cell_tissue
+  cell_flow:
+    path: ../../../cell_flow
 
 dev_dependencies:
   flutter_test:

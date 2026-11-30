@@ -2,7 +2,7 @@ name: cell_flutter_a2ui
 description: >-
   A2UI catalog bindings for Mitosis cells. Generative UI surfaces
   backed by the Cell graph.
-version: 0.0.2
+version: 0.0.3
 publish_to: none
 repository: https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_a2ui
 issue_tracker: https://github.com/simon-m-lee/cell/issues
@@ -32,6 +32,9 @@ dependencies:
   # these published floors.
   cell: ^3.1.0
   cell_flutter: ^2.0.0
+  # CellList virtualizes TissueList rows and the data-model adapter can
+  # project a tissue as a JSON array.
+  cell_tissue: ^3.0.1
   a2ui_core: ^0.8.0
   a2ui_flutter: ^0.4.0
   # Component schemas are built with Schema.fromMap in lib/. a2ui_core does
@@ -53,3 +56,7 @@ dependency_overrides:
     path: ../cell
   cell_flutter:
     path: ../cell_flutter
+  cell_tissue:
+    path: ../cell_tissue
+  cell_flow:
+    path: ../cell_flow

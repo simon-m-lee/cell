@@ -44,15 +44,24 @@ processor.processMessages([
 
 ## What this package is
 
-`mitosisCatalog()` always ships four components, in order: `CellValue`,
-`CellText`, `CellButton`, `CellTextField`. All four read and write the
-`CellRegistry`; writes go through the Cell graph, never the A2UI data
-model. `MitosisMessageProcessor` pairs `basicCatalog()` with the mitosis
-catalog, and `MitosisA2uiSurface` renders a surface model. See
-`example/mixed_surface` for a runnable demo without an API key.
+`mitosisCatalog()` always ships six components, in order: `CellValue`,
+`CellText`, `CellButton`, `CellTextField`, `CellList`, `CellAsync`.
+All six read and write the `CellRegistry`; writes go through the Cell
+graph, never the A2UI data model. `CellValue` and `CellText` take an
+optional literal `field` for one key of a map cell, `CellList`
+virtualizes a `TissueList`, and `CellAsync` renders an async cell's
+loading, data, and error states. `MitosisMessageProcessor` pairs
+`basicCatalog()` with the mitosis catalog, and `MitosisA2uiSurface`
+renders a surface model. See `example/mixed_surface` and
+`example/advanced_bindings` for runnable demos without an API key.
 
 **`cellId` is a literal registry key, not a data binding.** Agents may
 not invent cell ids — they use only ids the host listed.
+
+**Model projection is opt-in per binding.** Only the cells listed in a
+`CellDataModelAdapter`'s `bindings` appear in the surface data model,
+and the adapter is the only writer. Components never write the model,
+and nothing is projected automatically.
 
 ## Stable surface
 
@@ -109,6 +118,36 @@ not invent cell ids — they use only ids the host listed.
   a component from a non-default catalog must carry the reserved
   `@catalogId` key. Sample surfaces name the mitosis catalog and tag
   basic-catalog components explicitly.
+
+## Resolved in 0.0.3 (T0 spike)
+
+- `TissueList<E>` implements both `Cell` and `List<E>`, so it registers
+  directly; `add(E)` is the mutation used. Its pulses are granular
+  deltas (the changed element), **not** whole-list snapshots, so
+  `CellList` bridges each delta to a full snapshot through one
+  `Cell.observe` egress and feeds `CellListView` a `ValueCell` snapshot
+  mirror. No hand-rolled `ListView.builder` exists in the package. The
+  viewport is clamped to a 240-px maximum so the scrollable stays legal
+  inside an unbounded flex parent.
+- `CellListView.builder({required Cell cell, required itemBuilder})` is
+  the index-keyed variant; `CellListView.keyed` requires a static
+  `itemKey`, which cannot fall back to index keys for heterogeneous
+  rows, so the component uses `.builder` and documents the limitation.
+- `CellAsyncBuilder<V>({required Cell cell, required Widget
+  Function(BuildContext, AsyncSnapshot<V>) builder})` distinguishes
+  loading (`AsyncSnapshot.nothing()`), data (`hasData`), and error
+  (`hasError`).
+- `CellSelector<V, S>` requires a `ValueCell<V>`; its `select: S
+  Function(V?)` plus default `==` equality gives `field` its rebuild
+  granularity.
+- `surface.dataModel` is a `DataModel` with `get(path)`, `set(path,
+  value)`, and `subscribe<T>(path, onChange)`; `set` notifies
+  subscribers, so two-way listen mode is supported (guarded against
+  loops per binding).
+- v1.0 dynamic strings bind with `{'@path': '/user/name'}`.
+- `Cell.fromFuture(future, journal: RecordingJournal())` (from
+  `package:cell/replay.dart`) is the async-cell factory used in tests;
+  it completes on a later microtask.
 
 ## License
 
