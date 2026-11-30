@@ -543,7 +543,24 @@ final class MemoryCell<T> extends CellBase {
             }
             return false;
           }
-          return true;
+          // The framework vets the command's arguments record through
+          // this rule after the command itself passed: the record is
+          // not an action surface and must stay permitted. A null
+          // compensation/user slot is equally not an action surface.
+          if (object == null) return true;
+          if (object is ({
+            Map<Symbol, Object?>? namedArguments,
+            List<Object?>? positionalArguments,
+          })) {
+            return true;
+          }
+          // The reply completer travels in the command's named
+          // arguments; it is a completion channel, not an action
+          // surface, and the command already passed the gate.
+          if (object is Completer) return true;
+          // Fail-closed: an object this gate does not recognize is
+          // denied, not allowed by default.
+          return false;
         }),
       ]);
 
