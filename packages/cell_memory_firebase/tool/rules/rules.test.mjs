@@ -53,13 +53,14 @@ const seedRev1 = () => testEnv.authenticatedContext(uid).firestore().doc(path())
 
 const validDoc = (revision) => ({
   id: 'counter',
-  kind: 'value',
   revision,
   generation,
   // The rules demand `updatedAt == request.time`; only the server-timestamp
   // sentinel satisfies that.
   updatedAt: serverTimestamp(),
-  schema: 1,
+  schema: 2,
+  codec: 'json',
+  codecVersion: 1,
   payload: JSON.stringify({ n: revision }),
 });
 
@@ -72,14 +73,14 @@ const cases = [
   ['other uid set', null, () => testEnv.authenticatedContext(otherUid).firestore().doc(path()).set(validDoc(1)), 'deny'],
   ['owner create revision 1, string payload', null, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set(validDoc(1)), 'allow'],
   ['owner create revision 2', null, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set(validDoc(2)), 'deny'],
-  ['owner update +1, same kind and codec', seedRev1, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set(validDoc(2)), 'allow'],
+  ['owner update +1, same generation and codec', seedRev1, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set(validDoc(2)), 'allow'],
   ['owner update skip revision', seedRev1, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set(validDoc(3)), 'deny'],
-  ['owner update changes kind', seedRev1, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(2), kind: 'snapshot' }), 'deny'],
+  ['owner update changes generation on +1', seedRev1, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(2), generation: generationB }), 'deny'],
   ['owner update payload as list', seedRev1, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(2), payload: [1, 2] }), 'deny'],
   ['owner update payload as map', seedRev1, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(2), payload: { a: 1 } }), 'deny'],
   ['owner set of the same revision again', seedRev1, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set(validDoc(1)), 'deny'],
   ['owner create with an extra key', null, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(1), extra: true }), 'deny'],
-  ['owner create with schema 2', null, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(1), schema: 2 }), 'deny'],
+  ['owner create with schema 1', null, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(1), schema: 1 }), 'deny'],
   ['owner create with a fixed updatedAt', null, () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(1), updatedAt: now() }), 'deny'],
   ['owner delete', seedRev1, () => testEnv.authenticatedContext(uid).firestore().doc(path()).delete(), 'allow'],
 ];
@@ -121,7 +122,15 @@ const generationCases = [
     delete doc.generation;
     return testEnv.authenticatedContext(uid).firestore().doc(path()).set(doc);
   }, 'deny'],
-  ['create with kind pulse', () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(1), kind: 'pulse' }), 'deny'],
+  ['create without codecVersion', () => {
+    const doc = validDoc(1);
+    delete doc.codecVersion;
+    return testEnv.authenticatedContext(uid).firestore().doc(path()).set(doc);
+  }, 'deny'],
+  ['create with a zero codecVersion', () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(1), codecVersion: 0 }), 'deny'],
+  ['create with an empty codec', () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(1), codec: '' }), 'deny'],
+  ['create with a non-map meta', () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(1), meta: 'dark' }), 'deny'],
+  ['create with a non-timestamp expiresAt', () => testEnv.authenticatedContext(uid).firestore().doc(path()).set({ ...validDoc(1), expiresAt: 'never' }), 'deny'],
   ['create id "bad id"', () => testEnv.authenticatedContext(uid).firestore().doc(`users/${uid}/cell_memory/bad id`).set({ ...validDoc(1), id: 'bad id' }), 'deny'],
   ['create id "."', () => testEnv.authenticatedContext(uid).firestore().doc(`users/${uid}/cell_memory/.`).set({ ...validDoc(1), id: '.' }), 'deny-any'],
   ['create id of 129 characters', () => testEnv.authenticatedContext(uid).firestore().doc(`users/${uid}/cell_memory/${'x'.repeat(129)}`).set({ ...validDoc(1), id: 'x'.repeat(129) }), 'deny'],

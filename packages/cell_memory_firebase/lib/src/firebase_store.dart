@@ -33,19 +33,21 @@ import 'package:cell_memory/src/store_lifecycle.dart';
 /// need the server. Offline edits are not queued — the caller decides what
 /// to retry — and a transaction aborts after the configured timeout.
 ///
+/// The store implements the shared store contract: every `write` sends a
+/// [MemoryDraft] with an optional expected [MemoryVersion], the
+/// compare-and-swap decision is the shared [MemoryCas.decide] rule engine
+/// (run inside the transaction callback, so a blind `set` can never win a
+/// lost race), and the committed [MemoryEnvelope] is returned — the
+/// revision is assigned here, never by the caller.
+///
 /// v1 is request/response only: no snapshot listener (a listener would
 /// echo), no `collectionGroup` query, and no offline-persistence toggling.
-/// `write` is one `runTransaction` whose read and compare-and-swap happen
-/// inside the callback, so a blind `set` can never win a lost race.
 ///
 /// Firestore limits are load-bearing too: documents are capped at 1 MiB
 /// (enforced here with a clear error), and one document sustains roughly
 /// one write per second — prefer [firestoreWritePolicy] for cells fed by
-/// fast pulse streams. [remove] deletes without an expected revision, so
-/// the revision history resets: a later write to the same id starts at
-/// revision 1 (a stale writer from before the delete can in principle
-/// re-win the same revision number — the ABA shape — which is the
-/// documented cost of the simple delete protocol).
+/// fast pulse streams. `updatedAt` is the server timestamp on the wire;
+/// the envelope returned to the caller carries the client-side stamp.
 final class FirebaseMemoryStore implements MemoryStore {
   /// Creates a store for [uid] over [firestore].
   ///
@@ -100,6 +102,17 @@ final class FirebaseMemoryStore implements MemoryStore {
   final StoreLifecycle _lifecycle =
       StoreLifecycle('FirebaseMemoryStore is closed');
 
+  @override
+  String get name => 'firebase';
+
+  @override
+  MemoryStoreCapabilities get capabilities => const MemoryStoreCapabilities(
+    crossProcessCas: true,
+    serverClock: true,
+    nativeTtl: false,
+    recommendedPolicy: firestoreWritePolicy,
+  );
+
   CollectionReference<Map<String, dynamic>> get _collection =>
       _firestore.collection('users').doc(_uid).collection('cell_memory');
 
@@ -125,6 +138,13 @@ final class FirebaseMemoryStore implements MemoryStore {
     return completer;
   }
 
+  /// Whether [envelope] has expired at [now].
+  bool _expired(MemoryEnvelope envelope, DateTime now) {
+    final expiresAt = envelope.expiresAt;
+    if (expiresAt == null) return false;
+    return !expiresAt.isAfter(now);
+  }
+
   @override
   Future<MemoryEnvelope?> read(String id) async {
     return _lifecycle.run(() => _perId(id, () async {
@@ -137,51 +157,48 @@ final class FirebaseMemoryStore implements MemoryStore {
           // treating it as absent would let the next write overwrite it.
           throw MemoryCorrupt('document for "$id" exists with null data');
         }
-        return decodeDocument(id, data);
+        final envelope = decodeDocument(id, data);
+        if (_expired(envelope, DateTime.now().toUtc())) return null;
+        return envelope;
       } on FirebaseException catch (e) {
         throw MemoryIoException(
           'firestore read failed (${e.code}): ${e.message}',
           cause: e,
+          retryable: _retryable(e.code),
         );
       }
     }));
   }
 
+  bool _retryable(String code) =>
+      code == 'unavailable' || code == 'deadline-exceeded';
+
   @override
-  Future<void> write(MemoryEnvelope envelope,
-      {required int expectedRevision}) async {
-    return _lifecycle.run(() => _perId(envelope.id, () async {
-      // Numbering pre-check: the only envelopes a write may carry are the
-      // fresh shape (`expected + 1`) and the equal-revision retry shape
-      // (`expected`, matching MemoryStoreCas.isIdempotentRetry: the store
-      // already holds exactly this row). Anything else is corrupt before
-      // any I/O.
-      if (envelope.revision != expectedRevision + 1 &&
-          envelope.revision != expectedRevision) {
-        throw MemoryCorrupt(
-          'envelope revision ${envelope.revision} is neither '
-          'expectedRevision + 1 ($expectedRevision + 1) nor the '
-          'equal-revision retry shape ($expectedRevision)',
-        );
-      }
-      final ref = _doc(envelope.id);
+  Future<MemoryEnvelope> write(
+    MemoryDraft draft, {
+    MemoryVersion? expected,
+  }) async {
+    return _lifecycle.run(() => _perId(draft.id, () async {
+      final ref = _doc(draft.id);
       // Encode exactly once, before any I/O: an unencodable payload (for
       // example a NaN) is a MemoryNotSerializable, never a raw
       // JsonUnsupportedObjectError from inside the transaction callback,
       // and the size guard fails with a clear error instead of a generic
       // invalid-argument from Firestore.
-      final document = _encodeGuarded(envelope);
+      final document = _encodeGuarded(draft);
       // Size guard: `FieldValue.serverTimestamp` is not JSON-encodable, so
       // measure with a numeric placeholder — accurate to within the few
       // bytes of a timestamp's digits, which is plenty for a guard whose
       // purpose is a clear error instead of a generic invalid-argument.
-      final bytes = utf8.encode(jsonEncode({...document, 'updatedAt': 0})).length;
+      final bytes =
+          utf8.encode(jsonEncode({...document, 'updatedAt': 0})).length;
       if (bytes > maxDocumentBytes) {
         throw MemoryNotSerializable(
-          'encoded document for "${envelope.id}" is $bytes bytes; '
+          'encoded document for "${draft.id}" is $bytes bytes; '
           'Firestore caps documents at $maxDocumentBytes bytes (1 MiB)',
         );
       }
+      final now = DateTime.now().toUtc();
       try {
         // The handler reports every outcome as a plain return value —
         // success, MemoryConflict, or MemoryCorrupt — never as a thrown
@@ -193,61 +210,68 @@ final class FirebaseMemoryStore implements MemoryStore {
         final outcome = await _firestore.runTransaction<Object?>(
           (transaction) async {
             final snapshot = await transaction.get(ref);
-            if (!snapshot.exists) {
-              if (envelope.revision != expectedRevision + 1) {
+            MemoryEnvelope? stored;
+            if (snapshot.exists) {
+              final data = snapshot.data();
+              if (data == null) {
                 return MemoryCorrupt(
-                  'writing "${envelope.id}": the record is absent but the '
-                  'envelope carries the equal-revision retry shape',
-                );
+                    'document for "${draft.id}" exists with null data');
               }
-              transaction.set(ref, document);
-              return null;
+              try {
+                stored = decodeDocument(draft.id, data);
+              } on MemoryCorrupt catch (error) {
+                return error;
+              }
+              if (_expired(stored, now)) {
+                // An expired row behaves as absent: the create wins and
+                // the stale document is removed.
+                transaction.delete(ref);
+                stored = null;
+              }
             }
-            final data = snapshot.data();
-            if (data == null) {
-              return MemoryCorrupt(
-                  'document for "${envelope.id}" exists with null data');
-            }
-            final MemoryEnvelope stored;
-            try {
-              stored = decodeDocument(envelope.id, data);
-            } on MemoryCorrupt catch (error) {
-              return error;
-            }
-
-            if (MemoryStoreCas.isIdempotentRetry(
-                stored, envelope, expectedRevision)) {
-              // The idempotent retry, both shapes: the store already holds
-              // this exact row at `expected` (plain retry) or at
-              // `expected + 1` (lost commit response). `sameContent`
-              // includes the generation, so a retry with a new generation
-              // is a conflict. Do not set again — a second write of the
-              // same revision would fail the update rule.
-              return null;
-            }
-            if (stored.revision == expectedRevision &&
-                stored.generation == envelope.generation &&
-                envelope.revision == expectedRevision + 1) {
-              // The read that decides the compare-and-swap is inside the
-              // callback: Firestore has nothing to conflict on otherwise.
-              // A generation mismatch must not fall through here — that is
-              // the ABA hole.
-              transaction.set(ref, document);
-              return null;
-            }
-            return MemoryConflict(
-              expected: expectedRevision,
-              actual: stored.revision,
+            final decision = MemoryCas.decide(
               stored: stored,
+              draft: draft,
+              expected: expected,
+              updatedAt: now,
             );
+            switch (decision) {
+              case MemoryCasCommit(:final nextRevision):
+                final committed = MemoryEnvelope(
+                  id: draft.id,
+                  revision: nextRevision,
+                  generation:
+                      draft.generation ?? MemoryEnvelope.mintGeneration(),
+                  updatedAt: now,
+                  expiresAt: draft.expiresAt,
+                  codec: draft.codec,
+                  codecVersion: draft.codecVersion,
+                  payload: draft.payload,
+                  sourceCellId: draft.sourceCellId,
+                  meta: draft.meta,
+                );
+                transaction.set(ref, encodeDocument(committed));
+                return committed;
+              case MemoryCasAlreadyApplied(:final stored):
+                return stored;
+              case MemoryCasConflict(:final stored):
+                return MemoryConflict(expected: expected, stored: stored);
+            }
           },
           timeout: _transactionTimeout,
           maxAttempts: _transactionMaxAttempts,
         );
-        if (outcome != null) {
+        if (outcome is MemoryEnvelope) return outcome;
+        if (outcome is MemoryConflict) {
           // ignore: only_throw_errors
           throw outcome;
         }
+        if (outcome is MemoryCorrupt) {
+          // ignore: only_throw_errors
+          throw outcome;
+        }
+        throw MemoryCorrupt(
+            'firestore transaction returned an unknown outcome: $outcome');
       } on FirebaseException catch (e) {
         // permission-denied, unavailable, offline, deadline-exceeded, or
         // attempts exhausted. None of them is a conflict; none is retried
@@ -255,42 +279,86 @@ final class FirebaseMemoryStore implements MemoryStore {
         throw MemoryIoException(
           'firestore transaction failed (${e.code}): ${e.message}',
           cause: e,
+          retryable: _retryable(e.code),
         );
       }
     }));
   }
 
-  Map<String, dynamic> _encodeGuarded(MemoryEnvelope envelope) {
+  Map<String, dynamic> _encodeGuarded(MemoryDraft draft) {
     try {
-      return encodeDocument(envelope);
+      // A draft always encodes as a full document shape; the committed
+      // envelope's revision is what the transaction assigns. Use a
+      // placeholder revision of 0 for the wire shape — the transaction
+      // re-encodes the committed envelope before `set`.
+      return _encodeDocumentShape(
+        id: draft.id,
+        generation: draft.generation ?? MemoryEnvelope.mintGeneration(),
+        revision: 0,
+        expiresAt: draft.expiresAt,
+        codec: draft.codec,
+        codecVersion: draft.codecVersion,
+        payload: draft.payload,
+        sourceCellId: draft.sourceCellId,
+        meta: draft.meta,
+      );
     } on JsonUnsupportedObjectError catch (e) {
       throw MemoryNotSerializable(
-        'payload of ${envelope.payload.runtimeType} is not JSON-encodable: '
-        '$e',
+        'payload of ${draft.payload.runtimeType} is not JSON-encodable: $e',
       );
     }
   }
 
   @override
-  Future<void> remove(String id) async {
+  Future<void> remove(String id, {MemoryVersion? ifVersion}) async {
     return _lifecycle.run(() => _perId(id, () async {
       final ref = _doc(id);
       try {
-        // The plan specifies remove as a transaction (get, then delete if
-        // it exists). `ref.delete()` alone would also be idempotent, but
-        // v1 keeps the transaction so the rules' read+delete shape is
-        // exercised. Deletion resets the revision history — see the class
-        // docs for the ABA note.
-        await _firestore.runTransaction<void>((transaction) async {
-          final snapshot = await transaction.get(ref);
-          if (snapshot.exists) {
+        final outcome = await _firestore.runTransaction<Object?>(
+          (transaction) async {
+            final snapshot = await transaction.get(ref);
+            if (!snapshot.exists) return null;
+            final data = snapshot.data();
+            if (data == null) {
+              return MemoryCorrupt(
+                  'document for "$id" exists with null data');
+            }
+            final MemoryEnvelope stored;
+            try {
+              stored = decodeDocument(id, data);
+            } on MemoryCorrupt catch (error) {
+              return error;
+            }
+            if (_expired(stored, DateTime.now().toUtc())) {
+              // An expired row is already logically absent; delete the
+              // stale document and report success.
+              transaction.delete(ref);
+              return null;
+            }
+            if (ifVersion != null &&
+                (stored.revision != ifVersion.revision ||
+                    stored.generation != ifVersion.generation)) {
+              return MemoryConflict(expected: ifVersion, stored: stored);
+            }
             transaction.delete(ref);
-          }
-        });
+            return null;
+          },
+          timeout: _transactionTimeout,
+          maxAttempts: _transactionMaxAttempts,
+        );
+        if (outcome is MemoryConflict) {
+          // ignore: only_throw_errors
+          throw outcome;
+        }
+        if (outcome is MemoryCorrupt) {
+          // ignore: only_throw_errors
+          throw outcome;
+        }
       } on FirebaseException catch (e) {
         throw MemoryIoException(
           'firestore transaction failed (${e.code}): ${e.message}',
           cause: e,
+          retryable: _retryable(e.code),
         );
       }
     }));
@@ -303,7 +371,7 @@ final class FirebaseMemoryStore implements MemoryStore {
       // A settled snapshot: operations that entered before list() finish
       // first, so records are included or excluded as whole writes.
       await Future.wait(prior);
-      return _listBody();
+      return _listBody(includeExpired: false);
     });
   }
 
@@ -312,7 +380,7 @@ final class FirebaseMemoryStore implements MemoryStore {
   /// normal client from creating such an id; they do not stop the Admin
   /// SDK or a document written before the rules were deployed, which is
   /// why list throws instead of filtering.
-  Future<List<String>> _listBody() async {
+  Future<List<String>> _listBody({required bool includeExpired}) async {
     try {
       // v1 accepts the cost: a collection get downloads every document,
       // payloads included, and bills a read each. Expected cardinality
@@ -329,20 +397,62 @@ final class FirebaseMemoryStore implements MemoryStore {
       if (bad.isNotEmpty) {
         throw MemoryCorrupt('bad ids: ${bad.join(', ')}');
       }
-      return [for (final doc in snapshot.docs) doc.id];
+      final ids = <String>[];
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        final envelope = decodeDocument(doc.id, data);
+        if (!includeExpired && _expired(envelope, DateTime.now().toUtc())) {
+          continue;
+        }
+        ids.add(doc.id);
+      }
+      return ids;
     } on FirebaseException catch (e) {
       throw MemoryIoException(
         'firestore list failed (${e.code}): ${e.message}',
         cause: e,
+        retryable: _retryable(e.code),
       );
     }
+  }
+
+  @override
+  Future<int> purgeExpired({DateTime? now}) async {
+    final instant = (now ?? DateTime.now()).toUtc();
+    // Captured before entering the run: waiting on the in-flight set
+    // from inside the run would deadlock on this very operation.
+    final prior = _lifecycle.inflight;
+    return _lifecycle.run(() async {
+      await Future.wait(prior);
+      try {
+        final snapshot =
+            await _collection.get(GetOptions(source: _readSource));
+        var deleted = 0;
+        for (final doc in snapshot.docs) {
+          final data = doc.data();
+          final envelope = decodeDocument(doc.id, data);
+          if (_expired(envelope, instant)) {
+            await doc.reference.delete();
+            deleted++;
+          }
+        }
+        return deleted;
+      } on FirebaseException catch (e) {
+        throw MemoryIoException(
+          'firestore purgeExpired failed (${e.code}): ${e.message}',
+          cause: e,
+          retryable: _retryable(e.code),
+        );
+      }
+    });
   }
 
   @override
   Future<void> close() async => _lifecycle.close();
 
   @override
-  String toString() => 'FirebaseMemoryStore(accepting: ${_lifecycle.accepting})';
+  String toString() =>
+      'FirebaseMemoryStore(accepting: ${_lifecycle.accepting})';
 }
 
 /// A [MemoryWritePolicy] tuned for Cloud Firestore's per-document write
@@ -362,42 +472,72 @@ const MemoryWritePolicy firestoreWritePolicy = MemoryWritePolicy(
 /// `updatedAt` is [FieldValue.serverTimestamp] on write: the envelope's
 /// client-side `updatedAt` is discarded in favour of the server timestamp
 /// (the file store keeps the client value; this backend does not). Null
-/// `codec` and `sourceCellId` are omitted.
-Map<String, dynamic> encodeDocument(MemoryEnvelope envelope) => {
-      'schema': envelope.schema,
-      'id': envelope.id,
-      'kind': envelope.kind,
-      'revision': envelope.revision,
-      'generation': envelope.generation,
+/// `expiresAt`, `sourceCellId`, and `meta` are omitted.
+Map<String, dynamic> encodeDocument(MemoryEnvelope envelope) =>
+    _encodeDocumentShape(
+      id: envelope.id,
+      generation: envelope.generation,
+      revision: envelope.revision,
+      expiresAt: envelope.expiresAt,
+      codec: envelope.codec,
+      codecVersion: envelope.codecVersion,
+      payload: envelope.payload,
+      sourceCellId: envelope.sourceCellId,
+      meta: envelope.meta,
+    );
+
+Map<String, dynamic> _encodeDocumentShape({
+  required String id,
+  required String generation,
+  required int revision,
+  DateTime? expiresAt,
+  required String codec,
+  required int codecVersion,
+  required Object? payload,
+  String? sourceCellId,
+  Map<String, Object?>? meta,
+}) =>
+    {
+      'schema': MemoryEnvelope.schemaVersion,
+      'id': id,
+      'revision': revision,
+      'generation': generation,
       'updatedAt': FieldValue.serverTimestamp(),
-      'payload': jsonEncode(JsonPayloadKey.canonical(envelope.payload)),
-      if (envelope.codec != null) 'codec': envelope.codec,
-      if (envelope.sourceCellId != null) 'sourceCellId': envelope.sourceCellId,
+      if (expiresAt != null) 'expiresAt': Timestamp.fromDate(expiresAt),
+      'codec': codec,
+      'codecVersion': codecVersion,
+      'payload': jsonEncode(JsonPayloadKey.canonical(payload)),
+      if (sourceCellId != null) 'sourceCellId': sourceCellId,
+      if (meta != null) 'meta': meta,
     };
 
 /// Decodes a Firestore document back into a [MemoryEnvelope].
 ///
-/// Strict, like the file envelope: unknown keys, a `schema` other than 1,
-/// an `id` that does not match the path segment, a missing or non-string
-/// `payload`, a non-integer or non-positive `revision`, or an invalid
-/// `updatedAt` throw [MemoryCorrupt] and does not delete the document. A
-/// server [Timestamp] is converted to UTC; a [DateTime] is accepted so
-/// test doubles may store one directly. `revision` accepts only `int`
-/// (integral doubles are rejected) to match the file envelope exactly.
+/// Strict, like the file envelope: unknown keys, a `schema` other than
+/// the current one, an `id` that does not match the path segment, a
+/// missing or non-string `payload`, a non-integer or non-positive
+/// `revision`, a generation that does not match the 32-hex grammar, or
+/// an invalid `updatedAt` throw [MemoryCorrupt] and do not delete the
+/// document. A server [Timestamp] is converted to UTC; a [DateTime] is
+/// accepted so test doubles may store one directly. `revision` accepts
+/// only `int` (integral doubles are rejected) to match the file envelope
+/// exactly.
 MemoryEnvelope decodeDocument(String id, Map<String, dynamic> data) {
   const allowedKeys = {
     'schema',
     'id',
-    'kind',
     'revision',
     'generation',
     'updatedAt',
-    'payload',
+    'expiresAt',
     'codec',
+    'codecVersion',
+    'payload',
     'sourceCellId',
+    'meta',
   };
-  final unknown = data.keys.where((key) => !allowedKeys.contains(key)).toList()
-    ..sort();
+  final unknown =
+      data.keys.where((key) => !allowedKeys.contains(key)).toList()..sort();
   if (unknown.isNotEmpty) {
     throw MemoryCorrupt(
         'document for "$id" has unknown keys: ${unknown.join(', ')}');
@@ -410,10 +550,6 @@ MemoryEnvelope decodeDocument(String id, Map<String, dynamic> data) {
   if (docId != id) {
     throw MemoryCorrupt('document id "$docId" does not match path "$id"');
   }
-  final kind = data['kind'];
-  if (kind is! String || !MemoryEnvelope.kinds.contains(kind)) {
-    throw MemoryCorrupt('document for "$id" has unknown kind: $kind');
-  }
   final revision = data['revision'];
   if (revision is! int || revision < 1) {
     throw MemoryCorrupt('document for "$id" has invalid revision: $revision');
@@ -423,6 +559,15 @@ MemoryEnvelope decodeDocument(String id, Map<String, dynamic> data) {
       !MemoryEnvelope.generationPattern.hasMatch(generation)) {
     throw MemoryCorrupt(
         'document for "$id" generation must be 32 lowercase hex characters');
+  }
+  final codec = data['codec'];
+  if (codec is! String || codec.isEmpty) {
+    throw MemoryCorrupt('document for "$id" codec must be a non-empty string');
+  }
+  final codecVersion = data['codecVersion'];
+  if (codecVersion is! int || codecVersion < 1) {
+    throw MemoryCorrupt(
+        'document for "$id" codecVersion must be a positive integer');
   }
   final payload = data['payload'];
   if (payload is! String) {
@@ -445,24 +590,47 @@ MemoryEnvelope decodeDocument(String id, Map<String, dynamic> data) {
         'document for "$id" updatedAt must be a server timestamp, got '
         '${updatedAtRaw.runtimeType}');
   }
-  final codec = data['codec'];
-  if (codec != null && codec is! String) {
-    throw MemoryCorrupt('document for "$id" codec must be a string');
+  final expiresAtRaw = data['expiresAt'];
+  DateTime? expiresAt;
+  if (expiresAtRaw is Timestamp) {
+    expiresAt = expiresAtRaw.toDate().toUtc();
+  } else if (expiresAtRaw is DateTime) {
+    expiresAt = expiresAtRaw.toUtc();
+  } else if (expiresAtRaw != null) {
+    throw MemoryCorrupt(
+        'document for "$id" expiresAt must be a server timestamp, got '
+        '${expiresAtRaw.runtimeType}');
   }
   final sourceCellId = data['sourceCellId'];
   if (sourceCellId != null && sourceCellId is! String) {
     throw MemoryCorrupt('document for "$id" sourceCellId must be a string');
   }
+  final meta = data['meta'];
+  if (meta != null && meta is! Map) {
+    throw MemoryCorrupt('document for "$id" meta must be a map');
+  }
+  Map<String, Object?>? typedMeta;
+  if (meta != null) {
+    typedMeta = <String, Object?>{};
+    for (final entry in meta.entries) {
+      final key = entry.key;
+      if (key is! String) {
+        throw MemoryCorrupt('document for "$id" meta keys must be strings');
+      }
+      typedMeta[key] = entry.value;
+    }
+  }
 
   return MemoryEnvelope(
     id: id,
-    kind: kind,
     revision: revision,
     generation: generation,
     updatedAt: updatedAt,
-    schema: schema,
+    expiresAt: expiresAt,
+    codec: codec,
+    codecVersion: codecVersion,
     payload: decoded,
-    codec: codec as String?,
     sourceCellId: sourceCellId as String?,
+    meta: typedMeta,
   );
 }

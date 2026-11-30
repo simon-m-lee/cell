@@ -134,7 +134,7 @@ class ScriptedCollection implements CollectionReference<Map<String, dynamic>> {
     if (_db.permissionDenied) throwPermissionDenied();
     final matches = _db.docs.entries
         .where((e) => e.key.startsWith('$path/'))
-        .map((e) => ScriptedQueryDocument(e.key.split('/').last, e.value))
+        .map((e) => ScriptedQueryDocument(_db, e.key, e.key.split('/').last, e.value))
         .toList();
     return ScriptedQuerySnapshot(matches);
   }
@@ -220,12 +220,20 @@ class ScriptedQuerySnapshot implements QuerySnapshot<Map<String, dynamic>> {
 /// A query document.
 class ScriptedQueryDocument
     implements QueryDocumentSnapshot<Map<String, dynamic>> {
-  ScriptedQueryDocument(this.id, this._data);
+  ScriptedQueryDocument(this._db, this._path, this.id, this._data);
+
+  final ScriptedFirestore _db;
+
+  final String _path;
 
   @override
   final String id;
 
   final FirestoreDoc _data;
+
+  @override
+  DocumentReference<Map<String, dynamic>> get reference =>
+      ScriptedDocumentReference(_db, _path);
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

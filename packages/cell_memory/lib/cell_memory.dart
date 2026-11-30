@@ -40,7 +40,7 @@
 /// ### How it works
 /// 1. **Open** — [MemoryCell.open] takes a stable id, a store, a codec,
 ///    and a write policy. It reads the last envelope (unless
-///    `loadOnOpen: false`), decodes the payload, and emits one
+///    `restore: false`), decodes the payload, and emits one
 ///    [MemoryPulse] of [MemoryEvent.loaded].
 /// 2. **Ingest** — Accepted pulses from an attached upstream cell, from
 ///    `remember`'s domain binding, or from direct ingress are encoded,
@@ -52,7 +52,7 @@
 ///    compare-and-swap. The record's `revision` advances; its
 ///    `generation` is preserved (replaced only on delete-and-recreate).
 /// 4. **Replay** — [MemoryWritePolicy.replay] (a policy with
-///    `enabled: false`) together with `loadOnOpen: false` lets a Causal
+///    `enabled: false`) together with `restore: false` lets a Causal
 ///    Replay host run historical pulses through the cell without writing
 ///    them back to the store.
 ///

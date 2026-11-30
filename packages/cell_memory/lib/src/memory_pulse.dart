@@ -26,7 +26,7 @@ import 'memory_cell.dart';
 /// A [MemoryCell] emits exactly one [MemoryPulse] per event, in the order
 /// the event happened:
 /// 1. **[loaded]** — the store returned an envelope on
-///    [MemoryCell.load] or `MemoryCell.open(loadOnOpen: true)`.
+///    [MemoryCell.load] or `MemoryCell.open(restore: true)`.
 /// 2. **[applied]** — an accepted pulse became the retained value.
 /// 3. **[stored]** — a scheduled write completed successfully.
 /// 4. **[unloaded]** — [MemoryCell.unload] flushed and is about to stop
@@ -628,7 +628,7 @@ class _UnmodifiableMemoryPulse<T> extends MemoryPulseBase<T> {
 /// Builds a [MemoryEvent.loaded] pulse for [source] carrying [value].
 ///
 /// Used by [MemoryCell.load] (and by `MemoryCell.open` with
-/// `loadOnOpen: true`) when the store returns an envelope. Application
+/// `restore: true`) when the store returns an envelope. Application
 /// code observes this pulse; it does not build one. Tests that need a
 /// hand-crafted pulse use this helper.
 ///

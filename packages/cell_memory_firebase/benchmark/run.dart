@@ -76,13 +76,14 @@ Future<FirebaseMemoryStore> _openStore() async {
 Future<int> measureWriteReadRoundTrip() async {
   final store = await _openStore();
   final stopwatch = Stopwatch()..start();
-  final envelope = MemoryEnvelope(
+  final draft = MemoryDraft(
     id: 'bench.wr',
-    revision: 1,
     generation: '0' * 32,
+    codec: 'json',
+    codecVersion: 1,
     payload: jsonDecode('{"value": 1}'),
   );
-  await store.write(envelope, expectedRevision: 0);
+  await store.write(draft);
   await store.read('bench.wr');
   await store.close();
   stopwatch.stop();
@@ -92,13 +93,14 @@ Future<int> measureWriteReadRoundTrip() async {
 Future<int> measureRemoveRoundTrip() async {
   final store = await _openStore();
   final stopwatch = Stopwatch()..start();
-  final envelope = MemoryEnvelope(
+  final draft = MemoryDraft(
     id: 'bench.rm',
-    revision: 1,
     generation: '0' * 32,
+    codec: 'json',
+    codecVersion: 1,
     payload: jsonDecode('{"value": 1}'),
   );
-  await store.write(envelope, expectedRevision: 0);
+  await store.write(draft);
   await store.remove('bench.rm');
   await store.close();
   stopwatch.stop();

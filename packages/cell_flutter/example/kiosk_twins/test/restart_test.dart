@@ -61,8 +61,8 @@ void main() {
       // Two back-to-back brews coalesce into one memory write (the
       // `immediate` policy writes the latest value per flush) — the
       // stored revision is 1, and the payload is the final stock.
-      expect(boundary2.stockMemory?.revision, 1);
-      expect(boundary2.stockMemory?.value, 22);
+      expect(boundary2.stockMemory?.value.revision, 1);
+      expect(books2.stockView.cell.value, 22);
 
       // A restored value is not echoed back as a fresh write: the store
       // row keeps the revision the first process left.
@@ -78,13 +78,13 @@ void main() {
       // stock row at revision 1.
       final writer = FileMemoryStore.directory(dir);
       await writer.write(
-        MemoryEnvelope(
+        MemoryDraft(
           generation: MemoryEnvelope.mintGeneration(),
           id: 'stock',
-          revision: 1,
+          codec: 'json',
+          codecVersion: 1,
           payload: -5,
         ),
-        expectedRevision: 0,
       );
       await writer.close();
 

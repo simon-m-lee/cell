@@ -3,7 +3,7 @@
 // Apache-2.0 license that can be found in the LICENSE file.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//
+
 // The 1.0.0 release gate: two Firebase clients racing one memory id under
 // the shipped rules, with the generation protocol closing the
 // delete-and-recreate ABA hole.
@@ -58,8 +58,10 @@ void main() {
       messagingSenderId: 'demo',
       projectId: _projectId,
     );
-    final appA = await Firebase.initializeApp(name: 'client-a', options: options);
-    final appB = await Firebase.initializeApp(name: 'client-b', options: options);
+    final appA =
+        await Firebase.initializeApp(name: 'client-a', options: options);
+    final appB =
+        await Firebase.initializeApp(name: 'client-b', options: options);
     addTearDown(() async {
       await appA.delete();
       await appB.delete();
@@ -94,16 +96,13 @@ void main() {
     //    emulator, the rules were not loaded. Stop.
     final intruder = FirebaseMemoryStore(firestore: dbA, uid: 'someone-else');
     await expectLater(
-      intruder.write(
-        MemoryEnvelope(
-          generation: MemoryEnvelope.mintGeneration(),
-          id: 'counter',
-          revision: 1,
-          payload: 0,
-          codec: 'json',
-        ),
-        expectedRevision: 0,
-      ),
+      intruder.write(MemoryDraft(
+        id: 'counter',
+        generation: MemoryEnvelope.mintGeneration(),
+        codec: 'json',
+        codecVersion: 1,
+        payload: 0,
+      )),
       throwsA(isA<MemoryIoException>()),
       reason: 'wrong-uid writes must be denied by firestore.rules',
     );
@@ -112,33 +111,41 @@ void main() {
     final storeB = FirebaseMemoryStore(firestore: dbB, uid: _uid);
 
     // 2. Cell A creates revision 1 with generation G1.
+    final stateA = Cell.state<int>(initial: 0);
     final cellA = await MemoryCell.open<int>(
+      stateA.cell,
       id: 'counter',
       store: storeA,
       codec: JsonMemoryCodec<int>.identity(),
-      initial: 0,
+      onConflict: const MemoryConflictPolicy.fail(),
       policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
     );
-    await _deliver(cellA, 1);
+    await _deliver(stateA, cellA, 1);
     await cellA.save();
     final row1 = await storeA.read('counter');
     expect(row1?.revision, 1);
     final g1 = row1!.generation;
 
     // 3. Cell B loads that row.
+    final stateB = Cell.state<int>(initial: 0);
     final cellB = await MemoryCell.open<int>(
+      stateB.cell,
       id: 'counter',
       store: storeB,
       codec: JsonMemoryCodec<int>.identity(),
-      initial: 0,
+      hydrate: (value) {
+        stateB.update(value);
+        return true;
+      },
+      onConflict: const MemoryConflictPolicy.fail(),
       policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
     );
-    expect(cellB.revision, 1);
+    expect(cellB.value.revision, 1);
 
     // 4. Cell B removes, then saves 2: the new row is revision 1 again,
     //    with a fresh generation G2.
     await cellB.remove();
-    await _deliver(cellB, 2);
+    await _deliver(stateB, cellB, 2);
     await cellB.save();
     final row2 = await storeB.read('counter');
     expect(row2?.revision, 1);
@@ -147,9 +154,9 @@ void main() {
     expect(g2, isNot(g1));
 
     // 5-6. Cell A, which has not reloaded, saves 3: a MemoryConflict
-    //      whose stored generation is G2. The bug the plan closes is the
-    //      cell reusing G1.
-    await _deliver(cellA, 3);
+    //    whose stored generation is G2. The bug the plan closes is the
+    //    cell reusing G1.
+    await _deliver(stateA, cellA, 3);
     try {
       await cellA.save();
       fail('expected MemoryConflict from the stale cell');
@@ -165,7 +172,12 @@ void main() {
   });
 }
 
-Future<void> _deliver<T>(MemoryCell<T> cell, T? value) async {
+Future<void> _deliver<T>(
+  StateHandle<T> state,
+  MemoryCell<T> cell,
+  T? value,
+) async {
+  state.update(value);
   final tx = Cell.transaction();
   await tx.begin([cell]);
   tx.update(cell, value);

@@ -48,14 +48,19 @@ class MemoryBoundary {
       : const MemoryWritePolicy(mode: MemoryWriteMode.immediate);
 
   Future<void> open() async {
+    // hydrate restores a loaded row through the governed gate before
+    // the observer is attached, so a restored value is never echoed
+    // back as a fresh write. A stored value that violates the
+    // invariant throws and fails the open. The conflict policy is
+    // `fail`: the demo reports each race's provenance manually.
     stockMemory = await remember<int>(
       books.stockView.cell,
       id: 'stock',
       store: store,
       codec: JsonMemoryCodec<int>.identity(),
       project: (pulse) => pulse.payload as int? ?? 0,
-      seed: _adoptStock,
-      initial: 24,
+      hydrate: _adoptStock,
+      onConflict: const MemoryConflictPolicy.fail(),
       policy: _policy,
     );
     cashMemory = await remember<double>(
@@ -64,8 +69,8 @@ class MemoryBoundary {
       store: store,
       codec: JsonMemoryCodec<double>.identity(),
       project: (pulse) => pulse.payload as double? ?? 0,
-      seed: _adoptCash,
-      initial: 0,
+      hydrate: _adoptCash,
+      onConflict: const MemoryConflictPolicy.fail(),
       policy: _policy,
     );
     ordersMemory = await remember<int>(
@@ -74,26 +79,33 @@ class MemoryBoundary {
       store: store,
       codec: JsonMemoryCodec<int>.identity(),
       project: (pulse) => pulse.payload as int? ?? 0,
-      seed: (loaded) => books.adoptOrders(loaded ?? 0),
-      initial: 0,
+      hydrate: _adoptOrders,
+      onConflict: const MemoryConflictPolicy.fail(),
       policy: _policy,
     );
   }
 
-  void _adoptStock(int? loaded) {
-    final ok = books.adoptStock(loaded ?? 24);
+  bool _adoptStock(int loaded) {
+    final ok = books.adoptStock(loaded);
     if (!ok) {
       throw StateError(
           'stored stock $loaded violates the non-negative governance rule');
     }
+    return true;
   }
 
-  void _adoptCash(double? loaded) {
-    final ok = books.adoptCash(loaded ?? 0);
+  bool _adoptCash(double loaded) {
+    final ok = books.adoptCash(loaded);
     if (!ok) {
       throw StateError(
           'stored cash $loaded violates the non-negative governance rule');
     }
+    return true;
+  }
+
+  bool _adoptOrders(int loaded) {
+    books.adoptOrders(loaded);
+    return true;
   }
 
   /// Forces every book's latest value to the store (a settled write),
@@ -123,6 +135,7 @@ class MemoryBoundary {
               'generation ${stored.generation} payload $winner'
           : 'stock conflict: winner payload $winner was rejected by '
               'governance');
+      await stockMemory?.resolve(const MemoryResolution.keepLocal());
     }
     try {
       await cashMemory?.save();
@@ -130,6 +143,7 @@ class MemoryBoundary {
       final stored = conflict.stored;
       if (stored == null) rethrow;
       books.adoptCash(stored.payload as double);
+      await cashMemory?.resolve(const MemoryResolution.keepLocal());
       books.denials.emit(
           'cash conflict: adopted winner generation ${stored.generation}');
     }
@@ -139,6 +153,7 @@ class MemoryBoundary {
       final stored = conflict.stored;
       if (stored == null) rethrow;
       books.adoptOrders(stored.payload as int);
+      await ordersMemory?.resolve(const MemoryResolution.keepLocal());
       books.denials.emit(
           'orders conflict: adopted winner generation ${stored.generation}');
     }

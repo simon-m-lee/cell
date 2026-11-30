@@ -11,30 +11,48 @@ service cloud.firestore {
         return request.auth != null && request.auth.uid == uid;
       }
 
+      // The schema-2 document shape, exactly as FirebaseMemoryStore
+      // writes it. The payload is always a JSON string, so one rule
+      // covers every payload shape.
       function validCommon(memoryId) {
         return request.resource.data.keys().hasOnly([
-            'id', 'kind', 'revision', 'generation', 'updatedAt', 'schema',
-            'payload', 'codec', 'sourceCellId'
+            'id', 'revision', 'generation', 'updatedAt', 'schema',
+            'payload', 'codec', 'codecVersion', 'expiresAt',
+            'sourceCellId', 'meta'
           ])
           && request.resource.data.id == memoryId
           && memoryId.matches('^[A-Za-z0-9._-]{1,128}$')
           && memoryId != '.'
           && memoryId != '..'
-          && request.resource.data.schema == 1
-          && request.resource.data.kind == 'value'
+          && request.resource.data.schema == 2
           && request.resource.data.revision is int
           && request.resource.data.revision > 0
           && request.resource.data.generation is string
           && request.resource.data.generation.matches('^[0-9a-f]{32}$')
           && request.resource.data.updatedAt == request.time
           && request.resource.data.payload is string
-          && optionalString('codec')
-          && optionalString('sourceCellId');
+          && request.resource.data.codec is string
+          && request.resource.data.codec.size() > 0
+          && request.resource.data.codecVersion is int
+          && request.resource.data.codecVersion > 0
+          && optionalString('sourceCellId')
+          && optionalTimestamp('expiresAt')
+          && optionalMap('meta');
       }
 
       function optionalString(field) {
         return !(field in request.resource.data.keys())
             || request.resource.data[field] is string;
+      }
+
+      function optionalTimestamp(field) {
+        return !(field in request.resource.data.keys())
+            || request.resource.data[field] is timestamp;
+      }
+
+      function optionalMap(field) {
+        return !(field in request.resource.data.keys())
+            || request.resource.data[field] is map;
       }
 
       function validCreate(memoryId) {
@@ -47,11 +65,7 @@ service cloud.firestore {
           && request.resource.data.revision == resource.data.revision + 1
           && request.resource.data.id == resource.data.id
           && request.resource.data.schema == resource.data.schema
-          && request.resource.data.kind == resource.data.kind
-          && request.resource.data.generation == resource.data.generation
-          && request.resource.data.get('codec', null) == resource.data.get('codec', null)
-          && request.resource.data.get('sourceCellId', null)
-              == resource.data.get('sourceCellId', null);
+          && request.resource.data.generation == resource.data.generation;
       }
     }
   }

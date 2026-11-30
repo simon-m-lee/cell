@@ -150,7 +150,7 @@ final class KioskMembrane {
       journal: RecordingJournal(),
       send: (_) {}, // The Mock MCP adapter reads outcomes via the client.
     );
-    client = SkinClient(membrane: membrane);
+    client = SkinClient.open(membrane: membrane);
   }
 
   /// Builds only the cells and the registered graph — the replay twin
@@ -195,6 +195,7 @@ final class KioskMembrane {
           },
           required: ['drink'],
         ),
+        positionalNames: ['drink'],
       ))
       ..register(SkinBinding(
         cellId: 'reserve',
@@ -208,6 +209,7 @@ final class KioskMembrane {
           },
           required: ['amount'],
         ),
+        positionalNames: ['amount'],
       ))
       ..register(SkinBinding(
         cellId: 'drawer',
@@ -221,6 +223,7 @@ final class KioskMembrane {
           },
           required: ['price'],
         ),
+        positionalNames: ['price'],
       ));
   }
 
@@ -230,16 +233,16 @@ final class KioskMembrane {
 
   Pulse<bool> _brew(String drink) {
     final price = menu[drink];
-    if (price == null) return Pulse<bool>(false);
-    if ((books.stock.value ?? 0) < 1) return Pulse<bool>(false);
+    if (price == null) return SkinPulses.payload(false);
+    if ((books.stock.value ?? 0) < 1) return SkinPulses.payload(false);
     // The direct settle path keeps the live pipeline feed visible even
     // inside the membrane's recording journal scope.
-    return Pulse<bool>(pipeline.settleNow(OrderLine(drink: drink, price: price)));
+    return SkinPulses.payload(pipeline.settleNow(OrderLine(drink: drink, price: price)));
   }
 
-  Pulse<bool> _restock(int amount) => Pulse<bool>(books.restock(amount));
+  Pulse<bool> _restock(int amount) => SkinPulses.payload(books.restock(amount));
 
-  Pulse<bool> _settle(double price) => Pulse<bool>(books.settleCash(price));
+  Pulse<bool> _settle(double price) => SkinPulses.payload(books.settleCash(price));
 
   /// Invokes a tool the MCP way — the pulse type is
   /// `SkinPulseTypes.mcpToolsCall`, the Mock MCP's wire vocabulary.
@@ -248,7 +251,7 @@ final class KioskMembrane {
     String function,
     List<Object?> positional,
   ) =>
-      graph.run(() => client.apply(
+      graph.run(() => client.invoke(
             cellId,
             function,
             positional: positional,

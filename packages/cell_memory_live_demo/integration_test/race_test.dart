@@ -54,15 +54,13 @@ void main() {
     final intruder =
         FirebaseMemoryStore(firestore: boot.db, uid: 'someone-else');
     await expectLater(
-      intruder.write(
-        MemoryEnvelope(
-          generation: MemoryEnvelope.mintGeneration(),
-          id: 'stock',
-          revision: 1,
-          payload: 0,
-        ),
-        expectedRevision: 0,
-      ),
+      intruder.write(MemoryDraft(
+        generation: MemoryEnvelope.mintGeneration(),
+        id: 'stock',
+        codec: 'json',
+        codecVersion: 1,
+        payload: 0,
+      )),
       throwsA(isA<MemoryIoException>()),
       reason: 'wrong-uid writes must be denied by firestore.rules',
     );
