@@ -380,29 +380,23 @@ final class MemoryCell<T> extends CellBase {
   // gate, invokes the tear-off, and hands the returned command to the
   // receptor chain, whose instruction does the I/O exactly once.
 
-  late final Pulse Function({required Completer<T?> reply}) _load =
-      _loadCommand;
+  late final Pulse Function({required Completer<T?> reply}) _load = _loadCommand;
 
-  Pulse _loadCommand({required Completer<T?> reply}) =>
-      MemoryCommand<T>(MemoryAction.load, reply: reply);
+  Pulse _loadCommand({required Completer<T?> reply}) => MemoryCommand<T>(MemoryAction.load, reply: reply);
 
-  late final Pulse Function({required Completer<MemoryEnvelope?> reply}) _save =
-      _saveCommand;
+  late final Pulse Function({required Completer<MemoryEnvelope?> reply}) _save = _saveCommand;
 
-  Pulse _saveCommand({required Completer<MemoryEnvelope?> reply}) =>
-      MemoryCommand<T>(MemoryAction.save, reply: reply);
+  Pulse _saveCommand({required Completer<MemoryEnvelope?> reply}) => MemoryCommand<T>(MemoryAction.save, reply: reply);
 
-  late final Pulse Function({required Completer<void> reply}) _unload =
-      _unloadCommand;
+  late final Pulse Function({required Completer<void> reply}) _unload = _unloadCommand;
 
-  Pulse _unloadCommand({required Completer<void> reply}) =>
-      MemoryCommand<T>(MemoryAction.unload, reply: reply);
+  Pulse _unloadCommand({required Completer<void> reply}) => MemoryCommand<T>(MemoryAction.unload, reply: reply);
 
   late final Pulse Function({
-  required Completer<void> reply,
-  required Cell source,
-  T? Function(Pulse pulse)? project,
-  bool saveOnUpdate,
+    required Completer<void> reply,
+    required Cell source,
+    T? Function(Pulse pulse)? project,
+    bool saveOnUpdate,
   }) _attach = _attachCommand;
 
   Pulse _attachCommand({
@@ -410,36 +404,28 @@ final class MemoryCell<T> extends CellBase {
     required Cell source,
     T? Function(Pulse pulse)? project,
     bool saveOnUpdate = false,
-  }) =>
-      MemoryCommand<T>(
-        MemoryAction.attach,
-        reply: reply,
-        source: source,
-        project: project,
-        saveOnUpdate: saveOnUpdate,
-      );
+  }) => MemoryCommand<T>(
+    MemoryAction.attach,
+    reply: reply,
+    source: source,
+    project: project,
+    saveOnUpdate: saveOnUpdate,
+  );
 
-  late final Pulse Function({required Completer<void> reply}) _detach =
-      _detachCommand;
+  late final Pulse Function({required Completer<void> reply}) _detach = _detachCommand;
 
-  Pulse _detachCommand({required Completer<void> reply}) =>
-      MemoryCommand<T>(MemoryAction.detach, reply: reply);
+  Pulse _detachCommand({required Completer<void> reply}) => MemoryCommand<T>(MemoryAction.detach, reply: reply);
 
-  late final Pulse Function({required Completer<void> reply}) _close =
-      _closeCommand;
+  late final Pulse Function({required Completer<void> reply}) _close = _closeCommand;
 
-  Pulse _closeCommand({required Completer<void> reply}) =>
-      MemoryCommand<T>(MemoryAction.close, reply: reply);
+  Pulse _closeCommand({required Completer<void> reply}) => MemoryCommand<T>(MemoryAction.close, reply: reply);
 
-  late final Pulse Function({required Completer<void> reply, bool detach})
-  _remove = _removeCommand;
+  late final Pulse Function({required Completer<void> reply, bool detach}) _remove = _removeCommand;
 
-  Pulse _removeCommand({required Completer<void> reply, bool detach = true}) =>
-      MemoryCommand<T>(MemoryAction.remove, reply: reply, detach: detach);
+  Pulse _removeCommand({required Completer<void> reply, bool detach = true}) => MemoryCommand<T>(MemoryAction.remove, reply: reply, detach: detach);
 
   @override
-  Iterable<Function> get modifiable =>
-      {apply<dynamic>, _load, _save, _unload, _attach, _detach, _close, _remove};
+  Iterable<Function> get modifiable => {apply<dynamic>, _load, _save, _unload, _attach, _detach, _close, _remove};
 
   /// Submits [command] through `CellBase.apply` and returns the reply
   /// channel of the public method that built it.
