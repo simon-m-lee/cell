@@ -6,119 +6,138 @@
 
 /// When an accepted pulse schedules its store write.
 ///
-/// Three modes, each with a distinct contract: [immediate] writes on every
-/// accepted pulse; [debounced] coalesces bursts behind a quiet period;
-/// [explicit] writes only on [MemoryCell.save] or [MemoryCell.unload].
+/// Three modes, each with a distinct contract: [immediate] (the
+/// default) writes on every accepted pulse, coalescing while a write
+/// is already in flight; [debounced] coalesces bursts behind a quiet
+/// period with a [MemoryWritePolicy.maxWait] starvation bound;
+/// [explicit] writes only on `save()` or `unload()`.
 ///
 /// ### When to use
-/// Read [MemoryWriteMode] when deciding how a [MemoryCell] should write:
+/// Read [MemoryWriteMode] when deciding how a [MemoryCell] should
+/// write:
 /// - **immediate** — the value must be durable the moment the pulse
-///   lands. Suitable for a low-frequency setting or a state the app must
-///   never lose on a crash.
+///   lands. Crash-safe by default; a burst coalesces into one
+///   in-flight write.
 /// - **debounced** — the value changes in bursts and only the settled
-///   value needs to survive. The default for interactive state (search
-///   input, form fields, sliders).
-/// - **explicit** — the app decides when persistence happens (e.g. a
-///   "Save" button). Suitable for form drafts where the user expects
-///   control over when the change is durable.
+///   value needs to survive, but `maxWait` still bounds how long a
+///   write may be postponed. Opt-in for hot paths.
+/// - **explicit** — the app decides when persistence happens (for
+///   example a "Save" button).
 ///
 /// ### How it works
-/// Each mode governs the write scheduling of an accepted pulse. The pulse
-/// itself is always adopted as the in-memory value first; the mode only
-/// decides whether, and when, a store write follows. In all three modes,
-/// [MemoryCell.save] forces a write if the cell is dirty, and
-/// [MemoryCell.unload] flushes one last write if the policy allows it.
+/// Each mode governs the write scheduling of an accepted pulse. The
+/// pulse itself is always adopted first; the mode only decides
+/// whether, and when, a store write follows. In all three modes
+/// `save()` forces a write if the cell is dirty, and `unload()`
+/// flushes one last write if the policy allows it.
 ///
 /// ### Non-obvious
-/// - **The 300 ms default is not the Flutter default.** The Flutter
-///   `cell_memory` package uses a 1 s debounce; this package uses 300 ms
-///   so a single write reaches disk well within a typical frame budget
-///   on the platforms this package targets. The two packages must not be
-///   confused — pass an explicit `debounce` to match the other's default
-///   if porting a policy between them.
-/// - **A rejected pulse does not write in any mode.** The mode governs
-///   the write of an *accepted* pulse; a pulse rejected by the memory
-///   cell's ingress validation writes nothing regardless of mode.
+/// - **A rejected pulse does not write in any mode.** The mode
+///   governs the write of an *accepted* pulse only.
 /// - **`enabled: false` overrides every mode.** A policy with
-///   `enabled: false` (such as [MemoryWritePolicy.replay]) never writes,
-///   even [immediate]. That is the point — see the `enabled` field on
-///   [MemoryWritePolicy].
+///   `enabled: false` (such as [MemoryWritePolicy.replay]) never
+///   writes, even [immediate].
+/// - **`immediate` coalesces.** A second pulse that arrives while a
+///   write is in flight does not start a second store call; the flush
+///   re-reads the domain value and one follow-up write covers it.
 ///
 /// ### See also
 /// - [MemoryWritePolicy] — the configuration that carries a mode.
-/// - [MemoryCell.save] — forces a write regardless of mode.
-/// - [MemoryCell.unload] — flushes a final write if the policy allows.
-///
-/// ### AI Agent Guide
-/// **Layer:** Memory — write-timing decision. Not a Cell, not a Flow.
-/// **When to use:** pick the mode when constructing a [MemoryWritePolicy]
-/// for a [MemoryCell]. Default to [debounced] for interactive state;
-/// [immediate] when durability on every pulse is the point; [explicit]
-/// when the app must control the moment of persistence.
-/// **When NOT to use:** as a runtime switch — a mode is fixed at policy
-/// construction; a cell is opened with one policy. Changing the mode means
-/// opening a new cell.
-/// **Live signature:** `enum MemoryWriteMode` — pinned at
-/// `cell_memory: 1.1.0`.
-/// **Do NOT confuse with:** [MemoryWritePolicy.enabled] (a global off
-/// switch that overrides the mode) or [MemoryWritePolicy.debounce] (the
-/// quiet period used only by [debounced]).
-/// **Guide:** see the memory HowTo for "choosing a write mode".
-/// **Example:** `example/memory_example.dart`.
-/// **Cross-layer:** the mode is a persistence policy; the *business* rule
-/// for when a value changes is a `cell_flow` instruction on the upstream
-/// domain cell.
+/// - [MemoryWritePolicy.maxWait] — the starvation bound.
+/// - [MemoryWritePolicy.retry] — the retry policy.
 enum MemoryWriteMode {
-  /// Persist on every accepted pulse.
+  /// Persist on every accepted pulse, coalescing while a write is in
+  /// flight.
   ///
-  /// A write is scheduled the moment an accepted pulse is adopted. There
-  /// is no coalescing: a burst of N accepted pulses schedules N writes,
-  /// each capturing the value current at its turn. Use when the
-  /// durability of every pulse matters more than write volume.
+  /// A write is scheduled the moment an accepted pulse is adopted. If
+  /// a write is already running, the new pulse only re-touches the
+  /// cell; the running flush reads the live domain value, so one
+  /// follow-up write covers every pulse that landed during it. This
+  /// is the default mode.
   immediate,
 
-  /// Coalesce bursts. Default quiet period: 300 ms (shorter than the
-  /// Flutter package's 1 s default; the two packages must not be
-  /// confused).
+  /// Coalesce bursts behind a quiet period, bounded by `maxWait`.
   ///
   /// A write is scheduled after the cell has been quiet for
-  /// [MemoryWritePolicy.debounce]. A new accepted pulse inside the quiet
-  /// window restarts the timer, so only the settled value is written.
-  /// This is the default mode.
+  /// [MemoryWritePolicy.debounce]. A new accepted pulse inside the
+  /// quiet window restarts the timer. No matter how dense the pulse
+  /// stream, the oldest pending write fires after
+  /// [MemoryWritePolicy.maxWait].
   debounced,
 
-  /// Only `save()` and `unload()` write. Link still delivers pulses into
-  /// the memory cell's in-memory value.
+  /// Only `save()` and `unload()` write.
   ///
-  /// No write is scheduled by ingress. The in-memory value still updates
-  /// on every accepted pulse (the cell is "dirty"), but persistence
-  /// happens only when [MemoryCell.save] is called or
-  /// [MemoryCell.unload] flushes. Use when the user expects an explicit
-  /// save action.
+  /// No write is scheduled by ingress. The cell is still marked dirty
+  /// on every accepted pulse, but persistence happens only when
+  /// `save()` is called or `unload()` flushes. Use when the user
+  /// expects an explicit save action.
   explicit,
+}
+
+/// How a failed write is retried.
+///
+/// Retries apply to **retryable IO only** — a `MemoryIoException` with
+/// `retryable: true`. `MemoryConflict` and `MemoryCorrupt` are never
+/// retried; retrying a corrupt row would be a hot loop, and conflicts
+/// go through the conflict policy instead.
+///
+/// [MemoryRetry.transient] is the default: three attempts, 200 ms
+/// apart. [MemoryRetry.none] disables retries entirely.
+final class MemoryRetry {
+  /// Creates a retry policy.
+  ///
+  /// ### Parameters:
+  /// * [attempts]: How many additional attempts follow the first
+  ///   write. Zero means no retries.
+  /// * [interval]: The pause between attempts.
+  const MemoryRetry({this.attempts = 3, this.interval = const Duration(milliseconds: 200)});
+
+  /// The default transient-IO retry: three attempts, 200 ms apart.
+  const MemoryRetry.transient()
+      : attempts = 3,
+        interval = const Duration(milliseconds: 200);
+
+  /// Retries disabled. The first failure is final.
+  const MemoryRetry.none()
+      : attempts = 0,
+        interval = Duration.zero;
+
+  /// Additional attempts after the first write. Zero disables retries.
+  final int attempts;
+
+  /// The pause between attempts.
+  final Duration interval;
+
+  /// Whether retries are enabled.
+  bool get enabled => attempts > 0;
 }
 
 /// The write-through configuration of a memory cell.
 ///
-/// A [MemoryWritePolicy] bundles the choices a [MemoryCell] makes about
-/// when it writes: the [mode], the [debounce] quiet period for the
-/// [MemoryWriteMode.debounced] mode, and the [enabled] switch that can
-/// disable writing entirely (used during Causal Replay).
+/// A [MemoryWritePolicy] bundles the choices a [MemoryCell] makes
+/// about when it writes: the [mode], the [debounce] quiet period and
+/// [maxWait] starvation bound for the [MemoryWriteMode.debounced]
+/// mode, the [retry] policy for transient IO failures, and the
+/// [enabled] switch that can disable writing entirely (used during
+/// Causal Replay).
 ///
-/// Pass one instance to [MemoryCell.open] (or [remember]); the cell reads
-/// it on every write decision. The policy is immutable — the defaults
-/// below describe the shipped behaviour; pass an explicit value to change
-/// one.
+/// Pass one instance to `MemoryCell.open` (or `remember`); the cell
+/// reads it on every write decision. The policy is immutable — the
+/// defaults below describe the shipped behaviour; pass an explicit
+/// value to change one.
 ///
 /// ### When to use
 /// Use [MemoryWritePolicy] when opening a [MemoryCell] and the default
-/// (debounced, 300 ms) is not the right shape for the value:
-/// - a setting the user cannot lose → `mode: immediate`;
+/// (immediate, transient retries) is not the right shape for the
+/// value:
+/// - a hot pulse stream that only needs the settled value →
+///   `mode: debounced`;
 /// - a form the user saves explicitly → `mode: explicit`;
-/// - a replay host → [MemoryWritePolicy.replay] (no writes).
+/// - a replay host → [MemoryWritePolicy.replay] (no writes);
+/// - a backend with strict write budgets → `retry: MemoryRetry.none()`.
 ///
-/// Pass `const MemoryWritePolicy()` (the default) for interactive state
-/// that should coalesce bursts. That is the right answer most of the
+/// Pass `const MemoryWritePolicy()` (the default) when durability on
+/// every accepted pulse matters. That is the right answer most of the
 /// time.
 ///
 /// ### How it works
@@ -127,83 +146,56 @@ enum MemoryWriteMode {
 /// 1. **[enabled]** is checked first. If `false`, no write is ever
 ///    scheduled, regardless of [mode].
 /// 2. **[mode]** selects the scheduling path: immediate writes on
-///    ingress; debounced writes after the quiet period; explicit writes
-///    only on [MemoryCell.save] or [MemoryCell.unload].
-/// 3. **[debounce]** is the quiet period for the debounced mode only;
-///    ignored by the other two.
+///    ingress (coalescing); debounced writes after the quiet period,
+///    bounded by [maxWait]; explicit writes only on `save()` or
+///    `unload()`.
+/// 3. **[retry]** governs transient IO failures; conflicts and
+///    corruption never retry.
 ///
-/// The policy does not observe the cell, does not store state, and does
-/// not change after construction. Every write decision reads it fresh, so
-/// the same policy instance is safe to share across memory cells.
+/// The policy does not observe the cell, does not store state, and
+/// does not change after construction. Every write decision reads it
+/// fresh, so the same policy instance is safe to share across memory
+/// cells.
 ///
 /// ### Non-obvious
-/// - **`enabled: false` is not "pause".** A disabled policy means "never
-///   write", not "write later". The cell stays dirty; the value
-///   accumulates in memory until the cell is closed or the caller changes
-///   the policy by opening a new cell. That is correct for replay, and
-///   almost never correct elsewhere.
-/// - **`debounce` is ignored unless `mode` is [MemoryWriteMode.debounced].**
-///   A policy that sets `mode: immediate` and `debounce: 1s` is misleading
-///   — the debounce value is dead configuration.
-/// - **The default debounce is 300 ms, not the Flutter package's 1 s.**
-///   The two packages are separate; a policy is not portable as a
-///   zero-change object between them. See [MemoryWriteMode.debounced].
-/// - **The policy cannot be mutated.** A cell opened with a policy holds
-///   that policy for its lifetime. Changing the mode means closing the
-///   cell and opening a new one with the new policy (which loads the same
-///   durable record).
+/// - **`enabled: false` is not "pause".** A disabled policy means
+///   "never write", not "write later". That is correct for replay,
+///   and almost never correct elsewhere.
+/// - **`debounce` and `maxWait` are ignored unless `mode` is
+///   [MemoryWriteMode.debounced].**
+/// - **The policy cannot be mutated.** Changing the mode means
+///   closing the cell and opening a new one with the new policy
+///   (which loads the same durable record).
 ///
 /// ### See also
 /// - [MemoryWriteMode] — the three modes and their contracts.
-/// - [MemoryCell.open] — where a policy is passed.
+/// - [MemoryRetry] — the retry shape.
 /// - [MemoryWritePolicy.replay] — the zero-write policy for Causal
 ///   Replay.
-///
-/// ### AI Agent Guide
-/// **Layer:** Memory — write configuration. Not a Cell, not a Flow.
-/// **When to use:** opening a [MemoryCell] or `remember` call; pass a
-/// policy when the default (debounced 300 ms) is not right for the value.
-/// **When NOT to use:** as a runtime switch — the policy is fixed at
-/// cell construction.
-/// **Live signature:** `const MemoryWritePolicy({MemoryWriteMode mode =
-/// MemoryWriteMode.debounced, Duration debounce = const
-/// Duration(milliseconds: 300), bool enabled = true})` — pinned at
-/// `cell_memory: 1.1.0`.
-/// **Do NOT confuse with:** [MemoryWriteMode] (a single field of this
-/// class) or `MemoryCell.dirty` (a runtime getter, not a configuration).
-/// **Guide:** see the memory HowTo for "choosing a write mode".
-/// **Example:** `example/memory_example.dart`.
-/// **Minimal compilable example**
-/// ```dart
-/// const policy = MemoryWritePolicy(
-///   mode: MemoryWriteMode.immediate,
-/// );
-/// final cell = await MemoryCell.open<int>(
-///   id: 'counter',
-///   store: InMemoryMemoryStore(),
-///   codec: JsonMemoryCodec<int>.identity(),
-///   policy: policy,
-/// );
-/// print(cell.policy.mode); // MemoryWriteMode.immediate
-/// await cell.close();
-/// ```
 final class MemoryWritePolicy {
   /// Creates a write policy.
   ///
   /// ### Parameters:
-  /// * [mode]: The write mode. Defaults to [MemoryWriteMode.debounced].
+  /// * [mode]: The write mode. Defaults to [MemoryWriteMode.immediate].
   /// * [debounce]: The quiet period for [MemoryWriteMode.debounced].
   ///   Defaults to 300 ms. Ignored by the other modes.
+  /// * [maxWait]: The longest a debounced write may be postponed.
+  ///   Defaults to 5 s. Ignored by the other modes.
+  /// * [retry]: The retry policy for transient IO failures. Defaults
+  ///   to [MemoryRetry.transient]. Never applied to conflicts or
+  ///   corruption.
   /// * [enabled]: Whether writes are scheduled at all. Defaults to
   ///   `true`. Pass `false` (or [MemoryWritePolicy.replay]) for Causal
   ///   Replay, where historical pulses must not be written back.
   const MemoryWritePolicy({
-    this.mode = MemoryWriteMode.debounced,
+    this.mode = MemoryWriteMode.immediate,
     this.debounce = const Duration(milliseconds: 300),
+    this.maxWait = const Duration(seconds: 5),
+    this.retry = const MemoryRetry.transient(),
     this.enabled = true,
   });
 
-  /// The write mode. Defaults to [MemoryWriteMode.debounced].
+  /// The write mode. Defaults to [MemoryWriteMode.immediate].
   ///
   /// Selects how an accepted pulse schedules its store write. See
   /// [MemoryWriteMode] for the three contracts.
@@ -211,44 +203,49 @@ final class MemoryWritePolicy {
 
   /// The quiet period for [MemoryWriteMode.debounced].
   ///
-  /// A new accepted pulse inside this window restarts the timer, so only
-  /// the settled value is written. Ignored by [MemoryWriteMode.immediate]
-  /// and [MemoryWriteMode.explicit]. Defaults to 300 ms.
+  /// A new accepted pulse inside this window restarts the timer, so
+  /// only the settled value is written. Ignored by
+  /// [MemoryWriteMode.immediate] and [MemoryWriteMode.explicit].
+  /// Defaults to 300 ms.
   final Duration debounce;
 
-  /// When `false`, no write is ever scheduled — including `unload`. Pass
-  /// this during Causal Replay. Replay must not write historical pulses
-  /// back to the store.
+  /// The starvation bound for [MemoryWriteMode.debounced].
+  ///
+  /// No matter how dense the pulse stream, a dirty cell writes at
+  /// least this long after its first pending pulse. Ignored by
+  /// [MemoryWriteMode.immediate] and [MemoryWriteMode.explicit].
+  /// Defaults to 5 s.
+  final Duration maxWait;
+
+  /// The retry policy for transient IO failures.
+  ///
+  /// Applied only to `MemoryIoException` failures with
+  /// `retryable: true`. Conflicts go through the conflict policy and
+  /// corruption is never retried. Defaults to
+  /// [MemoryRetry.transient].
+  final MemoryRetry retry;
+
+  /// When `false`, no write is ever scheduled — including `unload`.
+  /// Pass this during Causal Replay. Replay must not write historical
+  /// pulses back to the store.
   ///
   /// Overrides [mode] entirely: a disabled policy never writes, even
-  /// [MemoryWriteMode.immediate]. The cell stays dirty and the value
-  /// accumulates in memory until the cell is closed; that is the correct
-  /// shape for replay, and almost never correct elsewhere.
+  /// [MemoryWriteMode.immediate].
   final bool enabled;
 
   /// A policy that performs zero writes. Use with
-  /// `MemoryCell.open(loadOnOpen: false, policy: MemoryWritePolicy.replay)`.
+  /// `MemoryCell.open(restore: false, policy: MemoryWritePolicy.replay)`.
   ///
-  /// Equivalent to `const MemoryWritePolicy(enabled: false)`. The [mode]
-  /// and [debounce] fields default to their usual values but are never
-  /// read because [enabled] is `false`.
+  /// Equivalent to `const MemoryWritePolicy(enabled: false)`. The
+  /// remaining fields keep their defaults but are never read because
+  /// [enabled] is `false`.
   ///
   /// ### When to use
-  /// In a Causal Replay host: open the cell with `loadOnOpen: false` so
-  /// the historical value is not loaded, pass [replay] so the historical
-  /// pulses are not written back, and feed the recorded pulses through
-  /// the cell. The cell emits the same [MemoryPulse]s the original run
-  /// emitted, without duplicating writes to the durable store.
-  ///
-  /// ### Non-obvious
-  /// - **`loadOnOpen: false` is part of the replay contract.** Passing
-  ///   [replay] without `loadOnOpen: false` still loads the last stored
-  ///   value, which is usually not what a replay host wants (it should
-  ///   start from [MemoryCell.open]'s [MemoryCell.open] `initial`, not
-  ///   the current durable value).
-  /// - **Replay is not a write barrier on `save()`.** A caller that calls
-  ///   [MemoryCell.save] directly on a cell opened with [replay] still
-  ///   gets `null` back (no write); the policy short-circuits before any
-  ///   store call. See [MemoryCell.save]'s contract.
+  /// In a Causal Replay host: open the cell with `restore: false` so
+  /// the historical value is not loaded, pass [replay] so the
+  /// historical pulses are not written back, and feed the recorded
+  /// pulses through the cell. The cell emits the same memory pulses
+  /// the original run emitted, without duplicating writes to the
+  /// durable store.
   static const MemoryWritePolicy replay = MemoryWritePolicy(enabled: false);
 }

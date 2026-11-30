@@ -198,7 +198,7 @@ void main() {
         store: store,
         codec: JsonMemoryCodec<int>.identity(),
         initial: 0,
-        policy: const MemoryWritePolicy(),
+        policy: const MemoryWritePolicy(mode: MemoryWriteMode.debounced),
         scheduler: scheduler,
       );
       final recorder = PulseRecorder();
