@@ -1482,7 +1482,10 @@ final class MemoryCell<T> extends CellBase {
       await _writeTurn();
     });
     runtime.mailbox = work.then((_) {}, onError: (_) {});
-    return work;
+    // A scheduled write's failure is already reported on 
+    // inside the turn; the returned future must never surface an
+    // unhandled error.
+    return work.then((_) {}, onError: (_) {});
   }
 
   // ── egress ─────────────────────────────────────────────────────────────

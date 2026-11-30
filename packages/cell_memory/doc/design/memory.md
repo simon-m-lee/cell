@@ -279,8 +279,8 @@ future exactly once, whether it succeeds, fails, is denied, or hits a
 closed or invalidated cell. `close()` latches admission when it is
 called; commands already queued drain first.
 
-**Observer effect.** Synchronous and enqueue-only. It never awaits a
-write. Write errors go to `errors`, never into the broadcast.
+**Observer effect.** Synchronous adopt, enqueue-only IO. It never
+awaits a write. Write errors go to `errors`, never into the broadcast.
 
 1. If closed or closing, return. Cycle protection is the runtime's
    own echo guard, verified against the framework: the framework
@@ -291,32 +291,36 @@ write. Write errors go to `errors`, never into the broadcast.
    the memory cell is never adopted again. The domain cell's own
    `TestCell` gate remains the second line of defense.
 2. Run `project`. A null result suppresses the pulse.
-3. Increment the pulse counter, set `touched`, and set the snapshot
-   to dirty.
-4. If the domain cell is invalidated, enqueue a final flush and emit
-   `unloaded(invalidated)` once. Do not delete the row.
+3. Encode to verify serializability, increment the pulse counter, set
+   `touched`, and emit `applied`.
+4. If the domain cell is invalidated, a final flush runs on close and
+   `unloaded` is emitted. The row is not deleted.
 5. Otherwise schedule by mode: `immediate` enqueues one flush
    (coalesced while a write is in flight), `debounced` arms a debounce
    timer and a `maxWait` timer, `explicit` does nothing.
 6. If `enabled` is false, nothing is scheduled.
 
-**`flush(force)`.**
+**`flush`.**
 
 1. Read the domain value now, not the value from the pulse that
    scheduled the write. Encode it. Apply the null rule.
 2. If the payload key equals the baseline key, the cell is clean;
    return null.
-3. Build a draft. The generation is the baseline's, or one pending
+3. A cell with no baseline and no touched pulse does not create: a
+   plain `save()` on a fresh cell is a no-op. Only
+   `open(persistInitial: true)` passes the create allowance.
+4. Build a draft. The generation is the baseline's, or one pending
    generation minted once on create. Stamp `expiresAt = now + ttl`
    when `ttl` is set.
-4. `store.write` with `expected` from the baseline, wrapped in the
+5. `store.write` with `expected` from the baseline, wrapped in the
    retry policy (retryable IO only).
-5. On success, adopt the committed envelope. If the pulse counter
+6. On success, adopt the committed envelope. If the pulse counter
    moved during the write, stay touched and reschedule. Otherwise go
    clean. Emit `stored`.
-6. On `MemoryConflict`, apply the conflict rules below.
-7. On any other error, report it and set status `failed`. No retry
-   beyond the policy, and no hot loop.
+7. On `MemoryConflict`, apply the conflict rules below.
+8. On any other error, report it, emit `failed`, and complete the
+   caller with the error. No retry beyond the policy, and no hot
+   loop.
 
 **Conflict rules.**
 
@@ -346,23 +350,27 @@ write. Write errors go to `errors`, never into the broadcast.
    touching the domain.
 3. If the counter moved during the read, the live value wins: do not
    hydrate, mark touched, schedule a write.
-4. Otherwise call `hydrate(restored)`. A `false` result is reported
-   as `MemoryHydrationRejected` and returned as `applied: false`.
+4. Otherwise call `hydrate(restored)`. A `false` result is
+   [MemoryCorrupt] (the domain refused the restore) and fails the
+   load; `applied` is only true when the hydrate accepted.
 5. The hydration pulse finds equal keys at flush and writes nothing.
-6. On a miss the baseline is absent. If `persistInitial` is set and
-   the domain has a value, mark touched.
+6. On a miss the baseline is absent. `persistInitial` writes the
+   domain value once through the create allowance.
 
 **`unload`, `remove`, `close`.**
 
-- `unload`: flush, detach, forget the baseline. The domain value is
-  untouched, and `load()` works again.
-- `remove`: drain, `store.remove`, baseline becomes absent,
-  `touched = false`. It detaches by default. With `detach: false`,
-  the next pulse recreates the row under a new generation.
-- `close`: flush if enabled and touched, capturing any error. Detach,
+- `unload`: flush when touched, detach, forget the baseline, emit
+  `unloaded`, then latch closed. The domain value is untouched, and
+  the durable record remains.
+- `remove`: drain, `store.remove` under the baseline version guard
+  (or an explicit `ifVersion`), baseline becomes absent, `touched =
+  false`. It detaches by default. With `detach: false`, the next
+  pulse recreates the row under a new generation.
+- `close`: flush when loaded and touched, capturing any error. Detach,
   cancel timers, close the error stream, release the store only if
-  owned, then rethrow the flush error. The domain keeps its value, so
-  the caller can retry with a new `MemoryCell`.
+  owned, then rethrow the flush error. Idempotent, including two
+  calls made before the first turn runs. The domain keeps its value,
+  so the caller can retry with a new `MemoryCell`.
 
 ## 6. The four seams
 
@@ -378,7 +386,8 @@ narrow. `deputy == principal` with the same `hashCode`, `Cell.id` and
 `memoryId`, and `deputy()` with default arguments returns the same
 instance. Observation stays directional: an action through a deputy is
 mirrored to the principal's observers, not the reverse.
-`unmodifiable` is a view whose mutators throw `UnsupportedError`.
+`unmodifiable` is a view whose mutators complete with
+`UnsupportedError` futures — one failure shape on every path.
 
 ## 7. Packages and stores
 
