@@ -1,5 +1,17 @@
 # Changelog
 
+## Skin (1.1.1) - pub.dev scoring pass
+
+No public API changes.
+
+- **Pubspec description shortened** to the 60–180 character window
+  required by pub.dev scoring (the 203-character 1.1.0 description cost
+  the package the description points). The published summary now reads:
+  the membrane between a Cell graph and remote consumers — four Cells
+  exposing a `Pulse<WireMessage>` stream to MCP, REST, and Dart clients.
+- **Stale floor comment removed** from the pubspec: the `cell` floor has
+  been `^3.0.0` since 1.1.0; the comment still described `2.2.0`.
+
 ## Skin (1.1.0) - PulseObservation & the cell-shaped client
 
 The first published release of `cell_skin` bundles the cell-shaped

@@ -1,9 +1,6 @@
 name: cell_skin
-description: >-
-  The membrane between a Cell graph and remote consumers — MCP hosts, REST
-  clients, and Dart clients. The wire is a Pulse<WireMessage> stream; the
-  membrane is four Cells composed from framework primitives.
-version: 1.1.0
+description: "The membrane between a Cell graph and remote consumers: four Cells exposing a Pulse<WireMessage> stream to MCP, REST, and Dart clients."
+version: 1.1.1
 resolution: workspace
 homepage: https://github.com/simon-m-lee/cell
 repository: https://github.com/simon-m-lee/cell/tree/master/packages/cell_skin
@@ -18,11 +15,6 @@ topics:
 environment:
   sdk: '>=3.5.0 <4.0.0'
 dependencies:
-  # Published floor: cell 2.2.0 — the Pulse serialization & reconstruction
-  # release. The skin projects the framework's existing primitives
-  # (Pulse, Cell.ingress, Cell.asyncMap, Cell.observe, Cell.apply,
-  # ApplyOutcome, Ledger, ReplayEngine) onto the wire; it never modifies
-  # the framework.
   cell: ^3.0.0
   meta: ^1.15.0
 dev_dependencies:

@@ -48,7 +48,7 @@ library;
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — raw transport data.
-/// **Live signature:** `final class SkinCredentials { final String? token; final Map<String, Object?> metadata; const SkinCredentials({String? token, Map<String, Object?> metadata = const {}}); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class SkinCredentials { final String? token; final Map<String, Object?> metadata; const SkinCredentials({String? token, Map<String, Object?> metadata = const {}}); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Traceability:** Not ledgered by default; purely for the membrane's identity check.
 /// **Security:** Contains sensitive tokens; do not log or pass into the core graph.
@@ -114,7 +114,7 @@ final class SkinCredentials {
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is the "Who" at the boundary.
-/// **Live signature:** `final class SkinPrincipal { final String id; final List<String> roles; final Map<String, Object?> claims; const SkinPrincipal({required String id, List<String> roles = const [], Map<String, Object?> claims = const {}}); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class SkinPrincipal { final String id; final List<String> roles; final Map<String, Object?> claims; const SkinPrincipal({required String id, List<String> roles = const [], Map<String, Object?> claims = const {}}); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Traceability:** The `id` is the key for all forensic lookups.
 /// **Constraint:** Roles here do not grant power; they are data points for
@@ -209,7 +209,7 @@ final class SkinPrincipal {
 /// **Layer:** Skin — the credential check, not the authorisation policy (the domain's `TestCell` decides).
 /// **When to use:** a requirement says "authenticate REST callers", "per-principal context", or "bearer tokens".
 /// **When NOT to use:** authorisation decisions — return the principal and let the graph's gates decide.
-/// **Live signature:** `abstract interface class SkinAuth { Future<SkinPrincipal?> authenticate(SkinCredentials credentials); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `abstract interface class SkinAuth { Future<SkinPrincipal?> authenticate(SkinCredentials credentials); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Do NOT confuse with:** `ContextBridge` (principal → framework `Context`) or `SkinWhitelist` (exposure policy, not identity).
 /// **Guide:** `FEATURES-Skin.md` §13 (security SPI).
@@ -279,7 +279,7 @@ abstract interface class SkinAuth {
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is a "pass-through" identity check.
-/// **Live signature:** `final class AllowAllSkinAuth implements SkinAuth { const AllowAllSkinAuth(); Future<SkinPrincipal?> authenticate(SkinCredentials credentials); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class AllowAllSkinAuth implements SkinAuth { const AllowAllSkinAuth(); Future<SkinPrincipal?> authenticate(SkinCredentials credentials); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Status:** All signals are marked anonymous.
 /// **Security:** Use only in non-production or intentionally public environments.

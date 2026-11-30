@@ -130,7 +130,7 @@ const int kDefaultMaxBodyBytes = 1024 * 1024;
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is the HTTP transport pore.
-/// **Live signature:** `final class RestAdapter { final SkinMembrane membrane; int get port; Future<void> close(); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class RestAdapter { final SkinMembrane membrane; int get port; Future<void> close(); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Discovery:** Use the `/skin/manifest` endpoint to fetch the **Somatic Index**.
 /// **Interaction:** Use `/skin/apply` to initiate a **Command Journey**.
@@ -263,7 +263,7 @@ final class RestAdapter {
   /// **Layer:** Skin — the HTTP transport on top of the membrane, not a second dispatch path.
   /// **When to use:** a requirement says "REST endpoint for the graph", "SSE stream of changes", "audit log over HTTP", or "curl-able manifest".
   /// **When NOT to use:** in-process calls (use `SkinClient`); speaking MCP (use the `McpAdapter` seam with an MCP SDK).
-  /// **Live signature:** `static Future<RestAdapter> bind({required SkinMembrane membrane, required SkinAuth auth, ContextBridge contextBridge = const DescribeContextBridge(), Object? address, int port = 0, Set<String>? allowedHosts, Set<String>? allowedOrigins, int maxBodyBytes = 1048576, Duration requestTimeout = Duration(seconds: 30), Duration keepAliveInterval = Duration(seconds: 15), void Function(Object, StackTrace)? onServerError, DateTime Function() clock = DateTime.now, SkinRequestLog? onRequestLog})` — pinned at `cell_skin: 1.1.0`
+  /// **Live signature:** `static Future<RestAdapter> bind({required SkinMembrane membrane, required SkinAuth auth, ContextBridge contextBridge = const DescribeContextBridge(), Object? address, int port = 0, Set<String>? allowedHosts, Set<String>? allowedOrigins, int maxBodyBytes = 1048576, Duration requestTimeout = Duration(seconds: 30), Duration keepAliveInterval = Duration(seconds: 15), void Function(Object, StackTrace)? onServerError, DateTime Function() clock = DateTime.now, SkinRequestLog? onRequestLog})` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
   /// **Do NOT confuse with:** `SkinMembrane.open` (the membrane) or `SkinAuth` (the credential check the adapter calls).
   /// **Guide:** `FEATURES-Skin.md` §10 (REST adapter).

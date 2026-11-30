@@ -303,7 +303,7 @@ sealed class WireMessage {
 /// **Layer:** Skin — this is a command envelope, not a graph node.
 /// **When to use:** sending a command at a bound `(cellId, function)` over any transport.
 /// **When NOT to use:** fire-and-forget signals — use [WireNotification]; state observations — use [WireStateChange].
-/// **Live signature:** `const WireRequest({required String cellId, required String function, Map<String, Object?>? positional, Map<String, Object?>? named, required String correlationId, String? clientCorrelationId, int? lastSeenSeq, DateTime? deadline})` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `const WireRequest({required String cellId, required String function, Map<String, Object?>? positional, Map<String, Object?>? named, required String correlationId, String? clientCorrelationId, int? lastSeenSeq, DateTime? deadline})` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Do NOT confuse with:** `ApplyCommand` (the framework's own command record, built from this by the binding).
 /// **Guide:** `ARCHITECTURE-Skin.md` §3 (wire taxonomy) and §6 (correlation).
@@ -758,7 +758,7 @@ final class WireRequest extends WireMessage {
 /// whose entry has not landed.
 /// **When NOT to use:** streaming state — [WireStateChange]; failures —
 /// [WireError].
-/// **Live signature:** `const WireResponse({required String correlationId, String? clientCorrelationId, ApplyOutcome<Object?>? outcome, WireOutcome? outcomeJson, bool pendingReceipt = false, Map<String, Object?>? receiptJson, List<int>? ledgerSeqs})` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `const WireResponse({required String correlationId, String? clientCorrelationId, ApplyOutcome<Object?>? outcome, WireOutcome? outcomeJson, bool pendingReceipt = false, Map<String, Object?>? receiptJson, List<int>? ledgerSeqs})` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 final class WireResponse extends WireMessage {
 
@@ -1207,7 +1207,7 @@ final class WireResponse extends WireMessage {
 /// **Layer:** Skin — this is an observation, not a command reply.
 /// **When to use:** streaming target state changes to observers (SSE, MCP notifications, Dart clients).
 /// **When NOT to use:** completing a request — it has no correlation id; replies are [WireResponse] or [WireError].
-/// **Live signature:** `const WireStateChange({required String cellId, Object? payload, WireReceipt? receipt, bool pendingReceipt = false})` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `const WireStateChange({required String cellId, Object? payload, WireReceipt? receipt, bool pendingReceipt = false})` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Do NOT confuse with:** `WireResponse.pendingReceipt` (an accepted pulse whose entry is pending), or `WireLedgerEntry` (the audit row itself).
 /// **Guide:** `ARCHITECTURE-Skin.md` §4 (receipt provenance).
@@ -1571,7 +1571,7 @@ final class WireStateChange extends WireMessage {
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is a volatile signal.
-/// **Live signature:** `final class WireNotification extends WireMessage { final String method; final Map<String, Object?> params; const WireNotification({required String method, Map<String, Object?> params = const {}}); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class WireNotification extends WireMessage { final String method; final Map<String, Object?> params; const WireNotification({required String method, Map<String, Object?> params = const {}}); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Constraint:** Do not use for important data; notifications are not ledgered.
 /// **Comparison:** Use [WireResponse] for results and [WireStateChange] for values.
@@ -1821,7 +1821,7 @@ final class WireNotification extends WireMessage {
 /// **When to use:** asking the membrane for its tool catalogue; the
 /// optional `correlationId` is omitted from JSON when null.
 /// **When NOT to use:** commands — [WireRequest].
-/// **Live signature:** `const WireManifestRequest({String? correlationId})` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `const WireManifestRequest({String? correlationId})` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 final class WireManifestRequest extends WireMessage {
 
@@ -1976,7 +1976,7 @@ final class WireManifestRequest extends WireMessage {
 /// `correlationId` echoes the query when present.
 /// **When NOT to use:** commands or state — [WireResponse] and
 /// [WireStateChange] own those.
-/// **Live signature:** `const WireManifestResponse({required SkinManifest manifest, String? correlationId})` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `const WireManifestResponse({required SkinManifest manifest, String? correlationId})` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 final class WireManifestResponse extends WireMessage {
 
@@ -2211,7 +2211,7 @@ final class WireManifestResponse extends WireMessage {
 /// numbers here are the only global order across all cells.
 /// **When NOT to use:** hand-built receipts — the framework's own codec,
 /// never a fork.
-/// **Live signature:** `const WireLedgerEntry({required LedgerEntry entry})` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `const WireLedgerEntry({required LedgerEntry entry})` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 final class WireLedgerEntry extends WireMessage {
 
@@ -2322,7 +2322,7 @@ final class WireLedgerEntry extends WireMessage {
 /// `host_not_allowed`, `origin_not_allowed`, `transport_error`.
 /// **When NOT to use:** domain rejections — those are `ApplyRejected`
 /// outcomes in a [WireResponse].
-/// **Live signature:** `const WireError({required String correlationId, String? clientCorrelationId, required String code, required String message})` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `const WireError({required String correlationId, String? clientCorrelationId, required String code, required String message})` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// {@category Wire Messages}
 final class WireError extends WireMessage {

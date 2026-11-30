@@ -260,7 +260,7 @@ request context through `skinPulseContext` when no context is supplied.
 Follow the decision tree first. ✅ = post-condition, ⚠️ = failure mode,
 ❌ = prohibition, 📋 = canonical template.
 
-**Live signatures (pinned at `cell_skin: 1.1.0`):**
+**Live signatures (pinned at `cell_skin: 1.1.1`):**
 
 ```dart
 abstract interface class SkinAuth {

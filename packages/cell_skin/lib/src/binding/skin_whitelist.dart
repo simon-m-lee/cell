@@ -32,7 +32,7 @@ library;
 /// — pass `SkinUnlisted.expose` to `SkinWhitelist`.
 /// **When NOT to use:** per-request authorization (use
 /// `SkinAuthorizer`), or creating exposure for unbound functions.
-/// **Live signature:** `enum SkinUnlisted { hide, expose }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `enum SkinUnlisted { hide, expose }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Do NOT confuse with:** `SkinWhitelist.allows` (the per-binding
 /// verdict) or `SkinAuthorizer` (per-request allow/deny).

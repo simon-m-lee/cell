@@ -75,7 +75,7 @@ library;
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin Client — this is your feedback loop for failed tool calls.
-/// **Live signature:** `final class SkinError implements Exception { final String code; final String message; const SkinError(String code, String message); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class SkinError implements Exception { final String code; final String message; const SkinError(String code, String message); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Recovery:**
 /// - If `code == 'conflict'`, refresh your **Somatic Index** and check

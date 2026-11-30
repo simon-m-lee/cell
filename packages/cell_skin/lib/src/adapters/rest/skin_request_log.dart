@@ -21,7 +21,7 @@ library;
 /// traces, or slow-request alarms.
 /// **When NOT to use:** authentication data — the sample has no headers,
 /// no body, and no token.
-/// **Live signature:** `typedef SkinRequestLog = void Function(SkinRequestSample sample)` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `typedef SkinRequestLog = void Function(SkinRequestSample sample)` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 typedef SkinRequestLog = void Function(SkinRequestSample sample);
 
@@ -40,7 +40,7 @@ typedef SkinRequestLog = void Function(SkinRequestSample sample);
 /// **When to use:** the sample fields for counters and tracing.
 /// **When NOT to use:** the request body or the bearer token — they are
 /// deliberately absent.
-/// **Live signature:** `final class SkinRequestSample { final String correlationId; final String route; final int status; final String? code; final Duration duration; final int? ledgerSeq; const SkinRequestSample({required String correlationId, required String route, required int status, required String? code, required Duration duration, required int? ledgerSeq}); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class SkinRequestSample { final String correlationId; final String route; final int status; final String? code; final Duration duration; final int? ledgerSeq; const SkinRequestSample({required String correlationId, required String route, required int status, required String? code, required Duration duration, required int? ledgerSeq}); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 final class SkinRequestSample {
   final String correlationId;

@@ -1,7 +1,7 @@
 # cell_skin package - Test Verification Report
 
 **Generated:** 2026-11-30
-**Package:** cell_skin (v1.1.0)
+**Package:** cell_skin (v1.1.1)
 **Test Files Analyzed:** 45
 **Total Tests:** 288 (0 skipped)
 
@@ -220,7 +220,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - lib/doc/api_chooser.dart is generated and up to date
 - skill references/api_chooser.md is generated and up to date
 - package skill has the install line and the elevator matrix
-- every parsed block is pinned at cell_skin: 1.1.0
+- every parsed block is pinned at cell_skin: 1.1.1
 
 ### File 2: authorization_test.dart (6 tests)
 
@@ -493,7 +493,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - every exported name is in exactly one list
 - no list names a symbol the barrels do not export
 - the lists are sorted and overlap-free
-- every parsed guide block is pinned at cell_skin: 1.1.0
+- every parsed guide block is pinned at cell_skin: 1.1.1
 - every guided block stability matches its catalog list
 - FEATURES-Skin.md §3 names every golden error code
 - the migration guide carries the three rc sentences

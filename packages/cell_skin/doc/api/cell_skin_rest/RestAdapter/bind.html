@@ -162,7 +162,7 @@ releases the subscription.</p>
 <p><strong>Layer:</strong> Skin — the HTTP transport on top of the membrane, not a second dispatch path.
 <strong>When to use:</strong> a requirement says "REST endpoint for the graph", "SSE stream of changes", "audit log over HTTP", or "curl-able manifest".
 <strong>When NOT to use:</strong> in-process calls (use <code>SkinClient</code>); speaking MCP (use the <code>McpAdapter</code> seam with an MCP SDK).
-<strong>Live signature:</strong> <code>static Future&lt;RestAdapter&gt; bind({required SkinMembrane membrane, required SkinAuth auth, ContextBridge contextBridge = const DescribeContextBridge(), Object? address, int port = 0, Set&lt;String&gt;? allowedHosts, Set&lt;String&gt;? allowedOrigins, int maxBodyBytes = 1048576, Duration requestTimeout = Duration(seconds: 30), Duration keepAliveInterval = Duration(seconds: 15), void Function(Object, StackTrace)? onServerError, DateTime Function() clock = DateTime.now, SkinRequestLog? onRequestLog})</code> — pinned at <code>cell_skin: 1.1.0</code>
+<strong>Live signature:</strong> <code>static Future&lt;RestAdapter&gt; bind({required SkinMembrane membrane, required SkinAuth auth, ContextBridge contextBridge = const DescribeContextBridge(), Object? address, int port = 0, Set&lt;String&gt;? allowedHosts, Set&lt;String&gt;? allowedOrigins, int maxBodyBytes = 1048576, Duration requestTimeout = Duration(seconds: 30), Duration keepAliveInterval = Duration(seconds: 15), void Function(Object, StackTrace)? onServerError, DateTime Function() clock = DateTime.now, SkinRequestLog? onRequestLog})</code> — pinned at <code>cell_skin: 1.1.1</code>
 <strong>Stability:</strong> stable
 <strong>Do NOT confuse with:</strong> <code>SkinMembrane.open</code> (the membrane) or <code>SkinAuth</code> (the credential check the adapter calls).
 <strong>Guide:</strong> <code>FEATURES-Skin.md</code> §10 (REST adapter).
@@ -199,7 +199,7 @@ releases the subscription.</p>
 &#47;&#47;&#47; **Layer:** Skin — the HTTP transport on top of the membrane, not a second dispatch path.
 &#47;&#47;&#47; **When to use:** a requirement says &quot;REST endpoint for the graph&quot;, &quot;SSE stream of changes&quot;, &quot;audit log over HTTP&quot;, or &quot;curl-able manifest&quot;.
 &#47;&#47;&#47; **When NOT to use:** in-process calls (use `SkinClient`); speaking MCP (use the `McpAdapter` seam with an MCP SDK).
-&#47;&#47;&#47; **Live signature:** `static Future&lt;RestAdapter&gt; bind({required SkinMembrane membrane, required SkinAuth auth, ContextBridge contextBridge = const DescribeContextBridge(), Object? address, int port = 0, Set&lt;String&gt;? allowedHosts, Set&lt;String&gt;? allowedOrigins, int maxBodyBytes = 1048576, Duration requestTimeout = Duration(seconds: 30), Duration keepAliveInterval = Duration(seconds: 15), void Function(Object, StackTrace)? onServerError, DateTime Function() clock = DateTime.now, SkinRequestLog? onRequestLog})` — pinned at `cell_skin: 1.1.0`
+&#47;&#47;&#47; **Live signature:** `static Future&lt;RestAdapter&gt; bind({required SkinMembrane membrane, required SkinAuth auth, ContextBridge contextBridge = const DescribeContextBridge(), Object? address, int port = 0, Set&lt;String&gt;? allowedHosts, Set&lt;String&gt;? allowedOrigins, int maxBodyBytes = 1048576, Duration requestTimeout = Duration(seconds: 30), Duration keepAliveInterval = Duration(seconds: 15), void Function(Object, StackTrace)? onServerError, DateTime Function() clock = DateTime.now, SkinRequestLog? onRequestLog})` — pinned at `cell_skin: 1.1.1`
 &#47;&#47;&#47; **Stability:** stable
 &#47;&#47;&#47; **Do NOT confuse with:** `SkinMembrane.open` (the membrane) or `SkinAuth` (the credential check the adapter calls).
 &#47;&#47;&#47; **Guide:** `FEATURES-Skin.md` §10 (REST adapter).
@@ -286,7 +286,7 @@ static Future&lt;RestAdapter&gt; bind({
 <footer>
   <span class="no-break">
     cell_skin
-      1.1.0
+      1.1.1
   </span>
   
 </footer>

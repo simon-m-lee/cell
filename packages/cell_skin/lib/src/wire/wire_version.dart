@@ -27,7 +27,7 @@ library;
 /// [requireSkinWireVersion], or stamping an encoded body with [withWire].
 /// **When NOT to use:** inventing a second version — the freeze table
 /// lives in `HowTo-WireStability.md`.
-/// **Live signature:** `const String skinWireVersion = '1'` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `const String skinWireVersion = '1'` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 const String skinWireVersion = '1';
 

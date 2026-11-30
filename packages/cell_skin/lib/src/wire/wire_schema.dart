@@ -65,7 +65,7 @@ import 'package:cell/cell.dart';
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is your guide for tool calls.
-/// **Live signature:** `final class JsonSchema { static const JsonSchema permissive; const JsonSchema({String? type, String? description, Map<String, JsonSchema>? properties, List<String>? required, JsonSchema? items, num? minimum, num? maximum, List<Object?>? enumValues}); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class JsonSchema { static const JsonSchema permissive; const JsonSchema({String? type, String? description, Map<String, JsonSchema>? properties, List<String>? required, JsonSchema? items, num? minimum, num? maximum, List<Object?>? enumValues}); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Constraint:** Always match your arguments to the `properties` defined here.
 /// **Validation:** Rejection by the system usually means your signal violated

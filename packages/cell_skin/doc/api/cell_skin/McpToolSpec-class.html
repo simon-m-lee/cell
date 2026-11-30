@@ -100,7 +100,7 @@ register <code>dottedName</code>, or the model sees two tools for one binding.</
 register <code>name</code> once and pass <code>toJson()</code> to the SDK's tool.
 <strong>When NOT to use:</strong> dispatching a call — use <code>resolveMcpToolCall</code>,
 which accepts <code>name</code> and <code>dottedName</code>.
-<strong>Live signature:</strong> <code>final class McpToolSpec { final String name; final String dottedName; final String cellId; final String functionName; final String? description; final JsonSchema inputSchema; const McpToolSpec({required String name, required String dottedName, required String cellId, required String functionName, String? description, JsonSchema inputSchema = JsonSchema.permissive}); Map&lt;String, Object?&gt; toJson(); }</code> — pinned at <code>cell_skin: 1.1.0</code>
+<strong>Live signature:</strong> <code>final class McpToolSpec { final String name; final String dottedName; final String cellId; final String functionName; final String? description; final JsonSchema inputSchema; const McpToolSpec({required String name, required String dottedName, required String cellId, required String functionName, String? description, JsonSchema inputSchema = JsonSchema.permissive}); Map&lt;String, Object?&gt; toJson(); }</code> — pinned at <code>cell_skin: 1.1.1</code>
 <strong>Stability:</strong> experimental
 <strong>Do NOT confuse with:</strong> <code>McpResourceSpec</code> (observational URI) or a
 registered SDK tool object.
@@ -326,7 +326,7 @@ match this DNA will be rejected at the membrane.</p>
 <footer>
   <span class="no-break">
     cell_skin
-      1.1.0
+      1.1.1
   </span>
   
 </footer>

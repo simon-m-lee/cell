@@ -74,7 +74,7 @@ claim again.</p>
 restarts, or "one logical call must never run twice".
 <strong>When NOT to use:</strong> storing domain history — records belong to the
 domain ledger, never here.
-<strong>Live signature:</strong> <code>abstract interface class IdempotencyStore { Future&lt;IdempotencyClaim&gt; claim(String key); Future&lt;void&gt; complete(String key, IdempotencyRecord record); Future&lt;void&gt; abort(String key); }</code> — pinned at <code>cell_skin: 1.1.0</code>
+<strong>Live signature:</strong> <code>abstract interface class IdempotencyStore { Future&lt;IdempotencyClaim&gt; claim(String key); Future&lt;void&gt; complete(String key, IdempotencyRecord record); Future&lt;void&gt; abort(String key); }</code> — pinned at <code>cell_skin: 1.1.1</code>
 <strong>Stability:</strong> stable</p>
 </section>
 
@@ -254,7 +254,7 @@ domain ledger, never here.
 <footer>
   <span class="no-break">
     cell_skin
-      1.1.0
+      1.1.1
   </span>
   
 </footer>

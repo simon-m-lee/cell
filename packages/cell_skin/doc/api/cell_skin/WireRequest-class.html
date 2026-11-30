@@ -101,7 +101,7 @@ want to run this if my view of the data is up to date."</li>
 <p><strong>Layer:</strong> Skin — this is a command envelope, not a graph node.
 <strong>When to use:</strong> sending a command at a bound <code>(cellId, function)</code> over any transport.
 <strong>When NOT to use:</strong> fire-and-forget signals — use <a href="../cell_skin/WireNotification-class.html">WireNotification</a>; state observations — use <a href="../cell_skin/WireStateChange-class.html">WireStateChange</a>.
-<strong>Live signature:</strong> <code>const WireRequest({required String cellId, required String function, Map&lt;String, Object?&gt;? positional, Map&lt;String, Object?&gt;? named, required String correlationId, String? clientCorrelationId, int? lastSeenSeq, DateTime? deadline})</code> — pinned at <code>cell_skin: 1.1.0</code>
+<strong>Live signature:</strong> <code>const WireRequest({required String cellId, required String function, Map&lt;String, Object?&gt;? positional, Map&lt;String, Object?&gt;? named, required String correlationId, String? clientCorrelationId, int? lastSeenSeq, DateTime? deadline})</code> — pinned at <code>cell_skin: 1.1.1</code>
 <strong>Stability:</strong> stable
 <strong>Do NOT confuse with:</strong> <code>ApplyCommand</code> (the framework's own command record, built from this by the binding).
 <strong>Guide:</strong> <code>ARCHITECTURE-Skin.md</code> §3 (wire taxonomy) and §6 (correlation).
@@ -406,7 +406,7 @@ start.
 <footer>
   <span class="no-break">
     cell_skin
-      1.1.0
+      1.1.1
   </span>
   
 </footer>

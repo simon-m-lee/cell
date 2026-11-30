@@ -51,7 +51,7 @@ import 'skin_auth.dart';
 /// may run this binding", or "this cell is read-only for guests".
 /// **When NOT to use:** authentication (the transport's `SkinAuth`
 /// already answered *who*), or a role table inside `cell_skin`.
-/// **Live signature:** `typedef SkinAuthorizer = Future<bool> Function(SkinPrincipal principal, SkinBinding binding);` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `typedef SkinAuthorizer = Future<bool> Function(SkinPrincipal principal, SkinBinding binding);` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Do NOT confuse with:** `SkinAuth.authenticate` (who is calling) or
 /// `SkinWhitelist` (which bindings exist on the wire).

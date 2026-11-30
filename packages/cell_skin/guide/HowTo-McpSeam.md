@@ -209,7 +209,7 @@ Future<ToolResult> handleToolCall(String toolName,
 Follow the decision tree first. ✅ = post-condition, ⚠️ = failure mode,
 ❌ = prohibition, 📋 = canonical template.
 
-**Live signatures (pinned at `cell_skin: 1.1.0`):**
+**Live signatures (pinned at `cell_skin: 1.1.1`):**
 
 ```dart
 List<McpToolSpec> mcpToolSpecs(SkinManifest manifest);

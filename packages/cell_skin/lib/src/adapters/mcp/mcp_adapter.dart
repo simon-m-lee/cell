@@ -84,7 +84,7 @@ import '../../wire/wire_schema.dart';
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is your primary connection point to the system.
-/// **Live signature:** `abstract interface class McpAdapter { Future<void> start(); Future<void> close(); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `abstract interface class McpAdapter { Future<void> start(); Future<void> close(); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** experimental
 /// **Discovery:** This bridge provides the tool definitions you use to interact.
 /// **Governance:** Every tool call you make here initiates a **Command Journey**
@@ -151,7 +151,7 @@ abstract interface class McpAdapter {
 /// register `name` once and pass `toJson()` to the SDK's tool.
 /// **When NOT to use:** dispatching a call — use `resolveMcpToolCall`,
 /// which accepts `name` and `dottedName`.
-/// **Live signature:** `final class McpToolSpec { final String name; final String dottedName; final String cellId; final String functionName; final String? description; final JsonSchema inputSchema; const McpToolSpec({required String name, required String dottedName, required String cellId, required String functionName, String? description, JsonSchema inputSchema = JsonSchema.permissive}); Map<String, Object?> toJson(); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class McpToolSpec { final String name; final String dottedName; final String cellId; final String functionName; final String? description; final JsonSchema inputSchema; const McpToolSpec({required String name, required String dottedName, required String cellId, required String functionName, String? description, JsonSchema inputSchema = JsonSchema.permissive}); Map<String, Object?> toJson(); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** experimental
 /// **Do NOT confuse with:** `McpResourceSpec` (observational URI) or a
 /// registered SDK tool object.
@@ -397,7 +397,7 @@ Map<String, Object?> mcpUnknownToolResult() => {
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this provides your observational context.
-/// **Live signature:** `final class McpResourceSpec { final String name; final String uri; const McpResourceSpec({required String name, required String uri}); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class McpResourceSpec { final String name; final String uri; const McpResourceSpec({required String name, required String uri}); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** experimental
 /// **Traceability:** Reading a resource is not ledgered as a state change.
 /// **Protocol:** Use the provided `uri` to fetch the current state of a cell.

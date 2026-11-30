@@ -42,13 +42,13 @@ void main() {
     expect(skill, isNot(contains('userAgent')));
   });
 
-  test('every parsed block is pinned at cell_skin: 1.1.0', () {
+  test('every parsed block is pinned at cell_skin: 1.1.1', () {
     final blocks = parseAllBlocks('lib');
     expect(blocks, isNotEmpty);
     for (final block in blocks) {
       expect(block.pinPackage, 'cell_skin',
           reason: '${block.file}:${block.line} ${block.key}');
-      expect(block.pinVersion, '1.1.0',
+      expect(block.pinVersion, '1.1.1',
           reason: '${block.file}:${block.line} ${block.key}');
     }
   });

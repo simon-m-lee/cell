@@ -8,7 +8,7 @@ The skill carries the workflow, the hard rules, the BRD elevator
 matrix, and the generated decision matrix — the same matrix in two
 formats: `lib/doc/api_chooser.dart` and
 `skills/cell-skin/references/api_chooser.md`. The pin is
-`cell_skin 1.1.0`.
+`cell_skin 1.1.1`.
 
 The membrane between a Cell graph and the outside world — MCP-native,
 audit-ready, replay-verifiable.

@@ -53,7 +53,7 @@ import '../wire/wire_schema.dart';
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is your tool definition.
-/// **Live signature:** `final class SkinFunctionDescriptor { final String name; final String? description; final JsonSchema argumentSchema; final bool strictCursor; final List<String>? positionalNames; }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class SkinFunctionDescriptor { final String name; final String? description; final JsonSchema argumentSchema; final bool strictCursor; final List<String>? positionalNames; }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Causality:** Invoking the function named here initiates a command that
 /// will be recorded in the **Forensic Ledger**.
@@ -252,7 +252,7 @@ final class SkinCellDescriptor {
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is your primary discovery tool.
-/// **Live signature:** `final class SkinManifest { final List<SkinCellDescriptor> cells; const SkinManifest({required List<SkinCellDescriptor> cells}); static SkinManifest describe({required CellGraph graph, required SkinBindingTable bindings, SkinWhitelist? whitelist, Map<String, String>? descriptions, void Function(String cellId)? onUnregistered}); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class SkinManifest { final List<SkinCellDescriptor> cells; const SkinManifest({required List<SkinCellDescriptor> cells}); static SkinManifest describe({required CellGraph graph, required SkinBindingTable bindings, SkinWhitelist? whitelist, Map<String, String>? descriptions, void Function(String cellId)? onUnregistered}); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Traceability:** Every function listed here initiates a
 /// **Command Journey** that results in a **Forensic Ledger** entry.

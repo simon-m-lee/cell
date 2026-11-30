@@ -57,7 +57,7 @@ import 'skin_auth.dart';
 /// a binding must read the caller after an `await`.
 /// **When NOT to use:** replay-time authorization — replay does not
 /// enter this zone; stored actors are the audit record.
-/// **Live signature:** `final class SkinCall { final SkinPrincipal? principal; final PulseContext pulseContext; final DateTime? deadline; static SkinCall? get current; static FutureOr<T> run<T>(SkinCall call, FutureOr<T> Function() body); }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class SkinCall { final SkinPrincipal? principal; final PulseContext pulseContext; final DateTime? deadline; static SkinCall? get current; static FutureOr<T> run<T>(SkinCall call, FutureOr<T> Function() body); }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 final class SkinCall {
   /// The authenticated caller, or `null` for an in-process request whose

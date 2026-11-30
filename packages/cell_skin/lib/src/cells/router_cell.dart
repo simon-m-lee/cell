@@ -82,7 +82,7 @@ import '../wire/wire_receipt.dart';
 ///
 /// ### AI Agent Guide
 /// **Layer:** Skin — this is the central logic for signal routing.
-/// **Live signature:** `final class SkinRouter { int get queued; int get inFlight; bool closing; void Function()? onRouted; }` — pinned at `cell_skin: 1.1.0`
+/// **Live signature:** `final class SkinRouter { int get queued; int get inFlight; bool closing; void Function()? onRouted; }` — pinned at `cell_skin: 1.1.1`
 /// **Stability:** stable
 /// **Governance:** This class is the final arbiter before a pulse reaches a domain cell.
 /// **Traceability:** Failures here result in **Membrane Rejections** ([WireError]);

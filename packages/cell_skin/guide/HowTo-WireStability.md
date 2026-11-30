@@ -132,7 +132,7 @@ replay across server versions depends on it.
 Rules for AI prompt agents that change wire shapes. ✅ =
 post-condition, ⚠️ = failure mode, ❌ = prohibition.
 
-**Live signatures (pinned at `cell_skin: 1.1.0`):**
+**Live signatures (pinned at `cell_skin: 1.1.1`):**
 
 ```dart
 const String skinWireVersion = '1';

@@ -252,7 +252,7 @@ bindings.register(...); // throws StateError — the table is sealed
 Follow the decision tree first. ✅ = post-condition, ⚠️ = failure mode,
 ❌ = prohibition, 📋 = canonical template.
 
-**Live signatures (pinned at `cell_skin: 1.1.0`):**
+**Live signatures (pinned at `cell_skin: 1.1.1`):**
 
 ```dart
 const SkinBinding({required String cellId, required String functionName,
