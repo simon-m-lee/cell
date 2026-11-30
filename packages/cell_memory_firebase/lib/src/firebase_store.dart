@@ -186,12 +186,16 @@ final class FirebaseMemoryStore implements MemoryStore {
       // and the size guard fails with a clear error instead of a generic
       // invalid-argument from Firestore.
       final document = _encodeGuarded(draft);
-      // Size guard: `FieldValue.serverTimestamp` is not JSON-encodable, so
-      // measure with a numeric placeholder — accurate to within the few
-      // bytes of a timestamp's digits, which is plenty for a guard whose
-      // purpose is a clear error instead of a generic invalid-argument.
-      final bytes =
-          utf8.encode(jsonEncode({...document, 'updatedAt': 0})).length;
+      // Size guard: `FieldValue.serverTimestamp` and `Timestamp` are
+      // not JSON-encodable, so measure with numeric placeholders —
+      // accurate to within the few bytes of a timestamp's digits, which
+      // is plenty for a guard whose purpose is a clear error instead of
+      // a generic invalid-argument.
+      final bytes = utf8.encode(jsonEncode({
+        ...document,
+        'updatedAt': 0,
+        if (document.containsKey('expiresAt')) 'expiresAt': 0,
+      })).length;
       if (bytes > maxDocumentBytes) {
         throw MemoryNotSerializable(
           'encoded document for "${draft.id}" is $bytes bytes; '

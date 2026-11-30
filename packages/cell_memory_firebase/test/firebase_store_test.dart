@@ -188,6 +188,21 @@ void main() {
           testGenerationB);
     });
 
+    test('a create with expiresAt commits and reads until expiry',
+        () async {
+      final s = store(db);
+      final committed = await s.write(MemoryDraft(
+        id: 'counter',
+        codec: 'json',
+        codecVersion: 1,
+        payload: 7,
+        expiresAt: DateTime.now().add(const Duration(minutes: 5)),
+      ));
+      expect(committed.revision, 1);
+      expect(committed.expiresAt, isNotNull);
+      expect((await s.read('counter'))!.payload, 7);
+    });
+
     test('an unencodable payload is MemoryNotSerializable before I/O',
         () async {
       final s = store(db);
