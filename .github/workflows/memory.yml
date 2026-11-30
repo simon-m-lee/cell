@@ -37,6 +37,9 @@ jobs:
       - name: analyze
         working-directory: packages/cell_memory
         run: dart analyze
+      - name: pin drift gate
+        working-directory: packages/cell_memory
+        run: dart run tool/gen_pins.dart --check
       - name: test
         working-directory: packages/cell_memory
         run: |

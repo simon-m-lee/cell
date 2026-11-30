@@ -84,7 +84,7 @@ import 'dart:async';
 /// **When NOT to use:** application code — call the store's own `close()`
 /// and let the backend handle the lifecycle.
 /// **Live signature:** `final class StoreLifecycle` — pinned at
-/// `cell_memory: 1.0.0`.
+/// `cell_memory: 1.1.0`.
 /// **Do NOT confuse with:** [MemoryStore.close] (the backend method that
 /// wraps this barrier); this is the barrier itself.
 /// **Guide:** see the memory HowTo for "writing a new MemoryStore
