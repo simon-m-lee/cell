@@ -14,6 +14,8 @@ pubspec.lock
 !/packages/cell/**
 !/packages/cell_skin/
 !/packages/cell_skin/**
+!/packages/cell_flutter/
+!/packages/cell_flutter/**
 /demo/**
 /skills_lint.yaml
 

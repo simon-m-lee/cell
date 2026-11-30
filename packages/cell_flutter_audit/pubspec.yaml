@@ -13,7 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   cell: ^3.0.0
-  cell_flutter: ^1.1.0
+  cell_flutter: ^1.2.0
 
 dev_dependencies:
   flutter_test:

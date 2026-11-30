@@ -425,10 +425,10 @@ dependencies:
   cell_tissue: ^3.0.0
   cell_skin: ^1.1.0          # network boundary: REST + MCP over the graph
   cell_memory: ^1.1.0        # durable values across restarts
-  cell_flutter: ^1.1.0       # Flutter apps
+  cell_flutter: ^1.2.0       # Flutter apps
 ```
 
-> ℹ️ These are the stable versions on pub.dev — `mitosis` `3.3.0` together with `cell` `3.0.0`, `cell_flow` `1.3.0`, `cell_tissue` `3.0.0`, `cell_skin` `1.1.0` (the network boundary), and the `cell_flutter` family (`cell_flutter` `1.1.0`; `cell_flutter_persistence` `0.1.1`, `cell_flutter_router` `0.1.1`, `cell_flutter_lints` `0.1.1`, `cell_flutter_audit` `0.1.3`, `cell_flutter_devtools` `0.1.0`). `cell_memory` is repository-private for now and joins the published set when it ships.
+> ℹ️ These are the stable versions on pub.dev — `mitosis` `3.3.0` together with `cell` `3.0.0`, `cell_flow` `1.3.0`, `cell_tissue` `3.0.0`, `cell_skin` `1.1.0` (the network boundary), and the `cell_flutter` family (`cell_flutter` `1.2.0`; `cell_flutter_persistence` `0.1.1`, `cell_flutter_router` `0.1.1`, `cell_flutter_lints` `0.1.1`, `cell_flutter_audit` `0.1.3`, `cell_flutter_devtools` `0.1.0`). `cell_memory` is repository-private for now and joins the published set when it ships.
 
 Each framework package ships an official **Agent Skill** for AI coding
 agents — install them with `dart run skills@ get cell`,
@@ -554,7 +554,7 @@ dart run example/stability_search_demo.dart
 | `cell_skin` | `1.1.0` | Stable — network boundary (REST + MCP adapters, cell-shaped client) |
 | `cell_memory` | `1.1.0` | Stable — durable state (`MemoryCell`, in-memory and file stores) |
 | `cell_memory_firebase` | `1.0.0` | Firestore-backed `MemoryStore` |
-| `cell_flutter` | `1.1.0` | Stable — on pub.dev |
+| `cell_flutter` | `1.2.0` | Stable — on pub.dev |
 | `cell_flutter_persistence` | `0.1.1` | New — on pub.dev |
 | `cell_flutter_router` | `0.1.1` | New — on pub.dev |
 | `cell_flutter_lints` | `0.1.1` | New — on pub.dev |
@@ -562,7 +562,7 @@ dart run example/stability_search_demo.dart
 | `cell_flutter_devtools` | `0.1.0` | New — on pub.dev |
 | `cell_memory_live_demo` | `0.1.0` | Repository-private Flutter demo (publish_to: none) |
 
-**Mitosis** is the umbrella codename for the release line. It is *not* part of any package's SemVer string. The **stable release line on pub.dev** is `cell` `2.2.0`, `cell_flow` `1.2.0`, `cell_tissue` `2.0.0`, the `cell_flutter` family (`1.1.0` / `0.1.0`), and `mitosis` `3.2.0`. `cell_skin` and `cell_memory` join the framework package set at `1.1.0`; check their pub.dev pages for the current published version.
+**Mitosis** is the umbrella codename for the release line. It is *not* part of any package's SemVer string. The **stable release line on pub.dev** is `mitosis` `3.3.0`, `cell` `3.0.0`, `cell_flow` `1.3.0`, `cell_tissue` `3.0.0`, `cell_skin` `1.1.0`, and the `cell_flutter` family (`cell_flutter` `1.2.0`; `cell_flutter_persistence` `0.1.1`, `cell_flutter_router` `0.1.1`, `cell_flutter_lints` `0.1.1`, `cell_flutter_audit` `0.1.3`, `cell_flutter_devtools` `0.1.0`). `cell_memory` joins the published set when it ships; check the package pages for the current published versions.
 
 **The umbrella version is independent of the Mitose pipeline version.** The Mitose pipeline ([`guide/mitose/HowTo-Mitose.md`](guide/mitose/HowTo-Mitose.md), currently v2.2) and the `mitosis` package each carry their own SemVer. The umbrella version changes when the umbrella's own contents change — packages added to or removed from the set, re-export changes, or umbrella-level documentation — and the pipeline version changes when the pipeline changes. The two do not track each other: pipeline releases can happen without an umbrella release, and umbrella releases can carry package additions (such as the `cell_flutter` family, `cell_skin`, or `cell_memory`) that are unrelated to the pipeline.
 
@@ -595,7 +595,7 @@ Mitosis pays for itself first in systems where the causal trail is a requirement
 
 ## 🧾 Honest Caveats
 
-The stable release line on pub.dev is `mitosis` `3.2.0` with `cell` `2.2.0`, `cell_flow` `1.2.0`, and `cell_tissue` `2.0.0`, plus the Flutter family (`cell_flutter` `1.1.0`; `cell_flutter_persistence`, `cell_flutter_router`, `cell_flutter_lints`, `cell_flutter_audit`, and `cell_flutter_devtools` `0.1.0`); `cell_skin` and `cell_memory` join the package set at `1.1.0`. Some things to know before you bet production on it:
+The stable release line on pub.dev is `mitosis` `3.3.0` with `cell` `3.0.0`, `cell_flow` `1.3.0`, and `cell_tissue` `3.0.0`, plus `cell_skin` `1.1.0` and the Flutter family (`cell_flutter` `1.2.0`; `cell_flutter_persistence`, `cell_flutter_router`, `cell_flutter_lints`, `cell_flutter_audit`, and `cell_flutter_devtools` `0.1.0`); `cell_memory` is repository-private for now. Some things to know before you bet production on it:
 
 - **The Mitose pipeline is agentic tooling, not a validated code-generation service** — see [The Mitose Pipeline](#-the-mitose-pipeline). Output quality depends on the model (best to select a model which is built for agentic coding), the uploaded guide files, and the quality of the BRD. Treat every generated BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES as a first draft, and review it against the layer HowTos and live pub.dev APIs before relying on it.
 - **New packages may still appear.** The umbrella keeps growing: the `cell_flutter` family shipped in the `2.0.0` line, `cell_skin` and `cell_memory` join the framework package set, and repository-private members carry their own pre-release or unpublished status. The umbrella version moves with the package set, not with the Mitose pipeline.
