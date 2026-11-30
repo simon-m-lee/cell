@@ -16,6 +16,10 @@ pubspec.lock
 !/packages/cell_skin/**
 !/packages/cell_flutter/
 !/packages/cell_flutter/**
+!/packages/cell_memory/
+!/packages/cell_memory/**
+!/packages/cell_memory_firebase/
+!/packages/cell_memory_firebase/**
 /demo/**
 /skills_lint.yaml
 
