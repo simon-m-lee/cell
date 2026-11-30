@@ -148,6 +148,13 @@ export 'src/memory_pulse.dart'
     memoryRemoved,
     memoryStored,
     memoryUnloaded;
+export 'src/memory_snapshot.dart'
+    show
+    LoadResult,
+    MemoryConflictPolicy,
+    MemoryResolution,
+    MemorySnapshot,
+    MemoryStatus;
 export 'src/policy.dart' show MemoryRetry, MemoryWriteMode, MemoryWritePolicy;
 export 'src/remember.dart' show remember;
 export 'src/scheduler.dart'

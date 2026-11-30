@@ -288,6 +288,34 @@ class MemoryRuntime<T> {
   /// asynchronous one is queued here so pulses are adopted in arrival
   /// order, never completion order.
   Future<void> ingressChain = Future<void>.value();
+
+  // ── snapshot-era state (the rebuild's mailbox shape) ─────────────────
+
+  /// The canonical payload key of the stored baseline.
+  ///
+  /// Dirtiness is decided by comparing the current encoded payload's
+  /// key against this one — the codec, never `T.==`.
+  String? baselineKey;
+
+  /// Counts accepted pulses.
+  ///
+  /// Captured before a flush or load reads the store, and compared
+  /// after: a counter that moved means the live value wins.
+  int pulseCounter = 0;
+
+  /// Whether a pulse arrived since the last flush decision.
+  ///
+  /// A pulse sets it; a flush that writes the current domain value
+  /// clears it.
+  bool touched = false;
+
+  /// The stored row held while the cell is conflicted, when known.
+  MemoryEnvelope? conflict;
+
+  /// The single FIFO mailbox every durability command runs on.
+  ///
+  /// One chain per runtime, created here and never replaced.
+  Future<void> mailbox = Future<void>.value();
 }
 
 /// The [Nucleus] blueprint of a [MemoryCell].
