@@ -4,7 +4,7 @@ description: >-
   governed reactive collection (TissueList, TissueSet, TissueQueue) or scalar
   (TissueValue, TissueMap) to a MemoryStore with entity-aware hydration and
   optimistic concurrency.
-version: 0.1.0
+version: 0.1.1
 resolution: workspace
 repository: https://github.com/simon-m-lee/cell
 issue_tracker: https://github.com/simon-m-lee/cell/issues

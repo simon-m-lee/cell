@@ -1,7 +1,7 @@
 # cell_tissue_memory package - Test Verification Report
 
-**Generated:** 2026-12-01
-**Package:** cell_tissue_memory (v0.1.0)
+**Generated:** 2026-12-02
+**Package:** cell_tissue_memory (v0.1.1)
 **Test Files Analyzed:** 3
 **Total Tests:** 19 (0 skipped)
 
@@ -57,8 +57,8 @@ Last `dart test` is **green**: **19 passed**, 0 failed (exit 0).
 |---|------|------:|------:|------:|-------|
 | 1 | from_nucleus_tissue_test.dart | 300 | 7 | 9.5 KB | from nucleus tissue; groups: MemoryTissue.fromNucleus, tissue-layer discipline through open, MemoryTissueValue.fromNucleus |
 | 2 | guide_howto_memory_test.dart | 241 | 1 | 8.2 KB | guide howto memory |
-| 3 | memory_tissue_test.dart | 284 | 11 | 8.9 KB | memory tissue; groups: MemoryTissue (collections), MemoryTissueValue (scalar), MemoryTissueMap (keyed) |
-| **Total** | | **825** | **19** | **26.7 KB** | |
+| 3 | memory_tissue_test.dart | 285 | 11 | 9.0 KB | memory tissue; groups: MemoryTissue (collections), MemoryTissueValue (scalar), MemoryTissueMap (keyed) |
+| **Total** | | **826** | **19** | **26.7 KB** | |
 
 ---
 
@@ -68,12 +68,12 @@ The whole membrane is inventoried: the top-level barrels, the wire vocabulary, t
 
 | Area | Files | Lines | Size |
 |------|------:|------:|-----:|
-| top-level barrels (`cell_skin.dart`, `cell_skin_rest.dart`) | 2 | 795 | 27.2 KB |
+| top-level barrels (`cell_skin.dart`, `cell_skin_rest.dart`) | 2 | 804 | 27.8 KB |
 
 | File | Lines | Size |
 |------|------:|-----:|
-| `lib/cell_tissue_memory.dart` | 47 | 2.3 KB |
-| `lib/src/memory_tissue.dart` | 748 | 25.0 KB |
+| `lib/cell_tissue_memory.dart` | 47 | 2.2 KB |
+| `lib/src/memory_tissue.dart` | 757 | 25.6 KB |
 
 ---
 
@@ -161,27 +161,27 @@ Status: **green**.
 
 ```
 ry_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                         
-00:00 +4: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                         
-00:00 +5: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                         
-00:00 +6: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                         
-00:00 +7: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                         
-00:00 +8: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                         
-00:00 +9: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                         
-00:00 +10: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
-00:00 +11: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
-00:00 +12: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
-00:00 +13: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
-00:00 +14: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
-00:00 +15: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
-00:00 +16: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
-00:00 +16: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
+00:01 +6: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                         
+00:01 +7: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                         
+00:01 +8: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                         
+00:01 +9: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                         
+00:01 +10: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
+00:01 +11: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
+00:01 +12: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
+00:01 +13: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
+00:01 +14: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
+00:01 +14: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
 All guide snippets verified.
 
-00:00 +17: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
-00:00 +18: test/guide_howto_memory_test.dart: every non-Firestore guide snippet compiles and behaves as claimed                                                                                        
-00:00 +18: test/memory_tissue_test.dart: MemoryTissueMap (keyed) open restores keys and remember persists the map snapshot                                                                             
-00:00 +19: test/memory_tissue_test.dart: MemoryTissueMap (keyed) open restores keys and remember persists the map snapshot                                                                             
-00:00 +19: All tests passed!
+00:01 +15: test/memory_tissue_test.dart: MemoryTissue (collections) a stored map refused by governance fails the open as corrupt                                                                       
+00:01 +16: test/memory_tissue_test.dart: MemoryTissue (collections) a stored map refused by governance fails the open as corrupt                                                                       
+00:01 +16: test/memory_tissue_test.dart: MemoryTissueValue (scalar) open restores the stored value and remembers updates                                                                               
+00:01 +17: test/memory_tissue_test.dart: MemoryTissueValue (scalar) open restores the stored value and remembers updates                                                                               
+00:01 +17: test/memory_tissue_test.dart: MemoryTissueValue (scalar) a value refused by tissue governance fails the open as corrupt                                                                     
+00:01 +18: test/memory_tissue_test.dart: MemoryTissueValue (scalar) a value refused by tissue governance fails the open as corrupt                                                                     
+00:01 +18: test/memory_tissue_test.dart: MemoryTissueMap (keyed) open restores keys and remember persists the map snapshot                                                                             
+00:01 +19: test/memory_tissue_test.dart: MemoryTissueMap (keyed) open restores keys and remember persists the map snapshot                                                                             
+00:01 +19: All tests passed!
 ```
 
 </details>
@@ -206,9 +206,9 @@ All guide snippets verified.
 test/
 ├── from_nucleus_tissue_test.dart  (7 tests, 9.5 KB, 300 lines)
 ├── guide_howto_memory_test.dart  (1 tests, 8.2 KB, 241 lines)
-├── memory_tissue_test.dart  (11 tests, 8.9 KB, 284 lines)
+├── memory_tissue_test.dart  (11 tests, 9.0 KB, 285 lines)
 ```
 
-**Total lines of test code:** 825
+**Total lines of test code:** 826
 
-*Generated 2026-12-01 by generate_test_verification.py*
+*Generated 2026-12-02 by generate_test_verification.py*
