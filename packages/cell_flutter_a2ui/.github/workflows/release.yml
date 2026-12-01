@@ -1,0 +1,30 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  release-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
+      # pana is the score gate: any deduction from the maximum fails
+      # the job. The current maximum is documented in
+      # doc/release/pana-baseline.md; on release day that line must
+      # read 160.
+      - run: dart pub global activate pana
+      - run: dart pub global run pana --no-warning --exit-code-threshold 0 .
+      # Never publishes. The last step is always the dry run; the real
+      # `dart pub publish` is a person with pub credentials, after the
+      # tag is green and the 0.1.0 checklist is checked.
+      - run: dart pub publish --dry-run

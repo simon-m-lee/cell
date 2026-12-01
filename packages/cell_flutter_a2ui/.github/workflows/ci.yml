@@ -21,6 +21,10 @@ jobs:
       - run: flutter analyze --fatal-infos
       - run: flutter test
       - run: flutter pub get
+        working-directory: example
+      - run: flutter analyze --fatal-infos
+        working-directory: example
+      - run: flutter pub get
         working-directory: example/mixed_surface
       - run: flutter analyze --fatal-infos
         working-directory: example/mixed_surface

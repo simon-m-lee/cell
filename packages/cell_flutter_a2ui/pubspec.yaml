@@ -1,9 +1,8 @@
 name: cell_flutter_a2ui
 description: >-
-  A2UI catalog bindings for Mitosis cells. Generative UI surfaces
-  backed by the Cell graph.
-version: 0.0.4
-publish_to: none
+  A2UI surfaces bound to Mitosis cells. Generative UI over a CellRegistry,
+  with an optional Mitose presentation guide.
+version: 0.1.0
 repository: https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_a2ui
 issue_tracker: https://github.com/simon-m-lee/cell/issues
 topics:
@@ -13,23 +12,23 @@ topics:
   - generative-ui
 
 environment:
-  # Resolved in 0.0.1 (T0 spike, 2026-12-01): the plan's target pins
-  # (a2ui_core ^0.9.0 / a2ui_flutter ^0.5.0) require Dart >= 3.13.0 and
-  # Flutter >= 3.47.0. The development toolchain is Dart 3.11.5 /
-  # Flutter 3.41.9, so 0.0.1 pins the previous release line
-  # (a2ui_core 0.8.x / a2ui_flutter 0.4.x), whose floors are Dart 3.10
-  # and Flutter 3.38. Lifting to a2ui 0.9/0.5 is a Phase 4 task gated on
-  # the toolchain upgrade; the pin below deliberately does not float.
+  # Release notes for 0.1.0: the published floors below are the ones this
+  # package was built and tested against on the day of release. The plan's
+  # target pins (a2ui_core ^0.9.0 / a2ui_flutter ^0.5.0) require Dart
+  # >= 3.13.0 and Flutter >= 3.47.0; until the toolchain is upgraded, the
+  # 0.8/0.4 line (Dart 3.10 / Flutter 3.38 floors) is the resolvable one.
+  # See doc/release/pana-baseline.md for the lift gate.
   sdk: '>=3.10.0 <4.0.0'
   flutter: '>=3.38.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  # Floors match the published `cell` / `cell_flutter` lines this package
-  # builds on. During monorepo development both are pinned to the sibling
-  # checkouts via dependency_overrides below; published consumers resolve
-  # these published floors.
+  # These floors match the local checkouts this package builds on during
+  # monorepo development; published consumers resolve the same versions
+  # from pub.dev. Publishing 0.1.0 requires cell 3.1.0, cell_flutter
+  # 2.0.0, and cell_tissue 3.0.1 to be on pub.dev first
+  # (doc/release/0.1.0-checklist.md).
   cell: ^3.1.0
   cell_flutter: ^2.0.0
   # CellList virtualizes TissueList rows and the data-model adapter can

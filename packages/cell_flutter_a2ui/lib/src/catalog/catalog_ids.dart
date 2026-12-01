@@ -4,10 +4,10 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-/// Stable id advertised to agents. Do not change without a major bump.
+/// Stable id advertised to agents.
 ///
-/// This string is part of the protocol surface. It is not derived from
-/// the package version, so a version bump does not force agents to
-/// re-learn the id.
+/// This string is protocol, not a version: it is not derived from the
+/// package version, and it will not change in the 0.x line. Do not
+/// change without a major bump.
 const String kMitosisCatalogId =
     'https://opencell.dev/catalogs/mitosis/v1/catalog.json';
