@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="Getting Started topic docs, for the Dart programming language.">
+  <title>Getting Started topic - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li class="self-crumb">Getting Started topic</li>
+  </ol>
+  <div class="self-name">Getting Started</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div id="dartdoc-main-content" class="main-content">
+  <h1><span class="kind-category">Getting Started</span> topic</h1>
+  
+<section class="desc markdown">
+  <h1 id="howto-memorymd">HowTo-Memory.md</h1>
+<p><strong>Verified against (version pin):</strong></p>
+<ul>
+<li><code>package:cell</code> — <code>3.1.0</code></li>
+<li><code>package:cell_memory</code> — <code>1.0.1</code></li>
+<li>Checked on: 2026-12-01</li>
+<li>Next review: on any MAJOR/MINOR bump of the above.</li>
+</ul>
+<p><strong>Audience:</strong> two readers, one contract.</p>
+<ul>
+<li><strong>Human developer</strong> — read the narrative and copy the snippets; every
+snippet is a complete, compilable shape against the pinned versions.</li>
+<li><strong>AI agent</strong> — this file is the machine-readable layer map: where each
+component lives, its live signature, when to use it, when not, and the
+verification surface (the test suite) that proves the snippets are true.</li>
+</ul>
+<p><strong>Package this file is about:</strong> <code>package:cell_memory</code> — durable values for
+the Mitosis stack. A <code>MemoryCell</code> wraps a <em>domain</em> cell: the domain owns
+the value <code>T</code>, the memory cell owns the record (revision, generation,
+status). <code>package:cell_memory_firebase</code> has its own guide:
+<code>HowTo-Memory-Firebase.md</code> in this directory.</p>
+<p><strong>Mirror:</strong> <code>packages/cell/guide/HowTo-Memory.md</code> is this guide's
+application mirror, written from the <strong>Cell's perspective</strong> — how a
+domain cell gains durability, with the file and Firestore backends in
+complete programs. This file is the machinery deep dive; that file is
+the wiring view. Keep both in sync on any signature change.</p>
+<hr>
+<h2 id="same-directory-dependencies">Same-directory dependencies</h2>
+<table>
+<thead>
+<tr>
+<th>Sibling</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>packages/cell/guide/HowTo-Memory.md</code></td>
+<td>The Cell-perspective application mirror of this guide</td>
+</tr>
+<tr>
+<td><code>packages/cell_tissue_memory/guide/HowTo-Memory.md</code></td>
+<td>The Tissue-perspective mirror: durable collections and scalars</td>
+</tr>
+<tr>
+<td><code>packages/cell_tissue/guide/HowTo-Memory.md</code></td>
+<td>The Tissue usage view: books vs. records, wire format</td>
+</tr>
+<tr>
+<td><code>HowTo-Memory-Firebase.md</code></td>
+<td>Firestore store, schema-2 rules, multi-client provenance</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/doc/design/memory.md</code></td>
+<td>The design record: runtime semantics, conflict rules, seams</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/doc/seams.md</code></td>
+<td>The four seams (Instruction / TestCell / Context / EphemeralPolicy)</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/src/memory_cell.dart</code></td>
+<td>The one runtime: mailbox, flush, lifecycle</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/test/runtime_test.dart</code></td>
+<td>The behavioral contract of every rule this guide states</td>
+</tr>
+</tbody>
+</table>
+<h2 id="0-where-to-look-do-this-before-inventing-a-signature">0. Where to look (do this before inventing a signature)</h2>
+<p>Never guess a <code>MemoryCell</code> signature. Resolve it from the source tree:</p>
+<table>
+<thead>
+<tr>
+<th>Look here</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>packages/cell_memory/lib/cell_memory.dart</code></td>
+<td>The barrel: every public export</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/cell_memory_io.dart</code></td>
+<td><code>FileMemoryStore</code></td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/src/memory_cell.dart</code></td>
+<td><code>MemoryCell.open</code>, <code>MemoryCell.fromNucleus</code>, mailbox, flush, lifecycle</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/src/memory_cell_nucleus.dart</code></td>
+<td><code>MemoryCellNucleus</code>, <code>MemoryCellSlots</code>, the nucleus composition surface</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/src/memory_runtime.dart</code></td>
+<td><code>MemoryRuntime</code> — the mutable runtime holder for manual composition</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/src/memory_snapshot.dart</code></td>
+<td><code>MemorySnapshot</code>, <code>MemoryStatus</code>, <code>MemoryConflictPolicy</code>, <code>MemoryResolution</code></td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/src/codec.dart</code></td>
+<td><code>MemoryCodec</code>, <code>JsonMemoryCodec</code>, <code>JsonListMemoryCodec</code>, <code>JsonMapMemoryCodec</code></td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/src/store.dart</code></td>
+<td>The store contract: <code>MemoryDraft</code>, <code>MemoryVersion</code>, <code>MemoryCas</code></td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/src/policy.dart</code></td>
+<td><code>MemoryWritePolicy</code>, <code>MemoryWriteMode</code>, <code>MemoryRetry</code></td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/src/scheduler.dart</code> / <code>clock.dart</code></td>
+<td><code>ManualScheduler</code>, <code>ManualMemoryClock</code> for deterministic tests</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/src/instruction/</code></td>
+<td>The nine public instruction classes — the customization seams (§12)</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/lib/src/memory_flush.dart</code></td>
+<td><code>MemoryFlushContext</code> — the deep-replacement toolkit (§12.2)</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/test/runtime_test.dart</code></td>
+<td>Executable proof of every contract below</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/test/instruction_catalog_test.dart</code></td>
+<td>Executable proof of the instruction catalog contracts</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/test/from_nucleus_test.dart</code></td>
+<td>Executable proof of the surface reconstruction contracts</td>
+</tr>
+<tr>
+<td><code>packages/cell_memory/test/fuzz_test.dart</code></td>
+<td>The model-based invariant harness</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Imports</strong></p>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';               // the domain cells
+import 'package:cell_memory/cell_memory.dart'; // MemoryCell, remember, codecs, stores, policy
+import 'package:cell_memory/cell_memory_io.dart'; // FileMemoryStore (dart:io only)
+</code></pre>
+<p>Do <strong>not</strong> import <code>package:cell_memory/src/...</code> internals; the barrel is the
+surface.</p>
+<hr>
+<h2 id="1-the-mental-model-read-this-before-the-snippets">1. The mental model (read this before the snippets)</h2>
+<ol>
+<li><strong>The domain cell owns <code>T</code>.</strong> <code>MemoryCell.value</code> is a <code>MemorySnapshot</code>
+— <code>status</code>, <code>revision</code>, <code>generation</code>, flags — never the value. Read the
+value from the domain cell.</li>
+<li><strong>The memory cell owns the record.</strong> One baseline per open:
+<code>(revision, generation, payloadKey)</code>. A flush reads the domain <em>now</em>,
+encodes, compares the payload key against the baseline, and writes only
+when they differ.</li>
+<li><strong>One FIFO mailbox.</strong> <code>load</code>, <code>save</code>, <code>resolve</code>, <code>unload</code>, <code>attach</code>,
+<code>detach</code>, <code>close</code>, <code>remove</code> are turns on one queue. <code>close()</code> latches
+admission; queued turns drain; every admitted future completes exactly
+once.</li>
+<li><strong><code>hydrate</code> is the only way the domain mutates from the store.</strong> A load
+or a conflict adopt writes back through <code>hydrate</code>; nothing else touches
+the domain.</li>
+<li><strong>Conflicts are protocol, not exceptions to hide.</strong> Every write is a
+compare-and-swap on <code>(revision, generation)</code>; a lost race routes
+through <code>MemoryConflictPolicy</code>.</li>
+</ol>
+<h3 id="11-ai-agent-guide-layer-map">1.1 AI Agent Guide (layer map)</h3>
+<ul>
+<li><strong>Layer:</strong> Memory — the durability boundary. Not a Cell factory, not a
+Flow operator, not a Tissue collection.</li>
+<li><strong>Use when:</strong> a value must survive a restart or be shared across
+processes/devices with conflict handling.</li>
+<li><strong>Do NOT use when:</strong> you need graph orchestration (<code>cell_flow</code>), governed
+collections (<code>cell_tissue</code>), or a wire protocol (<code>cell_skin</code>).</li>
+<li><strong>Do NOT confuse with:</strong> <code>Cell.state</code> (in-memory only) or a Tissue book
+(row history). Memory persists the <em>latest value of one id</em>.</li>
+</ul>
+<hr>
+<h2 id="2-quick-start-a-durable-counter-with-rememberstate">2. Quick start: a durable counter with <code>rememberState</code></h2>
+<p>The shortest real shape: a <code>Cell.state</code> is the domain; <code>rememberState</code>
+wires both directions (state → store on update, store → state on load).</p>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';
+import 'package:cell_memory/cell_memory.dart';
+
+Future&lt;void&gt; main() async {
+  final counter = Cell.state&lt;int&gt;(initial: 0);
+  final memory = await rememberState&lt;int&gt;(
+    counter,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'counter',
+      store: InMemoryMemoryStore(),
+      codec: JsonMemoryCodec&lt;int&gt;.value(),
+    ),
+    strategy: const MemoryStrategy(
+      write: MemoryWritePolicy(mode: MemoryWriteMode.immediate),
+    ),
+  );
+
+  counter.update(1); // accepted pulse -&gt; immediate write
+  await memory.save(); // settle barrier; row revision 1, payload 1
+
+  print(memory.snapshot.status); // MemoryStatus.clean
+  print(memory.snapshot.revision); // 1
+  await memory.close();
+}
+</code></pre>
+<p>What just happened:</p>
+<ul>
+<li>The default <code>MemoryOpenMode.load</code> read the store (miss) and hydrated nothing.</li>
+<li><code>counter.update(1)</code> projected to <code>1</code>, marked dirty, and the immediate
+policy flushed once.</li>
+<li><code>save()</code> is a no-op write (same payload key) — it never duplicates.</li>
+</ul>
+<p><strong>Live signature:</strong></p>
+<pre class="language-dart"><code class="language-dart">Future&lt;MemoryCell&lt;T&gt;&gt; rememberState&lt;T&gt;(
+  StateHandle&lt;T&gt; state, {
+  required MemoryRecord&lt;T&gt; record,
+  T? Function(Pulse pulse)? project,
+  MemoryStrategy strategy = const MemoryStrategy(),
+  MemoryInfrastructure infrastructure = const MemoryInfrastructure(),
+  MemoryGovernance governance = const MemoryGovernance(),
+})
+</code></pre>
+<hr>
+<h2 id="3-memorycellopen-the-full-binding-surface">3. <code>MemoryCell.open</code>: the full binding surface</h2>
+<p><code>rememberState</code> is sugar over <code>open(domain, ...)</code>. Use <code>open</code> when the
+domain is not a <code>Cell.state</code> or when you need the seams between restore
+and attach.</p>
+<pre class="language-dart"><code class="language-dart">import 'dart:async';
+
+import 'package:cell/cell.dart';
+import 'package:cell_memory/cell_memory.dart';
+
+Future&lt;void&gt; main() async {
+  final domain = Cell.state&lt;int&gt;(initial: 0);
+  final memory = await MemoryCell.open&lt;int&gt;(
+    domain.cell,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'streak',
+      store: InMemoryMemoryStore(),
+      codec: JsonMemoryCodec&lt;int&gt;.value(),
+    ),
+    lifecycle: MemoryLifecycle&lt;int&gt;(
+      read: () =&gt; domain.cell.value,          // flush reads the domain NOW
+      hydrate: (value) {
+        domain.update(value);
+        return true; // an already-current value is not a refusal
+      }, // load/adopt writes back
+      project: (pulse) =&gt; pulse.payload as int? ?? 0,
+    ),
+    strategy: const MemoryStrategy(
+      conflict: MemoryConflictPolicy.adopt(),
+      write: MemoryWritePolicy(mode: MemoryWriteMode.debounced),
+    ),
+  );
+
+  await memory.attach(domain.cell, project: (pulse) =&gt; pulse.payload as int?);
+  domain.update(7);
+  await Future&lt;void&gt;.delayed(const Duration(seconds: 1)); // debounce settles
+  print(memory.snapshot.dirty); // false after the flush
+  await memory.close();
+}
+</code></pre>
+<p>Rules pinned here:</p>
+<ul>
+<li><code>read</code> defaults to the domain <code>ValueCell.value</code>; a <strong>non-ValueCell</strong>
+domain without an explicit <code>MemoryLifecycle.read</code> is an <code>ArgumentError</code>.</li>
+<li><code>hydrate</code> is optional, but <strong><code>adopt</code>/<code>merge</code> conflict policies require
+it</strong>; without one the policy must be <code>fail</code>.</li>
+<li><code>project</code> returning <code>null</code> suppresses the pulse (no counter, no write).</li>
+<li>The open mode is one closed enum: <code>MemoryOpenMode.load</code> (default),
+<code>seed</code>, <code>loadOrSeed</code>, and <code>dormant</code> — the former <code>restore</code> ×
+<code>persistInitial</code> boolean pair, with no invalid combination.</li>
+</ul>
+<h3 id="31-the-snapshot-surface">3.1 The snapshot surface</h3>
+<pre class="language-dart"><code class="language-dart">MemorySnapshot get value;   // status, revision, generation, loaded, dirty, attached, lastError, conflict
+Stream&lt;Object&gt; get errors;  // write failures and ingress encoding failures
+bool get loaded, dirty, attached, closed;
+Object? get lastError;
+MemoryEnvelope? get conflict; // the stored row held while conflicted
+</code></pre>
+<p><code>MemoryStatus</code> values: <code>unloaded, clean, dirty, saving, conflicted, failed, closed</code>.</p>
+<hr>
+<h2 id="4-codecs-the-value-boundary">4. Codecs: the value boundary</h2>
+<p>A codec is <code>name + version + encode + decode(fromVersion:)</code>; dirtiness and
+CAS equality are decided by the codec's payload, never by <code>T.==</code>.</p>
+<h3 id="41-json-shaped-values">4.1 JSON-shaped values</h3>
+<pre class="language-dart"><code class="language-dart">final intCodec = JsonMemoryCodec&lt;int&gt;.value();      // plain JSON primitives
+final listCodec = JsonListMemoryCodec&lt;String&gt;();    // List&lt;String&gt;
+final mapCodec = JsonMapMemoryCodec&lt;double&gt;();      // Map&lt;String, double&gt;
+// Legacy-friendly spellings still work:
+final legacy = JsonMemoryCodec&lt;int&gt;.identity();
+</code></pre>
+<h3 id="42-typed-models-with-mappedof">4.2 Typed models with <code>mapped</code>/<code>of</code></h3>
+<pre class="language-dart"><code class="language-dart">class CartItem {
+  const CartItem(this.sku, this.quantity);
+  final String sku;
+  final int quantity;
+}
+
+final cartCodec = JsonMemoryCodec&lt;CartItem&gt;.mapped(
+  toJson: (item) =&gt; {'sku': item.sku, 'quantity': item.quantity},
+  fromJson: (payload) {
+    final map = payload as Map;
+    return CartItem(map['sku'] as String, map['quantity'] as int);
+  },
+);
+</code></pre>
+<h3 id="43-versioning-with-migrations">4.3 Versioning with <code>migrations</code></h3>
+<pre class="language-dart"><code class="language-dart">// v1 stored `{'count': n}`; v2 stores `{'total': n}`.
+final v2Codec = JsonMemoryCodec&lt;int&gt;.of(
+  name: 'orders',
+  version: 2,
+  toJson: (n) =&gt; {'total': n},
+  fromJson: (payload) =&gt; (payload as Map)['total'] as int,
+  migrations: {
+    1: (payload) =&gt; (payload as Map)['count'] as int, // fromVersion -&gt; value
+  },
+);
+</code></pre>
+<p>Contract: <code>decode</code> throws only <code>FormatException</code>/<code>TypeError</code>/<code>MemoryCorrupt</code>;
+the runtime re-wraps anything else as <code>MemoryCorrupt</code>. <code>verifyOnWrite</code>
+asserts the round trip in tests — a codec that cannot decode its own
+encoding fails fast.</p>
+<hr>
+<h2 id="5-write-policies-when-the-store-hears-about-a-pulse">5. Write policies: when the store hears about a pulse</h2>
+<pre class="language-dart"><code class="language-dart">// 1. Immediate (default): one coalesced flush per pulse burst.
+const immediate = MemoryWritePolicy(); // mode: MemoryWriteMode.immediate
+
+// 2. Debounced + maxWait: quiet-period batching with a starvation bound.
+const debounced = MemoryWritePolicy(
+  mode: MemoryWriteMode.debounced,
+  debounce: Duration(milliseconds: 300),
+  maxWait: Duration(seconds: 5),
+);
+
+// 3. Explicit: nothing writes until save(); the flush-on-close still runs.
+const explicit = MemoryWritePolicy(mode: MemoryWriteMode.explicit);
+
+// 4. Retry transient IO failures up to 3 attempts, 200 ms apart.
+const retried = MemoryWritePolicy(retry: MemoryRetry(attempts: 3));
+</code></pre>
+<ul>
+<li>A flush always reads the domain <em>now</em> — never the value from the pulse
+that scheduled it.</li>
+<li>Equal payload keys mean clean: the same value is never rewritten.</li>
+<li>A retryable <code>MemoryIoException</code> retries; a conflict never retries
+through the IO path — it routes through the conflict policy.</li>
+</ul>
+<h3 id="51-deterministic-debounce-with-manualscheduler">5.1 Deterministic debounce with <code>ManualScheduler</code></h3>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';
+import 'package:cell_memory/cell_memory.dart';
+
+Future&lt;void&gt; main() async {
+  final scheduler = ManualScheduler();
+  final store = InMemoryMemoryStore();
+  final domain = Cell.state&lt;int&gt;(initial: 0);
+  final memory = await MemoryCell.open&lt;int&gt;(
+    domain.cell,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'beat',
+      store: store,
+      codec: JsonMemoryCodec&lt;int&gt;.value(),
+    ),
+    lifecycle: MemoryLifecycle&lt;int&gt;(
+      hydrate: (value) {
+        domain.update(value);
+        return true; // an already-current value is not a refusal
+      },
+    ),
+    strategy: const MemoryStrategy(
+      conflict: MemoryConflictPolicy.fail(),
+      write: MemoryWritePolicy(mode: MemoryWriteMode.debounced),
+    ),
+    infrastructure: MemoryInfrastructure(scheduler: scheduler),
+  );
+  await memory.attach(domain.cell);
+  domain.update(1);
+  domain.update(2);
+  print(scheduler.pendingCount); // 2 timers armed: debounce + maxWait
+  scheduler.elapse();            // fire the quiet-period timer
+  await memory.save();           // settle barrier
+  print((await store.read('beat'))!.payload); // 2 — the latest value
+  await memory.close();
+}
+</code></pre>
+<hr>
+<h2 id="6-conflicts-the-compare-and-swap-protocol">6. Conflicts: the compare-and-swap protocol</h2>
+<p>Every write carries <code>expected = (revision, generation)</code>. When the store
+holds a different row, the policy decides:</p>
+<pre class="language-dart"><code class="language-dart">// fail: report + suspend autosave until resolve()
+const failPolicy = MemoryConflictPolicy.fail();
+
+// overwrite: rebase to the stored row and retry (still CAS-protected)
+const overwritePolicy = MemoryConflictPolicy.overwrite();
+
+// adopt (default): decode the stored row, hydrate the domain, drop local
+const adoptPolicy = MemoryConflictPolicy.adopt(); // requires hydrate
+
+// merge: fn(local, remote) -&gt; hydrate -&gt; rebase -&gt; write
+const mergePolicy = MemoryConflictPolicy.merge;
+</code></pre>
+<h3 id="61-real-shape-two-devices-last-writer-loses-is-not-an-option">6.1 Real shape: two devices, last-writer-loses is not an option</h3>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';
+import 'package:cell_memory/cell_memory.dart';
+
+Future&lt;void&gt; main() async {
+  // Device A holds revision 2. Device B writes revision 3 concurrently.
+  final store = InMemoryMemoryStore();
+  final domain = Cell.state&lt;int&gt;(initial: 0);
+  final memory = await MemoryCell.open&lt;int&gt;(
+    domain.cell,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'settings-version',
+      store: store,
+      codec: JsonMemoryCodec&lt;int&gt;.value(),
+    ),
+    lifecycle: MemoryLifecycle&lt;int&gt;(
+      hydrate: (value) {
+        domain.update(value);
+        return true; // an already-current value is not a refusal
+      },
+    ),
+    strategy: const MemoryStrategy(
+      conflict: MemoryConflictPolicy.fail(),
+      write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+    ),
+  );
+  await memory.attach(domain.cell); // pulses reach the cell
+
+  domain.update(1);
+  await memory.save(); // revision 1
+
+  // A concurrent writer wins revision 2 with payload 99.
+  await store.write(MemoryDraft(
+    id: 'settings-version',
+    payload: 99,
+    codec: 'json',
+    codecVersion: 1,
+    generation: memory.snapshot.generation,
+  ), expected: (revision: 1, generation: memory.snapshot.generation!));
+
+  domain.update(2);
+  try {
+    await memory.save();
+  } on MemoryConflict catch (conflict) {
+    print('winner: ${conflict.stored?.payload}'); // 99
+    // Decide manually, then resume autosave by rebasing:
+    await memory.resolve(const MemoryResolution.takeRemote());
+    print(domain.cell.value); // 99 — the stored row was hydrated
+  }
+  await memory.close();
+}
+</code></pre>
+<h3 id="62-the-merge-shape">6.2 The merge shape</h3>
+<pre class="language-dart"><code class="language-dart">final mergeCell = await MemoryCell.open&lt;int&gt;(
+  domain.cell,
+  record: MemoryRecord&lt;int&gt;(
+    id: 'lamp',
+    store: InMemoryMemoryStore(),
+    codec: JsonMemoryCodec&lt;int&gt;.value(),
+  ),
+  lifecycle: MemoryLifecycle&lt;int&gt;(
+    hydrate: (value) {
+      domain.update(value);
+      return true; // an already-current value is not a refusal
+    },
+  ),
+  strategy: MemoryStrategy(
+    conflict: MemoryConflictPolicy.merge((local, remote) =&gt;
+        ((local as int?) ?? 0) + ((remote as int?) ?? 0)),
+  ),
+);
+</code></pre>
+<p>TTL: <code>MemoryStrategy(ttl: Duration(days: 7))</code> stamps <code>expiresAt</code> on every
+committed row; expired rows read as absent and a create wins over them; a
+vanished row under <code>ttl</code> recreates once instead of conflicting.</p>
+<hr>
+<h2 id="7-lifecycle-unload-remove-close">7. Lifecycle: unload, remove, close</h2>
+<pre class="language-dart"><code class="language-dart">Future&lt;void&gt; main() async {
+  final store = InMemoryMemoryStore();
+  final domain = Cell.state&lt;int&gt;(initial: 0);
+  final memory = await MemoryCell.open&lt;int&gt;(
+    domain.cell,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'job',
+      store: store,
+      codec: JsonMemoryCodec&lt;int&gt;.value(),
+    ),
+    lifecycle: MemoryLifecycle&lt;int&gt;(
+      hydrate: (value) {
+        domain.update(value);
+        return true; // an already-current value is not a refusal
+      },
+    ),
+    strategy: const MemoryStrategy(
+      conflict: MemoryConflictPolicy.fail(),
+      write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+    ),
+    infrastructure: const MemoryInfrastructure(ownsStore: true),
+  );
+  await memory.attach(domain.cell);
+
+  domain.update(1);
+  await memory.save();       // revision 1
+  await memory.unload();     // flush-if-dirty, detach, forget baseline; record remains
+  // The cell is now closed. Restore the record into a fresh open:
+  final reopened = await MemoryCell.open&lt;int&gt;(
+    domain.cell,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'job',
+      store: store,
+      codec: JsonMemoryCodec&lt;int&gt;.value(),
+    ),
+    lifecycle: MemoryLifecycle&lt;int&gt;(
+      hydrate: (value) {
+        domain.update(value);
+        return true; // an already-current value is not a refusal
+      },
+    ),
+    strategy: const MemoryStrategy(
+      conflict: MemoryConflictPolicy.fail(),
+    ),
+    infrastructure: const MemoryInfrastructure(
+      ownsStore: true, // unload did not close the store; the new owner will
+    ),
+  );
+  await reopened.attach(domain.cell);
+  print(reopened.snapshot.revision); // 1 — the durable record survived
+  // detach: false keeps the observer, so the next pulse recreates the row.
+  await reopened.remove(detach: false); // delete the record; baseline cleared
+  await reopened.save();     // nothing to write (no baseline, nothing touched)
+  domain.update(2);
+  await reopened.save();     // new life: revision 1 under a fresh generation
+  await reopened.close();    // idempotent; closes the store because ownsStore
+}
+</code></pre>
+<ul>
+<li><code>unload()</code> keeps the durable record and stops emitting; <code>remove()</code>
+deletes it and frees a new generation.</li>
+<li><code>close()</code> is idempotent — including two calls made before the first
+turn runs — and releases an owned store exactly once.</li>
+<li>A failed <code>open</code> never leaks: the error stream closes and an owned store
+is closed before the error rethrows.</li>
+</ul>
+<hr>
+<h2 id="8-observing-the-record-events-and-errors">8. Observing the record: events and errors</h2>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';
+import 'package:cell_memory/cell_memory.dart';
+
+Future&lt;void&gt; main() async {
+  final domain = Cell.state&lt;int&gt;(initial: 0);
+  final memory = await MemoryCell.open&lt;int&gt;(
+    domain.cell,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'seen',
+      store: InMemoryMemoryStore(),
+      codec: JsonMemoryCodec&lt;int&gt;.value(),
+    ),
+    lifecycle: MemoryLifecycle&lt;int&gt;(
+      hydrate: (value) {
+        domain.update(value);
+        return true; // an already-current value is not a refusal
+      },
+    ),
+    strategy: const MemoryStrategy(
+      conflict: MemoryConflictPolicy.fail(),
+      write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+    ),
+  );
+
+  memory.errors.listen((error) =&gt; print('reported: $error'));
+  Cell.observe&lt;Pulse&lt;int&gt;&gt;(
+    source: memory,
+    effect: (pulse) {
+      final event = (pulse as MemoryPulse&lt;int&gt;).event;
+      print('$event revision=${pulse.revision} payload=${pulse.payload}');
+    },
+  );
+  await memory.attach(domain.cell);
+
+  domain.update(3);      // applied
+  await memory.save();   // stored
+  await memory.unload(); // unloaded
+}
+</code></pre>
+<p><code>MemoryEvent</code>: <code>loaded, applied, stored, conflicted, resolved, failed, unloaded, removed</code>. Failures are reported on <code>errors</code> and never thrown
+through the observer path.</p>
+<hr>
+<h2 id="9-seams-deputies-allow-unmodifiable">9. Seams: deputies, allow, unmodifiable</h2>
+<pre class="language-dart"><code class="language-dart">final loadOnly = await memory.deputy(
+  testRule: MemoryCell.allow({MemoryAction.load}),
+);
+await loadOnly.load();            // allowed
+// await loadOnly.save();         // StateError('save rejected') — no store call
+
+final readOnly = memory.unmodifiable;
+// Every durability method returns a future completing with UnsupportedError.
+try {
+  await readOnly.save();
+} on UnsupportedError catch (error) {
+  print(error.message); // 'MemoryCell: cannot call save() on the read-only view.'
+}
+
+final restricted = MemoryCell.allow({MemoryAction.save, MemoryAction.close});
+</code></pre>
+<ul>
+<li><code>MemoryAction</code>: <code>apply, load, save, resolve, unload, attach, detach, close, remove</code>.</li>
+<li><code>allow</code> fails <strong>closed</strong>: unknown objects are denied (the framework's
+internal command plumbing stays explicitly exempt).</li>
+<li>Deputies share the principal's runtime — store, baseline, mailbox — and
+can only narrow.</li>
+<li>This is <strong>governance narrowing</strong> (the same catalog, a stricter gate).
+<strong>Capability narrowing</strong> — different instructions per surface — is the
+instruction catalog's job (§12.1, §12.3). The two compose: a deputy
+over a customized view keeps the custom catalog <em>and</em> the narrower
+gate.</li>
+</ul>
+<hr>
+<h2 id="10-stores-in-memory-and-file">10. Stores: in-memory and file</h2>
+<pre class="language-dart"><code class="language-dart">import 'dart:io';
+
+import 'package:cell_memory/cell_memory.dart';
+import 'package:cell_memory/cell_memory_io.dart';
+
+Future&lt;void&gt; main() async {
+  final memoryStore = InMemoryMemoryStore(); // tests, replay hosts
+  final fileStore = FileMemoryStore.directory(
+    Directory('counter_data'),
+  ); // one JSON file per id
+  // ... open cells on either store; both run the same CAS contract.
+}
+</code></pre>
+<p>The store contract every backend implements:</p>
+<pre class="language-dart"><code class="language-dart">Future&lt;MemoryEnvelope?&gt; read(String id);
+Future&lt;MemoryEnvelope&gt; write(MemoryDraft draft, {MemoryVersion? expected});
+Future&lt;void&gt; remove(String id, {MemoryVersion? ifVersion});
+Future&lt;List&lt;String&gt;&gt; list();
+Future&lt;int&gt; purgeExpired({DateTime? now});
+Future&lt;void&gt; close(); // idempotent; post-close calls throw StateError
+MemoryStoreCapabilities get capabilities;
+</code></pre>
+<ul>
+<li><code>write</code> <strong>returns the committed envelope</strong>; the store assigns the
+revision through the shared <code>MemoryCas.decide</code> rule engine.</li>
+<li>The id grammar is <code>^[A-Za-z0-9._-]{1,128}$</code> (not <code>.</code> or <code>..</code>).</li>
+</ul>
+<hr>
+<h2 id="11-testing-with-virtual-time">11. Testing with virtual time</h2>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';
+import 'package:cell_memory/cell_memory.dart';
+
+Future&lt;void&gt; main() async {
+  final scheduler = ManualScheduler();
+  final clock = ManualMemoryClock();
+  final store = InMemoryMemoryStore(clock: clock);
+  final domain = Cell.state&lt;int&gt;(initial: 0);
+  final memory = await MemoryCell.open&lt;int&gt;(
+    domain.cell,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'ephemeral',
+      store: store,
+      codec: JsonMemoryCodec&lt;int&gt;.value(),
+    ),
+    lifecycle: MemoryLifecycle&lt;int&gt;(
+      hydrate: (value) {
+        domain.update(value);
+        return true; // an already-current value is not a refusal
+      },
+    ),
+    strategy: const MemoryStrategy(
+      conflict: MemoryConflictPolicy.fail(),
+      ttl: Duration(minutes: 5),
+    ),
+    infrastructure: MemoryInfrastructure(
+      scheduler: scheduler,
+      clock: clock,
+    ),
+  );
+  await memory.attach(domain.cell);
+  domain.update(1);
+  await memory.save();
+  clock.advance(const Duration(minutes: 6));
+  print(await store.read('ephemeral')); // null — expired
+  await memory.close();
+}
+</code></pre>
+<p>For model-based hardening, <code>packages/cell_memory/test/fuzz_test.dart</code> runs
+eight fixed seeds of randomized operations against a fault-injecting store
+and checks seven invariants every step — extend that harness for new
+backends.</p>
+<hr>
+<h2 id="12-user-customization-instructions-catalogs-and-surface-reconstruction">12. User customization: instructions, catalogs, and surface reconstruction</h2>
+<p>Five customization seams, from shallowest to deepest:</p>
+<table>
+<thead>
+<tr>
+<th>Seam</th>
+<th>Where</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Codec</td>
+<td><code>MemoryRecord.codec</code> (§4)</td>
+<td>payload encoding, encryption, versioning — try this first</td>
+</tr>
+<tr>
+<td>Policy</td>
+<td><code>MemoryStrategy</code> (§5, §6)</td>
+<td>when/how writes happen, conflict routing, TTL</td>
+</tr>
+<tr>
+<td>Instruction</td>
+<td><code>MemoryInfrastructure.customCatalog</code></td>
+<td>per-action behavior: audit, veto, interpose</td>
+</tr>
+<tr>
+<td>Flush context</td>
+<td><code>SaveInstruction.writeTurn</code></td>
+<td>deep replacement of persistence itself</td>
+</tr>
+<tr>
+<td>Surface</td>
+<td><code>MemoryCell.fromNucleus</code> + core lenses</td>
+<td>capability hiding, per-view catalogs, manual gateways</td>
+</tr>
+</tbody>
+</table>
+<p>Governance always sits <em>above</em> every seam: the cell's test rule vets the
+command before the catalog runs, so no customization can bypass
+<code>deputy</code> narrowing.</p>
+<h3 id="121-instruction-catalog-mix-and-match-per-action">12.1 Instruction catalog: mix-and-match per action</h3>
+<p>The nine durability actions are nine public, subclassable instructions,
+one per <code>MemoryAction</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Instruction</th>
+<th>Replacement seam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apply</code></td>
+<td><code>ApplyInstruction</code></td>
+<td><code>adopt(cell, pulse, project)</code></td>
+</tr>
+<tr>
+<td><code>load</code></td>
+<td><code>LoadInstruction</code></td>
+<td><code>loadTurn(cell)</code></td>
+</tr>
+<tr>
+<td><code>save</code></td>
+<td><code>SaveInstruction</code></td>
+<td><code>writeTurn(cell, flush, {allowCreate})</code></td>
+</tr>
+<tr>
+<td><code>resolve</code></td>
+<td><code>ResolveInstruction</code></td>
+<td><code>resolveTurn(cell, resolution)</code></td>
+</tr>
+<tr>
+<td><code>attach</code></td>
+<td><code>AttachInstruction</code></td>
+<td><code>attachTurn(cell, upstream, project)</code></td>
+</tr>
+<tr>
+<td><code>detach</code></td>
+<td><code>DetachInstruction</code></td>
+<td><code>detachTurn(cell)</code></td>
+</tr>
+<tr>
+<td><code>unload</code></td>
+<td><code>UnloadInstruction</code></td>
+<td><code>unloadTurn(cell)</code></td>
+</tr>
+<tr>
+<td><code>close</code></td>
+<td><code>CloseInstruction</code></td>
+<td><code>closeTurn(cell)</code></td>
+</tr>
+<tr>
+<td><code>remove</code></td>
+<td><code>RemoveInstruction</code></td>
+<td><code>removeTurn(cell, {detach, ifVersion})</code></td>
+</tr>
+</tbody>
+</table>
+<p>Override <strong>one entry</strong> and leave the other eight on their defaults via
+<code>MemoryInfrastructure.customCatalog</code>:</p>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';
+import 'package:cell_memory/cell_memory.dart';
+
+/// Counts every save command before delegating to the standard flush.
+class CountingSaveInstruction&lt;T&gt; extends SaveInstruction&lt;T&gt; {
+  int turns = 0;
+
+  @override
+  Future&lt;MemoryEnvelope?&gt; writeTurn(
+    MemoryCell&lt;T&gt; cell,
+    MemoryFlushContext&lt;T&gt; flush, {
+    bool allowCreate = false,
+  }) {
+    turns++;
+    return super.writeTurn(cell, flush, allowCreate: allowCreate);
+  }
+}
+
+Future&lt;void&gt; main() async {
+  final store = InMemoryMemoryStore();
+  final domain = Cell.state&lt;int&gt;(initial: 0);
+  final counting = CountingSaveInstruction&lt;int&gt;();
+
+  final memory = await MemoryCell.open&lt;int&gt;(
+    domain.cell,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'c12', store: store, codec: JsonMemoryCodec&lt;int&gt;.identity()),
+    lifecycle: MemoryLifecycle&lt;int&gt;(
+      hydrate: (value) { domain.update(value); return true; }),
+    strategy: const MemoryStrategy(
+      conflict: MemoryConflictPolicy.fail(),
+      write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+    ),
+    infrastructure: MemoryInfrastructure(
+      customCatalog: {MemoryAction.save: counting},
+    ),
+  );
+
+  await memory.attach(domain.cell);
+  domain.update(1);
+  await memory.save();
+  print(counting.turns); // 1 — the command interposed
+  await memory.close();
+}
+</code></pre>
+<p>Rules pinned here:</p>
+<ul>
+<li><strong>Interposition is <code>super</code>-friendly.</strong> Override a turn, do your
+before/after work, call <code>super</code>, and the standard machinery runs.</li>
+<li><strong>Every barrier routes through the catalog's save entry.</strong> <code>save()</code>,
+the scheduled flushes, the seed modes, and the <code>unload</code>/<code>close</code>
+barriers all call <code>writeTurn</code> — one override governs every flush.</li>
+<li><strong>A partial catalog is fail-closed.</strong> A missing action completes its
+command with <code>StateError('save is not in the catalog')</code>; ingress with
+no <code>apply</code> entry is dropped. Partial catalogs are therefore safe
+capability views (see §12.3).</li>
+</ul>
+<h3 id="122-deep-replacement-the-memoryflushcontext">12.2 Deep replacement: the <code>MemoryFlushContext</code></h3>
+<p>A <code>writeTurn</code> override receives a per-turn <code>MemoryFlushContext</code> — the
+complete flush toolkit: <code>memoryId</code>, <code>store</code>, <code>codec</code>, <code>policy</code>,
+<code>onConflict</code>, <code>ttl</code>, <code>clock</code>, <code>read</code>, <code>hydrate</code>; the live baseline
+handles (<code>revision</code>, <code>generation</code>, <code>baselineKey</code>, <code>pendingGeneration</code>,
+<code>pulseCounter</code>, <code>touched</code>, <code>conflict</code>, <code>saveSuspended</code>, <code>lastError</code>);
+the encoding toolkit (<code>encode</code>, <code>payloadKey</code>, <code>mintGeneration</code>); the
+plumbing (<code>reportError</code>, <code>emit</code>, <code>scheduleWrite</code>); and the standard
+commit behaviors (<code>adoptCommitted</code>, <code>adoptRemote</code>, <code>suspendConflict</code>).</p>
+<p>The motivating example — encrypt at rest without touching the rest of
+the stack:</p>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';
+import 'package:cell_memory/cell_memory.dart';
+
+/// Writes `enc:&lt;encoded&gt;` instead of the codec's raw payload.
+class EncryptingWriteInstruction&lt;T&gt; extends SaveInstruction&lt;T&gt; {
+  @override
+  Future&lt;MemoryEnvelope?&gt; writeTurn(
+    MemoryCell&lt;T&gt; cell,
+    MemoryFlushContext&lt;T&gt; flush, {
+    bool allowCreate = false,
+  }) async {
+    if (flush.saveSuspended) return null;
+    final before = flush.pulseCounter;
+    final current = flush.read!();
+    if (current == null &amp;&amp; !flush.codec.acceptsNull) return null;
+    final wrapped = 'enc:${flush.encode(current)}';
+    final key = flush.payloadKey(wrapped);
+    if (key == flush.baselineKey) {
+      flush.touched = false;
+      flush.lastError = null;
+      return null;
+    }
+    if (flush.baselineKey == null &amp;&amp; !flush.touched &amp;&amp; !allowCreate) {
+      return null;
+    }
+    final generation = flush.generation ??
+        (flush.pendingGeneration ??= flush.mintGeneration());
+    final committed = await flush.store.write(
+      MemoryDraft(
+        id: flush.memoryId,
+        payload: wrapped,
+        codec: flush.codec.name,
+        codecVersion: flush.codec.version,
+        generation: generation,
+      ),
+      expected: flush.revision == 0
+          ? null
+          : (revision: flush.revision, generation: flush.generation!),
+    );
+    flush.adoptCommitted(committed, key: key, before: before);
+    return committed;
+  }
+}
+
+Future&lt;void&gt; main() async {
+  final store = InMemoryMemoryStore();
+  final domain = Cell.state&lt;int&gt;(initial: 0);
+
+  final memory = await MemoryCell.open&lt;int&gt;(
+    domain.cell,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'enc', store: store, codec: JsonMemoryCodec&lt;int&gt;.identity()),
+    lifecycle: MemoryLifecycle&lt;int&gt;(
+      hydrate: (value) { domain.update(value); return true; }),
+    strategy: const MemoryStrategy(
+      conflict: MemoryConflictPolicy.fail(),
+      write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+    ),
+    infrastructure: MemoryInfrastructure(
+      customCatalog: {MemoryAction.save: EncryptingWriteInstruction&lt;int&gt;()},
+    ),
+  );
+
+  await memory.attach(domain.cell);
+  domain.update(7);
+  await memory.save();
+  print((await store.read('enc'))!.payload); // 'enc:7'
+  await memory.close();
+}
+</code></pre>
+<p>Rules pinned here:</p>
+<ul>
+<li><strong>A custom flush owns the baseline.</strong> If it never calls
+<code>adoptCommitted</code> (or sets the handles itself), the cell keeps
+reporting the record as unchanged.</li>
+<li><strong>The context stays behind the governance gate</strong> — it is only
+reachable from a catalog entry the cell's test rule already vetted.</li>
+<li><strong>Deep replacement is the last resort.</strong> For plain encryption,
+prefer an encrypting <code>MemoryCodec</code> wrapper in <code>MemoryRecord.codec</code>
+(§4) — the writeTurn path exists for transformations that depend on
+the flush itself (revision, generation, TTL stamps).</li>
+</ul>
+<h3 id="123-surface-reconstruction-memorycellfromnucleus">12.3 Surface reconstruction: <code>MemoryCell.fromNucleus</code></h3>
+<pre class="language-dart"><code class="language-dart">factory MemoryCell.fromNucleus(
+  MemoryCellNucleus&lt;T&gt; nucleus, {
+  Map&lt;MemoryAction, Instruction&lt;MemoryCell&lt;T&gt;, Pulse, Pulse&gt;&gt;? catalog,
+})
+</code></pre>
+<ul>
+<li><strong>Same-link views</strong> (no <code>catalog</code>): another handle over the same
+receptor, catalog, and runtime. Every view reports the same revision —
+forensic symmetry, lenses on one link.</li>
+<li><strong>Derivative views</strong> (<code>catalog</code> provided): a fresh receptor chain
+built from the given instructions, walking to the principal for the
+shared runtime and record state.</li>
+<li><strong>Composition from scratch</strong>: build a <code>MemoryRuntime</code>, a
+<code>MemoryCellSlots</code> record, and a <code>MemoryCellNucleus</code> (all exported),
+then surface it with <code>fromNucleus</code>. <code>open</code> remains the one-call path;
+<code>fromNucleus</code> is the composition path.</li>
+</ul>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';
+import 'package:cell_memory/cell_memory.dart';
+
+/// The nine defaults, spelled out for an external composition site.
+Map&lt;MemoryAction, Instruction&lt;MemoryCell&lt;T&gt;, Pulse, Pulse&gt;&gt;
+    defaultCatalog&lt;T&gt;() =&gt; {
+      MemoryAction.apply: ApplyInstruction&lt;T&gt;(),
+      MemoryAction.load: LoadInstruction&lt;T&gt;(),
+      MemoryAction.save: SaveInstruction&lt;T&gt;(),
+      MemoryAction.resolve: ResolveInstruction&lt;T&gt;(),
+      MemoryAction.unload: UnloadInstruction&lt;T&gt;(),
+      MemoryAction.attach: AttachInstruction&lt;T&gt;(),
+      MemoryAction.detach: DetachInstruction&lt;T&gt;(),
+      MemoryAction.close: CloseInstruction&lt;T&gt;(),
+      MemoryAction.remove: RemoveInstruction&lt;T&gt;(),
+    };
+
+Future&lt;void&gt; main() async {
+  final store = InMemoryMemoryStore();
+  final domain = Cell.state&lt;int&gt;(initial: 0);
+  final nucleus = MemoryCellNucleus&lt;int&gt;(
+    slots: (
+      memoryId: 'view',
+      store: store,
+      codec: JsonMemoryCodec&lt;int&gt;.identity(),
+      policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+      scheduler: TimerScheduler(),
+      clock: SystemMemoryClock(),
+      source: domain.cell,
+      read: () =&gt; domain.cell.value,
+      hydrate: null,
+      project: null,
+      onConflict: const MemoryConflictPolicy.fail(),
+      ttl: null,
+      ownsStore: false,
+      runtime: MemoryRuntime&lt;int&gt;(),
+      catalog: defaultCatalog&lt;int&gt;(),
+    ),
+  );
+
+  // The persistence view: full durability surface.
+  final MemoryCell&lt;int&gt; full =
+      MemoryCell&lt;int&gt;.fromNucleus(nucleus, catalog: defaultCatalog&lt;int&gt;());
+
+  // Capability hiding: the same machinery behind a generic Cell type.
+  // Only the reactive surface (id, observe, deputy, ...) is visible.
+  final Cell reactive =
+      MemoryCell&lt;int&gt;.fromNucleus(nucleus, catalog: defaultCatalog&lt;int&gt;());
+  print(reactive.id == full.id); // true — one nucleus, two lenses
+
+  await full.attach(domain.cell);
+  domain.update(3);
+  await full.save();
+  print((await store.read('view'))!.payload); // 3
+
+  // A partial catalog is a fail-closed capability view.
+  final loadOnly = MemoryCell&lt;int&gt;.fromNucleus(
+    nucleus,
+    catalog: {MemoryAction.load: LoadInstruction&lt;int&gt;()},
+  );
+  await loadOnly.load();           // allowed
+  // await loadOnly.save();        // StateError: save is not in the catalog
+  await full.close();
+}
+</code></pre>
+<p>Rules pinned here:</p>
+<ul>
+<li><strong><code>fromNucleus</code> never bypasses the gate.</strong> A catalog override is a
+capability change <em>under</em> the nucleus's existing test rule; use
+<code>deputy</code>/<code>unmodifiable</code> (§9) when you want governance narrowing
+instead of capability narrowing.</li>
+<li><strong>Activation belongs to a surface.</strong> The first surface built around a
+nucleus activates its receptor; build additional views with
+<code>fromNucleus</code> (same-link or derivative), not by re-wrapping an
+already-activated nucleus with another surface factory.</li>
+</ul>
+<h3 id="124-the-core-lenses-cellfromnucleus-and-opencellfromnucleus">12.4 The core lenses: <code>Cell.fromNucleus</code> and <code>OpenCell.fromNucleus</code></h3>
+<p>The same nucleus can also be handed to the core composition factories,
+erasing every memory-specific member:</p>
+<pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';
+import 'package:cell_memory/cell_memory.dart';
+
+/// The nucleus built in §12.3, factored for reuse across lenses.
+MemoryCellNucleus&lt;int&gt; viewNucleus(
+  InMemoryMemoryStore store,
+  StateHandle&lt;int&gt; domain,
+) =&gt;
+    MemoryCellNucleus&lt;int&gt;(
+      slots: (
+        memoryId: 'view',
+        store: store,
+        codec: JsonMemoryCodec&lt;int&gt;.identity(),
+        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        scheduler: TimerScheduler(),
+        clock: SystemMemoryClock(),
+        source: domain.cell,
+        read: () =&gt; domain.cell.value,
+        hydrate: null,
+        project: null,
+        onConflict: const MemoryConflictPolicy.fail(),
+        ttl: null,
+        ownsStore: false,
+        runtime: MemoryRuntime&lt;int&gt;(),
+        catalog: {
+          MemoryAction.apply: ApplyInstruction&lt;int&gt;(),
+          MemoryAction.load: LoadInstruction&lt;int&gt;(),
+          MemoryAction.save: SaveInstruction&lt;int&gt;(),
+          MemoryAction.resolve: ResolveInstruction&lt;int&gt;(),
+          MemoryAction.unload: UnloadInstruction&lt;int&gt;(),
+          MemoryAction.attach: AttachInstruction&lt;int&gt;(),
+          MemoryAction.detach: DetachInstruction&lt;int&gt;(),
+          MemoryAction.close: CloseInstruction&lt;int&gt;(),
+          MemoryAction.remove: RemoveInstruction&lt;int&gt;(),
+        },
+      ),
+    );
+
+Future&lt;void&gt; main() async {
+  final store = InMemoryMemoryStore();
+  final domain = Cell.state&lt;int&gt;(initial: 0);
+  final nucleus = viewNucleus(store, domain);
+
+  // The plain reactive lens: no save/load/remove in sight.
+  final Cell reactive = Cell.fromNucleus(nucleus);
+
+  // The manual gateway lens: emit/ingest/link without durability.
+  final OpenCell gate = OpenCell.fromNucleus(nucleus);
+  final out = await gate.emit(Pulse&lt;int&gt;(5));
+  print(out?.payload); // 5
+  print(gate.id == nucleus.id); // true
+}
+</code></pre>
+<p><code>OpenCell</code> is the core manual-ingress/egress gateway — the shape replay
+hosts and bridges use when they must move pulses <em>through</em> a link
+without exposing <code>save</code>/<code>load</code>/<code>remove</code>. Prefer
+<code>MemoryCell.fromNucleus</code> when the surface should stay memory-typed
+(§12.3); reach for the core lenses when the consumer must not even see
+that a durability link exists.</p>
+<h3 id="125-choosing-the-seam">12.5 Choosing the seam</h3>
+<table>
+<thead>
+<tr>
+<th>You want to…</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audit or log around an action</td>
+<td>Subclass the instruction; override <code>handle</code> or the turn; <code>super</code></td>
+</tr>
+<tr>
+<td>Transform the stored payload (encryption)</td>
+<td>Encrypting <code>MemoryCodec</code> in <code>MemoryRecord.codec</code> — or <code>writeTurn</code> if it needs flush state</td>
+</tr>
+<tr>
+<td>Replace persistence wholesale</td>
+<td><code>writeTurn</code> + <code>MemoryFlushContext</code></td>
+</tr>
+<tr>
+<td>Hide <code>save</code>/<code>load</code>/<code>remove</code> from a consumer</td>
+<td><code>Cell</code>/<code>OpenCell</code> static lenses, or a partial catalog view</td>
+</tr>
+<tr>
+<td>Narrow permissions under the same runtime</td>
+<td><code>deputy</code> + <code>MemoryCell.allow</code> (§9)</td>
+</tr>
+<tr>
+<td>Compose a link from parts</td>
+<td><code>MemoryRuntime</code> + <code>MemoryCellSlots</code> + <code>MemoryCellNucleus</code> + <code>fromNucleus</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="13-troubleshooting">13. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ArgumentError</code> at open: adopt/merge without hydrate</td>
+<td>Default conflict policy is adopt</td>
+<td>Pass <code>strategy: MemoryStrategy(conflict: MemoryConflictPolicy.fail())</code> or a <code>hydrate</code></td>
+</tr>
+<tr>
+<td><code>ArgumentError</code>: non-ValueCell domain, no <code>read</code></td>
+<td>Flush cannot read the domain</td>
+<td>Pass <code>lifecycle: MemoryLifecycle(read: () =&gt; ...)</code></td>
+</tr>
+<tr>
+<td><code>save()</code> writes nothing on a fresh cell</td>
+<td>A save is not a persist</td>
+<td>Use <code>MemoryOpenMode.loadOrSeed</code> (or <code>seed</code>) or deliver a pulse first</td>
+</tr>
+<tr>
+<td><code>MemoryConflict</code> from <code>save()</code> under the fail policy</td>
+<td>A concurrent writer won</td>
+<td>Handle it or <code>resolve(...)</code>; autosave stays suspended until then</td>
+</tr>
+<tr>
+<td><code>MemoryCorrupt</code> on load</td>
+<td>Stored bytes/codec mismatch</td>
+<td>The record is corrupt; fix the writer or remove the row</td>
+</tr>
+<tr>
+<td><code>StateError: ... is closed</code> after close/unload</td>
+<td>Admission latches</td>
+<td>Open a new cell for further work</td>
+</tr>
+<tr>
+<td><code>StateError: save is not in the catalog</code></td>
+<td>A partial-catalog capability view (§12.3)</td>
+<td>Add the action to the view's catalog, or use a surface that has it</td>
+</tr>
+<tr>
+<td>A custom <code>writeTurn</code> never writes, but the cell stays dirty</td>
+<td>The replacement flush owns the baseline</td>
+<td>Call <code>flush.adoptCommitted</code> (or set the baseline handles) inside <code>writeTurn</code></td>
+</tr>
+<tr>
+<td>A pulse arrived but nothing was written</td>
+<td><code>project</code> returned null, or the policy is <code>explicit</code>/disabled</td>
+<td>Check the projector and <code>policy.enabled</code></td>
+</tr>
+<tr>
+<td>Stored payload differs from the last pulse</td>
+<td>Flush reads the domain now</td>
+<td>Update the domain cell, not only the memory cell</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="14-ai-agent-guide-summary-block">14. AI Agent Guide (summary block)</h2>
+<ul>
+<li><strong>Layer:</strong> Memory — one durable record per <code>id</code>; domain cell owns <code>T</code>.</li>
+<li><strong>Live signatures:</strong> see sections 2, 3, 4, 5, 6, 7, 12 above; they are
+pinned against <code>cell_memory: 1.0.1</code> and <code>cell: 3.1.0</code>.</li>
+<li><strong>Use when:</strong> persistence, cross-process/cross-device state, deterministic
+replay tests, CAS-protected configuration.</li>
+<li><strong>Customize when:</strong> one action must audit/veto/replace behavior
+(§12.1, §12.2), a consumer must not see the durability API (§12.3,
+§12.4), or a link must be composed from parts (§12.3).</li>
+<li><strong>Do NOT use when:</strong> the value must not survive a restart, the domain has
+no single read/hydrate shape, or you need row history (Tissue).</li>
+<li><strong>Do NOT confuse with:</strong> <code>cell_memory_firebase</code> (a store backend, not the
+runtime), <code>MemorySnapshot</code> (the view, not the value), or
+<code>MemoryPulse</code> (the signal, not the record).</li>
+<li><strong>Verification surface:</strong> <code>dart test</code> in <code>packages/cell_memory</code> is the
+executable contract: <code>test/guide_snippet_test.dart</code> mirrors every
+full-program snippet in this guide (a drifted snippet fails the suite),
+<code>test/runtime_test.dart</code> pins the runtime rules,
+<code>test/instruction_catalog_test.dart</code> and <code>test/from_nucleus_test.dart</code>
+pin the customization contracts, <code>test/fuzz_test.dart</code> runs the
+8-seed model-based harness, and <code>dart run tool/gen_pins.dart --check</code>
+guards the version pins.</li>
+</ul>
+<hr>
+<h2 id="15-further-reading">15. Further reading</h2>
+<ul>
+<li><code>packages/cell/guide/HowTo-Memory.md</code> — the Cell-perspective
+application mirror: domain wiring, file and Firestore examples.</li>
+<li><code>packages/cell_tissue_memory/guide/HowTo-Memory.md</code> — the
+Tissue-perspective mirror: durable collections and scalars.</li>
+<li><code>HowTo-Memory-Firebase.md</code> — the Firestore backend and schema-2 rules.</li>
+<li><code>packages/cell_memory/doc/design/memory.md</code> — runtime semantics D1–D20.</li>
+<li><code>packages/cell_memory/doc/seams.md</code> — the four framework seams.</li>
+<li><code>packages/cell_memory_live_demo</code> — the two-kiosk demo: hydrate restore,
+fail-policy provenance reporting, replay with zero divergences.</li>
+</ul>
+</section>
+
+
+
+  <section class="summary offset-anchor" id="classes">
+    <h2>Classes</h2>
+    <dl>
+      <dt id="MemoryCell">
+  <span class="name "><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+    <span class="category getting-started cp-0 linked" title="This is part of the Getting Started topic."><a href="../topics/Getting Started-topic.html">Getting&nbsp;Started</a></span>
+    <span class="category features cp-1 linked" title="This is part of the Features topic."><a href="../topics/Features-topic.html">Features</a></span>
+    <span class="category architecture cp-2 linked" title="This is part of the Architecture topic."><a href="../topics/Architecture-topic.html">Architecture</a></span>
+
+</dt>
+<dd>
+  A durable <code>Cell</code> implementation that persists its state to a <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>.
+</dd>
+
+    </dl>
+  </section>
+
+
+
+
+
+
+
+
+</div> <!-- /.main-content -->
+<div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+  <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li class="self-crumb">Getting Started topic</li>
+</ol>
+
+  <h5><span class="package-name">cell_memory</span> <span class="package-kind">package</span></h5>
+  <ol>
+      <li class="section-title">Topics</li>
+        <li><a href="../topics/Getting Started-topic.html">Getting&nbsp;Started</a></li>
+        <li><a href="../topics/Features-topic.html">Features</a></li>
+        <li><a href="../topics/Architecture-topic.html">Architecture</a></li>
+      <li class="section-title">Libraries</li>
+      <li><a href="../cell_memory/">cell_memory</a></li>
+      <li><a href="../cell_memory_io/">cell_memory_io</a></li>
+</ol>
+
+</div>
+<div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  <h5>Getting Started topic</h5>
+  <ol>
+
+    <li class="section-title"><a href="../topics/Getting Started-topic.html#classes">Classes</a></li>
+      <li><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a></li>
+
+
+
+
+
+
+
+
+
+</ol>
+
+</div>
+<!--/sidebar-offcanvas-right-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.0.1
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

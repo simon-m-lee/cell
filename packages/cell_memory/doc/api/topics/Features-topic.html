@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="Features topic docs, for the Dart programming language.">
+  <title>Features topic - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li class="self-crumb">Features topic</li>
+  </ol>
+  <div class="self-name">Features</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div id="dartdoc-main-content" class="main-content">
+  <h1><span class="kind-category">Features</span> topic</h1>
+  
+<section class="desc markdown">
+  <h1 id="cell_memory--feature-catalog">cell_memory — Feature catalog</h1>
+<p><strong>Author:</strong> Lee Man Hoi Simon (see <code>AUTHORS</code>)</p>
+<p>Catalog of <strong>cell_memory</strong> entry points and configuration surfaces.
+Design intent lives in
+<a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/ARCHITECTURE-Memory.md"><code>ARCHITECTURE-Memory.md</code></a>.
+Machinery deep dive:
+<a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/guide/HowTo-Memory.md"><code>guide/HowTo-Memory.md</code></a>.
+Application view from the Cell side:
+<a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell/guide/HowTo-Memory.md"><code>packages/cell/guide/HowTo-Memory.md</code></a>.</p>
+<p>Import once:</p>
+<pre class="language-dart"><code class="language-dart">import 'package:cell_memory/cell_memory.dart';
+import 'package:cell_memory/cell_memory_io.dart'; // FileMemoryStore only
+</code></pre>
+<p>The domain cell owns the value; the memory cell owns the record.
+<code>MemoryCell.snapshot</code> is a <code>MemorySnapshot</code> — never the <code>T</code>.</p>
+<hr>
+<h2 id="1-entry-points">1. Entry points</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>API</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State sugar</td>
+<td><code>rememberState(StateHandle&lt;T&gt;, {record, project, strategy, infrastructure, governance})</code></td>
+<td>Both directions wired: state → store, store → state</td>
+</tr>
+<tr>
+<td>Cell sugar</td>
+<td><code>remember(Cell, {record, strategy, lifecycle, infrastructure, governance})</code></td>
+<td>Attaches in one call</td>
+</tr>
+<tr>
+<td>Full open</td>
+<td><code>MemoryCell.open(Cell, {record, strategy, lifecycle, infrastructure, governance})</code></td>
+<td>The five config pillars; open modes on <code>lifecycle.mode</code></td>
+</tr>
+<tr>
+<td>Surface reconstruction</td>
+<td><code>MemoryCell.fromNucleus(MemoryCellNucleus&lt;T&gt;, {catalog})</code></td>
+<td>Same-link views; catalog = derivative capability view</td>
+</tr>
+<tr>
+<td>The surface</td>
+<td><code>MemoryCell&lt;T&gt;</code></td>
+<td><code>interface class</code> — implementable externally, extendable in-library</td>
+</tr>
+<tr>
+<td>Narrowed views</td>
+<td><code>await cell.deputy({ephemeralPolicy, context, testRule, synapses})</code>, <code>cell.unmodifiable</code></td>
+<td>Deputies share the runtime and can only narrow; the unmodifiable view rejects durability futures with <code>UnsupportedError</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="2-configuration">2. Configuration</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>API</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Record</td>
+<td><code>MemoryRecord&lt;T&gt;({required id, required store, required codec})</code></td>
+<td>Validates the id grammar at construction</td>
+</tr>
+<tr>
+<td>Strategy</td>
+<td><code>MemoryStrategy({write, conflict, ttl})</code></td>
+<td>Write cadence, conflict rule, expiry</td>
+</tr>
+<tr>
+<td>Lifecycle</td>
+<td><code>MemoryLifecycle&lt;T&gt;({read, hydrate, project, mode})</code></td>
+<td><code>read</code> defaults to the domain <code>ValueCell.value</code>; <code>hydrate</code> is the only store→domain path</td>
+</tr>
+<tr>
+<td>Open mode</td>
+<td><code>MemoryOpenMode.load / seed / loadOrSeed / dormant</code></td>
+<td>One closed enum — no invalid boolean pairs</td>
+</tr>
+<tr>
+<td>Infrastructure</td>
+<td><code>MemoryInfrastructure({scheduler, clock, ownsStore, customCatalog})</code></td>
+<td>Time, scheduling, ownership, instruction overrides</td>
+</tr>
+<tr>
+<td>Governance</td>
+<td><code>MemoryGovernance({context, testRule, synapses, ephemeralPolicy})</code></td>
+<td>The framework quartet on top of the domain's own gate</td>
+</tr>
+<tr>
+<td>Write policy</td>
+<td><code>MemoryWritePolicy({mode, debounce, maxWait, retry})</code></td>
+<td><code>immediate</code> (default, coalesced) / <code>debounced</code> / <code>explicit</code> / <code>disabled</code></td>
+</tr>
+<tr>
+<td>Retry</td>
+<td><code>MemoryRetry({attempts, delay})</code></td>
+<td>Transient <code>MemoryIoException</code> only — conflicts never retry through IO</td>
+</tr>
+<tr>
+<td>Conflict policy</td>
+<td><code>MemoryConflictPolicy.fail() / overwrite() / adopt() / merge(fn)</code></td>
+<td><code>adopt</code> and <code>merge</code> require <code>hydrate</code></td>
+</tr>
+<tr>
+<td>Resolution</td>
+<td><code>MemoryResolution.takeLocal / takeRemote / adopt(...)</code></td>
+<td>Closes a <code>fail</code>-policy conflict; resumes autosave</td>
+</tr>
+<tr>
+<td>TTL</td>
+<td><code>MemoryStrategy(ttl: Duration(...))</code></td>
+<td>Stamps <code>expiresAt</code>; expired reads as absent; <code>purgeExpired</code> clears rows</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="3-codecs">3. Codecs</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>API</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contract</td>
+<td><code>MemoryCodec&lt;T&gt;</code></td>
+<td><code>name</code> + <code>version</code> + <code>encode</code> + <code>decode(fromVersion:)</code>; <code>verifyOnWrite</code> round-trip guard</td>
+</tr>
+<tr>
+<td>Primitives</td>
+<td><code>JsonMemoryCodec&lt;int&gt;.value()</code> / <code>.identity()</code></td>
+<td>Plain JSON values</td>
+</tr>
+<tr>
+<td>Lists</td>
+<td><code>JsonListMemoryCodec&lt;E&gt;()</code></td>
+<td><code>List&lt;E&gt;</code> snapshots</td>
+</tr>
+<tr>
+<td>Maps</td>
+<td><code>JsonMapMemoryCodec&lt;V&gt;()</code></td>
+<td><code>Map&lt;String, V&gt;</code></td>
+</tr>
+<tr>
+<td>Models</td>
+<td><code>JsonMemoryCodec&lt;T&gt;.mapped(toJson:, fromJson:)</code></td>
+<td>Typed model boundary</td>
+</tr>
+<tr>
+<td>Versioning</td>
+<td><code>JsonMemoryCodec&lt;T&gt;.of(..., migrations: {...})</code></td>
+<td><code>fromVersion → value</code> migrations</td>
+</tr>
+<tr>
+<td>Payload equality</td>
+<td><code>JsonPayloadKey</code></td>
+<td>Canonical keys decide dirtiness and CAS equality — never <code>T.==</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="4-record-surface">4. Record surface</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>API</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Snapshot</td>
+<td><code>MemorySnapshot get snapshot</code></td>
+<td><code>status, revision, generation, loaded, dirty, attached, lastError, conflict</code> — a flyweight, compare fields</td>
+</tr>
+<tr>
+<td>Status</td>
+<td><code>MemoryStatus.unloaded / clean / dirty / saving / conflicted / failed / closed</code></td>
+<td>One closed enum</td>
+</tr>
+<tr>
+<td>Flags</td>
+<td><code>bool get loaded, dirty, attached, closed</code></td>
+<td>Live flags</td>
+</tr>
+<tr>
+<td>Identity</td>
+<td><code>String get memoryId</code>, <code>bool get ownsStore</code></td>
+<td>The record id; store ownership</td>
+</tr>
+<tr>
+<td>Errors</td>
+<td><code>Stream&lt;Object&gt; get errors</code></td>
+<td>Write failures and ingress encoding failures — reported, never thrown through observers</td>
+</tr>
+<tr>
+<td>Conflict row</td>
+<td><code>MemoryEnvelope? get conflict</code></td>
+<td>The stored row held while conflicted</td>
+</tr>
+<tr>
+<td>Events</td>
+<td><code>MemoryEvent.loaded / applied / stored / conflicted / resolved / failed / unloaded / removed</code></td>
+<td>Via <code>Cell.observe&lt;MemoryPulse&lt;T&gt;&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="5-turns">5. Turns</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>API</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Load</td>
+<td><code>Future&lt;void&gt; load()</code></td>
+<td>Restores through <code>hydrate</code>; miss = no-op</td>
+</tr>
+<tr>
+<td>Save</td>
+<td><code>Future&lt;void&gt; save()</code></td>
+<td>Flush barrier; no-op on a fresh untouched cell</td>
+</tr>
+<tr>
+<td>Resolve</td>
+<td><code>Future&lt;void&gt; resolve(MemoryResolution)</code></td>
+<td>Closes a conflict; <code>takeRemote</code> hydrates the stored row</td>
+</tr>
+<tr>
+<td>Attach</td>
+<td><code>Future&lt;void&gt; attach(Cell upstream, {project})</code></td>
+<td>Observer wiring; <code>project</code> overrides the lifecycle projector</td>
+</tr>
+<tr>
+<td>Detach</td>
+<td><code>Future&lt;void&gt; detach()</code></td>
+<td>Unwires the observer</td>
+</tr>
+<tr>
+<td>Unload</td>
+<td><code>Future&lt;void&gt; unload()</code></td>
+<td>Flush-if-dirty, detach, forget baseline; the record remains</td>
+</tr>
+<tr>
+<td>Close</td>
+<td><code>Future&lt;void&gt; close()</code></td>
+<td>Idempotent; drains; closes an owned store exactly once</td>
+</tr>
+<tr>
+<td>Remove</td>
+<td><code>Future&lt;void&gt; remove({bool detach = true, MemoryVersion? ifVersion})</code></td>
+<td>Deletes the record; a fresh generation for the next life</td>
+</tr>
+</tbody>
+</table>
+<p>All turns run on one FIFO mailbox; every admitted future completes
+exactly once.</p>
+<hr>
+<h2 id="6-stores">6. Stores</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>API</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contract</td>
+<td><code>MemoryStore</code></td>
+<td>C1–C8: typed errors, id grammar first, <code>MemoryCas</code> inside the atomic section, expired-is-absent, idempotent draining close</td>
+</tr>
+<tr>
+<td>Capabilities</td>
+<td><code>MemoryStoreCapabilities({crossProcessCas, serverClock, nativeTtl, recommendedPolicy})</code></td>
+<td>What the backend actually guarantees</td>
+</tr>
+<tr>
+<td>Draft</td>
+<td><code>MemoryDraft({id, generation, codec, codecVersion, payload, expiresAt, sourceCellId, meta})</code></td>
+<td>What a writer proposes</td>
+</tr>
+<tr>
+<td>Version</td>
+<td><code>MemoryVersion = ({int revision, String generation})</code></td>
+<td>What the writer read</td>
+</tr>
+<tr>
+<td>Rule engine</td>
+<td><code>MemoryCas.decide(...)</code> → <code>MemoryCasCommit / MemoryCasAlreadyApplied / MemoryCasConflict</code></td>
+<td>One pure engine; the store assigns revisions</td>
+</tr>
+<tr>
+<td>In-memory</td>
+<td><code>InMemoryMemoryStore({clock})</code></td>
+<td>The reference implementation</td>
+</tr>
+<tr>
+<td>File</td>
+<td><code>FileMemoryStore.directory(root, {clock})</code> / <code>.file(file)</code></td>
+<td>One JSON file per id; dart:io only</td>
+</tr>
+<tr>
+<td>Firestore</td>
+<td><code>FirebaseMemoryStore(firestore:, uid:)</code>, <code>firestoreWritePolicy</code></td>
+<td><code>package:cell_memory_firebase</code>, Flutter only</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td><code>SqliteMemoryStore.open({path, clock})</code></td>
+<td><code>package:cell_memory_sqlite</code>, Flutter only; <code>BEGIN IMMEDIATE</code> CAS</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="7-customization">7. Customization</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>API</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actions</td>
+<td><code>MemoryAction.apply / load / save / resolve / attach / detach / unload / close / remove</code></td>
+<td>One instruction class per action</td>
+</tr>
+<tr>
+<td>Catalog injection</td>
+<td><code>MemoryInfrastructure(customCatalog: {MemoryAction.save: mySave})</code></td>
+<td>Override one entry; the other eight keep defaults</td>
+</tr>
+<tr>
+<td>Instruction base</td>
+<td><code>MemoryInstructionBase&lt;T&gt;</code></td>
+<td>The subclassable wrapper: override <code>handle</code> or the turn seam</td>
+</tr>
+<tr>
+<td>Turn seams</td>
+<td><code>adopt</code> / <code>loadTurn</code> / <code>writeTurn(cell, flush, {allowCreate})</code> / <code>resolveTurn</code> / <code>attachTurn</code> / <code>detachTurn</code> / <code>unloadTurn</code> / <code>closeTurn</code> / <code>removeTurn</code></td>
+<td>Interpose with <code>super</code>, replace wholesale without it</td>
+</tr>
+<tr>
+<td>Flush context</td>
+<td><code>MemoryFlushContext&lt;T&gt;</code></td>
+<td>Per-turn toolkit: <code>memoryId, store, codec, policy, onConflict, ttl, clock, read, hydrate</code>; baseline handles; <code>encode, payloadKey, mintGeneration, reportError, emit, scheduleWrite</code>; <code>adoptCommitted, adoptRemote, suspendConflict</code></td>
+</tr>
+<tr>
+<td>Partial catalogs</td>
+<td><code>MemoryCell.fromNucleus(nucleus, catalog: {...})</code></td>
+<td>Fail-closed capability views: a missing action → <code>StateError</code>; missing apply drops ingress</td>
+</tr>
+<tr>
+<td>Composition parts</td>
+<td><code>MemoryCellNucleus&lt;T&gt;</code>, <code>MemoryCellSlots&lt;T&gt;</code>, <code>MemoryRuntime&lt;T&gt;</code></td>
+<td>Build a link from parts; <code>fromNucleus</code> activates it</td>
+</tr>
+<tr>
+<td>Capability hiding</td>
+<td><code>final Cell view = memory;</code></td>
+<td>The static <code>Cell</code> type hides the durability members</td>
+</tr>
+</tbody>
+</table>
+<p>Governance always sits above the catalog: the cell's <code>TestCell</code> vets a
+command before any custom instruction runs.</p>
+<hr>
+<h2 id="8-testing-utilities">8. Testing utilities</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>API</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scheduler</td>
+<td><code>ManualScheduler()</code> — <code>pendingCount</code>, <code>elapse()</code></td>
+<td>Deterministic debounce/maxWait tests</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td><code>ManualMemoryClock()</code> — <code>now()</code>, <code>advance(...)</code></td>
+<td>Deterministic TTL tests</td>
+</tr>
+<tr>
+<td>Conformance battery</td>
+<td><code>runStoreContractSuite(name, create, {createWithClock, createAsync, createAsyncWithClock})</code></td>
+<td>C1–C8 for every backend</td>
+</tr>
+<tr>
+<td>Fuzz harness</td>
+<td><code>test/fuzz_test.dart</code></td>
+<td>Eight fixed seeds, seven invariants every step</td>
+</tr>
+<tr>
+<td>Guide mirrors</td>
+<td><code>test/guide_snippet_test.dart</code></td>
+<td>Every full-program snippet in <code>guide/HowTo-Memory.md</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="9-cross-package-surfaces">9. Cross-package surfaces</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>API</th>
+<th>Package</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tissue collections</td>
+<td><code>MemoryTissue.rememberList / openList / openSet / openQueue</code></td>
+<td>cell_tissue_memory</td>
+</tr>
+<tr>
+<td>Tissue scalars</td>
+<td><code>MemoryTissueValue.remember / open</code>, <code>MemoryTissueMap.remember / open</code></td>
+<td>cell_tissue_memory</td>
+</tr>
+<tr>
+<td>Tissue reconstruction</td>
+<td><code>MemoryTissue.fromNucleus</code> (+ value/map twins)</td>
+<td>cell_tissue_memory</td>
+</tr>
+<tr>
+<td>Firestore backend</td>
+<td><code>FirebaseMemoryStore</code>, <code>firestoreWritePolicy</code></td>
+<td>cell_memory_firebase</td>
+</tr>
+<tr>
+<td>SQLite backend</td>
+<td><code>SqliteMemoryStore</code></td>
+<td>cell_memory_sqlite</td>
+</tr>
+<tr>
+<td>Live demo</td>
+<td>Two-kiosk hydrate/conflict/replay demo</td>
+<td>cell_memory_live_demo</td>
+</tr>
+</tbody>
+</table>
+</section>
+
+
+
+  <section class="summary offset-anchor" id="classes">
+    <h2>Classes</h2>
+    <dl>
+      <dt id="MemoryCell">
+  <span class="name "><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+    <span class="category getting-started cp-0 linked" title="This is part of the Getting Started topic."><a href="../topics/Getting Started-topic.html">Getting&nbsp;Started</a></span>
+    <span class="category features cp-1 linked" title="This is part of the Features topic."><a href="../topics/Features-topic.html">Features</a></span>
+    <span class="category architecture cp-2 linked" title="This is part of the Architecture topic."><a href="../topics/Architecture-topic.html">Architecture</a></span>
+
+</dt>
+<dd>
+  A durable <code>Cell</code> implementation that persists its state to a <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>.
+</dd>
+
+    </dl>
+  </section>
+
+
+
+
+
+
+
+
+</div> <!-- /.main-content -->
+<div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+  <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li class="self-crumb">Features topic</li>
+</ol>
+
+  <h5><span class="package-name">cell_memory</span> <span class="package-kind">package</span></h5>
+  <ol>
+      <li class="section-title">Topics</li>
+        <li><a href="../topics/Getting Started-topic.html">Getting&nbsp;Started</a></li>
+        <li><a href="../topics/Features-topic.html">Features</a></li>
+        <li><a href="../topics/Architecture-topic.html">Architecture</a></li>
+      <li class="section-title">Libraries</li>
+      <li><a href="../cell_memory/">cell_memory</a></li>
+      <li><a href="../cell_memory_io/">cell_memory_io</a></li>
+</ol>
+
+</div>
+<div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  <h5>Features topic</h5>
+  <ol>
+
+    <li class="section-title"><a href="../topics/Features-topic.html#classes">Classes</a></li>
+      <li><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a></li>
+
+
+
+
+
+
+
+
+
+</ol>
+
+</div>
+<!--/sidebar-offcanvas-right-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.0.1
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+
