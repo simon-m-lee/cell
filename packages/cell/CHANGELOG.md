@@ -1,3 +1,28 @@
+## Cell (3.1.0) - Unified Async Error Pulses
+
+Minor release — the unified error-pulse contract (RFC-001 of the
+`cell_flutter` 2.0.0 plan). Behavior change only: no new public API.
+
+### Changed
+
+- `Cell.fromStream` now emits `Pulse<Object>(type: 'error')` on stream
+  error, retaining the failure for late subscribers, **before**
+  `cancelOnError` is applied. Previously the error only decided whether
+  the subscription was cancelled and was otherwise invisible.
+- `Cell.asyncMap` now emits `Pulse<Object>(type: 'error')` on its output
+  cell when a mapper fails, in completion order — the same emission and
+  supersession rules as value pulses (`latestOnly`-superseded failures
+  are suppressed). The source pulse still fails so the causal chain
+  records the failure. Previously mapper failures were dropped at the
+  output ("no emission" contract).
+
+### Unchanged
+
+- `Cell.fromFuture` already emitted error pulses; its behavior is
+  unchanged.
+- Error pulses are still not journalled as effect records; replay
+  reconstruction of failures remains deferred.
+
 ## Cell (3.0.0) - PulseObservation
 
 ### Added

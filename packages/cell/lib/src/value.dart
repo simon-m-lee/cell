@@ -135,7 +135,7 @@ class ValueNucleus<V> extends NucleusBase {
                       ? Receptor.pipeline(
                           postProcess: ValueCell.postProcessRule)
                       : receptor,
-              others: (value: Box<V>()))
+              others: (snapshot: Box<V>()))
         ));
 
   /// Initializes a new primary `ValueNucleus` using a pre‑configured
@@ -192,7 +192,7 @@ class ValueNucleus<V> extends NucleusBase {
                       ? Receptor.pipeline(
                           postProcess: ValueCell.postProcessRule)
                       : receptor,
-              others: (value: Box<V>()))
+              others: (snapshot: Box<V>()))
         )));
 
   /// Synthesizes a derivative `ValueNucleus` that shares the same physical
@@ -274,7 +274,7 @@ class ValueNucleus<V> extends NucleusBase {
   /// The getter walks up the principal chain to find the root nucleus that
   /// originally allocated the `Box`. This ensures that all deputies share
   /// the same storage.
-  Box<V> get state => get<Box<V>>(() => record.local.others.value,
+  Box<V> get state => get<Box<V>>(() => record.local.others.snapshot,
       fallback: () => principal!.state, orElse: null);
 
   @override

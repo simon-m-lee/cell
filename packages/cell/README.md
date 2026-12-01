@@ -31,7 +31,7 @@ carries a machine-readable `### AI Agent Guide` block, and the surfaces below
 let an agent reliably pick the right factory and generate code that compiles
 against the live API.
 
-1. **Version pin:** `cell 3.0.0`, `cell_flow 1.3.0`, `cell_tissue 3.0.0`.
+1. **Version pin:** `cell 3.1.0`, `cell_flow 1.3.1`, `cell_tissue 3.0.1`.
 2. **Preflight:** `dart run tool/ai_preflight.dart` — prints the resolved versions and any stale pins.
 3. **API chooser:** `lib/doc/api_chooser.dart` (generated from the `### AI Agent Guide` doc blocks; the same matrix ships inside the package skill at `skills/cell-core/references/api_chooser.md`).
 4. **Layer guides:**
@@ -61,7 +61,7 @@ against the live API.
 
 [![Dart](https://img.shields.io/badge/Dart-3.5%2B-blue.svg)](https://dart.dev)
 [![License](https://img.shields.io/badge/License-MIT%20%2F%20Apache--2.0-blue.svg)](https://github.com/simon-m-lee/cell/blob/master/packages/cell/LICENSE)
-[![Version](https://img.shields.io/badge/cell-3.0.0-blue.svg)](#status)
+[![Version](https://img.shields.io/badge/cell-3.1.0-blue.svg)](#status)
 [![Status](https://img.shields.io/badge/Status-Stable-green.svg)](#status)
 
 `cell` is the **core foundation package** of the Cell Framework (Mitosis).
@@ -288,7 +288,7 @@ The package is on pub.dev. From this monorepo:
 
 ```yaml
 dependencies:
-  cell: ^3.0.0   # causal replay
+  cell: ^3.1.0   # unified async error pulses + causal replay
 ```
 
 From git:

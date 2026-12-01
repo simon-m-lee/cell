@@ -851,6 +851,8 @@ class _OpenCell extends CellBase
             synapses: synapses,
             forceLock: forceLock));
 
+  _OpenCell.fromNucleus(super.nucleus) : super.fromNucleus();
+
   @override
   OpenCell deputy(
       {EphemeralPolicy? ephemeralPolicy,

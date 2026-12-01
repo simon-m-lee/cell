@@ -55,14 +55,18 @@
 
     
 <section class="desc markdown">
-  <p>A non-terminal progress report for a governed <a href="../cell/Pulse-class.html">Pulse</a>.</p>
-<p>The framework emits one of these each time the pulse reports a
-processing milestone at a <a href="../cell/Cell-class.html">Cell</a> — for example when a receptor picks
-the pulse up. Progress events always precede the terminal event of
-the same execution; a progress report arriving after the terminal
-event is dropped.</p>
-<p>Use <a href="../cell/PulseProgress/message.html">message</a> (an optional status description) to distinguish
-stages; the <a href="../cell/PulseProgress/cell.html">cell</a> names <em>where</em> the milestone happened.</p>
+  <p>A non-terminal report indicating a milestone in a signal's processing journey.</p>
+<h3 id="when-to-use">When to use</h3>
+<ul>
+<li><strong>Tracing</strong>: Use this to identify which specific <a href="../cell/Cell-class.html">Cell</a> is currently
+processing a signal.</li>
+<li><strong>Status Updates</strong>: Provide granular feedback for long-running operations
+(e.g., "validating", "persisting").</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<p>A <a href="../cell/PulseProgress-class.html">PulseProgress</a> is emitted by the framework whenever a signal reaches a
+significant architectural point, such as entering a receptor. These events
+are only valid before a terminal event has been reached.</p>
 </section>
 
 
@@ -242,7 +246,7 @@ stages; the <a href="../cell/PulseProgress/cell.html">cell</a> names <em>where</
 <footer>
   <span class="no-break">
     cell
-      3.0.0
+      3.1.0
   </span>
   
 </footer>

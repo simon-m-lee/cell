@@ -27,12 +27,18 @@ part of '../../../cell.dart';
 /// custom journal that reorders its writes must not be passed here; a
 /// per-event monotonic sequence tag is the a later revision hardening.
 ///
-/// ### Error handling gap (documented, a later revision)
+/// ### Error contract
 ///
-/// `onError` only cancels the subscription when `cancelOnError` is set —
-/// the error itself is neither emitted as a pulse nor journalled, so
-/// replay omits it. Journaling stream errors as effect records is
-/// deferred to a later revision (error-pulse reconstruction).
+/// A stream error emits `Pulse<Object>(type: 'error')` through the cell —
+/// the unified error-pulse contract shared with `fromFuture` and
+/// `asyncMap` — and the failure is retained for late subscribers. When
+/// `cancelOnError` is `true` the subscription is cancelled after the
+/// error pulse is emitted; otherwise the stream keeps emitting and later
+/// data pulses replace the retained error, as usual.
+///
+/// The error pulse is **not** journalled as an effect record: journaling
+/// stream errors for replay is deferred to a later revision
+/// (error-pulse reconstruction), the same limitation as `fromFuture`.
 ///
 /// The subscription is cancelled automatically when the cell is
 /// invalidated.
@@ -139,8 +145,22 @@ Cell _fromStream<T>(
       }
     },
     onError: (Object error, StackTrace _) {
-      // The error is neither emitted as a pulse nor journalled (see the
-      // header); cancelOnError only decides whether the subscription ends.
+      final host = hostRef.target;
+      // Emit the unified error pulse first — observers and late
+      // subscribers must see the failure — and only then apply the
+      // caller's cancelOnError decision.
+      if (host != null && !host.isInvalidated) {
+        final effective = JournalScope.effectiveJournal(journal);
+        final output = Pulse<Object>.governed(
+          payload: error,
+          type: 'error',
+          source: host,
+        );
+        _retainLatest(host, output);
+        JournalScope.runSync(effective, () {
+          host._nucleus.receptor.call(output);
+        });
+      }
       if (cancelOnError) cancelSubscription();
     },
     onDone: cancelSubscription,

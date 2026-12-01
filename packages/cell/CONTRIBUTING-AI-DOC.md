@@ -30,7 +30,7 @@ Append — never replace existing prose — to the symbol's `///` doc comment:
 /// **When to use:** A BRD says "capture X" (an external fact enters the system).
 /// **When NOT to use:**
 ///   {@macro ai-do-not-create-cell-as-policy}
-/// **Live signature:** `Cell.ingress<I>({refine, testRule, ...})` — pinned at `cell: 3.0.0`
+/// **Live signature:** `Cell.ingress<I>({refine, testRule, ...})` — pinned at `cell: 3.1.0`
 /// **Do NOT confuse with:** `Cell.state` (retained value, not stateless entry).
 /// **Guide:** `HowTo-Mitose-Cell.md` §3.1 "Cell.ingress — how the desk enters the graph" (#cell-ingress)
 /// **Example:** `example/ingress_demo.dart`

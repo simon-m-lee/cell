@@ -55,12 +55,18 @@
 
     
 <section class="desc markdown">
-  <p>The terminal event for a governed <a href="../cell/Pulse-class.html">Pulse</a> that failed.</p>
-<p>A <a href="../cell/PulseError-class.html">PulseError</a> is emitted exactly once per failed execution: when a
-receptor or instruction stage throws, or a governance check fails.
-The framework catches the failure, drops the pulse (<code>Receptor.call</code>
-returns <code>null</code>), and reports it through the observation channel —
-the reactive wave is never torn down by the error itself.</p>
+  <p>The terminal observation indicating that a signal failed during processing.</p>
+<h3 id="when-to-use">When to use</h3>
+<ul>
+<li><strong>Error Recovery</strong>: Use the <a href="../cell/PulseError/error.html">error</a> and <a href="../cell/PulseError/stackTrace.html">stackTrace</a> to trigger retry
+logic or log system failures.</li>
+<li><strong>Debugging</strong>: Inspect the failure point within the reactive graph.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<p>A <a href="../cell/PulseError-class.html">PulseError</a> is emitted if a receptor throws an exception or if a
+governance check (like a TTL expiration) fails during an active execution
+step. The framework catches the error, prevents it from crashing the
+reactive wave, and delivers it through this event.</p>
 </section>
 
 
@@ -241,7 +247,7 @@ without a trace substitutes <a href="https://api.flutter.dev/flutter/dart-core/S
 <footer>
   <span class="no-break">
     cell
-      3.0.0
+      3.1.0
   </span>
   
 </footer>

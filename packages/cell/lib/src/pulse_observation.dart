@@ -6,56 +6,60 @@
 
 part of '../cell.dart';
 
-/// A passive, one-way report about a governed [Pulse]'s execution.
+/// A passive, read-only report describing the execution status of a governed [Pulse].
 ///
-/// Not to be confused with [PulseEphemeralPolicy]: the policy *governs*
-/// the pulse's existence (TTL, hop limit, invalidation). A
-/// [PulseObservation] merely *reports* what the pulse did — it never
-/// decides, mutates, or retires anything. The policy owns the question
-/// "does this pulse still exist?"; the observation owns the question
-/// "how did this execution end?".
+/// Unlike [PulseEphemeralPolicy], which actively controls a signal's lifecycle (TTL,
+/// hop limits, and invalidation), [PulseObservation] is purely informational. It
+/// provides a record of what happened during processing without influencing or
+/// mutating the signal's path.
 ///
-/// A governed pulse emits [PulseProgress] zero-or-more times, then
-/// exactly one terminal event — either [PulseComplete] or [PulseError] —
-/// per execution. Once the terminal event has been delivered, any later
-/// event for the same pulse (a straggler progress report or a second
-/// terminal) is dropped and reported to the ambient [Zone] instead.
+/// ### Execution Lifecycle
+/// A signal in the framework follows a strict observation sequence:
+/// 1. **Progress**: Zero or more [PulseProgress] reports emitted during processing.
+/// 2. **Termination**: Exactly one terminal event—either [PulseComplete]
+///    or [PulseError].
 ///
-/// The hierarchy is `sealed`, so a `switch` over a [PulseObservation] is
-/// exhaustive by construction: every phase — including phases added in
-/// future minor releases — must be handled by the compiler-checked
-/// switch. Subclasses use identity equality, matching [ApplyOutcome]:
-/// compare `.cell` / `.message` / `.error` directly when structural
-/// equality is needed.
+/// Once a terminal event is delivered, the observation channel is closed. Any
+/// subsequent events for that specific execution are considered "stragglers" and
+/// are redirected to the ambient [Zone] error handler to prevent duplicate
+/// terminal processing.
 ///
-/// ### Lifecycle vs execution
+/// ### When to use
+/// - **Telemetry**: Use this to monitor the health and throughput of signals
+///   moving through the graph.
+/// - **Audit Trails**: Capture observations to build a forensic history of how
+///   specific requests were handled.
+/// - **User Feedback**: Map terminal observations back to UI states to notify
+///   users of success or failure.
 ///
-/// [PulseEphemeralPolicy.onInvalidate] is a *lifecycle* event on a
-/// different axis: a pulse retired by its policy emits no terminal
-/// observation, and a pulse that completed may still be invalidated
-/// later (for example when a downstream observer retains it past its
-/// TTL).
+/// ### How it works
+/// The framework uses a "Terminal Latch" mechanism. When a pulse is initiated
+/// with an `onObservation` callback, a internal coordinator tracks the status.
+/// When a [PulseComplete] or [PulseError] is received, the latch is set to
+/// prevented further updates from that specific causal lineage.
 ///
-/// See also:
-/// - [PulseEphemeralPolicy] — the *active* lifecycle governance
-///   (TTL, hop limit, invalidation) for a pulse.
-/// - [Pulse.governed] — the factory that attaches `onObservation`.
+/// ### See also
+/// - [PulseEphemeralPolicy]: The active governance layer for signals.
+/// - [Pulse.governed]: The factory method used to attach observers.
 ///
 /// {@category Pulse}
 sealed class PulseObservation {
   const PulseObservation();
 }
 
-/// A non-terminal progress report for a governed [Pulse].
+
+/// A non-terminal report indicating a milestone in a signal's processing journey.
 ///
-/// The framework emits one of these each time the pulse reports a
-/// processing milestone at a [Cell] — for example when a receptor picks
-/// the pulse up. Progress events always precede the terminal event of
-/// the same execution; a progress report arriving after the terminal
-/// event is dropped.
+/// ### When to use
+/// - **Tracing**: Use this to identify which specific [Cell] is currently
+///   processing a signal.
+/// - **Status Updates**: Provide granular feedback for long-running operations
+///   (e.g., "validating", "persisting").
 ///
-/// Use [message] (an optional status description) to distinguish
-/// stages; the [cell] names *where* the milestone happened.
+/// ### How it works
+/// A [PulseProgress] is emitted by the framework whenever a signal reaches a
+/// significant architectural point, such as entering a receptor. These events
+/// are only valid before a terminal event has been reached.
 final class PulseProgress extends PulseObservation {
   /// The cell that reported the progress milestone.
   final Cell cell;
@@ -72,22 +76,30 @@ final class PulseProgress extends PulseObservation {
       '${message == null ? '' : ', $message'})';
 }
 
-/// The terminal event for a governed [Pulse] that finished successfully.
+/// The terminal observation indicating that a signal finished successfully.
 ///
-/// The pulse argument delivered to `onObservation` carries everything
-/// else — payload, trace, source — so this event is deliberately empty
-/// and flyweight.
+/// ### How it works
+/// This is a flyweight event emitted when a signal's execution path completes
+/// without throwing an exception or violating governance policies. Because
+/// the associated [Pulse] carries the full trace and payload, this class
+/// contains no additional data.
 final class PulseComplete extends PulseObservation {
   const PulseComplete();
 }
 
-/// The terminal event for a governed [Pulse] that failed.
+
+/// The terminal observation indicating that a signal failed during processing.
 ///
-/// A [PulseError] is emitted exactly once per failed execution: when a
-/// receptor or instruction stage throws, or a governance check fails.
-/// The framework catches the failure, drops the pulse (`Receptor.call`
-/// returns `null`), and reports it through the observation channel —
-/// the reactive wave is never torn down by the error itself.
+/// ### When to use
+/// - **Error Recovery**: Use the [error] and [stackTrace] to trigger retry
+///   logic or log system failures.
+/// - **Debugging**: Inspect the failure point within the reactive graph.
+///
+/// ### How it works
+/// A [PulseError] is emitted if a receptor throws an exception or if a
+/// governance check (like a TTL expiration) fails during an active execution
+/// step. The framework catches the error, prevents it from crashing the
+/// reactive wave, and delivers it through this event.
 final class PulseError extends PulseObservation {
   /// The error that terminated the execution.
   final Object error;

@@ -895,9 +895,9 @@ void main() {
         expect(committedEvent, isNotNull);
         expect(committedEvent!.changes, hasLength(2));
         expect(committedEvent!.changes[0].cell, accounts.a);
-        expect(committedEvent!.changes[0].value, 50);
+        expect(committedEvent!.changes[0].snapshot, 50);
         expect(committedEvent!.changes[1].cell, accounts.b);
-        expect(committedEvent!.changes[1].value, 250);
+        expect(committedEvent!.changes[1].snapshot, 250);
         expect(accounts.a.value, 50);
         expect(accounts.b.value, 250);
       });

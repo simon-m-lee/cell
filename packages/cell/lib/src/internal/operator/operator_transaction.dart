@@ -184,7 +184,7 @@ class TransactionUpdated extends TransactionEvent {
 /// and to see exactly what changed.
 class TransactionCommitted extends TransactionEvent {
   /// The list of cells and their new values that were applied.
-  final List<({Cell cell, dynamic value})> changes;
+  final List<({Cell cell, dynamic snapshot})> changes;
 
   const TransactionCommitted(this.changes);
 }
@@ -957,23 +957,23 @@ TransactionScope _transaction([
           // leave earlier writes of THIS commit applied: record each
           // cell's prior value and restore it (in reverse order) before
           // the rollback is reported.
-          final applied = <({Cell cell, dynamic value})>[];
-          final priors = <({Cell cell, dynamic value})>[];
+          final applied = <({Cell cell, dynamic snapshot})>[];
+          final priors = <({Cell cell, dynamic snapshot})>[];
           for (final change in buffer) {
             try {
               final prior = change.cell is ValueCell
                   ? (change.cell as ValueCell).value
                   : null;
-              priors.add((cell: change.cell, value: prior));
+              priors.add((cell: change.cell, snapshot: prior));
               await apply(change.cell, change.newValue);
-              applied.add((cell: change.cell, value: change.newValue));
+              applied.add((cell: change.cell, snapshot: change.newValue));
             } catch (e, st) {
               Object? restoreError;
               StackTrace? restoreStack;
               for (final prior in priors.reversed) {
                 if (prior.cell is ValueCell) {
                   try {
-                    (prior.cell as ValueCell).restoreValue(prior.value);
+                    (prior.cell as ValueCell).restoreValue(prior.snapshot);
                   } catch (re, rst) {
                     restoreError ??= re;
                     restoreStack ??= rst;

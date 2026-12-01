@@ -51,40 +51,45 @@
 <h1><span class="kind-class">PulseObservation</span> class 
     <a href="https://dart.dev/language/class-modifiers#sealed" class="feature feature-sealed" title="The direct subtypes of this class will be checked for exhaustiveness in switches.">sealed</a>
  
-    <span class="category pulse cp-7 linked" title="This is part of the Pulse topic."><a href="../topics/Pulse-topic.html">Pulse</a></span>
+    <span class="category pulse cp-8 linked" title="This is part of the Pulse topic."><a href="../topics/Pulse-topic.html">Pulse</a></span>
 </h1></div>
 
     
 <section class="desc markdown">
-  <p>A passive, one-way report about a governed <a href="../cell/Pulse-class.html">Pulse</a>'s execution.</p>
-<p>Not to be confused with <a href="../cell/PulseEphemeralPolicy-class.html">PulseEphemeralPolicy</a>: the policy <em>governs</em>
-the pulse's existence (TTL, hop limit, invalidation). A
-<a href="../cell/PulseObservation-class.html">PulseObservation</a> merely <em>reports</em> what the pulse did — it never
-decides, mutates, or retires anything. The policy owns the question
-"does this pulse still exist?"; the observation owns the question
-"how did this execution end?".</p>
-<p>A governed pulse emits <a href="../cell/PulseProgress-class.html">PulseProgress</a> zero-or-more times, then
-exactly one terminal event — either <a href="../cell/PulseComplete-class.html">PulseComplete</a> or <a href="../cell/PulseError-class.html">PulseError</a> —
-per execution. Once the terminal event has been delivered, any later
-event for the same pulse (a straggler progress report or a second
-terminal) is dropped and reported to the ambient <a href="https://api.flutter.dev/flutter/dart-async/Zone-class.html">Zone</a> instead.</p>
-<p>The hierarchy is <code>sealed</code>, so a <code>switch</code> over a <a href="../cell/PulseObservation-class.html">PulseObservation</a> is
-exhaustive by construction: every phase — including phases added in
-future minor releases — must be handled by the compiler-checked
-switch. Subclasses use identity equality, matching <a href="../cell/ApplyOutcome-class.html">ApplyOutcome</a>:
-compare <code>.cell</code> / <code>.message</code> / <code>.error</code> directly when structural
-equality is needed.</p>
-<h3 id="lifecycle-vs-execution">Lifecycle vs execution</h3>
-<p><code>PulseEphemeralPolicy.onInvalidate</code> is a <em>lifecycle</em> event on a
-different axis: a pulse retired by its policy emits no terminal
-observation, and a pulse that completed may still be invalidated
-later (for example when a downstream observer retains it past its
-TTL).</p>
-<p>See also:</p>
+  <p>A passive, read-only report describing the execution status of a governed <a href="../cell/Pulse-class.html">Pulse</a>.</p>
+<p>Unlike <a href="../cell/PulseEphemeralPolicy-class.html">PulseEphemeralPolicy</a>, which actively controls a signal's lifecycle (TTL,
+hop limits, and invalidation), <a href="../cell/PulseObservation-class.html">PulseObservation</a> is purely informational. It
+provides a record of what happened during processing without influencing or
+mutating the signal's path.</p>
+<h3 id="execution-lifecycle">Execution Lifecycle</h3>
+<p>A signal in the framework follows a strict observation sequence:</p>
+<ol>
+<li><strong>Progress</strong>: Zero or more <a href="../cell/PulseProgress-class.html">PulseProgress</a> reports emitted during processing.</li>
+<li><strong>Termination</strong>: Exactly one terminal event—either <a href="../cell/PulseComplete-class.html">PulseComplete</a>
+or <a href="../cell/PulseError-class.html">PulseError</a>.</li>
+</ol>
+<p>Once a terminal event is delivered, the observation channel is closed. Any
+subsequent events for that specific execution are considered "stragglers" and
+are redirected to the ambient <a href="https://api.flutter.dev/flutter/dart-async/Zone-class.html">Zone</a> error handler to prevent duplicate
+terminal processing.</p>
+<h3 id="when-to-use">When to use</h3>
 <ul>
-<li><a href="../cell/PulseEphemeralPolicy-class.html">PulseEphemeralPolicy</a> — the <em>active</em> lifecycle governance
-(TTL, hop limit, invalidation) for a pulse.</li>
-<li><a href="../cell/Pulse/Pulse.governed.html">Pulse.governed</a> — the factory that attaches <code>onObservation</code>.</li>
+<li><strong>Telemetry</strong>: Use this to monitor the health and throughput of signals
+moving through the graph.</li>
+<li><strong>Audit Trails</strong>: Capture observations to build a forensic history of how
+specific requests were handled.</li>
+<li><strong>User Feedback</strong>: Map terminal observations back to UI states to notify
+users of success or failure.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<p>The framework uses a "Terminal Latch" mechanism. When a pulse is initiated
+with an <code>onObservation</code> callback, a internal coordinator tracks the status.
+When a <a href="../cell/PulseComplete-class.html">PulseComplete</a> or <a href="../cell/PulseError-class.html">PulseError</a> is received, the latch is set to
+prevented further updates from that specific causal lineage.</p>
+<h3 id="see-also">See also</h3>
+<ul>
+<li><a href="../cell/PulseEphemeralPolicy-class.html">PulseEphemeralPolicy</a>: The active governance layer for signals.</li>
+<li><a href="../cell/Pulse/Pulse.governed.html">Pulse.governed</a>: The factory method used to attach observers.</li>
 </ul>
 </section>
 
@@ -226,7 +231,7 @@ TTL).</p>
 <footer>
   <span class="no-break">
     cell
-      3.0.0
+      3.1.0
   </span>
   
 </footer>

@@ -182,7 +182,7 @@ void main() {
         observer.stop();
       });
 
-      test('asyncMap handles errors gracefully (no emission)', () async {
+      test('asyncMap emits an error pulse when the mapper fails', () async {
         final ingress = Cell.ingress<int>();
         final mapped = Cell.asyncMap<int, int>(
           ingress.cell,
@@ -200,11 +200,12 @@ void main() {
 
         ingress.emit(2);
         await delay(30);
-        expect(rec.pulses, hasLength(1));
+        expect(rec.pulses, hasLength(2));
+        expect(rec.pulses.last.type, 'error');
 
         ingress.emit(3);
         await delay(30);
-        expect(rec.payloads, [2, 6]);
+        expect(rec.payloads, [2, isA<Exception>(), 6]);
       });
     });
 
@@ -733,7 +734,7 @@ void main() {
         expect(rec.payloads, [0, 1, 2]);
       });
 
-      test('fromStream with cancelOnError handles errors', () async {
+      test('fromStream with cancelOnError emits the error then cancels', () async {
         final controller = StreamController<int>();
         final rec = Recorder(
           Cell.fromStream(controller.stream, cancelOnError: true, journal: RecordingJournal()),
@@ -745,9 +746,13 @@ void main() {
 
         controller.addError(Exception('Test error'));
         await delay(10);
+        // The unified contract: the error pulse is emitted, then the
+        // subscription is cancelled so the later value never arrives.
+        expect(rec.payloads, [1, isA<Exception>()]);
+
         controller.add(2);
         await delay(10);
-        expect(rec.payloads, [1]);
+        expect(rec.payloads, [1, isA<Exception>()]);
 
         await controller.close();
       });
@@ -1016,9 +1021,9 @@ void main() {
         expect(rec.payloads, [42]);
       });
 
-      test('fromStream with error after values (no cancelOnError)', () async {
+      test('fromStream emits an error pulse for errors after values (no cancelOnError)', () async {
         final controller = StreamController<int>();
-        final receivedValues = <int>[];
+        final receivedValues = <Object?>[];
         final observer = Cell.observe(
           source: Cell.fromStream(controller.stream, cancelOnError: false, journal: RecordingJournal()),
           effect: (Pulse pulse) {
@@ -1032,7 +1037,7 @@ void main() {
         controller.add(3);
         await delay(20);
 
-        expect(receivedValues, [1, 2, 3]);
+        expect(receivedValues, [1, 2, isA<Exception>(), 3]);
         observer.stop();
         await controller.close();
       });

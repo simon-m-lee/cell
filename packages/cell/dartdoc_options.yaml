@@ -55,6 +55,9 @@ dartdoc:
     "Advanced":
       markdown: guide/HowTo-Advanced.md
       displayName: Advanced
+    "Memory":
+      markdown: guide/HowTo-Memory.md
+      displayName: Memory
     "Pulse Context":
       markdown: guide/HowTo-PulseContext.md
       displayName: "Advanced · Pulse Context"
@@ -85,6 +88,7 @@ dartdoc:
     - "Architecture"
     - "Getting Started"
     - "Core 16 Operators"
+    - "Memory"
     - "Transactions"
     - "Apply + Transactions"
     - "Causal Replay"

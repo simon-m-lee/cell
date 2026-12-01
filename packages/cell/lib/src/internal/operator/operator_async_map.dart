@@ -26,6 +26,19 @@ part of '../../../cell.dart';
 /// its `journal` parameter into that task explicitly — `JournalScope.run`
 /// covers the mapper call itself, not work spawned from it.
 ///
+/// ### Error contract (unified)
+///
+/// A mapper failure emits `Pulse<Object>(type: 'error')` on the output
+/// cell, in **completion order** — the same emission and supersession
+/// rules as value pulses. In `latestOnly` mode a superseded generation's
+/// failure never emits (the future still runs to the end; only its result
+/// is dropped). The failure is retained for late subscribers until a later
+/// pulse replaces it. The source pulse still fails (`_fail`), so the causal
+/// chain records the failure and later values still map. Error pulses are
+/// **not** journalled as effect records — journaling mapper errors for
+/// replay is deferred to a later revision (error-pulse reconstruction),
+/// the same limitation as `fromFuture` / `fromStream`.
+///
 /// ### Concurrency modes
 /// * [concurrency] `0` (default) – unlimited in-flight (mergeMap-style)
 /// * [concurrency] `1` – sequential (concatMap-style)
@@ -132,10 +145,20 @@ Cell _asyncMap<S, T>(
           payload,
           pulse: pulse as PulseBase,
           onResult: emitResult,
-          // Mapper failures must not emit on the output cell (the
-          // "no emission" contract): they fail the source pulse instead,
-          // so the causal chain records them and later values still map.
-          onError: (error, stackTrace) {},
+          // Mapper failures emit an error pulse on the output cell (the
+          // unified error-pulse contract), in completion order. The source
+          // pulse also fails so the causal chain records the failure.
+          onError: (error, stackTrace) {
+            final host = outputRef.target;
+            if (host == null || host.isInvalidated) return;
+            final failure = Pulse<Object>.governed(
+              payload: error,
+              type: 'error',
+              source: host,
+            );
+            _retainLatest(host, failure);
+            host._nucleus.receptor.call(failure);
+          },
         );
         return null; // do not forward source pulse
       },
@@ -169,7 +192,7 @@ class _AsyncMapState<S, T> {
   final bool latestOnly;
   final bool exhaust;
 
-  final List<({S value, PulseBase pulse})> _queue = [];
+  final List<({S snapshot, PulseBase pulse})> _queue = [];
   int _inFlight = 0;
   int _generation = 0;
   // ignore: unused_field
@@ -215,12 +238,12 @@ class _AsyncMapState<S, T> {
       _generation++;
       _queue
         ..clear()
-        ..add((value: value, pulse: pulse));
+        ..add((snapshot: value, pulse: pulse));
       _pump(onResult, onError, generation: _generation);
       return;
     }
 
-    _queue.add((value: value, pulse: pulse));
+    _queue.add((snapshot: value, pulse: pulse));
     _pump(onResult, onError, generation: _generation);
   }
 
@@ -251,7 +274,7 @@ class _AsyncMapState<S, T> {
               effective is RecordingJournal ? effective.consumed : 0;
           final result = await JournalScope.run(
             effective,
-            () => mapper(next.value, journal: effective),
+            () => mapper(next.snapshot, journal: effective),
           );
           // the replay engine cooperative ledger capture: hand the just-recorded
           // effects to the active LedgerScope so the entry for the pulse

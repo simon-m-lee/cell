@@ -503,7 +503,7 @@ Future<void> _tick() => Future<void>.delayed(const Duration(milliseconds: 30));
 bool _boolVal(Cell c) {
   try {
     final dynamic d = c;
-    return d.value as bool? ?? false;
+    return d.snapshot as bool? ?? false;
   } catch (_) {
     return false;
   }
@@ -516,7 +516,7 @@ bool _boolVal(Cell c) {
 int _intVal(Cell c) {
   try {
     final dynamic d = c;
-    return d.value as int? ?? 0;
+    return d.snapshot as int? ?? 0;
   } catch (_) {
     return 0;
   }
@@ -529,7 +529,7 @@ int _intVal(Cell c) {
 String _statusName(Cell c) {
   try {
     final dynamic d = c;
-    final v = d.value;
+    final v = d.snapshot;
     if (v is RoomStatus) return v.name;
   } catch (_) {}
   return 'unknown';
@@ -1187,7 +1187,7 @@ class FrontDesk {
   static T? _peekCell<T>(Cell cell, Type t) {
     try {
       final dynamic dyn = cell;
-      final v = dyn.value;
+      final v = dyn.snapshot;
       if (v is T) return v;
     } catch (_) {}
     return null;
