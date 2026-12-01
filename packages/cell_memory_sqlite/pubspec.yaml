@@ -1,6 +1,8 @@
 name: cell_memory_sqlite
-description: SQLite MemoryStore for cell_memory. Flutter only.
-version: 0.1.0
+description: >-
+  SQLite-backed MemoryStore for cell_memory: durable Cell records with
+  cross-process compare-and-swap and native TTL via sqflite. Flutter only.
+version: 0.1.1
 resolution: workspace
 homepage: https://github.com/simon-m-lee/cell
 repository: https://github.com/simon-m-lee/cell/tree/master/packages/cell_memory_sqlite

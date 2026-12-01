@@ -27,7 +27,7 @@ symbol carries a machine-readable `### AI Agent Guide` block, and the surfaces
 below let an agent reliably pick the right book and generate code that
 compiles against the live API.
 
-1. **Version pin:** `cell 3.1.0`, `cell_flow 1.3.1`, `cell_tissue 3.0.1`.
+1. **Version pin:** `cell 3.1.1`, `cell_flow 1.3.1`, `cell_tissue 3.0.1`.
 2. **Preflight:** `dart run tool/ai_preflight.dart` — prints the resolved versions and any stale pins.
 3. **API chooser:** `lib/doc/api_chooser.dart` (generated from the `### AI Agent Guide` doc blocks; the same matrix ships inside the package skill at `skills/cell-tissue-collections/references/api_chooser.md`).
 4. **Layer guides:**

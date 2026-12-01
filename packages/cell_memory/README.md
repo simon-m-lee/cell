@@ -20,7 +20,7 @@ depends on Flutter, `sqflite`, or Firebase.
 
 Read this before opening any other page.
 
-1. **Version pin:** `cell 3.1.0`, `cell_memory 1.0.2`.
+1. **Version pin:** `cell 3.1.1`, `cell_memory 1.0.2`.
 2. **Entry points:** `MemoryCell.open`, `remember`, `MemoryWritePolicy`,
    `MemoryPulse`, `MemoryEnvelope`, `MemoryAction`, `MemoryCell.allow`.
 3. **Layer guides:** the umbrella pipeline is
@@ -152,7 +152,7 @@ Add `cell_memory` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  cell: ^3.1.0
+  cell: ^3.1.1
   cell_memory: ^1.0.2
 ```
 

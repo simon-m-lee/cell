@@ -1,3 +1,10 @@
+## Cell (3.1.1) - Ecosystem README update
+
+Docs-only patch: the README now presents `cell_memory` (durable
+state) and `cell_skin` (the network boundary) as first-class members of
+the core Cell ecosystem — in the install/import section, the ecosystem
+table, the "how the pieces fit together" bullets, and the version pins.
+
 ## Cell (3.1.0) - Unified Async Error Pulses
 
 Minor release — the unified error-pulse contract (RFC-001 of the

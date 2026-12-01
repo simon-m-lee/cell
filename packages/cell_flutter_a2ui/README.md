@@ -8,7 +8,7 @@ explicit projection, never a competing store.
 
 ```yaml
 dependencies:
-  cell: ^3.1.0
+  cell: ^3.1.1
   cell_flutter: ^2.0.0
   cell_tissue: ^3.0.1
   a2ui_core: ^0.8.0

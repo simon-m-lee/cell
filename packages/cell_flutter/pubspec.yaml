@@ -34,7 +34,7 @@ dependencies:
   # relies on for late-subscriber seeding), and the unified error-pulse
   # contract for fromStream / asyncMap (RFC-001) all shipped by this
   # release line.
-  cell: ^3.1.0
+  cell: ^3.1.1
   # Required at resolution time (lib/hooks.dart imports it); optional at
   # import time — only `package:cell_flutter/hooks.dart` users see it.
   # Wide floor keeps 0.20.x consumers working while supporting the latest

@@ -427,7 +427,7 @@ Prefer the individual packages when you want fine-grained dependencies:
 
 ```yaml
 dependencies:
-  cell: ^3.1.0
+  cell: ^3.1.1
   cell_flow: ^1.3.1
   cell_tissue: ^3.0.1
   cell_skin: ^1.1.2          # network boundary: REST + MCP over the graph
@@ -558,13 +558,13 @@ dart run example/stability_search_demo.dart
 | Package | Version | Status |
 |---|---|---|
 | `mitosis` | `3.4.0` | Stable — on pub.dev |
-| `cell` | `3.1.0` | Stable — on pub.dev (Causal Replay + Pulse serialization + unified async error pulses) |
+| `cell` | `3.1.1` | Stable — on pub.dev (Causal Replay + Pulse serialization + unified async error pulses) |
 | `cell_flow` | `1.3.1` | Stable — on pub.dev |
 | `cell_tissue` | `3.0.1` | Stable — on pub.dev (Tissue serialization) |
 | `cell_skin` | `1.1.2` | Stable — network boundary (REST + MCP adapters, cell-shaped client) |
 | `cell_memory` | `1.0.2` | Stable — durable state (`MemoryCell`, in-memory and file stores) |
 | `cell_memory_firebase` | `1.0.0` | Firestore-backed `MemoryStore` |
-| `cell_memory_sqlite` | `0.1.0` | New — SQLite-backed `MemoryStore` (Flutter) |
+| `cell_memory_sqlite` | `0.1.1` | New — SQLite-backed `MemoryStore` (Flutter) |
 | `cell_tissue_memory` | `0.1.0` | New — durable Tissue persistence (`MemoryTissue` over `MemoryStore`) |
 | `cell_flutter` | `2.0.0` | Stable — on pub.dev |
 | `cell_flutter_persistence` | `1.0.0` | Stable — on pub.dev |

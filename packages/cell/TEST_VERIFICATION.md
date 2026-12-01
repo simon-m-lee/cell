@@ -1,7 +1,7 @@
 # cell package - Test Verification Report
 
-**Generated:** 2026-12-01
-**Package:** cell (v3.1.0)
+**Generated:** 2026-12-02
+**Package:** cell (v3.1.1)
 **Test Files Analyzed:** 92
 **Total Tests:** 1589 (0 skipped)
 
@@ -125,7 +125,7 @@ This file is **generated**. Edit the script flags or the stub sections at the bo
 
 ### Snapshot
 
-Last `dart test` is **green**: **1613 passed**, 0 failed (exit 0).
+Last `dart test` is **red**: 1612 passed, **1 failed** (exit 1).
 
 `lib/` line coverage is **93.5%** (3586 / 3836).
 
@@ -138,7 +138,7 @@ No `lib/` file is below 70% in this lcov.
 | **Total Test Files** | 92 |
 | **Total Tests** | 1589 |
 | **Skipped** | 0 |
-| **Last full run** | 1613 passed, 0 failed, 0 skipped (exit 0) |
+| **Last full run** | 1612 passed, 1 failed, 0 skipped (exit 1) |
 | **Test Groups** | 309 (`group(` declarations) |
 | **Async-ish tests** | ~530 (heuristic) |
 | **Line coverage (`lib/`)** | **93.5%** (3586 / 3836) |
@@ -3192,33 +3192,36 @@ dart test \
 
 | Passed | Failed | Skipped | Exit |
 |-------:|-------:|--------:|-----:|
-| 1613 | 0 | 0 | 0 |
+| 1612 | 1 | 0 | 1 |
 
-Status: **green**.
+Status: **red**.
 
 <details><summary>tail of test log</summary>
 
 ```
-0:04 +1597: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1598: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1599: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:04 +1600: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1600: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1601: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1602: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1603: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1604: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1605: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1606: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1607: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1608: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1609: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1610: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1611: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:05 +1612: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:06 +1612: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:06 +1613: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                          
-00:06 +1613: All tests passed!
+                                                                   
+00:05 +1597 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1598 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1599 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1600 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1601 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1602 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1603 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1604 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1605 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1606 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1607 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1608 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1609 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1610 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:05 +1611 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:06 +1611 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:07 +1611 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:07 +1612 -1: test/replay/engine/pulses_500_replay_test.dart: 500 pulses replay deterministically with effects                                                                                       
+00:07 +1612 -1: Some tests failed.                                                                                                                                                                     
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.
 ```
 
 </details>
@@ -3377,4 +3380,4 @@ test/
 
 **Total lines of test code:** 27,304
 
-*Generated 2026-12-01 by generate_test_verification.py*
+*Generated 2026-12-02 by generate_test_verification.py*

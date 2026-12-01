@@ -45,13 +45,15 @@
 <section class="desc markdown">
   <h1 id="cell">cell</h1>
 <h2 id="install-and-import">Install and import</h2>
-<pre class="language-bash"><code class="language-bash">dart pub add cell cell_flow cell_tissue 
+<pre class="language-bash"><code class="language-bash">dart pub add cell cell_flow cell_tissue cell_memory cell_skin
 # Flutter apps: flutter pub add cell_flutter
 </code></pre>
 <pre class="language-dart"><code class="language-dart">import 'package:cell/cell.dart';                 // core — state, events, governance
 import 'package:cell/replay.dart';               // causal replay
 import 'package:cell_flow/cell_flow.dart';       // orchestration — re-exports package:cell
 import 'package:cell_tissue/cell_tissue.dart';   // application collections
+import 'package:cell_memory/cell_memory.dart';   // durable state — MemoryCell + MemoryStore
+import 'package:cell_skin/cell_skin.dart';       // network boundary — REST/MCP surface
 import 'package:cell_flutter/cell_flutter.dart'; // Flutter widgets, hooks, testing
 </code></pre>
 <h2 id="ai-agents-start-here">AI agents start here</h2>
@@ -65,7 +67,8 @@ carries a machine-readable <code>### AI Agent Guide</code> block, and the surfac
 let an agent reliably pick the right factory and generate code that compiles
 against the live API.</p>
 <ol>
-<li><strong>Version pin:</strong> <code>cell 3.1.0</code>, <code>cell_flow 1.3.1</code>, <code>cell_tissue 3.0.1</code>.</li>
+<li><strong>Version pin:</strong> <code>cell 3.1.0</code>, <code>cell_flow 1.3.1</code>, <code>cell_tissue 3.0.1</code>,
+<code>cell_memory 1.0.2</code>, <code>cell_skin 1.1.2</code>.</li>
 <li><strong>Preflight:</strong> <code>dart run tool/ai_preflight.dart</code> — prints the resolved versions and any stale pins.</li>
 <li><strong>API chooser:</strong> <code>lib/doc/api_chooser.dart</code> (generated from the <code>### AI Agent Guide</code> doc blocks; the same matrix ships inside the package skill at <code>skills/cell-core/references/api_chooser.md</code>).</li>
 <li><strong>Layer guides:</strong>
@@ -133,7 +136,8 @@ operators. Plain Dart state, plus a governance contract.</p>
 <p><code>cell</code> is the <strong>core foundation package</strong> of the Cell Framework (Mitosis).
 Around it sits a small ecosystem of independent, interoperable packages:
 <strong>cell_flow</strong> (orchestration), <strong>cell_tissue</strong> (application collections),
-<strong>cell_flutter</strong> (Flutter bindings).</p>
+<strong>cell_memory</strong> (durable state), <strong>cell_skin</strong> (the network boundary),
+and <strong>cell_flutter</strong> (Flutter bindings).</p>
 <p>Although <code>cell</code> is the foundation, the packages are <strong>interchangeable
 building blocks</strong> — each one is independent, each one composes with the
 others on the same graph, and you adopt only the ones your application
@@ -311,6 +315,16 @@ your application needs.</p>
 <td><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_tissue/README.md">cell_tissue README</a></td>
 </tr>
 <tr>
+<td><strong>cell_memory</strong></td>
+<td>Durable state: <code>MemoryCell</code> over a <code>MemoryStore</code> (in-memory, file, Firestore, SQLite) with compare-and-swap revisions, replay without write-back, and durable Tissue persistence</td>
+<td><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_memory/README.md">cell_memory README</a></td>
+</tr>
+<tr>
+<td><strong>cell_skin</strong></td>
+<td>The network boundary: expose a Cell graph over REST/MCP with binding tables, cursor and idempotency semantics, and the cell-shaped client</td>
+<td><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_skin/README.md">cell_skin README</a></td>
+</tr>
+<tr>
 <td><strong>cell_flutter</strong></td>
 <td>Flutter bindings: widgets (<code>CellBuilder</code>, <code>CellSelector</code>, …), hooks, error boundary, and a full testing surface</td>
 <td><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/README.md">cell_flutter README</a></td>
@@ -323,13 +337,21 @@ your application needs.</p>
 <code>cell_flow</code> even re-exports <code>package:cell</code> — so flow pipelines and
 collections run on the same graph, gates, and transactions described
 above.</li>
+<li><strong>cell_memory</strong> is the durability runtime: <code>MemoryCell</code> keeps a <code>Cell</code>
+under a stable id and writes it through to a <code>MemoryStore</code>, so a
+value survives restarts with the same revision and conflict semantics
+the graph already enforces.</li>
+<li><strong>cell_skin</strong> is the network boundary: it exposes the same graph to
+remote consumers as a <code>Pulse&lt;WireMessage&gt;</code> stream, preserving
+receipts, cursors, and authority gates end to end.</li>
 <li><strong>cell_flutter</strong> is the widget layer for Flutter applications; plain
 Dart applications simply skip it.</li>
 </ul>
 <p>Any combination is supported: a CLI can use only <code>cell</code>; a pipeline can
-use <code>cell</code> + <code>cell_flow</code>; a service can use <code>cell</code> + <code>cell_tissue</code>;
-a Flutter app can use all six. The current release line of
-every package is listed in the <a href="https://github.com/simon-m-lee/cell#readme">root README</a>.</p>
+use <code>cell</code> + <code>cell_flow</code>; a service can use <code>cell</code> + <code>cell_tissue</code>; a
+server can expose <code>cell</code> + <code>cell_skin</code>; a restart-safe app can use
+<code>cell</code> + <code>cell_memory</code>; a Flutter app can use all six. The current
+release line of every package is listed in the <a href="https://github.com/simon-m-lee/cell#readme">root README</a>.</p>
 <hr>
 <h2 id="table-of-contents">Table of Contents</h2>
 <ul>
@@ -418,7 +440,7 @@ switch (outcome) {
 <li>Multi-cell commits (<code>transaction</code>) or staged commands with undo (<code>txApply</code>)</li>
 <li>Debounce / throttle as library behavior rather than ad-hoc <code>Timer</code>s</li>
 </ul>
-<p>It is more machinery than you need for a couple of flags, a basic form, or a single <code>Future</code>. For Rx-style combinators (<code>merge</code>, <code>zip</code>, <code>scan</code>, windows), use <strong>cell_flow</strong>; for governed collections, <strong>cell_tissue</strong>; for a REST/MCP surface over the graph, for Flutter widgets, <strong>cell_flutter</strong>.</p>
+<p>It is more machinery than you need for a couple of flags, a basic form, or a single <code>Future</code>. For Rx-style combinators (<code>merge</code>, <code>zip</code>, <code>scan</code>, windows), use <strong>cell_flow</strong>; for governed collections, <strong>cell_tissue</strong>; for restart-safe values, <strong>cell_memory</strong>; for a REST/MCP surface over the graph, <strong>cell_skin</strong>; for Flutter widgets, <strong>cell_flutter</strong>.</p>
 <hr>
 <h2 id="install">Install</h2>
 <p>The package is on pub.dev. From this monorepo:</p>
@@ -853,7 +875,7 @@ of <code>package:cell</code>.
 <footer>
   <span class="no-break">
     cell
-      3.1.0
+      3.1.1
   </span>
   
 </footer>

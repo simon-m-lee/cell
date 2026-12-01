@@ -29,7 +29,7 @@ dependencies:
   # from pub.dev. Publishing 0.1.0 requires cell 3.1.0, cell_flutter
   # 2.0.0, and cell_tissue 3.0.1 to be on pub.dev first
   # (doc/release/0.1.0-checklist.md).
-  cell: ^3.1.0
+  cell: ^3.1.1
   cell_flutter: ^2.0.0
   # CellList virtualizes TissueList rows and the data-model adapter can
   # project a tissue as a JSON array.
