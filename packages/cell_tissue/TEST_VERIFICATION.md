@@ -1,9 +1,9 @@
 # cell_tissue package - Test Verification Report
 
-**Generated:** 2026-11-29
-**Package:** cell_tissue (v3.0.0)
-**Test Files Analyzed:** 49
-**Total Tests:** 587 (0 skipped)
+**Generated:** 2026-12-01
+**Package:** cell_tissue (v3.0.1)
+**Test Files Analyzed:** 50
+**Total Tests:** 588 (0 skipped)
 
 ---
 
@@ -17,52 +17,53 @@
   - [ai_guide_examples_test.dart](#file-1-ai_guide_examples_test.dart-3-tests)
   - [ai_preflight_test.dart](#file-2-ai_preflight_test.dart-1-tests)
   - [api_chooser_up_to_date_test.dart](#file-3-api_chooser_up_to_date_test.dart-2-tests)
-  - [seam_test.dart](#file-4-seam_test.dart-2-tests)
-  - [test_tissue_test.dart](#file-5-test_tissue_test.dart-15-tests)
-  - [byte_identity_test.dart](#file-6-byte_identity_test.dart-0-tests)
-  - [compatibility_test.dart](#file-7-compatibility_test.dart-5-tests)
-  - [context_throw_test.dart](#file-8-context_throw_test.dart-8-tests)
-  - [decode_error_test.dart](#file-9-decode_error_test.dart-13-tests)
-  - [fuzz_test.dart](#file-10-fuzz_test.dart-3-tests)
-  - [source_pattern_test.dart](#file-11-source_pattern_test.dart-3-tests)
-  - [isolation_test.dart](#file-12-isolation_test.dart-4-tests)
-  - [ofat_test.dart](#file-13-ofat_test.dart-5-tests)
-  - [pairwise_test.dart](#file-14-pairwise_test.dart-1-tests)
-  - [property_test.dart](#file-15-property_test.dart-0-tests)
-  - [record_round_trip_test.dart](#file-16-record_round_trip_test.dart-7-tests)
-  - [registry_test.dart](#file-17-registry_test.dart-6-tests)
-  - [round_trip_test.dart](#file-18-round_trip_test.dart-0-tests)
-  - [sentinels_test.dart](#file-19-sentinels_test.dart-11-tests)
-  - [skip_provenance_test.dart](#file-20-skip_provenance_test.dart-9-tests)
-  - [strict_throws_test.dart](#file-21-strict_throws_test.dart-15-tests)
-  - [synapses_test.dart](#file-22-synapses_test.dart-4-tests)
-  - [tissue_from_json_test.dart](#file-23-tissue_from_json_test.dart-23-tests)
-  - [traversal_safety_test.dart](#file-24-traversal_safety_test.dart-25-tests)
-  - [typed_decode_test.dart](#file-25-typed_decode_test.dart-11-tests)
-  - [unmodifiable_test.dart](#file-26-unmodifiable_test.dart-9-tests)
-  - [batch_metadata_preserved_test.dart](#file-27-batch_metadata_preserved_test.dart-2-tests)
-  - [dispatch_rejects_unknown_test.dart](#file-28-dispatch_rejects_unknown_test.dart-2-tests)
-  - [test_tissue_user_propagation_test.dart](#file-29-test_tissue_user_propagation_test.dart-3-tests)
-  - [tissue_list_create_growable_test.dart](#file-30-tissue_list_create_growable_test.dart-3-tests)
-  - [tissue_set_from_nucleus_cast_test.dart](#file-31-tissue_set_from_nucleus_cast_test.dart-4-tests)
-  - [unmodifiable_is_live_test.dart](#file-32-unmodifiable_is_live_test.dart-8-tests)
-  - [test_tissue_chain_test.dart](#file-33-test_tissue_chain_test.dart-12-tests)
-  - [value_container_test.dart](#file-34-value_container_test.dart-1-tests)
-  - [tissue_apply_command_test.dart](#file-35-tissue_apply_command_test.dart-4-tests)
-  - [tissue_async_rule_test.dart](#file-36-tissue_async_rule_test.dart-22-tests)
-  - [tissue_container_test.dart](#file-37-tissue_container_test.dart-5-tests)
-  - [tissue_list_test.dart](#file-38-tissue_list_test.dart-49-tests)
-  - [tissue_map_test.dart](#file-39-tissue_map_test.dart-63-tests)
-  - [tissue_pulse_test.dart](#file-40-tissue_pulse_test.dart-26-tests)
-  - [tissue_queue_test.dart](#file-41-tissue_queue_test.dart-40-tests)
-  - [tissue_receptor_test.dart](#file-42-tissue_receptor_test.dart-17-tests)
-  - [tissue_resolvers_test.dart](#file-43-tissue_resolvers_test.dart-20-tests)
-  - [tissue_set_test.dart](#file-44-tissue_set_test.dart-51-tests)
-  - [tissue_test.dart](#file-45-tissue_test.dart-35-tests)
-  - [tissue_to_cell_test.dart](#file-46-tissue_to_cell_test.dart-2-tests)
-  - [tissue_value_test.dart](#file-47-tissue_value_test.dart-28-tests)
-  - [tissue_vs_cell_differential_test.dart](#file-48-tissue_vs_cell_differential_test.dart-2-tests)
-  - [user_ask_acceptance_test.dart](#file-49-user_ask_acceptance_test.dart-3-tests)
+  - [guide_howto_memory_test.dart](#file-4-guide_howto_memory_test.dart-1-tests)
+  - [seam_test.dart](#file-5-seam_test.dart-2-tests)
+  - [test_tissue_test.dart](#file-6-test_tissue_test.dart-15-tests)
+  - [byte_identity_test.dart](#file-7-byte_identity_test.dart-0-tests)
+  - [compatibility_test.dart](#file-8-compatibility_test.dart-5-tests)
+  - [context_throw_test.dart](#file-9-context_throw_test.dart-8-tests)
+  - [decode_error_test.dart](#file-10-decode_error_test.dart-13-tests)
+  - [fuzz_test.dart](#file-11-fuzz_test.dart-3-tests)
+  - [source_pattern_test.dart](#file-12-source_pattern_test.dart-3-tests)
+  - [isolation_test.dart](#file-13-isolation_test.dart-4-tests)
+  - [ofat_test.dart](#file-14-ofat_test.dart-5-tests)
+  - [pairwise_test.dart](#file-15-pairwise_test.dart-1-tests)
+  - [property_test.dart](#file-16-property_test.dart-0-tests)
+  - [record_round_trip_test.dart](#file-17-record_round_trip_test.dart-7-tests)
+  - [registry_test.dart](#file-18-registry_test.dart-6-tests)
+  - [round_trip_test.dart](#file-19-round_trip_test.dart-0-tests)
+  - [sentinels_test.dart](#file-20-sentinels_test.dart-11-tests)
+  - [skip_provenance_test.dart](#file-21-skip_provenance_test.dart-9-tests)
+  - [strict_throws_test.dart](#file-22-strict_throws_test.dart-15-tests)
+  - [synapses_test.dart](#file-23-synapses_test.dart-4-tests)
+  - [tissue_from_json_test.dart](#file-24-tissue_from_json_test.dart-23-tests)
+  - [traversal_safety_test.dart](#file-25-traversal_safety_test.dart-25-tests)
+  - [typed_decode_test.dart](#file-26-typed_decode_test.dart-11-tests)
+  - [unmodifiable_test.dart](#file-27-unmodifiable_test.dart-9-tests)
+  - [batch_metadata_preserved_test.dart](#file-28-batch_metadata_preserved_test.dart-2-tests)
+  - [dispatch_rejects_unknown_test.dart](#file-29-dispatch_rejects_unknown_test.dart-2-tests)
+  - [test_tissue_user_propagation_test.dart](#file-30-test_tissue_user_propagation_test.dart-3-tests)
+  - [tissue_list_create_growable_test.dart](#file-31-tissue_list_create_growable_test.dart-3-tests)
+  - [tissue_set_from_nucleus_cast_test.dart](#file-32-tissue_set_from_nucleus_cast_test.dart-4-tests)
+  - [unmodifiable_is_live_test.dart](#file-33-unmodifiable_is_live_test.dart-8-tests)
+  - [test_tissue_chain_test.dart](#file-34-test_tissue_chain_test.dart-12-tests)
+  - [value_container_test.dart](#file-35-value_container_test.dart-1-tests)
+  - [tissue_apply_command_test.dart](#file-36-tissue_apply_command_test.dart-4-tests)
+  - [tissue_async_rule_test.dart](#file-37-tissue_async_rule_test.dart-22-tests)
+  - [tissue_container_test.dart](#file-38-tissue_container_test.dart-5-tests)
+  - [tissue_list_test.dart](#file-39-tissue_list_test.dart-49-tests)
+  - [tissue_map_test.dart](#file-40-tissue_map_test.dart-63-tests)
+  - [tissue_pulse_test.dart](#file-41-tissue_pulse_test.dart-26-tests)
+  - [tissue_queue_test.dart](#file-42-tissue_queue_test.dart-40-tests)
+  - [tissue_receptor_test.dart](#file-43-tissue_receptor_test.dart-17-tests)
+  - [tissue_resolvers_test.dart](#file-44-tissue_resolvers_test.dart-20-tests)
+  - [tissue_set_test.dart](#file-45-tissue_set_test.dart-51-tests)
+  - [tissue_test.dart](#file-46-tissue_test.dart-35-tests)
+  - [tissue_to_cell_test.dart](#file-47-tissue_to_cell_test.dart-2-tests)
+  - [tissue_value_test.dart](#file-48-tissue_value_test.dart-28-tests)
+  - [tissue_vs_cell_differential_test.dart](#file-49-tissue_vs_cell_differential_test.dart-2-tests)
+  - [user_ask_acceptance_test.dart](#file-50-user_ask_acceptance_test.dart-3-tests)
 - [Runtime Verification Status](#runtime-verification-status)
   - [Last `dart test`](#last-dart-test)
   - [Line Coverage (`lib/`)](#line-coverage-lib)
@@ -73,13 +74,13 @@
 
 ## Executive Summary
 
-The cell_tissue test suite contains **587 unit tests** across **49 files** in `test/`. Counts are `test(` declarations.
+The cell_tissue test suite contains **588 unit tests** across **50 files** in `test/`. Counts are `test(` declarations.
 
 This file is **generated**. Edit the script flags or the stub sections at the bottom; do not hand-count `test(`.
 
 ### Snapshot
 
-Last `dart test` is **green**: **809 passed**, 0 failed (exit 0).
+Last `dart test` is **red**: 767 passed, **43 failed** (exit 1).
 
 `lib/` line coverage is **72.8%** (2395 / 3289).
 
@@ -89,12 +90,12 @@ Below 70%: `lib/src/instruction/ai_tissue_command.dart`, `lib/src/instruction/ai
 
 | Metric | Value |
 |--------|-------|
-| **Total Test Files** | 49 |
-| **Total Tests** | 587 |
+| **Total Test Files** | 50 |
+| **Total Tests** | 588 |
 | **Skipped** | 0 |
-| **Last full run** | 809 passed, 0 failed, 0 skipped (exit 0) |
+| **Last full run** | 767 passed, 43 failed, 0 skipped (exit 1) |
 | **Test Groups** | 121 (`group(` declarations) |
-| **Async-ish tests** | ~129 (heuristic) |
+| **Async-ish tests** | ~130 (heuristic) |
 | **Line coverage (`lib/`)** | **72.8%** (2395 / 3289) |
 
 ---
@@ -103,56 +104,57 @@ Below 70%: `lib/src/instruction/ai_tissue_command.dart`, `lib/src/instruction/ai
 
 | # | File | Lines | Tests | Size | Focus |
 |---|------|------:|------:|------:|-------|
-| 1 | ai_guide_examples_test.dart | 43 | 3 | 1.7 KB | ai guide examples test |
+| 1 | ai_guide_examples_test.dart | 43 | 3 | 1.6 KB | ai guide examples test |
 | 2 | ai_preflight_test.dart | 22 | 1 | 0.8 KB | ai preflight test |
 | 3 | api_chooser_up_to_date_test.dart | 36 | 2 | 1.4 KB | api chooser up to date test |
-| 4 | seam_test.dart | 52 | 2 | 2.0 KB | seam test |
-| 5 | test_tissue_test.dart | 228 | 15 | 8.3 KB | test test; groups: TestTissue sentinel policies, TestTissue rule policies, TestTissue.chain pipelines, TestElementRule |
-| 6 | byte_identity_test.dart | 28 | 0 | 0.7 KB | byte identity test; groups: byte identity |
-| 7 | compatibility_test.dart | 95 | 5 | 3.5 KB | compatibility test; groups: 1.0.0 compatibility fixtures, forward compatibility |
-| 8 | context_throw_test.dart | 100 | 8 | 4.1 KB | context throw test; groups: non-encodable context dimension |
-| 9 | decode_error_test.dart | 147 | 13 | 5.4 KB | decode error test; groups: decoder cast failures are TissueNucleusDecodeError, wire validation tightening |
-| 10 | fuzz_test.dart | 111 | 3 | 4.1 KB | fuzz test; groups: decode fuzz, encode fuzz, crash isolation |
-| 11 | source_pattern_test.dart | 131 | 3 | 4.9 KB | source pattern test |
-| 12 | isolation_test.dart | 69 | 4 | 2.6 KB | isolation test |
-| 13 | ofat_test.dart | 114 | 5 | 3.6 KB | ofat test; groups: OFAT, OFAT — decode-side perturbations |
-| 14 | pairwise_test.dart | 30 | 1 | 0.8 KB | pairwise test; groups: pairwise |
-| 15 | property_test.dart | 103 | 0 | 3.7 KB | property test; groups: P1 — round-trip preserves observable state, P2 — byte identity / idempotence, P3 — strictness contract, P4 — decoder error uniformity |
-| 16 | record_round_trip_test.dart | 79 | 7 | 2.9 KB | record round trip test; groups: record round-trip fidelity (documented limitation) |
-| 17 | registry_test.dart | 89 | 6 | 3.4 KB | registry test; groups: resolver prefix convention |
-| 18 | round_trip_test.dart | 27 | 0 | 0.7 KB | round trip test; groups: baseline round-trip |
-| 19 | sentinels_test.dart | 161 | 11 | 6.3 KB | sentinels test; groups: sentinel semantics |
-| 20 | skip_provenance_test.dart | 130 | 9 | 4.7 KB | skip provenance test; groups: __decode_skipped__ provenance, skip-wrapper marker |
-| 21 | strict_throws_test.dart | 161 | 15 | 6.2 KB | strict throws test; groups: encodeTissueNucleus strict gates, lenient-mode security |
-| 22 | synapses_test.dart | 53 | 4 | 2.1 KB | synapses test; groups: synapses closed-enum semantics |
-| 23 | tissue_from_json_test.dart | 278 | 23 | 11.1 KB | from json test; groups: Tissue.fromJson — decode basics, Tissue.fromJson — rule handling, Tissue.fromJson — overrides, Tissue.fromJson — error surface |
-| 24 | traversal_safety_test.dart | 299 | 25 | 10.0 KB | traversal safety test; groups: cycle detection on encode, depth limiting on encode, depth limiting on decode |
-| 25 | typed_decode_test.dart | 143 | 11 | 5.2 KB | typed decode test; groups: typed decodes, _jsonDecodeValue<E> fast path is pinned |
-| 26 | unmodifiable_test.dart | 123 | 9 | 5.4 KB | unmodifiable test; groups: unmodifiable rule semantics, deputy and unmodifiable flattening (ported from legacy suite) |
-| 27 | batch_metadata_preserved_test.dart | 44 | 2 | 1.6 KB | batch metadata preserved test; groups: TissuePulse.batch metadata |
-| 28 | dispatch_rejects_unknown_test.dart | 41 | 2 | 1.2 KB | dispatch rejects unknown test; groups: Unmodifiable dispatch rejects unknown functions |
-| 29 | test_tissue_user_propagation_test.dart | 54 | 3 | 1.7 KB | test user propagation test; groups: TestTissue metadata propagation |
-| 30 | tissue_list_create_growable_test.dart | 37 | 3 | 1.4 KB | list create growable test; groups: TissueList growable contracts |
-| 31 | tissue_set_from_nucleus_cast_test.dart | 39 | 4 | 1.5 KB | set from nucleus cast test; groups: fromNucleus accepts public nucleus types |
-| 32 | unmodifiable_is_live_test.dart | 72 | 8 | 2.5 KB | unmodifiable is live test; groups: UnmodifiableTissue is live |
-| 33 | test_tissue_chain_test.dart | 159 | 12 | 5.7 KB | test chain test; groups: TestTissue.chain — null strategy(parent preservation), TestTissue.chain — strategy variants(chain parity), TestTissue.chain — composition and edges |
-| 34 | value_container_test.dart | 32 | 1 | 1.4 KB | value container test; groups: ValueContainer.value bypass pin |
-| 35 | tissue_apply_command_test.dart | 89 | 4 | 2.7 KB | apply command test; groups: Tissue Apply command model |
-| 36 | tissue_async_rule_test.dart | 247 | 22 | 8.9 KB | async rule test; groups: async TestTissue rules on TissueList, async TestTissue rules on TissueSet, async TestTissue rules on TissueMap, async TestTissue rules on TissueQueue, async TestTissue rules on TissueValue |
-| 37 | tissue_container_test.dart | 50 | 5 | 1.7 KB | container test; groups: Container strategies |
-| 38 | tissue_list_test.dart | 577 | 49 | 17.0 KB | list test; groups: TissueList factories, TissueList read operations, TissueList mutations, TissueListNucleus factories, TissueList.unmodifiable, TissueList.deputy… |
-| 39 | tissue_map_test.dart | 773 | 63 | 24.5 KB | map test; groups: TissueMap factories, TissueMap read operations, TissueMap mutations, TissueMapNucleus factories, TissueMap.unmodifiable, TissueMap.deputy… |
-| 40 | tissue_pulse_test.dart | 368 | 26 | 11.0 KB | pulse test; groups: TissuePulse.batch and CollectiveTissuePulse, TissuePulse evolution, TissuePulse shell, TissuePulse unmodifiable, TissueEvent classification, groupBy utility |
-| 41 | tissue_queue_test.dart | 481 | 40 | 14.0 KB | queue test; groups: TissueQueue factories, TissueQueue read operations, TissueQueue mutations, TissueQueueNucleus factories, TissueQueue.unmodifiable, TissueQueue.deputy… |
-| 42 | tissue_receptor_test.dart | 290 | 17 | 9.3 KB | receptor test; groups: TissueReceptor.passThrough, TissueReceptor factory, TissueReceptorBase.call |
-| 43 | tissue_resolvers_test.dart | 202 | 20 | 7.8 KB | resolvers test; groups: TissueResolver — class contract, Widening proof — CellResolver accepted everywhere, Element and bind resolution under the new class |
-| 44 | tissue_set_test.dart | 594 | 51 | 17.4 KB | set test; groups: TissueSet factories, TissueSet read operations, TissueSet mutations, TissueSetNucleus factories, TissueSet.unmodifiable, TissueSet.deputy… |
-| 45 | tissue_test.dart | 464 | 35 | 14.3 KB | test; groups: Tissue primary factory, Tissue.governed, Tissue.empty, TissueNever sentinel, Tissue.fromNucleus and Tissue.create, Tissue.deputy… |
-| 46 | tissue_to_cell_test.dart | 69 | 2 | 2.9 KB | to cell test; groups: cross-package integration — Tissue → JSON → Cell / Tissue |
-| 47 | tissue_value_test.dart | 361 | 28 | 11.0 KB | value test; groups: TissueValue factories, TissueValue reads and writes, TissueValueNucleus factories, TissueValue.unmodifiable, TissueValue.deputy, TissueValue async… |
-| 48 | tissue_vs_cell_differential_test.dart | 59 | 2 | 2.3 KB | vs cell differential test; groups: differential — tissue nucleus vs demoted cell |
-| 49 | user_ask_acceptance_test.dart | 52 | 3 | 2.0 KB | user ask acceptance test; groups: the original ask — Tissue JSON to Cell |
-| **Total** | | **8,006** | **587** | **269.1 KB** | |
+| 4 | guide_howto_memory_test.dart | 198 | 1 | 6.7 KB | guide howto memory test |
+| 5 | seam_test.dart | 52 | 2 | 1.9 KB | seam test |
+| 6 | test_tissue_test.dart | 228 | 15 | 8.3 KB | test test; groups: TestTissue sentinel policies, TestTissue rule policies, TestTissue.chain pipelines, TestElementRule |
+| 7 | byte_identity_test.dart | 28 | 0 | 0.7 KB | byte identity test; groups: byte identity |
+| 8 | compatibility_test.dart | 95 | 5 | 3.4 KB | compatibility test; groups: 1.0.0 compatibility fixtures, forward compatibility |
+| 9 | context_throw_test.dart | 100 | 8 | 4.0 KB | context throw test; groups: non-encodable context dimension |
+| 10 | decode_error_test.dart | 147 | 13 | 5.2 KB | decode error test; groups: decoder cast failures are TissueNucleusDecodeError, wire validation tightening |
+| 11 | fuzz_test.dart | 111 | 3 | 3.9 KB | fuzz test; groups: decode fuzz, encode fuzz, crash isolation |
+| 12 | source_pattern_test.dart | 131 | 3 | 4.8 KB | source pattern test |
+| 13 | isolation_test.dart | 69 | 4 | 2.5 KB | isolation test |
+| 14 | ofat_test.dart | 114 | 5 | 3.5 KB | ofat test; groups: OFAT, OFAT — decode-side perturbations |
+| 15 | pairwise_test.dart | 30 | 1 | 0.8 KB | pairwise test; groups: pairwise |
+| 16 | property_test.dart | 103 | 0 | 3.6 KB | property test; groups: P1 — round-trip preserves observable state, P2 — byte identity / idempotence, P3 — strictness contract, P4 — decoder error uniformity |
+| 17 | record_round_trip_test.dart | 79 | 7 | 2.9 KB | record round trip test; groups: record round-trip fidelity (documented limitation) |
+| 18 | registry_test.dart | 89 | 6 | 3.3 KB | registry test; groups: resolver prefix convention |
+| 19 | round_trip_test.dart | 27 | 0 | 0.7 KB | round trip test; groups: baseline round-trip |
+| 20 | sentinels_test.dart | 161 | 11 | 6.2 KB | sentinels test; groups: sentinel semantics |
+| 21 | skip_provenance_test.dart | 130 | 9 | 4.6 KB | skip provenance test; groups: __decode_skipped__ provenance, skip-wrapper marker |
+| 22 | strict_throws_test.dart | 161 | 15 | 6.0 KB | strict throws test; groups: encodeTissueNucleus strict gates, lenient-mode security |
+| 23 | synapses_test.dart | 53 | 4 | 2.0 KB | synapses test; groups: synapses closed-enum semantics |
+| 24 | tissue_from_json_test.dart | 278 | 23 | 10.8 KB | from json test; groups: Tissue.fromJson — decode basics, Tissue.fromJson — rule handling, Tissue.fromJson — overrides, Tissue.fromJson — error surface |
+| 25 | traversal_safety_test.dart | 299 | 25 | 9.7 KB | traversal safety test; groups: cycle detection on encode, depth limiting on encode, depth limiting on decode |
+| 26 | typed_decode_test.dart | 143 | 11 | 5.1 KB | typed decode test; groups: typed decodes, _jsonDecodeValue<E> fast path is pinned |
+| 27 | unmodifiable_test.dart | 123 | 9 | 5.3 KB | unmodifiable test; groups: unmodifiable rule semantics, deputy and unmodifiable flattening (ported from legacy suite) |
+| 28 | batch_metadata_preserved_test.dart | 44 | 2 | 1.6 KB | batch metadata preserved test; groups: TissuePulse.batch metadata |
+| 29 | dispatch_rejects_unknown_test.dart | 41 | 2 | 1.2 KB | dispatch rejects unknown test; groups: Unmodifiable dispatch rejects unknown functions |
+| 30 | test_tissue_user_propagation_test.dart | 54 | 3 | 1.7 KB | test user propagation test; groups: TestTissue metadata propagation |
+| 31 | tissue_list_create_growable_test.dart | 37 | 3 | 1.4 KB | list create growable test; groups: TissueList growable contracts |
+| 32 | tissue_set_from_nucleus_cast_test.dart | 39 | 4 | 1.4 KB | set from nucleus cast test; groups: fromNucleus accepts public nucleus types |
+| 33 | unmodifiable_is_live_test.dart | 72 | 8 | 2.5 KB | unmodifiable is live test; groups: UnmodifiableTissue is live |
+| 34 | test_tissue_chain_test.dart | 159 | 12 | 5.5 KB | test chain test; groups: TestTissue.chain — null strategy(parent preservation), TestTissue.chain — strategy variants(chain parity), TestTissue.chain — composition and edges |
+| 35 | value_container_test.dart | 32 | 1 | 1.4 KB | value container test; groups: ValueContainer.value bypass pin |
+| 36 | tissue_apply_command_test.dart | 89 | 4 | 2.7 KB | apply command test; groups: Tissue Apply command model |
+| 37 | tissue_async_rule_test.dart | 247 | 22 | 8.9 KB | async rule test; groups: async TestTissue rules on TissueList, async TestTissue rules on TissueSet, async TestTissue rules on TissueMap, async TestTissue rules on TissueQueue, async TestTissue rules on TissueValue |
+| 38 | tissue_container_test.dart | 50 | 5 | 1.6 KB | container test; groups: Container strategies |
+| 39 | tissue_list_test.dart | 577 | 49 | 17.0 KB | list test; groups: TissueList factories, TissueList read operations, TissueList mutations, TissueListNucleus factories, TissueList.unmodifiable, TissueList.deputy… |
+| 40 | tissue_map_test.dart | 773 | 63 | 24.5 KB | map test; groups: TissueMap factories, TissueMap read operations, TissueMap mutations, TissueMapNucleus factories, TissueMap.unmodifiable, TissueMap.deputy… |
+| 41 | tissue_pulse_test.dart | 368 | 26 | 11.0 KB | pulse test; groups: TissuePulse.batch and CollectiveTissuePulse, TissuePulse evolution, TissuePulse shell, TissuePulse unmodifiable, TissueEvent classification, groupBy utility |
+| 42 | tissue_queue_test.dart | 481 | 40 | 14.0 KB | queue test; groups: TissueQueue factories, TissueQueue read operations, TissueQueue mutations, TissueQueueNucleus factories, TissueQueue.unmodifiable, TissueQueue.deputy… |
+| 43 | tissue_receptor_test.dart | 290 | 17 | 9.3 KB | receptor test; groups: TissueReceptor.passThrough, TissueReceptor factory, TissueReceptorBase.call |
+| 44 | tissue_resolvers_test.dart | 202 | 20 | 7.6 KB | resolvers test; groups: TissueResolver — class contract, Widening proof — CellResolver accepted everywhere, Element and bind resolution under the new class |
+| 45 | tissue_set_test.dart | 594 | 51 | 17.4 KB | set test; groups: TissueSet factories, TissueSet read operations, TissueSet mutations, TissueSetNucleus factories, TissueSet.unmodifiable, TissueSet.deputy… |
+| 46 | tissue_test.dart | 464 | 35 | 14.3 KB | test; groups: Tissue primary factory, Tissue.governed, Tissue.empty, TissueNever sentinel, Tissue.fromNucleus and Tissue.create, Tissue.deputy… |
+| 47 | tissue_to_cell_test.dart | 69 | 2 | 2.9 KB | to cell test; groups: cross-package integration — Tissue → JSON → Cell / Tissue |
+| 48 | tissue_value_test.dart | 361 | 28 | 10.6 KB | value test; groups: TissueValue factories, TissueValue reads and writes, TissueValueNucleus factories, TissueValue.unmodifiable, TissueValue.deputy, TissueValue async… |
+| 49 | tissue_vs_cell_differential_test.dart | 59 | 2 | 2.3 KB | vs cell differential test; groups: differential — tissue nucleus vs demoted cell |
+| 50 | user_ask_acceptance_test.dart | 52 | 3 | 2.0 KB | user ask acceptance test; groups: the original ask — Tissue JSON to Cell |
+| **Total** | | **8,204** | **588** | **272.4 KB** | |
 
 ---
 
@@ -193,7 +195,17 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - lib/doc/api_chooser.dart is generated and up to date
 - skill references/api_chooser.md is generated and up to date
 
-### File 4: seam_test.dart (2 tests)
+### File 4: guide_howto_memory_test.dart (1 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 1 |
+
+**Tests**
+
+- every guide snippet compiles and behaves as claimed
+
+### File 5: seam_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -204,7 +216,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - no testRule: TestCell on any Tissue constructor in example/
 - no testRule: TestTissue on a Cell factory in example/
 
-### File 5: test_tissue_test.dart (15 tests)
+### File 6: test_tissue_test.dart (15 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -232,7 +244,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - element() delegates to call()
 - action-aware element rule receives the mutation function
 
-### File 6: byte_identity_test.dart (0 tests)
+### File 7: byte_identity_test.dart (0 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -242,7 +254,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 **Tests**
 
 
-### File 7: compatibility_test.dart (5 tests)
+### File 8: compatibility_test.dart (5 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -258,7 +270,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - $version/$name decodes in strict and lenient mode
 - a 1.1.0 wire is rejected with the supported set in the message
 
-### File 8: context_throw_test.dart (8 tests)
+### File 9: context_throw_test.dart (8 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -276,7 +288,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - null dimension values are skipped, not treated as failures
 - a dimension whose access throws stays a silent omission (both modes)
 
-### File 9: decode_error_test.dart (13 tests)
+### File 10: decode_error_test.dart (13 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -300,7 +312,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - version 1.5.0 is rejected (was silently accepted)
 - version 1.0.0 still decodes (compat)
 
-### File 10: fuzz_test.dart (3 tests)
+### File 11: fuzz_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -315,7 +327,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - seed $seed: random user values never crash strict or lenient 
 - mutated wires never crash an isolate
 
-### File 11: source_pattern_test.dart (3 tests)
+### File 12: source_pattern_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -327,7 +339,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - detector self-check: recognizes the swallowed-throw pattern 
 - decoder casts all go through _castOrDecodeError (cast gate)
 
-### File 12: isolation_test.dart (4 tests)
+### File 13: isolation_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -340,7 +352,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - parallel isolates do not share the registry
 - main isolate did not inherit the other isolate\
 
-### File 13: ofat_test.dart (5 tests)
+### File 14: ofat_test.dart (5 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -356,7 +368,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - unresolvable Cell element becomes null for list (both modes)
 - unresolvable Cell key for map: strict throws, lenient drops entry
 
-### File 14: pairwise_test.dart (1 tests)
+### File 15: pairwise_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -367,7 +379,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - case count is in the expected range
 
-### File 15: property_test.dart (0 tests)
+### File 16: property_test.dart (0 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -380,7 +392,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 **Tests**
 
 
-### File 16: record_round_trip_test.dart (7 tests)
+### File 17: record_round_trip_test.dart (7 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -397,7 +409,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a List that looks like a record stays a List (no heuristics)
 - record-shaped user re-encodes stably as a List (byte identity)
 
-### File 17: registry_test.dart (6 tests)
+### File 18: registry_test.dart (6 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -413,7 +425,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a bareKeyOf-delegating resolver resolves end-to-end
 - size reflects register/unregister counts
 
-### File 18: round_trip_test.dart (0 tests)
+### File 19: round_trip_test.dart (0 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -423,7 +435,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 **Tests**
 
 
-### File 19: sentinels_test.dart (11 tests)
+### File 20: sentinels_test.dart (11 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -444,7 +456,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - nucleusNullValue reconstructs a null value
 - every sentinel is distinguishable from null
 
-### File 20: skip_provenance_test.dart (9 tests)
+### File 21: skip_provenance_test.dart (9 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -464,7 +476,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a marked wrapper is unwrapped as expected
 - the decoder stamps the marker on its wrapper
 
-### File 21: strict_throws_test.dart (15 tests)
+### File 22: strict_throws_test.dart (15 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -490,7 +502,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - skippedReport is present when a rule was substituted
 - unresolved registered tag in lenient decode fails closed
 
-### File 22: synapses_test.dart (4 tests)
+### File 23: synapses_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -504,7 +516,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a user-constructed Synapses is normalized to enabled semantics
 - enabled and disabled round-trip unchanged
 
-### File 23: tissue_from_json_test.dart (23 tests)
+### File 24: tissue_from_json_test.dart (23 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -540,7 +552,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a non-map json argument is rejected by the parameter type
 - a lenient wire carrying __skipped__ decodes and reports it
 
-### File 24: traversal_safety_test.dart (25 tests)
+### File 25: traversal_safety_test.dart (25 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -577,7 +589,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - lenient mode still throws for structural depth
 - caller-constructed cycle reaches the depth limit
 
-### File 25: typed_decode_test.dart (11 tests)
+### File 26: typed_decode_test.dart (11 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -599,7 +611,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - dynamic E round-trips a nested map deep-equal
 - concrete Map E raises TissueNucleusDecodeError (fast path pinned)
 
-### File 26: unmodifiable_test.dart (9 tests)
+### File 27: unmodifiable_test.dart (9 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -619,7 +631,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - serialising an unmodifiable view produces a readOnly tissue
 - unmodifiable queue round-trips as a standalone readOnly queue
 
-### File 27: batch_metadata_preserved_test.dart (2 tests)
+### File 28: batch_metadata_preserved_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -631,7 +643,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - priority survives batching
 - a batch is a composite of its events
 
-### File 28: dispatch_rejects_unknown_test.dart (2 tests)
+### File 29: dispatch_rejects_unknown_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -643,7 +655,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - unmodifiable value apply with an unknown function does not run it
 - unmodifiable list apply with an unknown function does not run it
 
-### File 29: test_tissue_user_propagation_test.dart (3 tests)
+### File 30: test_tissue_user_propagation_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -656,7 +668,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - chain preserves parent and user
 - composed chain consults both rules
 
-### File 30: tissue_list_create_growable_test.dart (3 tests)
+### File 31: tissue_list_create_growable_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -669,7 +681,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - Container.list is treated as the growable alias
 - growable: false produces a fixed-length list
 
-### File 31: tissue_set_from_nucleus_cast_test.dart (4 tests)
+### File 32: tissue_set_from_nucleus_cast_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -683,7 +695,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - TissueList.fromNucleus accepts a created nucleus
 - TissueValue.fromNucleus accepts a created nucleus
 
-### File 32: unmodifiable_is_live_test.dart (8 tests)
+### File 33: unmodifiable_is_live_test.dart (8 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -701,7 +713,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - value view reflects source mutations
 - a read-only deputy reflects source mutations
 
-### File 33: test_tissue_chain_test.dart (12 tests)
+### File 34: test_tissue_chain_test.dart (12 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -725,7 +737,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - chain([], strategy: s) honors the strategy
 - element with an empty chain returns true — allowAll semantics 
 
-### File 34: value_container_test.dart (1 tests)
+### File 35: value_container_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -736,7 +748,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - direct container mutation skips the testRule gate
 
-### File 35: tissue_apply_command_test.dart (4 tests)
+### File 36: tissue_apply_command_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -750,7 +762,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - execute with compensation rolls back through the command model
 - execute on an unmodifiable view returns rejected
 
-### File 36: tissue_async_rule_test.dart (22 tests)
+### File 37: tissue_async_rule_test.dart (22 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -786,7 +798,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - async.set applies the rule before completing
 - sync set throws UnsupportedError instead of silently dropping
 
-### File 37: tissue_container_test.dart (5 tests)
+### File 38: tissue_container_test.dart (5 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -801,7 +813,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - add operates on a transient store
 - remove operates on a transient store
 
-### File 38: tissue_list_test.dart (49 tests)
+### File 39: tissue_list_test.dart (49 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -867,7 +879,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - rejects functions outside the modifiable whitelist at enqueue
 - enqueued compensation commits when the staged apply succeeds
 
-### File 39: tissue_map_test.dart (63 tests)
+### File 40: tissue_map_test.dart (63 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -948,7 +960,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - rejects functions outside the modifiable whitelist at enqueue
 - enqueued compensation commits when the staged apply succeeds
 
-### File 40: tissue_pulse_test.dart (26 tests)
+### File 41: tissue_pulse_test.dart (26 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -989,7 +1001,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - groups elements by key
 - handles empty iterable
 
-### File 41: tissue_queue_test.dart (40 tests)
+### File 42: tissue_queue_test.dart (40 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1046,7 +1058,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - accepts functions outside the modifiable whitelist; gate decides
 - enqueued compensation commits when the staged apply succeeds
 
-### File 42: tissue_receptor_test.dart (17 tests)
+### File 43: tissue_receptor_test.dart (17 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1075,7 +1087,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - synchronises elementUpdated into a list of cells
 - partial sync returns applied events only
 
-### File 43: tissue_resolvers_test.dart (20 tests)
+### File 44: tissue_resolvers_test.dart (20 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1107,7 +1119,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - an unresolved Map value throws in strict, skips in lenient
 - an unresolved bind becomes null in both modes
 
-### File 44: tissue_set_test.dart (51 tests)
+### File 45: tissue_set_test.dart (51 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1175,7 +1187,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - rejects functions outside the modifiable whitelist at enqueue
 - enqueued compensation commits when the staged apply succeeds
 
-### File 45: tissue_test.dart (35 tests)
+### File 46: tissue_test.dart (35 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1228,7 +1240,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - base equality, hashCode, iterator and toString
 - unmodifiable branch of base equality is exercised
 
-### File 46: tissue_to_cell_test.dart (2 tests)
+### File 47: tissue_to_cell_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1240,7 +1252,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - kind $kind round-trips both ways with one resolver
 - an unmodifiable list wire demotes with readOnly semantics
 
-### File 47: tissue_value_test.dart (28 tests)
+### File 48: tissue_value_test.dart (28 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1284,7 +1296,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - commit validation failure leaves the TissueValue unchanged
 - unmodifiable TissueValue rejects transaction commits
 
-### File 48: tissue_vs_cell_differential_test.dart (2 tests)
+### File 49: tissue_vs_cell_differential_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1296,7 +1308,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - governance facts match for a bound list
 - an unmodifiable view collapses to readOnly on both sides
 
-### File 49: user_ask_acceptance_test.dart (3 tests)
+### File 50: user_ask_acceptance_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1324,6 +1336,7 @@ dart test \
   test/ai_guide_examples_test.dart \
   test/ai_preflight_test.dart \
   test/api_chooser_up_to_date_test.dart \
+  test/guide_howto_memory_test.dart \
   test/seam_test.dart \
   test/test_tissue_test.dart \
   test/byte_identity_test.dart \
@@ -1376,33 +1389,42 @@ dart test \
 
 | Passed | Failed | Skipped | Exit |
 |-------:|-------:|--------:|-----:|
-| 809 | 0 | 0 | 0 |
+| 767 | 43 | 0 | 1 |
 
-Status: **green**.
+Status: **red**.
 
 <details><summary>tail of test log</summary>
 
 ```
-0:03 +792: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +793: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +794: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +795: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +796: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +797: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +798: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +799: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +800: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +801: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +802: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +803: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +804: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:03 +805: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:04 +805: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:04 +806: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:04 +807: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:04 +808: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:04 +809: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                                   
-00:04 +809: All tests passed!
+imal example runs and exits 0                                                                                                               
+00:03 +755 -42: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                               
+00:03 +756 -42: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                               
+00:03 +757 -42: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                               
+00:03 +757 -43: test/tissue_value_test.dart: TissueValue async unmodifiable async set returns false and value is readable [E]                                                                          
+  NoSuchMethodError: Class '_UnmodifiableModifiableValueAsync<int>' has no instance getter 'snapshot'.
+  Receiver: Instance of '_UnmodifiableModifiableValueAsync<int>'
+  Tried calling: snapshot
+  dart:core                           Object.noSuchMethod
+  test\tissue_value_test.dart 286:26  main.<fn>.<fn>
+  
+
+To run this test again: D:\opt\flutter\flutter-3.41.9\bin\cache\dart-sdk\bin\dart.exe test test/tissue_value_test.dart -p vm --plain-name "TissueValue async unmodifiable async set returns false and value is readable"
+
+00:03 +758 -43: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                               
+00:03 +759 -43: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                               
+00:03 +760 -43: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                               
+00:03 +761 -43: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                               
+00:03 +762 -43: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                               
+00:03 +763 -43: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                               
+00:03 +764 -43: test/ai_guide_examples_test.dart: every minimal example runs and exits 0                                                                                                               
+00:03 +765 -43: test/tissue/codec/fuzz/fuzz_test.dart: encode fuzz seed 2024: random user values never crash strict or lenient encode (2000 iterations)                                                
+00:03 +766 -43: test/tissue/codec/fuzz/fuzz_test.dart: encode fuzz seed 2024: random user values never crash strict or lenient encode (2000 iterations)                                                
+00:03 +766 -43: test/tissue/codec/fuzz/fuzz_test.dart: crash isolation mutated wires never crash an isolate                                                                                            
+00:03 +767 -43: test/tissue/codec/fuzz/fuzz_test.dart: crash isolation mutated wires never crash an isolate                                                                                            
+00:03 +767 -43: Some tests failed.                                                                                                                                                                     
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.
 ```
 
 </details>
@@ -1455,57 +1477,58 @@ Status: **green**.
 
 ```
 test/
-├── ai_guide_examples_test.dart  (3 tests, 1.7 KB, 43 lines)
+├── ai_guide_examples_test.dart  (3 tests, 1.6 KB, 43 lines)
 ├── ai_preflight_test.dart  (1 tests, 0.8 KB, 22 lines)
 ├── api_chooser_up_to_date_test.dart  (2 tests, 1.4 KB, 36 lines)
-├── seam_test.dart  (2 tests, 2.0 KB, 52 lines)
+├── guide_howto_memory_test.dart  (1 tests, 6.7 KB, 198 lines)
+├── seam_test.dart  (2 tests, 1.9 KB, 52 lines)
 ├── test_tissue_test.dart  (15 tests, 8.3 KB, 228 lines)
 ├── byte_identity_test.dart  (0 tests, 0.7 KB, 28 lines)
-├── compatibility_test.dart  (5 tests, 3.5 KB, 95 lines)
-├── context_throw_test.dart  (8 tests, 4.1 KB, 100 lines)
-├── decode_error_test.dart  (13 tests, 5.4 KB, 147 lines)
-├── fuzz_test.dart  (3 tests, 4.1 KB, 111 lines)
-├── source_pattern_test.dart  (3 tests, 4.9 KB, 131 lines)
-├── isolation_test.dart  (4 tests, 2.6 KB, 69 lines)
-├── ofat_test.dart  (5 tests, 3.6 KB, 114 lines)
+├── compatibility_test.dart  (5 tests, 3.4 KB, 95 lines)
+├── context_throw_test.dart  (8 tests, 4.0 KB, 100 lines)
+├── decode_error_test.dart  (13 tests, 5.2 KB, 147 lines)
+├── fuzz_test.dart  (3 tests, 3.9 KB, 111 lines)
+├── source_pattern_test.dart  (3 tests, 4.8 KB, 131 lines)
+├── isolation_test.dart  (4 tests, 2.5 KB, 69 lines)
+├── ofat_test.dart  (5 tests, 3.5 KB, 114 lines)
 ├── pairwise_test.dart  (1 tests, 0.8 KB, 30 lines)
-├── property_test.dart  (0 tests, 3.7 KB, 103 lines)
+├── property_test.dart  (0 tests, 3.6 KB, 103 lines)
 ├── record_round_trip_test.dart  (7 tests, 2.9 KB, 79 lines)
-├── registry_test.dart  (6 tests, 3.4 KB, 89 lines)
+├── registry_test.dart  (6 tests, 3.3 KB, 89 lines)
 ├── round_trip_test.dart  (0 tests, 0.7 KB, 27 lines)
-├── sentinels_test.dart  (11 tests, 6.3 KB, 161 lines)
-├── skip_provenance_test.dart  (9 tests, 4.7 KB, 130 lines)
-├── strict_throws_test.dart  (15 tests, 6.2 KB, 161 lines)
-├── synapses_test.dart  (4 tests, 2.1 KB, 53 lines)
-├── tissue_from_json_test.dart  (23 tests, 11.1 KB, 278 lines)
-├── traversal_safety_test.dart  (25 tests, 10.0 KB, 299 lines)
-├── typed_decode_test.dart  (11 tests, 5.2 KB, 143 lines)
-├── unmodifiable_test.dart  (9 tests, 5.4 KB, 123 lines)
+├── sentinels_test.dart  (11 tests, 6.2 KB, 161 lines)
+├── skip_provenance_test.dart  (9 tests, 4.6 KB, 130 lines)
+├── strict_throws_test.dart  (15 tests, 6.0 KB, 161 lines)
+├── synapses_test.dart  (4 tests, 2.0 KB, 53 lines)
+├── tissue_from_json_test.dart  (23 tests, 10.8 KB, 278 lines)
+├── traversal_safety_test.dart  (25 tests, 9.7 KB, 299 lines)
+├── typed_decode_test.dart  (11 tests, 5.1 KB, 143 lines)
+├── unmodifiable_test.dart  (9 tests, 5.3 KB, 123 lines)
 ├── batch_metadata_preserved_test.dart  (2 tests, 1.6 KB, 44 lines)
 ├── dispatch_rejects_unknown_test.dart  (2 tests, 1.2 KB, 41 lines)
 ├── test_tissue_user_propagation_test.dart  (3 tests, 1.7 KB, 54 lines)
 ├── tissue_list_create_growable_test.dart  (3 tests, 1.4 KB, 37 lines)
-├── tissue_set_from_nucleus_cast_test.dart  (4 tests, 1.5 KB, 39 lines)
+├── tissue_set_from_nucleus_cast_test.dart  (4 tests, 1.4 KB, 39 lines)
 ├── unmodifiable_is_live_test.dart  (8 tests, 2.5 KB, 72 lines)
-├── test_tissue_chain_test.dart  (12 tests, 5.7 KB, 159 lines)
+├── test_tissue_chain_test.dart  (12 tests, 5.5 KB, 159 lines)
 ├── value_container_test.dart  (1 tests, 1.4 KB, 32 lines)
 ├── tissue_apply_command_test.dart  (4 tests, 2.7 KB, 89 lines)
 ├── tissue_async_rule_test.dart  (22 tests, 8.9 KB, 247 lines)
-├── tissue_container_test.dart  (5 tests, 1.7 KB, 50 lines)
+├── tissue_container_test.dart  (5 tests, 1.6 KB, 50 lines)
 ├── tissue_list_test.dart  (49 tests, 17.0 KB, 577 lines)
 ├── tissue_map_test.dart  (63 tests, 24.5 KB, 773 lines)
 ├── tissue_pulse_test.dart  (26 tests, 11.0 KB, 368 lines)
 ├── tissue_queue_test.dart  (40 tests, 14.0 KB, 481 lines)
 ├── tissue_receptor_test.dart  (17 tests, 9.3 KB, 290 lines)
-├── tissue_resolvers_test.dart  (20 tests, 7.8 KB, 202 lines)
+├── tissue_resolvers_test.dart  (20 tests, 7.6 KB, 202 lines)
 ├── tissue_set_test.dart  (51 tests, 17.4 KB, 594 lines)
 ├── tissue_test.dart  (35 tests, 14.3 KB, 464 lines)
 ├── tissue_to_cell_test.dart  (2 tests, 2.9 KB, 69 lines)
-├── tissue_value_test.dart  (28 tests, 11.0 KB, 361 lines)
+├── tissue_value_test.dart  (28 tests, 10.6 KB, 361 lines)
 ├── tissue_vs_cell_differential_test.dart  (2 tests, 2.3 KB, 59 lines)
 ├── user_ask_acceptance_test.dart  (3 tests, 2.0 KB, 52 lines)
 ```
 
-**Total lines of test code:** 8,006
+**Total lines of test code:** 8,204
 
-*Generated 2026-11-29 by generate_test_verification.py*
+*Generated 2026-12-01 by generate_test_verification.py*

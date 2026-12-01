@@ -1,3 +1,9 @@
+## 3.0.1 — Cell 3.1.0 Dependency
+
+Patch release — dependency floor only, no API changes.
+
+- `cell: ^3.1.0` — the unified async error-pulse core release.
+
 # Changelog
 All notable changes to **cell_tissue** are documented in this file.
 

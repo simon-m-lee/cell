@@ -773,7 +773,7 @@ abstract class UnmodifiableTissueValueBase<V, C extends TissueValue<V>>
     final container =
         get<Container?>(() => _nucleus.record.local.container, orElse: null);
     if (container != null) {
-      _nucleus.container.store.value = value;
+      _nucleus.container.store.snapshot = value;
     }
     if (unmodifiableElement) {
       final bind = get<Cell?>(() => _nucleus.record.local.bind, orElse: null);

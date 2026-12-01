@@ -283,7 +283,7 @@ void main() {
       final async = view.async as dynamic;
 
       await expectLater(async.set(9), throwsUnsupportedError);
-      expect(await async.value, 1);
+      expect(await async.snapshot, 1);
       await expectLater(
           () => async.apply<void>(cmd(view.set, [9])), throwsUnsupportedError);
       await expectLater(() => async.state, throwsA(isA<UnimplementedError>()));

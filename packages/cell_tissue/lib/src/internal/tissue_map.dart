@@ -905,7 +905,7 @@ mixin TissueMapMixin<K, V, C extends TissueMap<K, V>>
 
   @override
   Iterable<MapEntry<K, V>> get entries => _nucleus.container.store.entries
-      .map((en) => MapEntry<K, V>(en.key as K, en.value as V))
+      .map((en) => MapEntry<K, V>(en.key as K, en.snapshot as V))
       .cast<MapEntry<K, V>>();
 
   @override

@@ -122,7 +122,7 @@ This is typically the source's current value.</li>
   final container =
       get&lt;Container?&gt;(() =&gt; _nucleus.record.local.container, orElse: null);
   if (container != null) {
-    _nucleus.container.store.value = value;
+    _nucleus.container.store.snapshot = value;
   }
   if (unmodifiableElement) {
     final bind = get&lt;Cell?&gt;(() =&gt; _nucleus.record.local.bind, orElse: null);
@@ -160,7 +160,7 @@ This is typically the source's current value.</li>
 <footer>
   <span class="no-break">
     cell_tissue
-      3.0.0
+      3.0.1
   </span>
   
 </footer>
