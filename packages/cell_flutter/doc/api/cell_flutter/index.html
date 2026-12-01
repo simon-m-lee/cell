@@ -87,7 +87,7 @@ scrolling.</li>
 <li><strong>Interop bridges</strong>: <a href="../cell_flutter/CellAsStream.html">CellAsStream</a> (cell → <code>Stream</code>), <a href="../cell_flutter/CellAsValue.html">CellAsValue</a>
 (cell → <code>ValueCell</code> mirror), and <a href="../cell_flutter/CellNotifier-class.html">CellNotifier</a> (cell →
 <code>ValueNotifier</code>).</li>
-<li><strong>DevTools</strong>: <a href="../cell_flutter/CellRegistry-class.html">CellRegistry</a> and <a href="../cell_flutter/CellInspectorOverlay-class.html">CellInspectorOverlay</a> expose the
+<li><strong>DevTools</strong>: <a href="../devtools/CellRegistry-class.html">CellRegistry</a> and <a href="../devtools/CellInspectorOverlay-class.html">CellInspectorOverlay</a> expose the
 reactive graph for inspection — re-exported here for 1.x
 compatibility; prefer <code>package:cell_flutter/devtools.dart</code>.</li>
 </ul>
@@ -116,7 +116,7 @@ builder hook that routes pulses through a selector.</p>
 <code>hooks.dart</code> is frozen since 1.0.0 per the semver policy in
 <code>CONTRIBUTING.md</code>; breaking changes require a 2.0.0. This release
 adds <code>CellListView.reverse</code> and raises the dependency floor to
-<code>cell: ^3.0.0</code> (PulseObservation) without API changes. The
+<code>cell: ^3.1.0</code> (PulseObservation) without API changes. The
 authoritative status, limitations, and benchmark notes live in
 <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/README.md#status">README.md <em>Status</em></a>
 and the <a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/CHANGELOG.md">CHANGELOG</a> —
@@ -134,16 +134,19 @@ selectively (<code>show</code> / <code>hide</code>) when both are in scope.</p>
 <p><strong>Widgets</strong> — <a href="../cell_flutter/CellBuilder-class.html">CellBuilder</a>, <a href="../cell_flutter/CellSelector-class.html">CellSelector</a>, <a href="../cell_flutter/CellValueBuilder-class.html">CellValueBuilder</a>,
 <a href="../cell_flutter/CellListener-class.html">CellListener</a>, <a href="../cell_flutter/CellAsyncBuilder-class.html">CellAsyncBuilder</a>, <a href="../cell_flutter/CellScope-class.html">CellScope</a>.</p>
 <p><strong>Adapters and bridges</strong> — <a href="../cell_flutter/CellNotifier-class.html">CellNotifier</a>, <a href="../cell_flutter/CellAsStream.html">CellAsStream</a>,
-<a href="../cell_flutter/CellAsValue.html">CellAsValue</a> (with the <a href="../cell_flutter/MirroredCell.html">MirroredCell</a> record), and the
-<a href="../cell_flutter/ValueCellBuilder.html">ValueCellBuilder</a> fluent extension.</p>
-<p><strong>Forms</strong> — <a href="../cell_flutter/CellEditingController-class.html">CellEditingController</a>, <a href="../cell_flutter/CellTextField-class.html">CellTextField</a>, <a href="../cell_flutter/CellFormField-class.html">CellFormField</a>.</p>
+<a href="../cell_flutter/CellAsValue.html">CellAsValue</a> (with the <a href="../cell_flutter/MirroredCell.html">MirroredCell</a> record), the
+<a href="../cell_flutter/ValueCellBuilder.html">ValueCellBuilder</a> fluent extension, and (2.0.0) the
+<a href="../cell_flutter/CellAnimatedBuilder-class.html">CellAnimatedBuilder</a> / <a href="../cell_flutter/CellStreamBuilder-class.html">CellStreamBuilder</a> interop widgets.</p>
+<p><strong>Forms</strong> — <a href="../cell_flutter/CellEditingController-class.html">CellEditingController</a>, <a href="../cell_flutter/CellTextField-class.html">CellTextField</a>, <a href="../cell_flutter/CellFormField-class.html">CellFormField</a>,
+and (2.0.0) the <a href="../cell_flutter/CellFormController-class.html">CellFormController</a> aggregation layer with
+<a href="../cell_flutter/CellFormSubmitResult-class.html">CellFormSubmitResult</a>.</p>
 <p><strong>Restoration</strong> — <a href="../cell_flutter/RestorableCell-class.html">RestorableCell</a>, <a href="../cell_flutter/CellRestoration.html">CellRestoration</a>, and
 <a href="../cell_flutter/CellRestorationScope-class.html">CellRestorationScope</a>.</p>
 <p><strong>Containment and collections</strong> — <a href="../cell_flutter/CellErrorBoundary-class.html">CellErrorBoundary</a>, <a href="../cell_flutter/CellListView-class.html">CellListView</a>.</p>
-<p><strong>DevTools (legacy re-export)</strong> — <a href="../cell_flutter/CellRegistry-class.html">CellRegistry</a>, <a href="../cell_flutter/CellRegistryEntry-class.html">CellRegistryEntry</a>,
-<a href="../cell_flutter/CellPulseRecord-class.html">CellPulseRecord</a>, and <a href="../cell_flutter/CellInspectorOverlay-class.html">CellInspectorOverlay</a>. New code should import
-<code>package:cell_flutter/devtools.dart</code>; the barrel re-export is kept for
-compatibility and is scheduled for removal in 2.0.</p>
+<p><strong>DevTools</strong> — no longer exported here (2.0.0): import
+<code>package:cell_flutter/devtools.dart</code> for <a href="../devtools/CellRegistry-class.html">CellRegistry</a>,
+<a href="../devtools/CellRegistryEntry-class.html">CellRegistryEntry</a>, <a href="../devtools/CellPulseRecord-class.html">CellPulseRecord</a>, and <a href="../devtools/CellInspectorOverlay-class.html">CellInspectorOverlay</a>.
+The <code>cell_flutter_compat</code> shim re-exports them for 1.x migration.</p>
 <p><strong>Snapshot helpers</strong> — <a href="../cell_flutter/snapshotForPulse.html">snapshotForPulse</a> and <a href="../cell_flutter/snapshotForCell.html">snapshotForCell</a>, the
 decoders behind <code>CellAsyncBuilder</code> (advanced use; not the primary
 widget surface).</p>
@@ -262,9 +265,9 @@ becomes part of this package's API automatically.</li>
 <li><code>package:cell/cell.dart</code> — the core graph primitives this library
 wraps.</li>
 <li><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/test/error_pulse_sources_test.dart">error_pulse_sources_test.dart</a> —
-the authoritative statement of per-source error-pulse behavior
-(<code>fromFuture</code> emits <code>type: 'error'</code> pulses; <code>fromStream</code> and
-<code>asyncMap</code> do not).</li>
+the authoritative statement of the unified per-source error-pulse
+contract (<code>fromFuture</code>, <code>fromStream</code>, and <code>asyncMap</code> all emit
+<code>type: 'error'</code> pulses on failure).</li>
 <li><a href="https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/test/seed_paths_test.dart">seed_paths_test.dart</a> —
 the seed-behavior coverage for <a href="../cell_flutter/CellValueBuilder-class.html">CellValueBuilder</a>,
 <a href="../cell_flutter/CellAsyncBuilder-class.html">CellAsyncBuilder</a>, <code>asValueCell</code>, and <code>asStream</code>.</li>
@@ -399,6 +402,15 @@ incoming change against a policy, and broadcasts accepted changes to
 whatever else is listening.
 </dd>
 
+          <dt id="CellAnimatedBuilder">
+  <span class="name "><a href="../cell_flutter/CellAnimatedBuilder-class.html">CellAnimatedBuilder</a></span> 
+
+</dt>
+<dd>
+  Drives Flutter's <a href="https://api.flutter.dev/flutter/widgets/AnimatedBuilder-class.html">AnimatedBuilder</a> from a cell, bridging the reactive
+graph to the animation framework.
+</dd>
+
           <dt id="CellAsyncBuilder">
   <span class="name "><a href="../cell_flutter/CellAsyncBuilder-class.html">CellAsyncBuilder</a><span class="signature">&lt;<wbr><span class="type-parameter">V</span>&gt;</span></span> 
 
@@ -449,12 +461,13 @@ error is thrown while building the subtree below it.
   The state behind <a href="../cell_flutter/CellErrorBoundary-class.html">CellErrorBoundary</a>.
 </dd>
 
-          <dt id="CellFlutterDevTools">
-  <span class="name "><a href="../cell_flutter/CellFlutterDevTools-class.html">CellFlutterDevTools</a></span> 
+          <dt id="CellFormController">
+  <span class="name "><a href="../cell_flutter/CellFormController-class.html">CellFormController</a></span> 
 
 </dt>
 <dd>
-  The in-app Cell Inspector.
+  Aggregates several <a href="../cell_flutter/ValueCell-class.html">ValueCell</a>s into one form: validation pipeline,
+dirty tracking, and a submission gate.
 </dd>
 
           <dt id="CellFormField">
@@ -463,6 +476,14 @@ error is thrown while building the subtree below it.
 </dt>
 <dd>
   A <a href="https://api.flutter.dev/flutter/widgets/FormField-class.html">FormField</a> whose value is bound two-way to a <a href="../cell_flutter/ValueCell-class.html">ValueCell&lt;T&gt;</a>.
+</dd>
+
+          <dt id="CellFormSubmitResult">
+  <span class="name "><a href="../cell_flutter/CellFormSubmitResult-class.html">CellFormSubmitResult</a></span> 
+
+</dt>
+<dd>
+  The typed result of <a href="../cell_flutter/CellFormController/submit.html">CellFormController.submit</a>.
 </dd>
 
           <dt id="CellGraph">
@@ -498,14 +519,6 @@ framework.
   A serialisable snapshot of an entire cell graph.
 </dd>
 
-          <dt id="CellInspectorOverlay">
-  <span class="name "><a href="../cell_flutter/CellInspectorOverlay-class.html">CellInspectorOverlay</a></span> 
-
-</dt>
-<dd>
-  A floating in-app Cell Inspector panel.
-</dd>
-
           <dt id="CellListener">
   <span class="name "><a href="../cell_flutter/CellListener-class.html">CellListener</a><span class="signature">&lt;<wbr><span class="type-parameter">V</span>&gt;</span></span> 
 
@@ -539,30 +552,6 @@ framework.
 <dd>
   An in-process registry mapping governance tags (<code>registered:&lt;key&gt;</code>) to
 <a href="../cell_flutter/TestCell-class.html">TestCell</a> instances.
-</dd>
-
-          <dt id="CellPulseRecord">
-  <span class="name "><a href="../cell_flutter/CellPulseRecord-class.html">CellPulseRecord</a></span> 
-
-</dt>
-<dd>
-  One recorded pulse, display-formatted.
-</dd>
-
-          <dt id="CellRegistry">
-  <span class="name "><a href="../cell_flutter/CellRegistry-class.html">CellRegistry</a></span> 
-
-</dt>
-<dd>
-  The live registry behind <a href="../cell_flutter/CellFlutterDevTools-class.html">CellFlutterDevTools</a>.
-</dd>
-
-          <dt id="CellRegistryEntry">
-  <span class="name "><a href="../cell_flutter/CellRegistryEntry-class.html">CellRegistryEntry</a></span> 
-
-</dt>
-<dd>
-  One registered cell and its journal.
 </dd>
 
           <dt id="CellResolver">
@@ -614,6 +603,15 @@ subtree below it, addressed by <a href="https://api.flutter.dev/flutter/dart-cor
 </dt>
 <dd>
   A serialisable projection of one cell's identity and current value.
+</dd>
+
+          <dt id="CellStreamBuilder">
+  <span class="name "><a href="../cell_flutter/CellStreamBuilder-class.html">CellStreamBuilder</a><span class="signature">&lt;<wbr><span class="type-parameter">V</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  Exposes a <a href="../cell_flutter/Cell-class.html">Cell</a> as a real <code>Stream&lt;V?&gt;</code> for <a href="https://api.flutter.dev/flutter/widgets/StreamBuilder-class.html">StreamBuilder</a> interop,
+with automatic egress disposal.
 </dd>
 
           <dt id="CellTextField">
@@ -1159,7 +1157,7 @@ serving as a specialized <strong>Ranked Execution Buffer</strong> for the reacti
 
 </dt>
 <dd>
-  The terminal event for a governed <a href="../cell_flutter/Pulse-class.html">Pulse</a> that finished successfully.
+  The terminal observation indicating that a signal finished successfully.
 </dd>
 
           <dt id="PulseContext">
@@ -1193,7 +1191,7 @@ for a <a href="../cell_flutter/Pulse-class.html">Pulse</a> as it traverses the r
 
 </dt>
 <dd>
-  The terminal event for a governed <a href="../cell_flutter/Pulse-class.html">Pulse</a> that failed.
+  The terminal observation indicating that a signal failed during processing.
 </dd>
 
           <dt id="PulseObservation">
@@ -1201,7 +1199,7 @@ for a <a href="../cell_flutter/Pulse-class.html">Pulse</a> as it traverses the r
 
 </dt>
 <dd>
-  A passive, one-way report about a governed <a href="../cell_flutter/Pulse-class.html">Pulse</a>'s execution.
+  A passive, read-only report describing the execution status of a governed <a href="../cell_flutter/Pulse-class.html">Pulse</a>.
 </dd>
 
           <dt id="PulseProgress">
@@ -1209,7 +1207,7 @@ for a <a href="../cell_flutter/Pulse-class.html">Pulse</a> as it traverses the r
 
 </dt>
 <dd>
-  A non-terminal progress report for a governed <a href="../cell_flutter/Pulse-class.html">Pulse</a>.
+  A non-terminal report indicating a milestone in a signal's processing journey.
 </dd>
 
           <dt id="PulseReconstructor">
@@ -1775,6 +1773,14 @@ designed to validate whether a string conforms to a standard web URL format.
 <dd>
   Defines the <strong>Observability Granularity</strong> and <strong>XAI Verbosity</strong>
 required for a <a href="../cell_flutter/Deputy-mixin.html">Deputy</a>'s operations.
+</dd>
+
+          <dt id="CellFormSubmitStatus">
+  <span class="name "><a href="../cell_flutter/CellFormSubmitStatus.html">CellFormSubmitStatus</a></span> 
+
+</dt>
+<dd>
+  The outcome of one <a href="../cell_flutter/CellFormController/submit.html">CellFormController.submit</a> call.
 </dd>
 
           <dt id="Clearance">
@@ -2821,7 +2827,7 @@ participant cell, or a rejected command at commit time.
 <footer>
   <span class="no-break">
     cell_flutter
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

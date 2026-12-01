@@ -61,7 +61,7 @@
 /// `hooks.dart` is frozen since 1.0.0 per the semver policy in
 /// `CONTRIBUTING.md`; breaking changes require a 2.0.0. This release
 /// adds `CellListView.reverse` and raises the dependency floor to
-/// `cell: ^3.0.0` (PulseObservation) without API changes. The
+/// `cell: ^3.1.0` (PulseObservation) without API changes. The
 /// authoritative status, limitations, and benchmark notes live in
 /// [README.md *Status*](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/README.md#status)
 /// and the [CHANGELOG](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/CHANGELOG.md) —
@@ -82,20 +82,23 @@
 /// [CellListener], [CellAsyncBuilder], [CellScope].
 ///
 /// **Adapters and bridges** — [CellNotifier], [CellAsStream],
-/// [CellAsValue] (with the [MirroredCell] record), and the
-/// [ValueCellBuilder] fluent extension.
+/// [CellAsValue] (with the [MirroredCell] record), the
+/// [ValueCellBuilder] fluent extension, and (2.0.0) the
+/// [CellAnimatedBuilder] / [CellStreamBuilder] interop widgets.
 ///
-/// **Forms** — [CellEditingController], [CellTextField], [CellFormField].
+/// **Forms** — [CellEditingController], [CellTextField], [CellFormField],
+/// and (2.0.0) the [CellFormController] aggregation layer with
+/// [CellFormSubmitResult].
 ///
 /// **Restoration** — [RestorableCell], [CellRestoration], and
 /// [CellRestorationScope].
 ///
 /// **Containment and collections** — [CellErrorBoundary], [CellListView].
 ///
-/// **DevTools (legacy re-export)** — [CellRegistry], [CellRegistryEntry],
-/// [CellPulseRecord], and [CellInspectorOverlay]. New code should import
-/// `package:cell_flutter/devtools.dart`; the barrel re-export is kept for
-/// compatibility and is scheduled for removal in 2.0.
+/// **DevTools** — no longer exported here (2.0.0): import
+/// `package:cell_flutter/devtools.dart` for [CellRegistry],
+/// [CellRegistryEntry], [CellPulseRecord], and [CellInspectorOverlay].
+/// The `cell_flutter_compat` shim re-exports them for 1.x migration.
 ///
 /// **Snapshot helpers** — [snapshotForPulse] and [snapshotForCell], the
 /// decoders behind `CellAsyncBuilder` (advanced use; not the primary
@@ -161,9 +164,9 @@
 /// - `package:cell/cell.dart` — the core graph primitives this library
 ///   wraps.
 /// - [error_pulse_sources_test.dart](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/test/error_pulse_sources_test.dart) —
-///   the authoritative statement of per-source error-pulse behavior
-///   (`fromFuture` emits `type: 'error'` pulses; `fromStream` and
-///   `asyncMap` do not).
+///   the authoritative statement of the unified per-source error-pulse
+///   contract (`fromFuture`, `fromStream`, and `asyncMap` all emit
+///   `type: 'error'` pulses on failure).
 /// - [seed_paths_test.dart](https://github.com/simon-m-lee/cell/blob/master/packages/cell_flutter/test/seed_paths_test.dart) —
 ///   the seed-behavior coverage for [CellValueBuilder],
 ///   [CellAsyncBuilder], `asValueCell`, and `asStream`.
@@ -188,6 +191,7 @@ export 'src/cell_selector.dart';
 export 'src/cell_value_builder.dart';
 
 // Adapters and bridges.
+export 'src/cell_adapter_builders.dart';
 export 'src/cell_as_value.dart';
 export 'src/cell_notifier.dart';
 export 'src/cell_stream.dart';
@@ -198,11 +202,10 @@ export 'src/cell_list_view.dart';
 export 'src/cell_restoration.dart';
 export 'src/cell_restoration_scope.dart';
 export 'src/forms/cell_editing_controller.dart';
+export 'src/forms/cell_form_controller.dart';
 export 'src/forms/cell_form_field.dart';
 export 'src/forms/cell_text_field.dart';
 
-// DevTools registry and overlay. Retained for 1.x compatibility; new
-// code should import package:cell_flutter/devtools.dart (removal here is
-// scheduled for 2.0).
-export 'src/devtools/cell_flutter_devtools.dart';
-export 'src/devtools/cell_inspector_overlay.dart';
+// DevTools registry and overlay are no longer re-exported from this
+// barrel (2.0.0): import package:cell_flutter/devtools.dart, or use the
+// cell_flutter_compat shim during migration.

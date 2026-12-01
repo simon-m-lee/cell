@@ -4,7 +4,7 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-// Permanent regression guard for C2 (the error-pulse contradiction).
+// Permanent regression guard for the unified error-pulse contract.
 //
 // These tests are the authoritative statement of per-source error-pulse
 // behavior. Every doc in `lib/` that mentions error-pulse sources must
@@ -15,10 +15,15 @@
 // Ground truth (verified against the core package source):
 // - `Cell.fromFuture` emits `Pulse<Object>(type: 'error')` on failure,
 //   and retains it for late subscribers.
-// - `Cell.fromStream` never emits an error pulse: a stream error only
-//   cancels the subscription when `cancelOnError: true`.
-// - `Cell.asyncMap` never emits an error pulse on its output cell: a
-//   mapper failure fails the *source* pulse ("no emission" contract).
+// - `Cell.fromStream` emits `Pulse<Object>(type: 'error')` on stream
+//   error (retained for late subscribers); when `cancelOnError: true` the
+//   subscription is cancelled after the error pulse is emitted.
+// - `Cell.asyncMap` emits `Pulse<Object>(type: 'error')` on its output
+//   cell when the mapper fails, in completion order (the same supersession
+//   rules as value pulses); the source pulse also fails so the causal
+//   chain records the failure.
+// - Error pulses are not journalled as effect records (replay
+//   reconstruction of errors is deferred in the core package).
 
 import 'dart:async';
 
@@ -58,8 +63,7 @@ void main() {
   });
 
   group('fromStream', () {
-    test('does not emit an error pulse on stream error '
-        '(cancelOnError: false)', () async {
+    test('emits an error pulse on stream error (cancelOnError: false)', () async {
       final cell = Cell.fromStream<int>(
         Stream<int>.error(StateError('boom')),
         journal: RecordingJournal(),
@@ -67,20 +71,36 @@ void main() {
       );
       await pumpEventQueue();
 
-      // The error only decided whether to cancel; nothing was emitted.
-      expect(Cell.latestPulse(cell), isNull);
+      // The error is emitted and retained for late subscribers.
+      final latest = Cell.latestPulse(cell);
+      expect(latest, isNotNull);
+      expect(latest!.type, 'error');
+      expect(latest.payload, isA<StateError>());
     });
 
-    test('does not emit an error pulse on stream error '
-        '(cancelOnError: true)', () async {
+    test('emits an error pulse before cancelling (cancelOnError: true)', () async {
+      final controller = StreamController<int>();
       final cell = Cell.fromStream<int>(
-        Stream<int>.error(StateError('boom')),
+        controller.stream,
         journal: RecordingJournal(),
         cancelOnError: true,
       );
       await pumpEventQueue();
 
-      expect(Cell.latestPulse(cell), isNull);
+      controller.addError(StateError('boom'));
+      await pumpEventQueue();
+
+      final latest = Cell.latestPulse(cell);
+      expect(latest, isNotNull);
+      expect(latest!.type, 'error');
+      expect(latest.payload, isA<StateError>());
+
+      // The subscription was cancelled after the error pulse: later values
+      // are not emitted.
+      controller.add(99);
+      await pumpEventQueue();
+      expect(Cell.latestPulse(cell)!.type, 'error');
+      await controller.close();
     });
 
     test('retains the last data pulse emitted before a stream error', () async {
@@ -100,7 +120,7 @@ void main() {
   });
 
   group('asyncMap', () {
-    test('does not emit an error pulse when the mapper throws', () async {
+    test('emits an error pulse when the mapper throws', () async {
       final src = Cell.ingress<int>();
       final mapped = Cell.asyncMap<int, int>(
         src.cell,
@@ -110,12 +130,16 @@ void main() {
       src.emit(1);
       await pumpEventQueue();
 
-      // Mapper failures fail the source pulse; the output cell never emits.
-      expect(Cell.latestPulse(mapped), isNull);
+      // Mapper failures emit an error pulse on the output cell (and are
+      // retained); the source pulse also fails so the causal chain records
+      // the failure.
+      final latest = Cell.latestPulse(mapped);
+      expect(latest, isNotNull);
+      expect(latest!.type, 'error');
+      expect(latest.payload, isA<StateError>());
     });
 
-    test('does not emit an error pulse when the mapper returns '
-        'Future.error', () async {
+    test('emits an error pulse when the mapper returns Future.error', () async {
       final src = Cell.ingress<int>();
       final mapped = Cell.asyncMap<int, int>(
         src.cell,
@@ -125,11 +149,14 @@ void main() {
       src.emit(1);
       await pumpEventQueue();
 
-      expect(Cell.latestPulse(mapped), isNull);
+      final latest = Cell.latestPulse(mapped);
+      expect(latest, isNotNull);
+      expect(latest!.type, 'error');
+      expect(latest.payload, isA<StateError>());
     });
 
     test(
-      'retains the last mapped result emitted before a later failure',
+      'a later failure replaces the retained mapped result with the error',
       () async {
         final src = Cell.ingress<int>();
         var fail = false;
@@ -148,8 +175,10 @@ void main() {
         fail = true;
         src.emit(22);
         await pumpEventQueue();
-        // The failed mapper must not clobber the retained result.
-        expect(Cell.latestPulse(mapped)?.payload, 42);
+        // The failure is now the retained pulse, exactly like fromFuture.
+        final latest = Cell.latestPulse(mapped);
+        expect(latest!.type, 'error');
+        expect(latest.payload, isA<StateError>());
       },
     );
   });
@@ -170,7 +199,7 @@ void main() {
       expect(errorPulses.first.payload, isA<StateError>());
     });
 
-    test('observes no error pulse from a failing asyncMap', () async {
+    test('captures the error pulse from a failing asyncMap', () async {
       final src = Cell.ingress<int>();
       final mapped = Cell.asyncMap<int, int>(
         src.cell,
@@ -183,10 +212,12 @@ void main() {
       src.emit(1);
       await pumpEventQueue();
 
-      expect(recorder.pulses, isEmpty);
+      final errorPulses = recorder.pulses.where((p) => p.type == 'error');
+      expect(errorPulses, hasLength(1));
+      expect(errorPulses.first.payload, isA<StateError>());
     });
 
-    test('observes no error pulse from a failing fromStream', () async {
+    test('captures the error pulse from a failing fromStream', () async {
       final cell = Cell.fromStream<int>(
         Stream<int>.error(StateError('boom')),
         journal: RecordingJournal(),
@@ -196,7 +227,9 @@ void main() {
 
       await pumpEventQueue();
 
-      expect(recorder.pulses, isEmpty);
+      final errorPulses = recorder.pulses.where((p) => p.type == 'error');
+      expect(errorPulses, hasLength(1));
+      expect(errorPulses.first.payload, isA<StateError>());
     });
   });
 

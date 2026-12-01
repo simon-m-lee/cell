@@ -69,9 +69,9 @@ cannot take them. This widget can.</li>
 <li><strong><code>AsyncSnapshot</code> ergonomics</strong>: the builder receives the same shape it
 would from <code>StreamBuilder</code>, so switch-patterns on <code>hasData</code> /
 <code>hasError</code> / connection state transfer directly.</li>
-<li><strong>Error surfacing</strong>: failures of <code>Cell.fromFuture</code> become <code>hasError</code>
-snapshots. See <em>Error pulses</em> below — <code>fromStream</code> and <code>asyncMap</code>
-failures are not visible through this widget.</li>
+<li><strong>Error surfacing</strong>: failures of <code>Cell.fromFuture</code>, <code>Cell.fromStream</code>,
+and <code>Cell.asyncMap</code> become <code>hasError</code> snapshots (the unified 2.0
+error contract — see <em>Error pulses</em> below).</li>
 </ul>
 <h3 id="how-it-works">How it works</h3>
 <ol>
@@ -154,22 +154,22 @@ needs completion detection, compose with a completion cell (see
 non-<code>ValueCell</code> source. Pick <code>CellAsyncBuilder</code> when the builder must
 branch on loading / data / error — that is, when the cell's history
 matters, not just its current payload.</p>
-<h3 id="error-pulses">Error pulses</h3>
-<p><strong>Only <code>Cell.fromFuture</code> emits <code>Pulse&lt;Object&gt;(type: 'error')</code> on its
-failure path.</strong> <code>Cell.fromStream</code> and <code>Cell.asyncMap</code> do <strong>not</strong> emit
-error pulses in the core package today: a stream error is silently
-cancelled (or ignored), and an <code>asyncMap</code> mapper failure is dropped.
-Consequently this widget produces <code>hasError == true</code> only for
-<code>fromFuture</code> failures (and for type-mismatched data payloads, below).
-A <code>CellAsyncBuilder</code> over an <code>asyncMap</code> that throws will keep the last
-successful snapshot — the failure never reaches this widget. Callers who
-need error visibility from <code>fromStream</code> / <code>asyncMap</code> must bridge those
-sources through a custom cell that re-emits the failure as an <code>'error'</code>
-pulse.</p>
+<h3 id="error-pulses-unified-contract">Error pulses (unified contract)</h3>
+<p>Under the 2.0 unified error-pulse contract, <strong>all three async operators
+emit <code>Pulse&lt;Object&gt;(type: 'error')</code> on their failure paths</strong>:
+<code>Cell.fromFuture</code> (since 1.x), and <code>Cell.fromStream</code> /
+<code>Cell.asyncMap</code> (new in the <code>cell</code> core release paired with 2.0). A
+stream error is emitted before <code>cancelOnError</code> is applied; an
+<code>asyncMap</code> mapper failure is emitted on the output cell in completion
+order (the same supersession rules as value pulses). Errors are
+retained for late subscribers, exactly like data.</p>
+<p>Consequently this widget produces <code>hasError == true</code> for failures of
+any of the three sources. The per-source behavior is asserted in
+<code>test/error_pulse_sources_test.dart</code>; the concurrent-ordering contract
+in <code>test/error_pulse_ordering_test.dart</code>.</p>
 <p>A <strong>type-mismatched data payload</strong> (a data pulse whose payload is not
 assignable to <code>V</code>) is also surfaced as <code>hasError</code> — it is a caller bug,
-not a transient source error. The per-source error-pulse behavior is
-asserted in <code>test/error_pulse_sources_test.dart</code>.</p>
+not a transient source error.</p>
 <h3 id="seed-semantics-please-read">Seed semantics (please read)</h3>
 <p>The default seed path uses <a href="../cell_flutter/snapshotForCell.html">snapshotForCell</a> → <code>retainedPulseOf</code>, which
 reads the core package's retained pulse via <code>Cell.latestPulse</code>. A plain
@@ -205,8 +205,8 @@ CellAsyncBuilder&lt;User&gt;(
   cell: user,
   builder: (ctx, snapshot) =&gt; switch (snapshot) {
     AsyncSnapshot(hasData: true) =&gt; ProfileView(snapshot.data!),
-    // Only failures of a `fromFuture` source produce hasError — see
-    // *Error pulses* above.
+    // Failures of fromFuture, fromStream, and asyncMap produce hasError
+    // under the unified 2.0 contract — see *Error pulses* above.
     AsyncSnapshot(hasError: true) =&gt; ErrorView(snapshot.error!),
     _ =&gt; const LoadingSpinner(),
   },
@@ -531,7 +531,7 @@ tools and by <a href="https://api.flutter.dev/flutter/foundation/DiagnosticsNode
 <footer>
   <span class="no-break">
     cell_flutter
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

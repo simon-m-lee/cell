@@ -1,9 +1,9 @@
 # cell_flutter package - Test Verification Report
 
-**Generated:** 2026-11-30
-**Package:** cell_flutter (v1.2.0)
-**Test Files Analyzed:** 46
-**Total Tests:** 372 (0 skipped)
+**Generated:** 2026-12-01
+**Package:** cell_flutter (v2.0.0)
+**Test Files Analyzed:** 52
+**Total Tests:** 424 (0 skipped)
 
 ---
 
@@ -15,52 +15,58 @@
 - [Test File Inventory](#test-file-inventory)
 - [Source Under Test (`lib/`)](#source-under-test-lib)
 - [Detailed Test Coverage](#detailed-test-coverage)
-  - [cell_as_value_test.dart](#file-1-cell_as_value_test.dart-7-tests)
-  - [cell_async_builder_test.dart](#file-2-cell_async_builder_test.dart-14-tests)
-  - [cell_builder_hot_reload_test.dart](#file-3-cell_builder_hot_reload_test.dart-3-tests)
-  - [cell_builder_test.dart](#file-4-cell_builder_test.dart-9-tests)
-  - [cell_listener_test.dart](#file-5-cell_listener_test.dart-18-tests)
-  - [cell_notifier_test.dart](#file-6-cell_notifier_test.dart-10-tests)
-  - [cell_scope_shadow_test.dart](#file-7-cell_scope_shadow_test.dart-3-tests)
-  - [cell_scope_test.dart](#file-8-cell_scope_test.dart-18-tests)
-  - [cell_selector_collection_test.dart](#file-9-cell_selector_collection_test.dart-2-tests)
-  - [cell_selector_test.dart](#file-10-cell_selector_test.dart-11-tests)
-  - [cell_stream_test.dart](#file-11-cell_stream_test.dart-9-tests)
-  - [cell_value_builder_test.dart](#file-12-cell_value_builder_test.dart-13-tests)
-  - [overlay_test.dart](#file-13-overlay_test.dart-16-tests)
-  - [cell_error_boundary_test.dart](#file-14-cell_error_boundary_test.dart-10-tests)
-  - [error_pulse_sources_test.dart](#file-15-error_pulse_sources_test.dart-12-tests)
-  - [cell_editing_controller_test.dart](#file-16-cell_editing_controller_test.dart-8-tests)
-  - [cell_form_field_test.dart](#file-17-cell_form_field_test.dart-6-tests)
-  - [cell_text_field_test.dart](#file-18-cell_text_field_test.dart-7-tests)
-  - [login_form_integration_test.dart](#file-19-login_form_integration_test.dart-4-tests)
-  - [async_fuzz_test.dart](#file-20-async_fuzz_test.dart-2-tests)
-  - [builders_fuzz_test.dart](#file-21-builders_fuzz_test.dart-1-tests)
-  - [listeners_fuzz_test.dart](#file-22-listeners_fuzz_test.dart-1-tests)
-  - [replay_probes_fuzz_test.dart](#file-23-replay_probes_fuzz_test.dart-3-tests)
-  - [scope_fuzz_test.dart](#file-24-scope_fuzz_test.dart-1-tests)
-  - [selectors_fuzz_test.dart](#file-25-selectors_fuzz_test.dart-1-tests)
-  - [counter_app_golden_test.dart](#file-26-counter_app_golden_test.dart-1-tests)
-  - [feature_goldens_test.dart](#file-27-feature_goldens_test.dart-5-tests)
-  - [use_cell_async_test.dart](#file-28-use_cell_async_test.dart-13-tests)
-  - [use_cell_listener_test.dart](#file-29-use_cell_listener_test.dart-7-tests)
-  - [use_cell_test.dart](#file-30-use_cell_test.dart-20-tests)
-  - [cell_list_view_test.dart](#file-31-cell_list_view_test.dart-17-tests)
-  - [_bloc_snippets_test.dart](#file-32-_bloc_snippets_test.dart-5-tests)
-  - [_extracted_test.dart](#file-33-_extracted_test.dart-15-tests)
-  - [_riverpod_snippets_test.dart](#file-34-_riverpod_snippets_test.dart-11-tests)
-  - [migration_test.dart](#file-35-migration_test.dart-9-tests)
-  - [pulse_delivery_test.dart](#file-36-pulse_delivery_test.dart-5-tests)
-  - [restorable_cell_test.dart](#file-37-restorable_cell_test.dart-20-tests)
-  - [seed_paths_test.dart](#file-38-seed_paths_test.dart-12-tests)
-  - [soak_test.dart](#file-39-soak_test.dart-1-tests)
-  - [cell_test_harness_test.dart](#file-40-cell_test_harness_test.dart-16-tests)
-  - [emit_and_settle_test.dart](#file-41-emit_and_settle_test.dart-6-tests)
-  - [expect_cell_golden_test.dart](#file-42-expect_cell_golden_test.dart-3-tests)
-  - [expect_cell_value_test.dart](#file-43-expect_cell_value_test.dart-2-tests)
-  - [pump_cell_test.dart](#file-44-pump_cell_test.dart-4-tests)
-  - [pump_with_cells_test.dart](#file-45-pump_with_cells_test.dart-5-tests)
-  - [record_pulses_test.dart](#file-46-record_pulses_test.dart-6-tests)
+  - [adapter_builders_test.dart](#file-1-adapter_builders_test.dart-16-tests)
+  - [cell_as_value_test.dart](#file-2-cell_as_value_test.dart-7-tests)
+  - [cell_async_builder_test.dart](#file-3-cell_async_builder_test.dart-14-tests)
+  - [cell_builder_hot_reload_test.dart](#file-4-cell_builder_hot_reload_test.dart-3-tests)
+  - [cell_builder_test.dart](#file-5-cell_builder_test.dart-9-tests)
+  - [cell_listener_test.dart](#file-6-cell_listener_test.dart-18-tests)
+  - [cell_notifier_test.dart](#file-7-cell_notifier_test.dart-10-tests)
+  - [cell_scope_shadow_test.dart](#file-8-cell_scope_shadow_test.dart-3-tests)
+  - [cell_scope_test.dart](#file-9-cell_scope_test.dart-18-tests)
+  - [cell_selector_collection_test.dart](#file-10-cell_selector_collection_test.dart-2-tests)
+  - [cell_selector_test.dart](#file-11-cell_selector_test.dart-11-tests)
+  - [cell_stream_test.dart](#file-12-cell_stream_test.dart-9-tests)
+  - [cell_value_builder_test.dart](#file-13-cell_value_builder_test.dart-13-tests)
+  - [overlay_test.dart](#file-14-overlay_test.dart-16-tests)
+  - [cell_error_boundary_test.dart](#file-15-cell_error_boundary_test.dart-10-tests)
+  - [error_pulse_ordering_test.dart](#file-16-error_pulse_ordering_test.dart-5-tests)
+  - [error_pulse_sources_test.dart](#file-17-error_pulse_sources_test.dart-12-tests)
+  - [cell_editing_controller_test.dart](#file-18-cell_editing_controller_test.dart-8-tests)
+  - [cell_form_controller_test.dart](#file-19-cell_form_controller_test.dart-9-tests)
+  - [cell_form_examples_test.dart](#file-20-cell_form_examples_test.dart-6-tests)
+  - [cell_form_field_test.dart](#file-21-cell_form_field_test.dart-6-tests)
+  - [cell_text_field_test.dart](#file-22-cell_text_field_test.dart-7-tests)
+  - [login_form_integration_test.dart](#file-23-login_form_integration_test.dart-4-tests)
+  - [async_fuzz_test.dart](#file-24-async_fuzz_test.dart-2-tests)
+  - [builders_fuzz_test.dart](#file-25-builders_fuzz_test.dart-1-tests)
+  - [listeners_fuzz_test.dart](#file-26-listeners_fuzz_test.dart-1-tests)
+  - [replay_probes_fuzz_test.dart](#file-27-replay_probes_fuzz_test.dart-3-tests)
+  - [scope_fuzz_test.dart](#file-28-scope_fuzz_test.dart-1-tests)
+  - [selectors_fuzz_test.dart](#file-29-selectors_fuzz_test.dart-1-tests)
+  - [counter_app_golden_test.dart](#file-30-counter_app_golden_test.dart-1-tests)
+  - [feature_goldens_test.dart](#file-31-feature_goldens_test.dart-5-tests)
+  - [use_cell_async_test.dart](#file-32-use_cell_async_test.dart-13-tests)
+  - [use_cell_key_test.dart](#file-33-use_cell_key_test.dart-3-tests)
+  - [use_cell_listener_test.dart](#file-34-use_cell_listener_test.dart-7-tests)
+  - [use_cell_test.dart](#file-35-use_cell_test.dart-20-tests)
+  - [cell_list_view_test.dart](#file-36-cell_list_view_test.dart-20-tests)
+  - [_bloc_snippets_test.dart](#file-37-_bloc_snippets_test.dart-5-tests)
+  - [_extracted_test.dart](#file-38-_extracted_test.dart-15-tests)
+  - [_riverpod_snippets_test.dart](#file-39-_riverpod_snippets_test.dart-11-tests)
+  - [migration_test.dart](#file-40-migration_test.dart-9-tests)
+  - [pulse_delivery_test.dart](#file-41-pulse_delivery_test.dart-5-tests)
+  - [restorable_cell_test.dart](#file-42-restorable_cell_test.dart-20-tests)
+  - [seed_paths_test.dart](#file-43-seed_paths_test.dart-12-tests)
+  - [soak_test.dart](#file-44-soak_test.dart-1-tests)
+  - [async_error_helpers_test.dart](#file-45-async_error_helpers_test.dart-10-tests)
+  - [cell_test_harness_test.dart](#file-46-cell_test_harness_test.dart-16-tests)
+  - [emit_and_settle_test.dart](#file-47-emit_and_settle_test.dart-6-tests)
+  - [expect_cell_golden_test.dart](#file-48-expect_cell_golden_test.dart-3-tests)
+  - [expect_cell_value_test.dart](#file-49-expect_cell_value_test.dart-2-tests)
+  - [pump_cell_test.dart](#file-50-pump_cell_test.dart-4-tests)
+  - [pump_with_cells_test.dart](#file-51-pump_with_cells_test.dart-5-tests)
+  - [record_pulses_test.dart](#file-52-record_pulses_test.dart-6-tests)
 - [Runtime Verification Status](#runtime-verification-status)
   - [Last `flutter test`](#last-flutter-test)
   - [Line Coverage (`lib/`)](#line-coverage-lib)
@@ -71,15 +77,15 @@
 
 ## Executive Summary
 
-The cell_flutter test suite contains **372 unit tests** across **46 files** in `test/`. Counts are `test(` / `testWidgets(` declarations.
+The cell_flutter test suite contains **424 unit tests** across **52 files** in `test/`. Counts are `test(` / `testWidgets(` declarations.
 
-The library under test is **34 source files** in `lib/`: **4** in top-level barrels (`cell_flutter.dart`, `hooks.dart`, `testing.dart`); **14** in `lib/src/` — widget layer; **2** in `lib/src/devtools/` — in-app Cell Inspector; **3** in `lib/src/forms/` — form bindings; **4** in `lib/src/hooks/` — `flutter_hooks` integration; **7** in `lib/src/testing/` — widget-test surface.
+The library under test is **38 source files** in `lib/`: **4** in top-level barrels (`cell_flutter.dart`, `hooks.dart`, `testing.dart`); **15** in `lib/src/` — widget layer; **2** in `lib/src/devtools/` — in-app Cell Inspector; **4** in `lib/src/forms/` — form bindings; **4** in `lib/src/hooks/` — `flutter_hooks` integration; **9** in `lib/src/testing/` — widget-test surface.
 
 This file is **generated**. Edit the script flags or the stub sections at the bottom; do not hand-count `test(` / `testWidgets(`.
 
 ### Snapshot
 
-Last `flutter test` is **green**: **371 passed**, 0 failed (exit 0).
+Last `flutter test` is **green**: **423 passed**, 0 failed (exit 0).
 
 `lib/` line coverage is **99.9%** (941 / 942).
 
@@ -89,12 +95,12 @@ No `lib/` file is below 70% in this lcov.
 
 | Metric | Value |
 |--------|-------|
-| **Total Test Files** | 46 |
-| **Total Tests** | 372 |
+| **Total Test Files** | 52 |
+| **Total Tests** | 424 |
 | **Skipped** | 0 |
-| **Last full run** | 371 passed, 0 failed, 1 skipped (exit 0) |
-| **Test Groups** | 69 (`group(` declarations) |
-| **Async-ish tests** | ~25 (heuristic) |
+| **Last full run** | 423 passed, 0 failed, 1 skipped (exit 0) |
+| **Test Groups** | 81 (`group(` declarations) |
+| **Async-ish tests** | ~41 (heuristic) |
 | **Line coverage (`lib/`)** | **99.9%** (941 / 942) |
 
 ---
@@ -103,53 +109,59 @@ No `lib/` file is below 70% in this lcov.
 
 | # | File | Lines | Tests | Size | Focus |
 |---|------|------:|------:|------:|-------|
-| 1 | cell_as_value_test.dart | 93 | 7 | 2.5 KB | cell as value; groups: Cell.asValueCell |
-| 2 | cell_async_builder_test.dart | 429 | 14 | 11.9 KB | cell async builder; groups: CellAsyncBuilder |
-| 3 | cell_builder_hot_reload_test.dart | 88 | 3 | 2.6 KB | cell builder hot reload; groups: CellBuilder hot-reload warning |
-| 4 | cell_builder_test.dart | 227 | 9 | 6.3 KB | cell builder; groups: CellBuilder, ValueCell.builder extension |
-| 5 | cell_listener_test.dart | 611 | 18 | 16.2 KB | cell listener; groups: CellListener |
-| 6 | cell_notifier_test.dart | 137 | 10 | 4.0 KB | cell notifier; groups: CellNotifier |
-| 7 | cell_scope_shadow_test.dart | 111 | 3 | 3.5 KB | cell scope shadow; groups: CellScope nested shadow warning |
-| 8 | cell_scope_test.dart | 435 | 18 | 11.2 KB | cell scope; groups: CellScope.of, CellScope.maybeOf, CellScope.valueOf, CellScope.updateShouldNotify, CellScope nested |
-| 9 | cell_selector_collection_test.dart | 44 | 2 | 1.5 KB | cell selector collection; groups: CellSelector collection warning |
-| 10 | cell_selector_test.dart | 348 | 11 | 9.2 KB | cell selector; groups: CellSelector |
-| 11 | cell_stream_test.dart | 131 | 9 | 3.4 KB | cell stream; groups: Cell.asStream |
-| 12 | cell_value_builder_test.dart | 391 | 13 | 10.2 KB | cell value builder; groups: CellValueBuilder |
-| 13 | overlay_test.dart | 251 | 16 | 8.8 KB | overlay; groups: CellFlutterDevTools registry, CellInspectorOverlay |
-| 14 | cell_error_boundary_test.dart | 325 | 10 | 10.2 KB | cell error boundary; groups: CellErrorBoundary |
-| 15 | error_pulse_sources_test.dart | 229 | 12 | 7.1 KB | error pulse sources; groups: fromFuture, fromStream, asyncMap, recordPulses, CellAsyncBuilder error seeding (C1 x C2) |
-| 16 | cell_editing_controller_test.dart | 115 | 8 | 3.9 KB | cell editing controller; groups: CellEditingController |
-| 17 | cell_form_field_test.dart | 151 | 6 | 4.5 KB | cell form field; groups: CellFormField |
-| 18 | cell_text_field_test.dart | 125 | 7 | 4.1 KB | cell text field; groups: CellTextField |
-| 19 | login_form_integration_test.dart | 197 | 4 | 6.3 KB | login form integration; groups: LoginForm |
-| 20 | async_fuzz_test.dart | 111 | 2 | 3.3 KB | async fuzz |
-| 21 | builders_fuzz_test.dart | 52 | 1 | 1.6 KB | builders fuzz |
-| 22 | listeners_fuzz_test.dart | 63 | 1 | 1.7 KB | listeners fuzz |
-| 23 | replay_probes_fuzz_test.dart | 160 | 3 | 5.1 KB | replay probes fuzz |
-| 24 | scope_fuzz_test.dart | 66 | 1 | 2.1 KB | scope fuzz |
-| 25 | selectors_fuzz_test.dart | 73 | 1 | 2.3 KB | selectors fuzz |
-| 26 | counter_app_golden_test.dart | 49 | 1 | 1.5 KB | counter app golden |
-| 27 | feature_goldens_test.dart | 114 | 5 | 3.6 KB | feature goldens; groups: feature goldens |
-| 28 | use_cell_async_test.dart | 303 | 13 | 9.0 KB | use cell async; groups: useCellAsync |
-| 29 | use_cell_listener_test.dart | 221 | 7 | 6.1 KB | use cell listener; groups: useCellListener |
-| 30 | use_cell_test.dart | 522 | 20 | 15.0 KB | use cell; groups: useCell, useCellValue, useCellNotifier |
-| 31 | cell_list_view_test.dart | 437 | 17 | 12.8 KB | cell list view; groups: CellListView.builder, CellListView.keyed, CellListView review fixes, CellListView.reverse |
-| 32 | _bloc_snippets_test.dart | 131 | 5 | 4.1 KB | bloc snippets; groups: MigratingFrom-Bloc.md — Section 3 (Cubit → Cell.state), MigratingFrom-Bloc.md — Section 4 (Bloc → Cell.state + ingress), MigratingFrom-Bloc.md — Section 6 (DI), MigratingFrom-Bloc.md — Section 7 (testing), MigratingFrom-Bloc.md — Section 8 (hydration) |
-| 33 | _extracted_test.dart | 211 | 15 | 6.1 KB | extracted |
-| 34 | _riverpod_snippets_test.dart | 253 | 11 | 7.6 KB | riverpod snippets; groups: MigratingFrom-Riverpod.md — Section 3 (state primitives), MigratingFrom-Riverpod.md — Section 4 (derived state), MigratingFrom-Riverpod.md — Section 5 (async), MigratingFrom-Riverpod.md — Section 6 (widgets), MigratingFrom-Riverpod.md — Section 7 (DI), MigratingFrom-Riverpod.md — Section 8 (testing) |
-| 35 | migration_test.dart | 199 | 9 | 6.7 KB | migration; groups: Provider fixtures, Riverpod fixtures, Bloc fixtures |
-| 36 | pulse_delivery_test.dart | 43 | 5 | 1.5 KB | pulse delivery; groups: seedFromRetained, isCollectionLike |
-| 37 | restorable_cell_test.dart | 648 | 20 | 18.7 KB | restorable cell; groups: RestorableCell, restoration integration |
-| 38 | seed_paths_test.dart | 306 | 12 | 8.9 KB | seed paths; groups: CellValueBuilder seeds from retained pulses, CellAsyncBuilder seeds from retained pulses, asValueCell seeds from retained pulses, asStream seeds from retained pulses |
-| 39 | soak_test.dart | 251 | 1 | 7.7 KB | soak |
-| 40 | cell_test_harness_test.dart | 141 | 16 | 4.4 KB | cell harness; groups: CellTestHarness |
-| 41 | emit_and_settle_test.dart | 98 | 6 | 3.2 KB | emit and settle; groups: emitAndSettle, emitAndPump |
-| 42 | expect_cell_golden_test.dart | 62 | 3 | 2.2 KB | expect cell golden; groups: expectCellGolden |
-| 43 | expect_cell_value_test.dart | 26 | 2 | 0.9 KB | expect cell value; groups: expectCellValue |
-| 44 | pump_cell_test.dart | 49 | 4 | 1.6 KB | pump cell; groups: pumpCell |
-| 45 | pump_with_cells_test.dart | 86 | 5 | 2.7 KB | pump with cells; groups: pumpWithCells |
-| 46 | record_pulses_test.dart | 82 | 6 | 2.5 KB | record pulses; groups: recordPulses |
-| **Total** | | **9,195** | **372** | **270.3 KB** | |
+| 1 | adapter_builders_test.dart | 361 | 16 | 10.5 KB | adapter builders; groups: CellStreamBuilder, CellAnimatedBuilder |
+| 2 | cell_as_value_test.dart | 93 | 7 | 2.5 KB | cell as value; groups: Cell.asValueCell |
+| 3 | cell_async_builder_test.dart | 429 | 14 | 11.9 KB | cell async builder; groups: CellAsyncBuilder |
+| 4 | cell_builder_hot_reload_test.dart | 88 | 3 | 2.6 KB | cell builder hot reload; groups: CellBuilder hot-reload warning |
+| 5 | cell_builder_test.dart | 227 | 9 | 6.3 KB | cell builder; groups: CellBuilder, ValueCell.builder extension |
+| 6 | cell_listener_test.dart | 611 | 18 | 16.2 KB | cell listener; groups: CellListener |
+| 7 | cell_notifier_test.dart | 137 | 10 | 4.0 KB | cell notifier; groups: CellNotifier |
+| 8 | cell_scope_shadow_test.dart | 111 | 3 | 3.5 KB | cell scope shadow; groups: CellScope nested shadow warning |
+| 9 | cell_scope_test.dart | 435 | 18 | 11.2 KB | cell scope; groups: CellScope.of, CellScope.maybeOf, CellScope.valueOf, CellScope.updateShouldNotify, CellScope nested |
+| 10 | cell_selector_collection_test.dart | 44 | 2 | 1.5 KB | cell selector collection; groups: CellSelector collection warning |
+| 11 | cell_selector_test.dart | 348 | 11 | 9.2 KB | cell selector; groups: CellSelector |
+| 12 | cell_stream_test.dart | 131 | 9 | 3.4 KB | cell stream; groups: Cell.asStream |
+| 13 | cell_value_builder_test.dart | 391 | 13 | 10.2 KB | cell value builder; groups: CellValueBuilder |
+| 14 | overlay_test.dart | 250 | 16 | 8.8 KB | overlay; groups: CellFlutterDevTools registry, CellInspectorOverlay |
+| 15 | cell_error_boundary_test.dart | 325 | 10 | 10.2 KB | cell error boundary; groups: CellErrorBoundary |
+| 16 | error_pulse_ordering_test.dart | 141 | 5 | 4.9 KB | error pulse ordering; groups: concurrent asyncMap error ordering (RFC-001 contract) |
+| 17 | error_pulse_sources_test.dart | 262 | 12 | 8.6 KB | error pulse sources; groups: fromFuture, fromStream, asyncMap, recordPulses, CellAsyncBuilder error seeding (C1 x C2) |
+| 18 | cell_editing_controller_test.dart | 115 | 8 | 3.9 KB | cell editing controller; groups: CellEditingController |
+| 19 | cell_form_controller_test.dart | 217 | 9 | 7.2 KB | cell form controller; groups: CellFormController.validation, CellFormController.dirtyFields, CellFormController.submit, CellFormController.values |
+| 20 | cell_form_examples_test.dart | 317 | 6 | 9.7 KB | cell form examples |
+| 21 | cell_form_field_test.dart | 151 | 6 | 4.5 KB | cell form field; groups: CellFormField |
+| 22 | cell_text_field_test.dart | 125 | 7 | 4.1 KB | cell text field; groups: CellTextField |
+| 23 | login_form_integration_test.dart | 197 | 4 | 6.3 KB | login form integration; groups: LoginForm |
+| 24 | async_fuzz_test.dart | 111 | 2 | 3.3 KB | async fuzz |
+| 25 | builders_fuzz_test.dart | 52 | 1 | 1.6 KB | builders fuzz |
+| 26 | listeners_fuzz_test.dart | 63 | 1 | 1.7 KB | listeners fuzz |
+| 27 | replay_probes_fuzz_test.dart | 160 | 3 | 5.1 KB | replay probes fuzz |
+| 28 | scope_fuzz_test.dart | 66 | 1 | 2.1 KB | scope fuzz |
+| 29 | selectors_fuzz_test.dart | 73 | 1 | 2.3 KB | selectors fuzz |
+| 30 | counter_app_golden_test.dart | 49 | 1 | 1.5 KB | counter app golden |
+| 31 | feature_goldens_test.dart | 114 | 5 | 3.6 KB | feature goldens; groups: feature goldens |
+| 32 | use_cell_async_test.dart | 313 | 13 | 9.2 KB | use cell async; groups: useCellAsync |
+| 33 | use_cell_key_test.dart | 114 | 3 | 3.1 KB | use cell key |
+| 34 | use_cell_listener_test.dart | 221 | 7 | 6.1 KB | use cell listener; groups: useCellListener |
+| 35 | use_cell_test.dart | 522 | 20 | 15.0 KB | use cell; groups: useCell, useCellValue, useCellNotifier |
+| 36 | cell_list_view_test.dart | 522 | 20 | 15.1 KB | cell list view; groups: CellListView.builder, CellListView.keyed, CellListView.diffed (explicit opt-in, 2.0.0), CellListView review fixes, CellListView.reverse |
+| 37 | _bloc_snippets_test.dart | 131 | 5 | 4.1 KB | bloc snippets; groups: MigratingFrom-Bloc.md — Section 3 (Cubit → Cell.state), MigratingFrom-Bloc.md — Section 4 (Bloc → Cell.state + ingress), MigratingFrom-Bloc.md — Section 6 (DI), MigratingFrom-Bloc.md — Section 7 (testing), MigratingFrom-Bloc.md — Section 8 (hydration) |
+| 38 | _extracted_test.dart | 211 | 15 | 6.1 KB | extracted |
+| 39 | _riverpod_snippets_test.dart | 253 | 11 | 7.6 KB | riverpod snippets; groups: MigratingFrom-Riverpod.md — Section 3 (state primitives), MigratingFrom-Riverpod.md — Section 4 (derived state), MigratingFrom-Riverpod.md — Section 5 (async), MigratingFrom-Riverpod.md — Section 6 (widgets), MigratingFrom-Riverpod.md — Section 7 (DI), MigratingFrom-Riverpod.md — Section 8 (testing) |
+| 40 | migration_test.dart | 199 | 9 | 6.7 KB | migration; groups: Provider fixtures, Riverpod fixtures, Bloc fixtures |
+| 41 | pulse_delivery_test.dart | 43 | 5 | 1.5 KB | pulse delivery; groups: seedFromRetained, isCollectionLike |
+| 42 | restorable_cell_test.dart | 648 | 20 | 18.7 KB | restorable cell; groups: RestorableCell, restoration integration |
+| 43 | seed_paths_test.dart | 306 | 12 | 8.9 KB | seed paths; groups: CellValueBuilder seeds from retained pulses, CellAsyncBuilder seeds from retained pulses, asValueCell seeds from retained pulses, asStream seeds from retained pulses |
+| 44 | soak_test.dart | 251 | 1 | 7.4 KB | soak |
+| 45 | async_error_helpers_test.dart | 168 | 10 | 5.2 KB | async error helpers; groups: expectCellError, pumpCellAsync, recordErrorPulses, CellTestHarness async teardown |
+| 46 | cell_test_harness_test.dart | 141 | 16 | 4.4 KB | cell harness; groups: CellTestHarness |
+| 47 | emit_and_settle_test.dart | 98 | 6 | 3.2 KB | emit and settle; groups: emitAndSettle, emitAndPump |
+| 48 | expect_cell_golden_test.dart | 62 | 3 | 2.2 KB | expect cell golden; groups: expectCellGolden |
+| 49 | expect_cell_value_test.dart | 26 | 2 | 0.9 KB | expect cell value; groups: expectCellValue |
+| 50 | pump_cell_test.dart | 49 | 4 | 1.6 KB | pump cell; groups: pumpCell |
+| 51 | pump_with_cells_test.dart | 86 | 5 | 2.7 KB | pump with cells; groups: pumpWithCells |
+| 52 | record_pulses_test.dart | 82 | 6 | 2.5 KB | record pulses; groups: recordPulses |
+| **Total** | | **10,640** | **424** | **314.8 KB** | |
 
 ---
 
@@ -159,49 +171,53 @@ The whole binding surface is inventoried: the top-level barrels, the widget laye
 
 | Area | Files | Lines | Size |
 |------|------:|------:|-----:|
-| top-level barrels (`cell_flutter.dart`, `hooks.dart`, `testing.dart`) | 4 | 424 | 20.4 KB |
-| `lib/src/` — widget layer | 14 | 3,715 | 152.1 KB |
+| top-level barrels (`cell_flutter.dart`, `hooks.dart`, `testing.dart`) | 4 | 441 | 21.4 KB |
+| `lib/src/` — widget layer | 15 | 4,092 | 164.0 KB |
 | `lib/src/devtools/` — in-app Cell Inspector | 2 | 544 | 16.7 KB |
-| `lib/src/forms/` — form bindings | 3 | 389 | 12.5 KB |
-| `lib/src/hooks/` — `flutter_hooks` integration | 4 | 776 | 33.5 KB |
-| `lib/src/testing/` — widget-test surface | 7 | 1,401 | 61.2 KB |
+| `lib/src/forms/` — form bindings | 4 | 810 | 27.6 KB |
+| `lib/src/hooks/` — `flutter_hooks` integration | 4 | 831 | 35.8 KB |
+| `lib/src/testing/` — widget-test surface | 9 | 1,658 | 71.6 KB |
 
 | File | Lines | Size |
 |------|------:|-----:|
-| `lib/cell_flutter.dart` | 208 | 10.9 KB |
+| `lib/cell_flutter.dart` | 211 | 11.0 KB |
 | `lib/devtools.dart` | 20 | 0.7 KB |
-| `lib/hooks.dart` | 79 | 3.5 KB |
+| `lib/hooks.dart` | 85 | 3.9 KB |
+| `lib/src/cell_adapter_builders.dart` | 342 | 10.5 KB |
 | `lib/src/cell_as_value.dart` | 271 | 12.5 KB |
-| `lib/src/cell_async_builder.dart` | 395 | 16.7 KB |
+| `lib/src/cell_async_builder.dart` | 396 | 16.7 KB |
 | `lib/src/cell_builder.dart` | 266 | 11.3 KB |
 | `lib/src/cell_error_boundary.dart` | 206 | 7.6 KB |
-| `lib/src/cell_list_view.dart` | 254 | 9.3 KB |
+| `lib/src/cell_list_view.dart` | 277 | 10.2 KB |
 | `lib/src/cell_listener.dart` | 302 | 11.3 KB |
 | `lib/src/cell_notifier.dart` | 214 | 9.2 KB |
 | `lib/src/cell_restoration.dart` | 283 | 10.3 KB |
 | `lib/src/cell_restoration_scope.dart` | 253 | 9.4 KB |
 | `lib/src/cell_scope.dart` | 320 | 13.5 KB |
-| `lib/src/cell_selector.dart` | 208 | 9.0 KB |
-| `lib/src/cell_stream.dart` | 220 | 9.6 KB |
+| `lib/src/cell_selector.dart` | 218 | 9.5 KB |
+| `lib/src/cell_stream.dart` | 221 | 9.7 KB |
 | `lib/src/cell_value_builder.dart` | 301 | 12.0 KB |
 | `lib/src/devtools/cell_flutter_devtools.dart` | 288 | 8.7 KB |
 | `lib/src/devtools/cell_inspector_overlay.dart` | 256 | 8.0 KB |
 | `lib/src/forms/cell_editing_controller.dart` | 113 | 3.8 KB |
-| `lib/src/forms/cell_form_field.dart` | 136 | 4.0 KB |
+| `lib/src/forms/cell_form_controller.dart` | 360 | 12.6 KB |
+| `lib/src/forms/cell_form_field.dart` | 197 | 6.4 KB |
 | `lib/src/forms/cell_text_field.dart` | 140 | 4.7 KB |
-| `lib/src/hooks/use_cell.dart` | 301 | 13.1 KB |
-| `lib/src/hooks/use_cell_async.dart` | 200 | 8.8 KB |
+| `lib/src/hooks/use_cell.dart` | 340 | 14.6 KB |
+| `lib/src/hooks/use_cell_async.dart` | 216 | 9.6 KB |
 | `lib/src/hooks/use_cell_listener.dart` | 178 | 7.4 KB |
 | `lib/src/hooks/use_cell_notifier.dart` | 97 | 4.2 KB |
 | `lib/src/pulse_delivery.dart` | 222 | 10.4 KB |
-| `lib/src/testing/cell_test_harness.dart` | 346 | 13.5 KB |
+| `lib/src/testing/cell_test_harness.dart` | 378 | 14.9 KB |
 | `lib/src/testing/emit_and_settle.dart` | 166 | 7.8 KB |
+| `lib/src/testing/expect_cell_error.dart` | 113 | 4.3 KB |
 | `lib/src/testing/expect_cell_golden.dart` | 213 | 10.0 KB |
 | `lib/src/testing/expect_cell_value.dart` | 132 | 5.6 KB |
 | `lib/src/testing/pump_cell.dart` | 145 | 6.3 KB |
+| `lib/src/testing/pump_cell_async.dart` | 90 | 3.7 KB |
 | `lib/src/testing/pump_with_cells.dart` | 144 | 6.4 KB |
-| `lib/src/testing/record_pulses.dart` | 255 | 11.5 KB |
-| `lib/testing.dart` | 117 | 5.3 KB |
+| `lib/src/testing/record_pulses.dart` | 277 | 12.4 KB |
+| `lib/testing.dart` | 125 | 5.8 KB |
 
 ---
 
@@ -209,7 +225,34 @@ The whole binding surface is inventoried: the top-level barrels, the widget laye
 
 Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
-### File 1: cell_as_value_test.dart (7 tests)
+### File 1: adapter_builders_test.dart (16 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 16 |
+| CellStreamBuilder | |
+| CellAnimatedBuilder | |
+
+**Tests**
+
+- renders data pulses as AsyncSnapshot data
+- renders error pulses as AsyncSnapshot errors
+- seeds initialData before the first pulse
+- seeds the retained pulse of an already-emitted cell
+- disposes the egress on unmount (leak test)
+- rebinds on cell swap
+- type mismatch becomes an error snapshot
+- does not alter existing widgets (regression)
+- mirrors numeric pulses into the animation
+- passes the child through like AnimatedBuilder
+- uses initialValue before the first pulse
+- ignores non-numeric payloads
+- rebuilds on every distinct numeric pulse
+- stops the egress on unmount (leak test)
+- rebinds on cell swap
+- works with a plain Cell<double> source
+
+### File 2: cell_as_value_test.dart (7 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -226,7 +269,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - error pulses are skipped
 - dispose is idempotent
 
-### File 2: cell_async_builder_test.dart (14 tests)
+### File 3: cell_async_builder_test.dart (14 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -245,12 +288,12 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - cell swap resets to nothing and rebinds
 - renders fromFuture success as data
 - renders fromFuture failure as error
-- asyncMap mapper failure keeps the last successful value
+- asyncMap mapper failure surfaces as an error snapshot
 - dispose stops egress
 - defers a pulse emitted during build
 - drops a pending deferred pulse when disposed before the flush
 
-### File 3: cell_builder_hot_reload_test.dart (3 tests)
+### File 4: cell_builder_hot_reload_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -263,7 +306,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - does not warn on same cell rebuild
 - counter resets on non-swap
 
-### File 4: cell_builder_test.dart (9 tests)
+### File 5: cell_builder_test.dart (9 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -283,7 +326,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - builder errors propagate to Flutter error widget
 - works as shorthand
 
-### File 5: cell_listener_test.dart (18 tests)
+### File 6: cell_listener_test.dart (18 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -311,7 +354,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - multiple listeners over the same cell all fire
 - child is not rebuilt on pulse
 
-### File 6: cell_notifier_test.dart (10 tests)
+### File 7: cell_notifier_test.dart (10 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -331,7 +374,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - rejects invalidated cell
 - works with a read-only unmodifiable view
 
-### File 7: cell_scope_shadow_test.dart (3 tests)
+### File 8: cell_scope_shadow_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -344,7 +387,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - does not warn when symbol unique
 - warns once per symbol
 
-### File 8: cell_scope_test.dart (18 tests)
+### File 9: cell_scope_test.dart (18 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -376,7 +419,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - inner scope shadows outer
 - outer cell still reachable from outer-scope context
 
-### File 9: cell_selector_collection_test.dart (2 tests)
+### File 10: cell_selector_collection_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -388,7 +431,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - warns on collection without equals
 - does not warn with equals
 
-### File 10: cell_selector_test.dart (11 tests)
+### File 11: cell_selector_test.dart (11 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -409,7 +452,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - select throwing is contained by the framework
 - defers slice recompute for a pulse emitted during build
 
-### File 11: cell_stream_test.dart (9 tests)
+### File 12: cell_stream_test.dart (9 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -428,7 +471,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - null payload is emitted as null
 - type mismatch becomes addError
 
-### File 12: cell_value_builder_test.dart (13 tests)
+### File 13: cell_value_builder_test.dart (13 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -451,7 +494,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - defers a pulse emitted during build
 - drops a pending deferred pulse when disposed before the flush
 
-### File 13: overlay_test.dart (16 tests)
+### File 14: overlay_test.dart (16 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -478,7 +521,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - clear empties the panel and close hides it
 - panel shows non-value cells as null
 
-### File 14: cell_error_boundary_test.dart (10 tests)
+### File 15: cell_error_boundary_test.dart (10 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -498,7 +541,22 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - a second error while the fallback is showing is forwarded
 - captures an error reported outside a build phase
 
-### File 15: error_pulse_sources_test.dart (12 tests)
+### File 16: error_pulse_ordering_test.dart (5 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 5 |
+| concurrent asyncMap error ordering (RFC-001 contract) | |
+
+**Tests**
+
+- early failure beats late success: error pulse first
+- late failure after early success: data pulse first
+- dual failure emits two error pulses in completion order
+- latestOnly suppresses a superseded generation failure
+- the latest error is retained for late subscribers
+
+### File 17: error_pulse_sources_test.dart (12 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -513,18 +571,18 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - emits an error pulse on future failure
 - emits a data pulse on future success
-- does not emit an error pulse on stream error 
-- does not emit an error pulse on stream error 
+- emits an error pulse on stream error (cancelOnError: false)
+- emits an error pulse before cancelling (cancelOnError: true)
 - retains the last data pulse emitted before a stream error
-- does not emit an error pulse when the mapper throws
-- does not emit an error pulse when the mapper returns 
-- retains the last mapped result emitted before a later failure
+- emits an error pulse when the mapper throws
+- emits an error pulse when the mapper returns Future.error
+- a later failure replaces the retained mapped result with the error
 - captures the error pulse from a failed fromFuture
-- observes no error pulse from a failing asyncMap
-- observes no error pulse from a failing fromStream
+- captures the error pulse from a failing asyncMap
+- captures the error pulse from a failing fromStream
 - a completed failed fromFuture seeds an error snapshot
 
-### File 16: cell_editing_controller_test.dart (8 tests)
+### File 18: cell_editing_controller_test.dart (8 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -542,7 +600,44 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - selection moves to the end across a length-changing replacement
 - repeated alternating writes converge (no loop)
 
-### File 17: cell_form_field_test.dart (6 tests)
+### File 19: cell_form_controller_test.dart (9 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 9 |
+| CellFormController.validation | |
+| CellFormController.dirtyFields | |
+| CellFormController.submit | |
+| CellFormController.values | |
+
+**Tests**
+
+- sync validators run in registration order
+- async validation passes and fails
+- stale async results are discarded when the value changes 
+- validation failures emit error pulses on the error cell 
+- tracks edits and clears on successful submit
+- reset re-baselines and clears dirty flags
+- gates submission: onValid not called while invalid
+- aggregates every field value
+- re-aggregation merges validators instead of clobbering
+
+### File 20: cell_form_examples_test.dart (6 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 6 |
+
+**Tests**
+
+- example 1: simple form validates and submits
+- example 1: submit gated while invalid
+- example 2: async availability check passes and fails
+- example 2: stale async result is discarded mid-flight
+- example 3: nested CellScope forms stay isolated
+- CellFormField renders controller error pulses through the unified 
+
+### File 21: cell_form_field_test.dart (6 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -558,7 +653,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - custom T (DateTime) round-trips
 - cell swap rebinds
 
-### File 18: cell_text_field_test.dart (7 tests)
+### File 22: cell_text_field_test.dart (7 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -575,7 +670,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - cell swap rebinds the controller
 - disposal stops listeners
 
-### File 19: login_form_integration_test.dart (4 tests)
+### File 23: login_form_integration_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -589,7 +684,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - valid submission runs onSubmit
 - hot restart preserves the field values
 
-### File 20: async_fuzz_test.dart (2 tests)
+### File 24: async_fuzz_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -600,7 +695,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - CellAsyncBuilder asyncMap storm
 - CellAsyncBuilder fromFuture cell swaps
 
-### File 21: builders_fuzz_test.dart (1 tests)
+### File 25: builders_fuzz_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -610,7 +705,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - CellBuilder fuzz
 
-### File 22: listeners_fuzz_test.dart (1 tests)
+### File 26: listeners_fuzz_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -620,7 +715,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - CellListener fuzz
 
-### File 23: replay_probes_fuzz_test.dart (3 tests)
+### File 27: replay_probes_fuzz_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -632,7 +727,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - throttle fuzz: emission rate respects the window
 - fromFuture / fromStream fuzz: well-formed snapshots
 
-### File 24: scope_fuzz_test.dart (1 tests)
+### File 28: scope_fuzz_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -642,7 +737,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - CellScope fuzz
 
-### File 25: selectors_fuzz_test.dart (1 tests)
+### File 29: selectors_fuzz_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -652,7 +747,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - CellSelector fuzz
 
-### File 26: counter_app_golden_test.dart (1 tests)
+### File 30: counter_app_golden_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -662,7 +757,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - counter app golden
 
-### File 27: feature_goldens_test.dart (5 tests)
+### File 31: feature_goldens_test.dart (5 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -677,7 +772,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - CellListView filled
 - CellListView empty
 
-### File 28: use_cell_async_test.dart (13 tests)
+### File 32: use_cell_async_test.dart (13 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -698,9 +793,21 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - type mismatch becomes an error snapshot
 - initialSnapshot seeds
 - cell swap rebinds
-- snapshot persists across cell swap (documented divergence)
+- snapshot resets on cell swap (matches CellAsyncBuilder)
 
-### File 29: use_cell_listener_test.dart (7 tests)
+### File 33: use_cell_key_test.dart (3 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 3 |
+
+**Tests**
+
+- returns a stable ValueKey for the same identity
+- keying the HookBuilder resets unrelated hook state
+- different identities produce different keys
+
+### File 34: use_cell_listener_test.dart (7 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -717,7 +824,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - cell swap clears pending queue
 - does not rebuild widget
 
-### File 30: use_cell_test.dart (20 tests)
+### File 35: use_cell_test.dart (20 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -749,13 +856,14 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - dispose notifier on unmount
 - rebinds when cell changes
 
-### File 31: cell_list_view_test.dart (17 tests)
+### File 36: cell_list_view_test.dart (20 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
-| *(all groups)* | 17 |
+| *(all groups)* | 20 |
 | CellListView.builder | |
 | CellListView.keyed | |
+| CellListView.diffed (explicit opt-in, 2.0.0) | |
 | CellListView review fixes | |
 | CellListView.reverse | |
 
@@ -773,13 +881,16 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - duplicate itemKey throws StateError
 - scroll position survives a list mutation
 - 10,000 items render and scroll to the end
+- reorder preserves item state through keys
+- head insertion keeps existing items alive
+- tail append rebuilds only the new item
 - keyed rebuilds a row when the value changes under a 
 - builder clamps an oversized itemCount to the list length
 - builder pins index 0 to the bottom for live feeds
 - keyed pins index 0 to the bottom for live feeds
 - a live feed stays pinned to the newest item
 
-### File 32: _bloc_snippets_test.dart (5 tests)
+### File 37: _bloc_snippets_test.dart (5 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -798,7 +909,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - blocTest → recordPulses
 - minimal load-on-init persistence pattern
 
-### File 33: _extracted_test.dart (15 tests)
+### File 38: _extracted_test.dart (15 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -822,7 +933,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - MigratingFrom-Riverpod.md line 233
 - counter renders
 
-### File 34: _riverpod_snippets_test.dart (11 tests)
+### File 39: _riverpod_snippets_test.dart (11 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -842,13 +953,13 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - derived Cell requires CellValueBuilder for display
 - Provider → Cell.synthesis
 - FutureProvider → Cell.fromFuture emits error pulse
-- StreamProvider → Cell.fromStream does NOT emit error pulse
+- StreamProvider → Cell.fromStream emits an error pulse (unified)
 - AsyncValue → AsyncSnapshot via CellAsyncBuilder
 - ref.listen → CellListener branches on error type
 - ProviderScope → CellScope
 - overrideWithValue → pumpWithCells
 
-### File 35: migration_test.dart (9 tests)
+### File 40: migration_test.dart (9 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -869,7 +980,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - login renders identically before and after
 - todo renders identically before and after
 
-### File 36: pulse_delivery_test.dart (5 tests)
+### File 41: pulse_delivery_test.dart (5 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -885,7 +996,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - accepts a null retained payload for a nullable V
 - reports Map and Iterable, not String or scalars
 
-### File 37: restorable_cell_test.dart (20 tests)
+### File 42: restorable_cell_test.dart (20 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -916,7 +1027,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - CounterApp survives a process-kill simulation
 - a one-sided custom codec asserts in debug builds
 
-### File 38: seed_paths_test.dart (12 tests)
+### File 43: seed_paths_test.dart (12 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -941,7 +1052,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - 11. derive subscribed after emission emits the derived value 
 - 12. fromFuture subscribed after completion emits 42 first
 
-### File 39: soak_test.dart (1 tests)
+### File 44: soak_test.dart (1 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -951,7 +1062,30 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 
 - 10k-iteration soak with control phase
 
-### File 40: cell_test_harness_test.dart (16 tests)
+### File 45: async_error_helpers_test.dart (10 tests)
+
+| Category (group) | Tests in file |
+|------------------|--------------:|
+| *(all groups)* | 10 |
+| expectCellError | |
+| pumpCellAsync | |
+| recordErrorPulses | |
+| CellTestHarness async teardown | |
+
+**Tests**
+
+- passes for a failed fromFuture
+- passes for a failed fromStream
+- passes for a failed asyncMap mapper
+- matches the payload predicate
+- fails with a clear message when no error arrives
+- settles a Future.delayed-driven cell
+- settles on an error pulse too (loading state ends)
+- fails with a clear message when the cell never settles
+- returns only error-type pulses from a mixed stream
+- disposeAsync leaves no observation link behind
+
+### File 46: cell_test_harness_test.dart (16 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -977,7 +1111,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - recordPulses() after dispose throws
 - cells getter returns the registered cells
 
-### File 41: emit_and_settle_test.dart (6 tests)
+### File 47: emit_and_settle_test.dart (6 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -994,7 +1128,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - pumps a duration
 - does not wait for settle
 
-### File 42: expect_cell_golden_test.dart (3 tests)
+### File 48: expect_cell_golden_test.dart (3 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1007,7 +1141,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - golden with registration in CellScope
 - two-golden workflow: mutate the cell directly between captures
 
-### File 43: expect_cell_value_test.dart (2 tests)
+### File 49: expect_cell_value_test.dart (2 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1019,7 +1153,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - matches with matcher
 - failure throws TestFailure with reason
 
-### File 44: pump_cell_test.dart (4 tests)
+### File 50: pump_cell_test.dart (4 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1033,7 +1167,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - wraps in MaterialApp + Scaffold
 - nullable V
 
-### File 45: pump_with_cells_test.dart (5 tests)
+### File 51: pump_with_cells_test.dart (5 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1048,7 +1182,7 @@ Generated from `group(` / `test(` names. Tighten the prose by hand if needed.
 - multiple cells registered
 - unregistered id throws
 
-### File 46: record_pulses_test.dart (6 tests)
+### File 52: record_pulses_test.dart (6 tests)
 
 | Category (group) | Tests in file |
 |------------------|--------------:|
@@ -1075,6 +1209,7 @@ Working directory: `packages/cell_flutter` (package-relative; host paths omitted
 ```bash
 flutter pub get
 flutter test \
+  test/adapter_builders_test.dart \
   test/cell_as_value_test.dart \
   test/cell_async_builder_test.dart \
   test/cell_builder_hot_reload_test.dart \
@@ -1089,8 +1224,11 @@ flutter test \
   test/cell_value_builder_test.dart \
   test/devtools/overlay_test.dart \
   test/error_boundary/cell_error_boundary_test.dart \
+  test/error_pulse_ordering_test.dart \
   test/error_pulse_sources_test.dart \
   test/forms/cell_editing_controller_test.dart \
+  test/forms/cell_form_controller_test.dart \
+  test/forms/cell_form_examples_test.dart \
   test/forms/cell_form_field_test.dart \
   test/forms/cell_text_field_test.dart \
   test/forms/login_form_integration_test.dart \
@@ -1103,6 +1241,7 @@ flutter test \
   test/golden/counter_app_golden_test.dart \
   test/golden/feature_goldens_test.dart \
   test/hooks/use_cell_async_test.dart \
+  test/hooks/use_cell_key_test.dart \
   test/hooks/use_cell_listener_test.dart \
   test/hooks/use_cell_test.dart \
   test/list_view/cell_list_view_test.dart \
@@ -1114,6 +1253,7 @@ flutter test \
   test/restoration/restorable_cell_test.dart \
   test/seed_paths_test.dart \
   test/soak/soak_test.dart \
+  test/testing/async_error_helpers_test.dart \
   test/testing/cell_test_harness_test.dart \
   test/testing/emit_and_settle_test.dart \
   test/testing/expect_cell_golden_test.dart \
@@ -1127,34 +1267,34 @@ flutter test \
 
 | Passed | Failed | Skipped | Exit |
 |-------:|-------:|--------:|-----:|
-| 371 | 0 | 1 | 0 |
+| 423 | 0 | 1 | 0 |
 
 Status: **green**.
 
 <details><summary>tail of test log</summary>
 
 ```
-:19 +364 ~1: ./test/list_view/cell_list_view_test.dart: CellListView.keyed 10,000 items render and scroll to the end                              
-00:20 +364 ~1: ./test/list_view/cell_list_view_test.dart: CellListView.keyed 10,000 items render and scroll to the end                              
-00:21 +364 ~1: ./test/list_view/cell_list_view_test.dart: CellListView.keyed 10,000 items render and scroll to the end                              
-00:21 +365 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:21 +366 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:21 +367 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:21 +368 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:21 +369 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:21 +370 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:22 +370 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:23 +370 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:24 +370 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:25 +370 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:26 +370 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:27 +370 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:28 +370 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:29 +370 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:29 +371 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
-00:29 +371 ~1: 1 skipped test.                                                                                                                                                                         
+:21 +413 ~1: ./test/list_view/cell_list_view_test.dart: CellListView.keyed 10,000 items render and scroll to the end                              
+00:21 +414 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:21 +415 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:21 +416 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:21 +417 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:21 +418 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:21 +419 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:21 +420 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:21 +421 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:21 +422 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:22 +422 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:23 +422 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:24 +422 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:25 +422 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:26 +422 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:27 +422 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:28 +422 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:28 +423 ~1: ./test/soak/soak_test.dart: 10k-iteration soak with control phase                                                                    
+00:28 +423 ~1: 1 skipped test.                                                                                                                                                                         
 
-00:29 +371 ~1: All other tests passed!
+00:28 +423 ~1: All other tests passed!
 ```
 
 </details>
@@ -1213,6 +1353,7 @@ Status: **green**.
 
 ```
 test/
+├── adapter_builders_test.dart  (16 tests, 10.5 KB, 361 lines)
 ├── cell_as_value_test.dart  (7 tests, 2.5 KB, 93 lines)
 ├── cell_async_builder_test.dart  (14 tests, 11.9 KB, 429 lines)
 ├── cell_builder_hot_reload_test.dart  (3 tests, 2.6 KB, 88 lines)
@@ -1225,10 +1366,13 @@ test/
 ├── cell_selector_test.dart  (11 tests, 9.2 KB, 348 lines)
 ├── cell_stream_test.dart  (9 tests, 3.4 KB, 131 lines)
 ├── cell_value_builder_test.dart  (13 tests, 10.2 KB, 391 lines)
-├── devtools/overlay_test.dart  (16 tests, 8.8 KB, 251 lines)
+├── devtools/overlay_test.dart  (16 tests, 8.8 KB, 250 lines)
 ├── error_boundary/cell_error_boundary_test.dart  (10 tests, 10.2 KB, 325 lines)
-├── error_pulse_sources_test.dart  (12 tests, 7.1 KB, 229 lines)
+├── error_pulse_ordering_test.dart  (5 tests, 4.9 KB, 141 lines)
+├── error_pulse_sources_test.dart  (12 tests, 8.6 KB, 262 lines)
 ├── forms/cell_editing_controller_test.dart  (8 tests, 3.9 KB, 115 lines)
+├── forms/cell_form_controller_test.dart  (9 tests, 7.2 KB, 217 lines)
+├── forms/cell_form_examples_test.dart  (6 tests, 9.7 KB, 317 lines)
 ├── forms/cell_form_field_test.dart  (6 tests, 4.5 KB, 151 lines)
 ├── forms/cell_text_field_test.dart  (7 tests, 4.1 KB, 125 lines)
 ├── forms/login_form_integration_test.dart  (4 tests, 6.3 KB, 197 lines)
@@ -1240,10 +1384,11 @@ test/
 ├── fuzz/selectors_fuzz_test.dart  (1 tests, 2.3 KB, 73 lines)
 ├── golden/counter_app_golden_test.dart  (1 tests, 1.5 KB, 49 lines)
 ├── golden/feature_goldens_test.dart  (5 tests, 3.6 KB, 114 lines)
-├── hooks/use_cell_async_test.dart  (13 tests, 9.0 KB, 303 lines)
+├── hooks/use_cell_async_test.dart  (13 tests, 9.2 KB, 313 lines)
+├── hooks/use_cell_key_test.dart  (3 tests, 3.1 KB, 114 lines)
 ├── hooks/use_cell_listener_test.dart  (7 tests, 6.1 KB, 221 lines)
 ├── hooks/use_cell_test.dart  (20 tests, 15.0 KB, 522 lines)
-├── list_view/cell_list_view_test.dart  (17 tests, 12.8 KB, 437 lines)
+├── list_view/cell_list_view_test.dart  (20 tests, 15.1 KB, 522 lines)
 ├── migration/_bloc_snippets_test.dart  (5 tests, 4.1 KB, 131 lines)
 ├── migration/_extracted_test.dart  (15 tests, 6.1 KB, 211 lines)
 ├── migration/_riverpod_snippets_test.dart  (11 tests, 7.6 KB, 253 lines)
@@ -1251,7 +1396,8 @@ test/
 ├── pulse_delivery_test.dart  (5 tests, 1.5 KB, 43 lines)
 ├── restoration/restorable_cell_test.dart  (20 tests, 18.7 KB, 648 lines)
 ├── seed_paths_test.dart  (12 tests, 8.9 KB, 306 lines)
-├── soak/soak_test.dart  (1 tests, 7.7 KB, 251 lines)
+├── soak/soak_test.dart  (1 tests, 7.4 KB, 251 lines)
+├── testing/async_error_helpers_test.dart  (10 tests, 5.2 KB, 168 lines)
 ├── testing/cell_test_harness_test.dart  (16 tests, 4.4 KB, 141 lines)
 ├── testing/emit_and_settle_test.dart  (6 tests, 3.2 KB, 98 lines)
 ├── testing/expect_cell_golden_test.dart  (3 tests, 2.2 KB, 62 lines)
@@ -1261,6 +1407,6 @@ test/
 ├── testing/record_pulses_test.dart  (6 tests, 2.5 KB, 82 lines)
 ```
 
-**Total lines of test code:** 9,195
+**Total lines of test code:** 10,640
 
-*Generated 2026-11-30 by generate_test_verification.py*
+*Generated 2026-12-01 by generate_test_verification.py*

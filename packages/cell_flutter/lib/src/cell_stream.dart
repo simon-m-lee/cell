@@ -79,14 +79,15 @@ import 'pulse_delivery.dart';
 /// produces no seed — the stream waits for the next live pulse. See
 /// `test/seed_paths_test.dart` for the coverage.
 ///
-/// ### Error pulses
-/// **Only `Cell.fromFuture` emits `Pulse<Object>(type: 'error')` on its
-/// failure path.** `Cell.fromStream` and `Cell.asyncMap` do **not** emit
-/// error pulses in the core package today, so their failures never reach
-/// this bridge. With [emitErrors] `= true` (default), a received error
-/// pulse becomes `Stream.addError`; with `emitErrors` `= false` it is
-/// silently dropped. A type-mismatched data payload is **always** surfaced
-/// as `Stream.addError` (a `StateError`), regardless of [emitErrors] — it
+/// ### Error pulses (unified contract)
+/// Under the 2.0 unified error-pulse contract, **all three async operators
+/// emit `Pulse<Object>(type: 'error')` on their failure paths** —
+/// `Cell.fromFuture` (since 1.x), and `Cell.fromStream` /
+/// `Cell.asyncMap` (new in the core release paired with 2.0). With
+/// [emitErrors] `= true` (default), a received error pulse becomes
+/// `Stream.addError`; with `emitErrors` `= false` it is silently dropped.
+/// A type-mismatched data payload is **always** surfaced as
+/// `Stream.addError` (a `StateError`), regardless of [emitErrors] — it
 /// is a caller bug, not a transient source error. The per-source behavior
 /// is asserted in `test/error_pulse_sources_test.dart`.
 ///

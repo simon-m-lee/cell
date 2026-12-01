@@ -65,7 +65,7 @@ bookkeeping. The delegate instead:</p>
 <li>Observes the cell through a <a href="../cell_flutter/CellNotifier-class.html">CellNotifier</a> and re-notifies Flutter's
 <code>RestorationMixin</code> whenever the cell's value changes.</li>
 <li>Implements <code>createDefaultValue</code> / <code>fromPrimitives</code> / <code>toPrimitives</code>
-/ <code>initWithValue</code> by delegating to the cell's codecs and <code>value</code>.</li>
+/ <code>initWithValue</code> by delegating to the cell's codecs and <code>snapshot</code>.</li>
 <li>Releases its observation on <a href="../cell_flutter/RestorableCellDelegate/dispose.html">dispose</a> before handing off to
 <code>RestorableProperty.dispose</code>, which unregisters from the owner.</li>
 </ol>
@@ -398,7 +398,7 @@ property wants to store in the restoration data.
 <footer>
   <span class="no-break">
     cell_flutter
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

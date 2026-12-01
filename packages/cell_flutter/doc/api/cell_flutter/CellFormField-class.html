@@ -72,6 +72,15 @@ re-validates.</li>
 <li>Both directions are equality-guarded, so the two-way sync cannot
 loop.</li>
 </ol>
+<h3 id="cellformcontroller-binding-200">CellFormController binding (2.0.0)</h3>
+<p>When <a href="../cell_flutter/CellFormField/controller.html">controller</a> and <a href="../cell_flutter/CellFormField/name.html">name</a> are provided, the field registers its
+cell with the controller on <code>initState</code> (merge semantics — caller
+validators configured via <code>CellFormController.aggregate</code> are kept) and
+renders the controller's error channel for <a href="../cell_flutter/CellFormField/name.html">name</a> as the field's error
+text, through the standard <code>FormFieldState</code> error contract. Controller
+errors take precedence over this field's own <a href="https://api.flutter.dev/flutter/widgets/FormField/validator.html">validator</a>; when the
+controller reports valid, the local validator runs as usual. A
+standalone <code>CellFormField</code> (no controller) behaves exactly as in 1.x.</p>
 <h3 id="example">Example</h3>
 <pre class="language-dart"><code class="language-dart">CellFormField&lt;DateTime&gt;(
   cell: dueDate.cell,
@@ -88,6 +97,7 @@ loop.</li>
 <h3 id="see-also">See Also:</h3>
 <ul>
 <li><a href="../cell_flutter/CellTextField-class.html">CellTextField</a> — the text-field counterpart.</li>
+<li><a href="../cell_flutter/CellFormController-class.html">CellFormController</a> — the multi-cell aggregation layer.</li>
 <li><a href="https://api.flutter.dev/flutter/widgets/FormField-class.html">FormField</a> — the Flutter widget this extends; the state contract is
 identical.</li>
 </ul>
@@ -125,7 +135,7 @@ identical.</li>
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="CellFormField.new" class="callable">
-          <span class="name"><a href="../cell_flutter/CellFormField/CellFormField.html">CellFormField</a></span><span class="signature">({<span class="parameter" id="-param-cell"><span>required</span> <span class="type-annotation"><a href="../cell_flutter/ValueCell-class.html">ValueCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">cell</span>, </span><span class="parameter" id="-param-builder"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/FormFieldBuilder.html">FormFieldBuilder</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">builder</span>, </span><span class="parameter" id="-param-validator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/FormFieldValidator.html">FormFieldValidator</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">validator</span>, </span><span class="parameter" id="-param-autovalidateMode"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/AutovalidateMode.html">AutovalidateMode</a>?</span> <span class="parameter-name">autovalidateMode</span>, </span><span class="parameter" id="-param-enabled"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">enabled</span> = <span class="default-value">true</span>, </span><span class="parameter" id="-param-key"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Key-class.html">Key</a>?</span> <span class="parameter-name">key</span></span>})</span>
+          <span class="name"><a href="../cell_flutter/CellFormField/CellFormField.html">CellFormField</a></span><span class="signature">({<span class="parameter" id="-param-cell"><span>required</span> <span class="type-annotation"><a href="../cell_flutter/ValueCell-class.html">ValueCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">cell</span>, </span><span class="parameter" id="-param-builder"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/FormFieldBuilder.html">FormFieldBuilder</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">builder</span>, </span><span class="parameter" id="-param-validator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/FormFieldValidator.html">FormFieldValidator</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">validator</span>, </span><span class="parameter" id="-param-autovalidateMode"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/AutovalidateMode.html">AutovalidateMode</a>?</span> <span class="parameter-name">autovalidateMode</span>, </span><span class="parameter" id="-param-enabled"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">enabled</span> = <span class="default-value">true</span>, </span><span class="parameter" id="-param-controller"><span class="type-annotation"><a href="../cell_flutter/CellFormController-class.html">CellFormController</a>?</span> <span class="parameter-name">controller</span>, </span><span class="parameter" id="-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">name</span>, </span><span class="parameter" id="-param-key"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Key-class.html">Key</a>?</span> <span class="parameter-name">key</span></span>})</span>
         </dt>
         <dd>
           Creates a form field bound to <code>cell</code>.
@@ -172,6 +182,18 @@ error text.
 <dd>
   The cell bound to this field's value.
   <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="controller" class="property">
+  <span class="name"><a href="../cell_flutter/CellFormField/controller.html">controller</a></span>
+  <span class="signature">&#8594; <a href="../cell_flutter/CellFormController-class.html">CellFormController</a>?</span>
+  
+
+</dt>
+<dd>
+  Optional <a href="../cell_flutter/CellFormController-class.html">CellFormController</a> this field federates with (2.0.0).
+  <div class="features"><span class="feature">final</span></div>
 
 </dd>
 
@@ -246,6 +268,18 @@ running the validator function.
 <dd class="inherited">
   Controls how one widget replaces another widget in the tree.
   <div class="features"><span class="feature">final</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="name" class="property">
+  <span class="name"><a href="../cell_flutter/CellFormField/name.html">name</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  
+
+</dt>
+<dd>
+  The field name under which this field registers with <a href="../cell_flutter/CellFormField/controller.html">controller</a>.
+  <div class="features"><span class="feature">final</span></div>
 
 </dd>
 
@@ -503,7 +537,7 @@ tools and by <a href="https://api.flutter.dev/flutter/foundation/DiagnosticsNode
 <footer>
   <span class="no-break">
     cell_flutter
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

@@ -141,26 +141,25 @@ caveat: concurrent effect attribution is tracked separately and is not
 yet verified end-to-end. The hook's own observation is correct; the
 caveat is about the source's replay fidelity. See the <code>cell</code> core
 package for status.</p>
-<h3 id="design-note-cell-swap-behavior-differs-from-cellasyncbuilder">Design Note: cell-swap behavior differs from <code>CellAsyncBuilder</code></h3>
-<p>When <code>cell</code> identity changes, the snapshot <strong>persists</strong> across the swap
-until the new cell emits. That differs from <code>CellAsyncBuilder</code>, whose
-<code>didUpdateWidget</code> resets <code>_snapshot</code> to
-<code>initialSnapshot ?? nothing()</code> on cell swap. The difference is
-deliberate: this hook's subscription effect only opens the egress — it
-does not recompute the snapshot, the way <code>useCell</code>'s recompute effect
-does (<code>useCell</code> re-runs its keyed effect synchronously during the build
-that registers the new cell, so its selection never goes stale).</p>
-<p>To reset the hook's state on cell swap, <strong>key the enclosing
-<code>HookWidget</code></strong> on the cell:</p>
+<h3 id="design-note-cell-swap-reset-matches-cellasyncbuilder">Design Note: cell-swap reset matches <code>CellAsyncBuilder</code></h3>
+<p>When <code>cell</code> identity changes, the snapshot <strong>resets synchronously during
+the build</strong> that first sees the new cell, to
+<code>initialSnapshot ?? snapshotForCell(newCell) ?? AsyncSnapshot.nothing()</code>.
+This matches <code>CellAsyncBuilder</code>'s <code>didUpdateWidget</code> behavior: the first
+frame with the new cell shows the new cell's seed (its retained pulse,
+or <code>nothing()</code> when it has never emitted), never the old cell's
+snapshot. The subscription effect still rebinds in the same build's
+post-frame pass.</p>
+<p>When the <strong>entire</strong> hook state — not just this snapshot — must reset on
+a swap (other hooks hold controllers or animations tied to the old
+cell), key the enclosing <code>HookWidget</code> on the cell:</p>
 <pre class="language-dart"><code class="language-dart">HookBuilder(
   key: ValueKey(cell),
   builder: (ctx) =&gt; ResultsView(cell: cell),
-);
+)
 </code></pre>
-<p>Keying is the <code>flutter_hooks</code> idiom for "reset the entire hook state on
-identity change" — it disposes and rebuilds the hook state, which is
-exactly the reset semantics <code>CellAsyncBuilder</code> gets for free from its
-widget lifecycle.</p>
+<p>Keying disposes and rebuilds the hook state, which is the
+<code>flutter_hooks</code> idiom for a full reset.</p>
 <h3 id="technical-details">Technical Details</h3>
 <ul>
 <li><strong>One egress per element</strong>: the hook owns one observation link per
@@ -194,8 +193,8 @@ child <code>HookWidget</code> if a conditional read is needed.</li>
 <h3 id="parameters">Parameters:</h3>
 <ul>
 <li><code>cell</code>: <strong>The Observed Cell.</strong> Any <a href="../cell_flutter/Cell-class.html">Cell</a>. Changing its identity
-rebinds the effect; the snapshot persists across the swap (see
-<em>Cell-swap behavior</em>).</li>
+rebinds the effect and resets the snapshot synchronously to the new
+cell's seed (see <em>Cell-swap reset</em>).</li>
 <li><code>initialSnapshot</code>: <strong>Optional Initial Snapshot.</strong> When supplied,
 used as the <code>useState</code> seed instead of the default seed path. The
 default path calls <a href="../cell_flutter/snapshotForCell.html">snapshotForCell</a> — so a <a href="../cell_flutter/ValueCell-class.html">ValueCell</a> source seeds
@@ -229,6 +228,23 @@ sources and the <code>ConnectionState.done</code> note.</li>
   final snapshot = useState&lt;AsyncSnapshot&lt;V&gt;&gt;(
     initialSnapshot ?? snapshotForCell&lt;V&gt;(cell) ?? AsyncSnapshot&lt;V&gt;.nothing(),
   );
+
+  &#47;&#47; Cell-swap reset: when the cell (or the initialSnapshot override)
+  &#47;&#47; changes identity, reset the snapshot synchronously during the build
+  &#47;&#47; that first sees the new arguments — the same keyed-recompute trick
+  &#47;&#47; `useCell` relies on — so the very first frame with the new cell already
+  &#47;&#47; carries the new cell&#39;s seed instead of the old cell&#39;s snapshot.
+  &#47;&#47;
+  &#47;&#47; A ref is the call-order-safe mechanism: the write happens in the build
+  &#47;&#47; body before any hook below is registered, so no hook is ever skipped
+  &#47;&#47; or reordered.
+  final previous = useRef((cell: cell, initialSnapshot: initialSnapshot));
+  if (!identical(previous.value.cell, cell) ||
+      !identical(previous.value.initialSnapshot, initialSnapshot)) {
+    previous.value = (cell: cell, initialSnapshot: initialSnapshot);
+    snapshot.value =
+        initialSnapshot ?? snapshotForCell&lt;V&gt;(cell) ?? AsyncSnapshot&lt;V&gt;.nothing();
+  }
 
   useEffect(() {
     final egress = Cell.observe&lt;Pulse&lt;Object?&gt;&gt;(
@@ -294,7 +310,7 @@ sources and the <code>ConnectionState.done</code> note.</li>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

@@ -43,19 +43,21 @@ import 'package:cell_flutter/cell_flutter.dart';
 /// 4. [PulseRecorder.stop] releases the egress; [PulseRecorder.clear]
 ///    resets the recorded list without releasing it.
 ///
-/// ### Error pulses (please read)
+/// ### Error pulses (unified contract)
 /// Every pulse is recorded regardless of type — the recorder does **not**
-/// filter errors. Today in the core package, **`Cell.fromFuture` is the
-/// only operator that emits `type == 'error'` pulses**; `Cell.fromStream`
-/// and `Cell.asyncMap` do **not** emit error pulses at present. A recorder
-/// over those sources will therefore not observe failures through
-/// [PulseRecorder.pulses] or [PulseRecorder.payloads]. The per-source
+/// filter errors. Under the 2.0 unified error-pulse contract, all three
+/// async operators emit `type == 'error'` pulses on failure:
+/// `Cell.fromFuture` (since 1.x), and `Cell.fromStream` / `Cell.asyncMap`
+/// (new in the `cell` core release paired with 2.0). The per-source
 /// behavior is asserted in `test/error_pulse_sources_test.dart`, which is
-/// the authoritative statement every other doc in this package references.
+/// the authoritative statement every other doc in this package references;
+/// the completion-order contract for concurrent `asyncMap` failures is
+/// asserted in `test/error_pulse_ordering_test.dart`.
 ///
-/// When an error pulse *is* emitted, its `payload` is the underlying
+/// When an error pulse is emitted, its `payload` is the underlying
 /// error object (`Object`), not a `V`. Use [PulseRecorder.pulses] when
 /// the test needs to distinguish `type == 'error'`; use
+/// [PulseRecorder.recordErrorPulses] for the error-only view; use
 /// [PulseRecorder.payloads] when the test only cares about the payload
 /// sequence and errors are not expected.
 ///
@@ -131,8 +133,9 @@ extension CellRecordPulses<T extends Cell> on T {
 ///   can assert `expect(recorder.payloads, [1, 2, 3])` on a burst of
 ///   updates that a value-only view would collapse into the final value.
 /// - **Error visibility**: [pulses] exposes the raw pulse list, allowing
-///   tests to distinguish data from `type == 'error'` emissions — see the
-///   extension docs for which core operators currently emit errors.
+///   tests to distinguish data from `type == 'error'` emissions; under the
+///   unified 2.0 contract all three async operators emit error pulses —
+///   see the extension docs.
 /// - **Harness-integrated**: [CellTestHarness] wraps one of these
 ///   internally and manages its lifecycle, so most tests use the harness
 ///   rather than the recorder directly.
@@ -159,8 +162,9 @@ extension CellRecordPulses<T extends Cell> on T {
 /// ### Pulse semantics
 /// - **Data pulses** are recorded with their payload.
 /// - **Error pulses** are recorded with `type == 'error'` and the error
-///   object as `payload`. Only `Cell.fromFuture` currently emits these in
-///   the core package — see the extension docs for the full picture.
+///   object as `payload`. Under the unified 2.0 contract, `fromFuture`,
+///   `fromStream`, and `asyncMap` all emit them on failure — see the
+///   extension docs and [recordErrorPulses].
 /// - **Ordering**: pulses are appended in emission order; the list is
 ///   neither filtered nor coalesced.
 ///
@@ -225,6 +229,24 @@ class PulseRecorder<T extends Cell> {
   /// ### See Also:
   /// - [pulses] — the full pulse view, including `type`.
   List<Object?> get payloads => [for (final p in _pulses) p.payload];
+
+  /// The error-type pulses recorded so far, in order.
+  ///
+  /// [recordErrorPulses] is the **first-class error view**: it filters the
+  /// recording to `type == 'error'` pulses — the unified taxonomy emitted
+  /// by `Cell.fromFuture`, `Cell.fromStream`, and `Cell.asyncMap` on
+  /// failure. It replaces the 1.x workaround of hand-filtering [pulses]
+  /// by type.
+  ///
+  /// ### Returns:
+  /// A snapshot list of the recorded error pulses, in emission order.
+  ///
+  /// ### See Also:
+  /// - [pulses] — the unfiltered recording.
+  /// - `test/error_pulse_sources_test.dart` — the authoritative per-source
+  ///   statement.
+  List<Pulse<Object?>> recordErrorPulses() =>
+      [for (final p in _pulses) if (p.type == 'error') p];
 
   /// Clears the recorded list without stopping the recorder.
   ///

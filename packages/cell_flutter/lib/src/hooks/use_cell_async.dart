@@ -73,30 +73,29 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 /// caveat is about the source's replay fidelity. See the `cell` core
 /// package for status.
 ///
-/// ### Design Note: cell-swap behavior differs from `CellAsyncBuilder`
-/// When [cell] identity changes, the snapshot **persists** across the swap
-/// until the new cell emits. That differs from `CellAsyncBuilder`, whose
-/// `didUpdateWidget` resets `_snapshot` to
-/// `initialSnapshot ?? nothing()` on cell swap. The difference is
-/// deliberate: this hook's subscription effect only opens the egress — it
-/// does not recompute the snapshot, the way `useCell`'s recompute effect
-/// does (`useCell` re-runs its keyed effect synchronously during the build
-/// that registers the new cell, so its selection never goes stale).
+/// ### Design Note: cell-swap reset matches `CellAsyncBuilder`
+/// When [cell] identity changes, the snapshot **resets synchronously during
+/// the build** that first sees the new cell, to
+/// `initialSnapshot ?? snapshotForCell(newCell) ?? AsyncSnapshot.nothing()`.
+/// This matches `CellAsyncBuilder`'s `didUpdateWidget` behavior: the first
+/// frame with the new cell shows the new cell's seed (its retained pulse,
+/// or `nothing()` when it has never emitted), never the old cell's
+/// snapshot. The subscription effect still rebinds in the same build's
+/// post-frame pass.
 ///
-/// To reset the hook's state on cell swap, **key the enclosing
-/// `HookWidget`** on the cell:
+/// When the **entire** hook state — not just this snapshot — must reset on
+/// a swap (other hooks hold controllers or animations tied to the old
+/// cell), key the enclosing `HookWidget` on the cell:
 ///
 /// ```dart
 /// HookBuilder(
 ///   key: ValueKey(cell),
 ///   builder: (ctx) => ResultsView(cell: cell),
-/// );
+/// )
 /// ```
 ///
-/// Keying is the `flutter_hooks` idiom for "reset the entire hook state on
-/// identity change" — it disposes and rebuilds the hook state, which is
-/// exactly the reset semantics `CellAsyncBuilder` gets for free from its
-/// widget lifecycle.
+/// Keying disposes and rebuilds the hook state, which is the
+/// `flutter_hooks` idiom for a full reset.
 ///
 /// ### Technical Details
 /// - **One egress per element**: the hook owns one observation link per
@@ -131,8 +130,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 ///
 /// ### Parameters:
 /// * [cell]: **The Observed Cell.** Any [Cell]. Changing its identity
-///   rebinds the effect; the snapshot persists across the swap (see
-///   *Cell-swap behavior*).
+///   rebinds the effect and resets the snapshot synchronously to the new
+///   cell's seed (see *Cell-swap reset*).
 /// * [initialSnapshot]: **Optional Initial Snapshot.** When supplied,
 ///   used as the `useState` seed instead of the default seed path. The
 ///   default path calls [snapshotForCell] — so a [ValueCell] source seeds
@@ -159,6 +158,23 @@ AsyncSnapshot<V> useCellAsync<V>(
   final snapshot = useState<AsyncSnapshot<V>>(
     initialSnapshot ?? snapshotForCell<V>(cell) ?? AsyncSnapshot<V>.nothing(),
   );
+
+  // Cell-swap reset: when the cell (or the initialSnapshot override)
+  // changes identity, reset the snapshot synchronously during the build
+  // that first sees the new arguments — the same keyed-recompute trick
+  // `useCell` relies on — so the very first frame with the new cell already
+  // carries the new cell's seed instead of the old cell's snapshot.
+  //
+  // A ref is the call-order-safe mechanism: the write happens in the build
+  // body before any hook below is registered, so no hook is ever skipped
+  // or reordered.
+  final previous = useRef((cell: cell, initialSnapshot: initialSnapshot));
+  if (!identical(previous.value.cell, cell) ||
+      !identical(previous.value.initialSnapshot, initialSnapshot)) {
+    previous.value = (cell: cell, initialSnapshot: initialSnapshot);
+    snapshot.value =
+        initialSnapshot ?? snapshotForCell<V>(cell) ?? AsyncSnapshot<V>.nothing();
+  }
 
   useEffect(() {
     final egress = Cell.observe<Pulse<Object?>>(

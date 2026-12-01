@@ -270,7 +270,7 @@ void main() {
       expect(captured!.data, 42, reason: 'old cell should not affect');
     });
 
-    testWidgets('snapshot persists across cell swap (documented divergence)', (
+    testWidgets('snapshot resets on cell swap (matches CellAsyncBuilder)', (
       tester,
     ) async {
       final a = Cell.ingress<int>();
@@ -295,9 +295,19 @@ void main() {
 
       source.value = b.cell;
       await tester.pump();
-      // Snapshot persists (documented divergence from CellAsyncBuilder).
-      // To reset, key the HookWidget on the cell.
-      expect(captured!.data, 1, reason: 'snapshot does not reset on cell swap');
+      // The snapshot resets to the new cell's seed on the first frame of
+      // the swap: b has never emitted, so the seed is nothing().
+      expect(captured!.connectionState, ConnectionState.none);
+      expect(captured!.data, isNull,
+          reason: 'snapshot resets on cell swap, not persists');
+
+      b.emit(42);
+      await tester.pump();
+      expect(captured!.data, 42);
+
+      a.emit(99);
+      await tester.pump();
+      expect(captured!.data, 42, reason: 'old cell should not affect');
     });
   });
 }

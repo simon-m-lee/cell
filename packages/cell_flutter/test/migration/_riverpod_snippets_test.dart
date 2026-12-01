@@ -123,7 +123,7 @@ void main() {
     });
 
     test(
-      'StreamProvider → Cell.fromStream does NOT emit error pulse',
+      'StreamProvider → Cell.fromStream emits an error pulse (unified)',
       () async {
         final ticks = Cell.fromStream<int>(
           Stream<int>.error(StateError('boom')),
@@ -135,8 +135,8 @@ void main() {
         final errors = recorder.pulses.where((p) => p.type == 'error');
         expect(
           errors,
-          isEmpty,
-          reason: 'fromStream does not emit error pulses today',
+          hasLength(1),
+          reason: 'unified 2.0 contract: fromStream failures emit error pulses',
         );
       },
     );

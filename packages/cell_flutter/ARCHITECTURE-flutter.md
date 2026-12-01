@@ -452,16 +452,20 @@ and is **not** claimed by this binding.
 
 Known gaps and resolved historical gaps:
 
-- **Per-source error-pulse behavior: only `fromFuture`.** Only
-  `Cell.fromFuture` emits `Pulse<Object>(type: 'error')` on its failure
-  path; `Cell.fromStream` errors are cancelled/ignored and
-  `Cell.asyncMap` mapper failures are dropped, so neither reaches the
-  widget layer. `CellAsyncBuilder` / `useCellAsync` / `CellListener` /
-  `asStream` document the consequence (no `hasError` / no error delivery
-  for those two sources; bridge them through a custom cell that re-emits
-  `'error'` pulses). The behavior is asserted in
-  `test/error_pulse_sources_test.dart`, which every error-pulse doc
-  comment references as the authoritative statement.
+- **Unified per-source error pulses (2.0.0).** Under the unified
+  error-pulse contract, `Cell.fromFuture`, `Cell.fromStream`, and
+  `Cell.asyncMap` all emit `Pulse<Object>(type: 'error')` on their
+  failure paths, each retaining the error for late subscribers.
+  `CellAsyncBuilder` / `useCellAsync` / `CellListener` / `asStream`
+  therefore surface `hasError` / error delivery for **all three**
+  sources (1.x only covered `fromFuture`; stream errors were silent and
+  mapper failures were dropped). `fromStream` emits the error pulse
+  before `cancelOnError` is applied; `asyncMap` errors follow completion
+  order with `latestOnly` supersession. Error pulses are still not
+  journalled for replay (core-package limitation carried forward). The
+  behavior is asserted in `test/error_pulse_sources_test.dart` and
+  `test/error_pulse_ordering_test.dart`, which every error-pulse doc
+  comment references as the authoritative statements.
 - **`emitAndSettle` does not wait for timers.** `pumpAndSettle` drains
   microtasks but not `Future.delayed` / `Timer` callbacks. A test that
   needs to observe a timer-driven state transition must use
@@ -474,16 +478,17 @@ Known gaps and resolved historical gaps:
   `dev_dependency` of the test suite, not of `cell_flutter`.
 - **Hooks layer mirrors widget semantics, not widget architecture.** The
   hooks are not `flutter_hooks`-specific implementations of the widgets;
-  they are thin adapters over `CellNotifier` and `Cell.observe`. One
-  cell-swap divergence is documented by design, as a consequence of
-  `flutter_hooks` state semantics (see rule 8 §8): `useCellAsync` keeps
-  the previous snapshot across a cell swap until the new cell emits (key
-  the enclosing `HookWidget` on the cell when reset-on-swap is required).
-  `useCell` has **no** stale-frame flash: its recompute effect is keyed on
-  `[select, eq, notifier]`, and `flutter_hooks` re-runs a keyed effect's
-  body synchronously during the build that registers the changed keys, so
-  the first build with the new cell already returns the new cell's slice
-  (verified by `use_cell_test.dart`; the decision and its rationale are recorded in the library docs
+  they are thin adapters over `CellNotifier` and `Cell.observe`. The two
+  historical cell-swap caveats are **closed in 2.0.0**: `useCell` returns
+  the new cell's slice on the first build of a swap (fixed in 1.x; its
+  recompute effect is keyed on `[select, eq, notifier]` and re-runs
+  synchronously during the build), and `useCellAsync` resets the snapshot
+  to the new cell's seed on the first build of a swap, matching
+  `CellAsyncBuilder.didUpdateWidget`. `useCellKey(key)` remains available
+  as the documented escape hatch for the `flutter_hooks` full-reset idiom
+  when **other** hooks must reset together with the cell. Both behaviors
+  are verified by `test/hooks/use_cell_test.dart` and
+  `test/hooks/use_cell_async_test.dart`.
 
 If a guarantee in this document does not match the code, the code wins.
 An issue report is useful.
@@ -520,21 +525,19 @@ An issue report is useful.
    load-bearing.
 7. **Hooks are the same contracts, not a second stack.** A hook and its
    equivalent widget must behave identically for the same pulse; if they
-   diverge, that is a bug in one of them, not a design decision. Two
-   cell-swap caveats are the known exceptions, both documented in their
-   hook docs as `flutter_hooks` state-lifecycle consequences:
-   `useCellAsync` keeps the previous snapshot across a cell swap, and
-   `useCell` shows the previous cell's slice for one frame after a swap.
-   Key the enclosing `HookWidget` on the cell when reset-on-swap is
-   required.
+   diverge, that is a bug in one of them, not a design decision. Since
+   2.0.0 there are **no known exceptions**: the two historical cell-swap
+   caveats (`useCellAsync` snapshot retention, `useCell` one-frame stale
+   slice) are closed. Key the enclosing `HookWidget` on the cell
+   (`useCellKey(cell)`) only when a **full** hook-state reset is wanted.
 8. **Documentation and behavior drift is a release blocker.** The two
    historical drift items — the plain-cell seed gap and the per-source
    error-pulse divergence — are resolved: the seed constraint is
-   documented uniformly, and every file states that only
-   `Cell.fromFuture` emits error pulses. New divergence of the same kind
-   is not acceptable: a future release must either fix the code to match
-   the docs, or fix the docs to match the code — but not both, and not
-   silently.
+   documented uniformly, and the unified 2.0 error contract covers
+   `fromFuture`, `fromStream`, and `asyncMap`. New divergence of the same
+   kind is not acceptable: a future release must either fix the code to
+   match the docs, or fix the docs to match the code — but not both, and
+   not silently.
 ---
 
 ## 13. Migration paths

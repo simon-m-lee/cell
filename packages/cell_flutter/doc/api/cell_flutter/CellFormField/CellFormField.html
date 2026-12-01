@@ -59,12 +59,16 @@
 <li><span class="parameter" id="-param-validator"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/FormFieldValidator.html">FormFieldValidator</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">validator</span>, </span></li>
 <li><span class="parameter" id="-param-autovalidateMode"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/AutovalidateMode.html">AutovalidateMode</a>?</span> <span class="parameter-name">autovalidateMode</span>, </span></li>
 <li><span class="parameter" id="-param-enabled"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">enabled</span> = <span class="default-value">true</span>, </span></li>
+<li><span class="parameter" id="-param-controller"><span class="type-annotation"><a href="../../cell_flutter/CellFormController-class.html">CellFormController</a>?</span> <span class="parameter-name">controller</span>, </span></li>
+<li><span class="parameter" id="-param-name"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">name</span>, </span></li>
 <li><span class="parameter" id="-param-key"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Key-class.html">Key</a>?</span> <span class="parameter-name">key</span>, </span></li>
 </ol>})
     </section>
     
 <section class="desc markdown">
   <p>Creates a form field bound to <code>cell</code>.</p>
+<p><code>controller</code> and <code>name</code> are optional; when both are supplied the
+field federates with the controller (see class docs).</p>
 </section>
 
 
@@ -77,6 +81,8 @@
   super.validator,
   super.autovalidateMode,
   super.enabled = true,
+  this.controller,
+  this.name,
   super.key,
 }) : _cell = cell,
      super(initialValue: cell.value);</code></pre>
@@ -107,7 +113,7 @@
 <footer>
   <span class="no-break">
     cell_flutter
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

@@ -45,6 +45,11 @@ import 'cell_value_builder.dart';
 ///   across mutations and reorders. Duplicate keys throw [StateError] —
 ///   keys must be unique within the list.
 ///
+/// - **[CellListView.diffed]** — the explicit opt-in spelling of the same
+///   diffing contract, with the `keyOf:` vocabulary (2.0.0). It is an
+///   alias for [CellListView.keyed]: identical behavior, identical
+///   implementation. Use whichever name reads better at the call site.
+///
 ///   **Index freshness note:** a cached item widget keeps the index it was
 ///   built with. A reorder does not re-run [itemBuilder], so widgets that
 ///   render their own index show the index from their first build. Use
@@ -107,6 +112,24 @@ class CellListView<T> extends StatelessWidget {
     this.reverse = false,
     super.key,
   }) : _itemKey = itemKey,
+       itemCount = null;
+
+  /// Creates the explicit diffing variant (2.0.0).
+  ///
+  /// [CellListView.diffed] is an alias for [CellListView.keyed] with the
+  /// `keyOf:` vocabulary: same diffing contract, same implementation, same
+  /// state-preservation guarantees. Prefer it when the call site wants to
+  /// make the diffing opt-in explicit.
+  const CellListView.diffed({
+    required this.cell,
+    required this.itemBuilder,
+    required Object Function(T item) keyOf,
+    this.scrollDirection = Axis.vertical,
+    this.padding,
+    this.controller,
+    this.reverse = false,
+    super.key,
+  }) : _itemKey = keyOf,
        itemCount = null;
 
   /// The cell producing `List<T>`.

@@ -1,6 +1,6 @@
 name: cell_flutter
 description: Flutter widget bindings for Mitosis cells — reactive builders, selectors, listeners, error boundaries, hooks, and a complete widget-testing surface.
-version: 1.2.0
+version: 2.0.0
 homepage: https://github.com/simon-m-lee/cell
 repository: https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter
 issue_tracker: https://github.com/simon-m-lee/cell/issues
@@ -28,11 +28,13 @@ dependencies:
   # is scheduled for 2.0; the API freeze keeps this layout for 1.x.)
   flutter_test:
     sdk: flutter
-  # Published floor: cell 2.0.0 (the Causal Replay release). The replay
-  # round-trip API (required `journal:` parameters, commit 05b4895d) and
-  # the retained-pulse accessor `Cell.latestPulse` (which `retainedPulseOf`
-  # relies on for late-subscriber seeding) both shipped in that release.
-  cell: ^3.0.0
+  # Published floor: cell 3.1.0 (Unified Async Error Pulses). The replay
+  # round-trip API (required `journal:` parameters, commit 05b4895d), the
+  # retained-pulse accessor `Cell.latestPulse` (which `retainedPulseOf`
+  # relies on for late-subscriber seeding), and the unified error-pulse
+  # contract for fromStream / asyncMap (RFC-001) all shipped by this
+  # release line.
+  cell: ^3.1.0
   # Required at resolution time (lib/hooks.dart imports it); optional at
   # import time — only `package:cell_flutter/hooks.dart` users see it.
   # Wide floor keeps 0.20.x consumers working while supporting the latest
@@ -57,7 +59,7 @@ platforms:
   web:
 
 # Local workspace resolution only. pub ignores dependency_overrides for
-# dependents, so published consumers always resolve the `cell: ^3.0.0`
+# dependents, so published consumers always resolve the `cell: ^3.1.0`
 # floor above; local development and CI build against the sibling
 # checkout. (The core `cell` package itself uses `resolution: workspace`
 # for the same purpose; this package predates the workspace and keeps the

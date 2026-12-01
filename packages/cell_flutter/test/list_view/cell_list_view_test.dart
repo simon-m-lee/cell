@@ -311,6 +311,91 @@ void main() {
     });
   });
 
+  group('CellListView.diffed (explicit opt-in, 2.0.0)', () {
+    testWidgets('reorder preserves item state through keys', (tester) async {
+      final list = Cell.state<List<String>>(initial: ['a', 'b']);
+      await tester.pumpWidget(
+        _wrap(
+          CellListView<String>.diffed(
+            cell: list.cell,
+            keyOf: (item) => item,
+            itemBuilder: (_, item, i) => _StatefulItem(label: item),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('a:0'));
+      await tester.pump();
+      expect(find.text('a:1'), findsOneWidget);
+
+      list.update(['b', 'a']);
+      await tester.pump();
+
+      expect(
+        find.text('a:1'),
+        findsOneWidget,
+        reason: 'the keyed element (and its tap state) moved with the item',
+      );
+    });
+
+    testWidgets('head insertion keeps existing items alive', (tester) async {
+      final list = Cell.state<List<String>>(initial: ['b', 'c']);
+      var builds = 0;
+      await tester.pumpWidget(
+        _wrap(
+          CellListView<String>.diffed(
+            cell: list.cell,
+            keyOf: (item) => item,
+            itemBuilder: (_, item, i) {
+              builds++;
+              return Text('diffed:$item');
+            },
+          ),
+        ),
+      );
+      final buildsAfterMount = builds;
+
+      list.update(['a', 'b', 'c']);
+      await tester.pump();
+
+      expect(
+        builds - buildsAfterMount,
+        1,
+        reason: 'only the inserted head item is built',
+      );
+      expect(find.text('diffed:a'), findsOneWidget);
+      expect(find.text('diffed:c'), findsOneWidget);
+    });
+
+    testWidgets('tail append rebuilds only the new item', (tester) async {
+      final list = Cell.state<List<String>>(initial: ['a', 'b']);
+      var builds = 0;
+      await tester.pumpWidget(
+        _wrap(
+          CellListView<String>.diffed(
+            cell: list.cell,
+            keyOf: (item) => item,
+            itemBuilder: (_, item, i) {
+              builds++;
+              return Text('diffed:$item');
+            },
+          ),
+        ),
+      );
+      final buildsAfterMount = builds;
+
+      list.update(['a', 'b', 'c']);
+      await tester.pump();
+
+      expect(
+        builds - buildsAfterMount,
+        1,
+        reason: 'only the appended item is built',
+      );
+      expect(find.text('diffed:c'), findsOneWidget);
+    });
+  });
+
   group('CellListView review fixes', () {
     testWidgets('keyed rebuilds a row when the value changes under a '
         'stable key', (tester) async {

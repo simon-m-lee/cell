@@ -91,18 +91,20 @@ list).</li>
 <li><a href="../cell_flutter_testing/PulseRecorder/stop.html">PulseRecorder.stop</a> releases the egress; <a href="../cell_flutter_testing/PulseRecorder/clear.html">PulseRecorder.clear</a>
 resets the recorded list without releasing it.</li>
 </ol>
-<h3 id="error-pulses-please-read">Error pulses (please read)</h3>
+<h3 id="error-pulses-unified-contract">Error pulses (unified contract)</h3>
 <p>Every pulse is recorded regardless of type — the recorder does <strong>not</strong>
-filter errors. Today in the core package, <strong><code>Cell.fromFuture</code> is the
-only operator that emits <code>type == 'error'</code> pulses</strong>; <code>Cell.fromStream</code>
-and <code>Cell.asyncMap</code> do <strong>not</strong> emit error pulses at present. A recorder
-over those sources will therefore not observe failures through
-<a href="../cell_flutter_testing/PulseRecorder/pulses.html">PulseRecorder.pulses</a> or <a href="../cell_flutter_testing/PulseRecorder/payloads.html">PulseRecorder.payloads</a>. The per-source
+filter errors. Under the 2.0 unified error-pulse contract, all three
+async operators emit <code>type == 'error'</code> pulses on failure:
+<code>Cell.fromFuture</code> (since 1.x), and <code>Cell.fromStream</code> / <code>Cell.asyncMap</code>
+(new in the <code>cell</code> core release paired with 2.0). The per-source
 behavior is asserted in <code>test/error_pulse_sources_test.dart</code>, which is
-the authoritative statement every other doc in this package references.</p>
-<p>When an error pulse <em>is</em> emitted, its <code>payload</code> is the underlying
+the authoritative statement every other doc in this package references;
+the completion-order contract for concurrent <code>asyncMap</code> failures is
+asserted in <code>test/error_pulse_ordering_test.dart</code>.</p>
+<p>When an error pulse is emitted, its <code>payload</code> is the underlying
 error object (<code>Object</code>), not a <code>V</code>. Use <a href="../cell_flutter_testing/PulseRecorder/pulses.html">PulseRecorder.pulses</a> when
 the test needs to distinguish <code>type == 'error'</code>; use
+<a href="../cell_flutter_testing/PulseRecorder/recordErrorPulses.html">PulseRecorder.recordErrorPulses</a> for the error-only view; use
 <a href="../cell_flutter_testing/PulseRecorder/payloads.html">PulseRecorder.payloads</a> when the test only cares about the payload
 sequence and errors are not expected.</p>
 <h3 id="cleanup-read-this">Cleanup (read this)</h3>
@@ -218,7 +220,7 @@ which sources emit error pulses.</li>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

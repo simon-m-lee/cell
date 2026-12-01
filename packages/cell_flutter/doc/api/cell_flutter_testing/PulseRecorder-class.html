@@ -66,8 +66,9 @@ themselves.</p>
 can assert <code>expect(recorder.payloads, [1, 2, 3])</code> on a burst of
 updates that a value-only view would collapse into the final value.</li>
 <li><strong>Error visibility</strong>: <a href="../cell_flutter_testing/PulseRecorder/pulses.html">pulses</a> exposes the raw pulse list, allowing
-tests to distinguish data from <code>type == 'error'</code> emissions — see the
-extension docs for which core operators currently emit errors.</li>
+tests to distinguish data from <code>type == 'error'</code> emissions; under the
+unified 2.0 contract all three async operators emit error pulses —
+see the extension docs.</li>
 <li><strong>Harness-integrated</strong>: <a href="../cell_flutter_testing/CellTestHarness-class.html">CellTestHarness</a> wraps one of these
 internally and manages its lifecycle, so most tests use the harness
 rather than the recorder directly.</li>
@@ -97,8 +98,9 @@ its source for the lifetime of the isolate. Two correct patterns:</p>
 <ul>
 <li><strong>Data pulses</strong> are recorded with their payload.</li>
 <li><strong>Error pulses</strong> are recorded with <code>type == 'error'</code> and the error
-object as <code>payload</code>. Only <code>Cell.fromFuture</code> currently emits these in
-the core package — see the extension docs for the full picture.</li>
+object as <code>payload</code>. Under the unified 2.0 contract, <code>fromFuture</code>,
+<code>fromStream</code>, and <code>asyncMap</code> all emit them on failure — see the
+extension docs and <a href="../cell_flutter_testing/PulseRecorder/recordErrorPulses.html">recordErrorPulses</a>.</li>
 <li><strong>Ordering</strong>: pulses are appended in emission order; the list is
 neither filtered nor coalesced.</li>
 </ul>
@@ -228,6 +230,19 @@ lifetime (see <em>Cleanup</em>).</li>
 
 </dd>
 
+        <dt id="recordErrorPulses" class="callable">
+  <span class="name"><a href="../cell_flutter_testing/PulseRecorder/recordErrorPulses.html">recordErrorPulses</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter/Pulse-class.html">Pulse</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  The error-type pulses recorded so far, in order.
+  
+
+</dd>
+
         <dt id="stop" class="callable">
   <span class="name"><a href="../cell_flutter_testing/PulseRecorder/stop.html">stop</a></span><span class="signature">(<wbr>)
     <span class="returntype parameter">&#8594; void</span>
@@ -304,7 +319,7 @@ lifetime (see <em>Cleanup</em>).</li>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

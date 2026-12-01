@@ -289,7 +289,7 @@ void main() {
       expect(find.text('error'), findsOneWidget);
     });
 
-    testWidgets('asyncMap mapper failure keeps the last successful value', (
+    testWidgets('asyncMap mapper failure surfaces as an error snapshot', (
       tester,
     ) async {
       final src = Cell.ingress<int>();
@@ -323,12 +323,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1));
       expect(find.text('data:10'), findsOneWidget);
 
-      // asyncMap emits no error pulse for a throwing mapper; the widget
-      // keeps the last successful snapshot.
+      // Unified 2.0 contract: the mapper failure emits an error pulse and
+      // the widget shows hasError (replacing the last successful value).
       src.emit(2);
       await tester.pump(const Duration(milliseconds: 1));
       await tester.pump(const Duration(milliseconds: 1));
-      expect(find.text('data:10'), findsOneWidget);
+      expect(find.text('error'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

@@ -333,6 +333,8 @@ class CellTestHarness {
   /// extending it.
   ///
   /// ### See Also:
+  /// - [disposeAsync] — the async-aware variant for tests whose cells have
+  ///   in-flight work at teardown.
   /// - [PulseRecorder.stop] — the primitive used on each tracked recorder.
   void dispose() {
     if (_disposed) return;
@@ -342,5 +344,35 @@ class CellTestHarness {
     }
     _recorders.clear();
     _cells.clear();
+  }
+
+  /// Async-aware teardown: drains pending async work, then disposes.
+  ///
+  /// [disposeAsync] is [dispose] preceded by an event-queue drain. When a
+  /// test's cells still have in-flight microtasks or zero-delay timers at
+  /// teardown (a settling `asyncMap`, a `fromStream` event in the queue),
+  /// those emissions either land on the still-open recorders (then the
+  /// recorders are stopped) or observe the stopped state and drop. Either
+  /// way **no observation link survives teardown** — the recorder egresses
+  /// are stopped before this method returns.
+  ///
+  /// Cell-level state (a cell that still holds a `StreamSubscription`
+  /// after the test) remains the caller's responsibility, exactly as in
+  /// [dispose]: the harness owns recorders, not cells. Create such cells
+  /// with an [EphemeralPolicy] when they must self-invalidate, or manage
+  /// their lifecycle explicitly in the test.
+  ///
+  /// ### Returns:
+  /// A [Future] that resolves once the queue is drained and the recorders
+  /// are stopped.
+  ///
+  /// ### See Also:
+  /// - [dispose] — the synchronous variant.
+  Future<void> disposeAsync() async {
+    if (_disposed) return;
+    // Drain microtasks (and already-due zero-delay timers) so in-flight
+    // emissions settle before the links close.
+    await pumpEventQueue();
+    dispose();
   }
 }

@@ -74,8 +74,12 @@
 /// **Observation**:
 /// - `CellRecordPulses.recordPulses` — records the ordered pulse sequence
 ///   emitted by any `Cell`.
-/// - `PulseRecorder<T>` — the recorder type; exposes `pulses` and
-///   `payloads`.
+/// - `PulseRecorder<T>` — the recorder type; exposes `pulses`,
+///   `payloads`, and the error-only `recordErrorPulses()` view.
+/// - `CellExpectError.expectCellError` — pumps until a cell emits an
+///   error pulse, then asserts the failure payload.
+/// - `CellPumpAsync.pumpCellAsync` — pumps until an async cell settles
+///   (first pulse), with a timeout.
 /// - `CellExpectValue.expectCellValue` — asserts a `ValueCell`'s current
 ///   value against a matcher.
 /// - `CellExpectGolden.expectCellGolden` — captures a golden image of a
@@ -89,9 +93,11 @@
 /// The binding rests on `cell`'s verified replay round-trip (commit
 /// `05b4895d`). Concurrent `asyncMap` effect attribution is tracked
 /// separately and is not claimed by this binding. `recordPulses`
-/// records **every** pulse regardless of type; only `Cell.fromFuture`
-/// currently emits error pulses in the core package — `fromStream` and
-/// `asyncMap` do not. See `record_pulses.dart` for the full explanation.
+/// records **every** pulse regardless of type; under the 2.0 unified
+/// error-pulse contract, `Cell.fromFuture`, `Cell.fromStream`, and
+/// `Cell.asyncMap` all emit `type: 'error'` pulses on failure. See
+/// `record_pulses.dart` and `test/error_pulse_sources_test.dart` for the
+/// authoritative statement.
 ///
 /// ### See Also:
 /// - `package:cell_flutter/cell_flutter.dart` — the application-facing
@@ -114,4 +120,6 @@ export 'src/testing/emit_and_settle.dart';
 export 'src/testing/expect_cell_value.dart';
 export 'src/testing/expect_cell_golden.dart';
 export 'src/testing/record_pulses.dart';
+export 'src/testing/expect_cell_error.dart';
+export 'src/testing/pump_cell_async.dart';
 export 'src/testing/cell_test_harness.dart';

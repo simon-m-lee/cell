@@ -11,3 +11,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+# Local workspace resolution only: the example resolves `cell` through the
+# sibling core checkout while cell 3.1.0 is unpublished.
+dependency_overrides:
+  cell:
+    path: ../../cell

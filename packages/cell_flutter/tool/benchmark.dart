@@ -35,6 +35,8 @@ const files = [
   'value_listenable_benchmark.dart',
   'riverpod_benchmark.dart',
   'bloc_benchmark.dart',
+  'cell_selector_fast_path_benchmark.dart',
+  'cell_builder_vlb_path_benchmark.dart',
 ];
 
 Future<void> main(List<String> args) async {
@@ -92,7 +94,7 @@ Future<void> main(List<String> args) async {
 
   var regressions = 0;
   stdout.writeln(
-    '${'scenario'.padRight(34)} p50(us)  baseline  delta   p99(us)  baseline  delta',
+    '${'scenario'.padRight(34)} p50(us)  baseline  delta   p99(us)  baseline  delta   budget',
   );
   for (final entry in baseline.entries) {
     final base = entry.value as Map<String, dynamic>;
@@ -102,35 +104,46 @@ Future<void> main(List<String> args) async {
       regressions++;
       continue;
     }
+    // Per-scenario budget: each baseline entry may override the global
+    // 15% + 300us gate (RFC-003 list scenarios keep the default; a
+    // scenario that legitimately trades build time for correctness can
+    // carry its own budget here).
+    final budget = base['budget'];
+    final pct = budget is Map
+        ? (budget['pct'] as num?)?.toDouble() ?? maxRegression
+        : maxRegression;
+    final slackUs = budget is Map
+        ? (budget['slackUs'] as num?)?.toDouble() ?? absoluteSlackUs
+        : absoluteSlackUs;
     final p50 = current['p50'] as num;
     final p99 = current['p99'] as num;
     final baseP50 = base['p50'] as num;
     final baseP99 = base['p99'] as num;
     final p50Delta = baseP50 == 0 ? 0.0 : (p50 - baseP50) / baseP50;
     final p99Delta = baseP99 == 0 ? 0.0 : (p99 - baseP99) / baseP99;
-    final p50Bad =
-        (p50 - baseP50) > absoluteSlackUs && p50Delta > maxRegression;
-    final p99Bad =
-        (p99 - baseP99) > absoluteSlackUs && p99Delta > maxRegression;
+    final p50Bad = (p50 - baseP50) > slackUs && p50Delta > pct;
+    final p99Bad = (p99 - baseP99) > slackUs && p99Delta > pct;
     if (p50Bad || p99Bad) regressions++;
     stdout.writeln(
       '${entry.key.padRight(34)} ${p50.toString().padLeft(7)} ${baseP50.toString().padLeft(8)} '
       '${_pct(p50Delta).padLeft(7)} ${p99.toString().padLeft(7)} '
-      '${baseP99.toString().padLeft(8)} ${_pct(p99Delta).padLeft(7)}'
+      '${baseP99.toString().padLeft(8)} ${_pct(p99Delta).padLeft(7)} '
+      '${'${(pct * 100).round()}%+${slackUs.round()}us'.padLeft(11)}'
       '${(p50Bad || p99Bad) ? '  <-- REGRESSION' : ''}',
     );
   }
 
   if (regressions > 0) {
     stderr.writeln(
-      '$regressions scenario(s) regressed beyond '
-      '${(maxRegression * 100).round()}%.',
+      '$regressions scenario(s) regressed beyond their per-scenario '
+      'budgets (default ${(maxRegression * 100).round()}% + '
+      '${absoluteSlackUs.round()}us).',
     );
     exit(1);
   }
   stdout.writeln(
-    'All ${baseline.length} baseline scenarios within '
-    '${(maxRegression * 100).round()}%.',
+    'All ${baseline.length} baseline scenarios within their per-scenario '
+    'budgets.',
   );
 }
 

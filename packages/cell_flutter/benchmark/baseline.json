@@ -1,68 +1,100 @@
 {
   "cell_flutter 1 builder": {
-    "p50": 826,
-    "p99": 3609,
+    "p50": 899,
+    "p99": 3052,
     "rebuilds": "1000",
-    "updates": "1000"
+    "updates": "1000",
+    "budget": null
   },
   "cell_flutter 10 builders": {
-    "p50": 1994,
-    "p99": 4182,
+    "p50": 2139,
+    "p99": 4921,
     "rebuilds": "10000",
-    "updates": "1000"
+    "updates": "1000",
+    "budget": null
   },
   "cell_flutter 100 builders": {
-    "p50": 15425,
-    "p99": 22165,
+    "p50": 16143,
+    "p99": 23052,
     "rebuilds": "10000",
-    "updates": "100"
+    "updates": "100",
+    "budget": null
   },
   "cell_flutter selector (irrelevant updates)": {
-    "p50": 109,
-    "p99": 268,
+    "p50": 113,
+    "p99": 288,
     "rebuilds": "1",
-    "updates": "1000"
+    "updates": "1000",
+    "budget": null
   },
   "ValueListenableBuilder 1 builder": {
-    "p50": 647,
-    "p99": 1981,
+    "p50": 624,
+    "p99": 2420,
     "rebuilds": "1000",
-    "updates": "1000"
+    "updates": "1000",
+    "budget": null
   },
   "ValueListenableBuilder 10 builders": {
-    "p50": 769,
-    "p99": 2820,
+    "p50": 818,
+    "p99": 3042,
     "rebuilds": "10000",
-    "updates": "1000"
+    "updates": "1000",
+    "budget": null
   },
   "ValueListenableBuilder 100 builders": {
-    "p50": 5674,
-    "p99": 11122,
+    "p50": 5448,
+    "p99": 11494,
     "rebuilds": "10000",
-    "updates": "100"
+    "updates": "100",
+    "budget": null
   },
   "Riverpod 1 ConsumerWidget": {
-    "p50": 746,
-    "p99": 2035,
+    "p50": 862,
+    "p99": 2858,
     "rebuilds": "1000",
-    "updates": "1000"
+    "updates": "1000",
+    "budget": null
   },
   "Riverpod 10 ConsumerWidgets": {
-    "p50": 916,
-    "p99": 2787,
+    "p50": 1049,
+    "p99": 3589,
     "rebuilds": "10000",
-    "updates": "1000"
+    "updates": "1000",
+    "budget": null
   },
   "Bloc 1 BlocBuilder": {
-    "p50": 454,
-    "p99": 1563,
+    "p50": 466,
+    "p99": 2544,
     "rebuilds": "501",
-    "updates": "1000"
+    "updates": "1000",
+    "budget": null
   },
   "Bloc 10 BlocBuilders": {
-    "p50": 686,
-    "p99": 2595,
+    "p50": 656,
+    "p99": 3369,
     "rebuilds": "5010",
-    "updates": "1000"
+    "updates": "1000",
+    "budget": null
+  },
+  "cell_flutter selector (identical value fast path)": {
+    "p50": 60,
+    "p99": 183,
+    "rebuilds": "1",
+    "updates": "1000",
+    "budget": null
+  },
+  "cell_flutter builder VLB direct path": {
+    "p50": 896,
+    "p99": 3291,
+    "rebuilds": "1000",
+    "updates": "1000",
+    "budget": null
+  },
+  "cell_flutter notifier + VLB indirect path": {
+    "p50": 666,
+    "p99": 1984,
+    "rebuilds": "1000",
+    "updates": "1000",
+    "budget": null
   }
 }

@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 import 'package:cell_flutter/cell_flutter.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import '../pulse_delivery.dart';
@@ -299,3 +300,41 @@ V? useCellValue<V>(ValueCell<V> cell) =>
 /// ### See Also:
 /// - [useCell] — where this default is applied.
 bool _defaultEquals<S>(S a, S b) => a == b;
+
+/// Returns a stable [Key] for the `flutter_hooks` full-reset idiom.
+///
+/// [useCellKey] is the hooks layer's **Reset-Key Escape Hatch** (RFC-002).
+/// Since 2.0.0 the cell-binding hooks reset themselves on cell swap —
+/// [useCell] recomputes the new cell's slice and [useCellAsync] resets the
+/// snapshot to the new cell's seed on the first frame of the swap — so
+/// most callers never need this helper. It exists for the one case the
+/// automatic reset does **not** cover: when other hooks
+/// (`useTextEditingController`, `useAnimationController`, custom hooks)
+/// hold state tied to the old cell and must be disposed and rebuilt
+/// together with it.
+///
+/// ### How it works
+/// The returned `ValueKey` keys the enclosing `HookWidget` / `HookBuilder`.
+/// When the key changes identity, `flutter_hooks` disposes the whole hook
+/// state and rebuilds it — the established idiom, now with a documented
+/// name:
+///
+/// ```dart
+/// HookBuilder(
+///   key: useCellKey(cell),
+///   builder: (ctx) => ResultsView(cell: cell),
+/// )
+/// ```
+///
+/// ### Parameters:
+/// * [key]: **The Reset Identity.** A cell, an id, or any object whose
+///   identity change should reset the hook state. Compared by `==` /
+///   `hashCode` (Flutter key semantics), not `identical`.
+///
+/// ### Returns:
+/// A `ValueKey<Object>` carrying [key].
+///
+/// ### See Also:
+/// - [useCellAsync] — whose cell-swap reset makes this helper optional for
+///   the snapshot itself.
+Key useCellKey(Object key) => ValueKey<Object>(key);

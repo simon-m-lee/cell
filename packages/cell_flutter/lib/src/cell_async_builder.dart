@@ -135,9 +135,9 @@ AsyncSnapshot<V>? snapshotForCell<V>(Cell cell) {
 /// - **`AsyncSnapshot` ergonomics**: the builder receives the same shape it
 ///   would from `StreamBuilder`, so switch-patterns on `hasData` /
 ///   `hasError` / connection state transfer directly.
-/// - **Error surfacing**: failures of `Cell.fromFuture` become `hasError`
-///   snapshots. See *Error pulses* below — `fromStream` and `asyncMap`
-///   failures are not visible through this widget.
+/// - **Error surfacing**: failures of `Cell.fromFuture`, `Cell.fromStream`,
+///   and `Cell.asyncMap` become `hasError` snapshots (the unified 2.0
+///   error contract — see *Error pulses* below).
 ///
 /// ### How it works
 /// 1. **Seed**: on `initState`, the widget seeds `_snapshot` from
@@ -185,23 +185,24 @@ AsyncSnapshot<V>? snapshotForCell<V>(Cell cell) {
 /// branch on loading / data / error — that is, when the cell's history
 /// matters, not just its current payload.
 ///
-/// ### Error pulses
-/// **Only `Cell.fromFuture` emits `Pulse<Object>(type: 'error')` on its
-/// failure path.** `Cell.fromStream` and `Cell.asyncMap` do **not** emit
-/// error pulses in the core package today: a stream error is silently
-/// cancelled (or ignored), and an `asyncMap` mapper failure is dropped.
-/// Consequently this widget produces `hasError == true` only for
-/// `fromFuture` failures (and for type-mismatched data payloads, below).
-/// A `CellAsyncBuilder` over an `asyncMap` that throws will keep the last
-/// successful snapshot — the failure never reaches this widget. Callers who
-/// need error visibility from `fromStream` / `asyncMap` must bridge those
-/// sources through a custom cell that re-emits the failure as an `'error'`
-/// pulse.
+/// ### Error pulses (unified contract)
+/// Under the 2.0 unified error-pulse contract, **all three async operators
+/// emit `Pulse<Object>(type: 'error')` on their failure paths**:
+/// `Cell.fromFuture` (since 1.x), and `Cell.fromStream` /
+/// `Cell.asyncMap` (new in the `cell` core release paired with 2.0). A
+/// stream error is emitted before `cancelOnError` is applied; an
+/// `asyncMap` mapper failure is emitted on the output cell in completion
+/// order (the same supersession rules as value pulses). Errors are
+/// retained for late subscribers, exactly like data.
+///
+/// Consequently this widget produces `hasError == true` for failures of
+/// any of the three sources. The per-source behavior is asserted in
+/// `test/error_pulse_sources_test.dart`; the concurrent-ordering contract
+/// in `test/error_pulse_ordering_test.dart`.
 ///
 /// A **type-mismatched data payload** (a data pulse whose payload is not
 /// assignable to `V`) is also surfaced as `hasError` — it is a caller bug,
-/// not a transient source error. The per-source error-pulse behavior is
-/// asserted in `test/error_pulse_sources_test.dart`.
+/// not a transient source error.
 ///
 /// ### Seed semantics (please read)
 /// The default seed path uses [snapshotForCell] → [retainedPulseOf], which
@@ -240,8 +241,8 @@ AsyncSnapshot<V>? snapshotForCell<V>(Cell cell) {
 ///   cell: user,
 ///   builder: (ctx, snapshot) => switch (snapshot) {
 ///     AsyncSnapshot(hasData: true) => ProfileView(snapshot.data!),
-///     // Only failures of a `fromFuture` source produce hasError — see
-///     // *Error pulses* above.
+///     // Failures of fromFuture, fromStream, and asyncMap produce hasError
+///     // under the unified 2.0 contract — see *Error pulses* above.
 ///     AsyncSnapshot(hasError: true) => ErrorView(snapshot.error!),
 ///     _ => const LoadingSpinner(),
 ///   },

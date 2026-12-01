@@ -122,14 +122,15 @@ as a fallback. A plain async cell
 to is replayed as the first event. A cell that has never emitted
 produces no seed — the stream waits for the next live pulse. See
 <code>test/seed_paths_test.dart</code> for the coverage.</p>
-<h3 id="error-pulses">Error pulses</h3>
-<p><strong>Only <code>Cell.fromFuture</code> emits <code>Pulse&lt;Object&gt;(type: 'error')</code> on its
-failure path.</strong> <code>Cell.fromStream</code> and <code>Cell.asyncMap</code> do <strong>not</strong> emit
-error pulses in the core package today, so their failures never reach
-this bridge. With <code>emitErrors</code> <code>= true</code> (default), a received error
-pulse becomes <code>Stream.addError</code>; with <code>emitErrors</code> <code>= false</code> it is
-silently dropped. A type-mismatched data payload is <strong>always</strong> surfaced
-as <code>Stream.addError</code> (a <code>StateError</code>), regardless of <code>emitErrors</code> — it
+<h3 id="error-pulses-unified-contract">Error pulses (unified contract)</h3>
+<p>Under the 2.0 unified error-pulse contract, <strong>all three async operators
+emit <code>Pulse&lt;Object&gt;(type: 'error')</code> on their failure paths</strong> —
+<code>Cell.fromFuture</code> (since 1.x), and <code>Cell.fromStream</code> /
+<code>Cell.asyncMap</code> (new in the core release paired with 2.0). With
+<code>emitErrors</code> <code>= true</code> (default), a received error pulse becomes
+<code>Stream.addError</code>; with <code>emitErrors</code> <code>= false</code> it is silently dropped.
+A type-mismatched data payload is <strong>always</strong> surfaced as
+<code>Stream.addError</code> (a <code>StateError</code>), regardless of <code>emitErrors</code> — it
 is a caller bug, not a transient source error. The per-source behavior
 is asserted in <code>test/error_pulse_sources_test.dart</code>.</p>
 <h3 id="concurrent-asyncmap-caveat">Concurrent <code>asyncMap</code> caveat</h3>
@@ -240,7 +241,7 @@ tests.</li>
 <footer>
   <span class="no-break">
     cell_flutter
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

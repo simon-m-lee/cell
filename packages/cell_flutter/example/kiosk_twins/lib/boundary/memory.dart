@@ -56,33 +56,51 @@ class MemoryBoundary {
     // provenance manually instead of auto-adopting.
     stockMemory = await remember<int>(
       books.stockView.cell,
-      id: 'stock',
-      store: store,
-      codec: JsonMemoryCodec<int>.identity(),
-      project: (pulse) => pulse.payload as int? ?? 0,
-      hydrate: _adoptStock,
-      onConflict: const MemoryConflictPolicy.fail(),
-      policy: _policy,
+      record: MemoryRecord<int>(
+        id: 'stock',
+        store: store,
+        codec: JsonMemoryCodec<int>.identity(),
+      ),
+      lifecycle: MemoryLifecycle<int>(
+        project: (pulse) => pulse.payload as int? ?? 0,
+        hydrate: _adoptStock,
+      ),
+      strategy: MemoryStrategy(
+        conflict: const MemoryConflictPolicy.fail(),
+        write: _policy,
+      ),
     );
     cashMemory = await remember<double>(
       books.cashView.cell,
-      id: 'cash',
-      store: store,
-      codec: JsonMemoryCodec<double>.identity(),
-      project: (pulse) => pulse.payload as double? ?? 0,
-      hydrate: _adoptCash,
-      onConflict: const MemoryConflictPolicy.fail(),
-      policy: _policy,
+      record: MemoryRecord<double>(
+        id: 'cash',
+        store: store,
+        codec: JsonMemoryCodec<double>.identity(),
+      ),
+      lifecycle: MemoryLifecycle<double>(
+        project: (pulse) => pulse.payload as double? ?? 0,
+        hydrate: _adoptCash,
+      ),
+      strategy: MemoryStrategy(
+        conflict: const MemoryConflictPolicy.fail(),
+        write: _policy,
+      ),
     );
     ordersMemory = await remember<int>(
       books.orders.cell,
-      id: 'orders',
-      store: store,
-      codec: JsonMemoryCodec<int>.identity(),
-      project: (pulse) => pulse.payload as int? ?? 0,
-      hydrate: _adoptOrders,
-      onConflict: const MemoryConflictPolicy.fail(),
-      policy: _policy,
+      record: MemoryRecord<int>(
+        id: 'orders',
+        store: store,
+        codec: JsonMemoryCodec<int>.identity(),
+      ),
+      lifecycle: MemoryLifecycle<int>(
+        project: (pulse) => pulse.payload as int? ?? 0,
+        hydrate: _adoptOrders,
+      ),
+      strategy: MemoryStrategy(
+        conflict: const MemoryConflictPolicy.fail(),
+        write: _policy,
+      ),
     );
   }
 

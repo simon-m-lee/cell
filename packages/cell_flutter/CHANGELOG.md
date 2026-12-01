@@ -1,6 +1,46 @@
-# Changelog
+## cell_flutter (2.0.0)
 
-## 1.2.0
+Stable release. See the 2.0.0-beta.1 / 2.0.0-beta.2 entries for the full
+change history; `doc/migration/1.2-to-2.0.md` is the migration guide and
+`doc/rfc/` the design record. This entry covers the release itself.
+
+### Breaking changes (1.2.0 → 2.0.0)
+
+- DevTools symbols removed from the main barrel (import
+  `package:cell_flutter/devtools.dart`; `cell_flutter_compat` shim
+  available).
+- Unified async error propagation: `fromStream` / `asyncMap` failures
+  emit `type: 'error'` pulses (requires `cell: ^3.1.0`).
+- `useCellAsync` resets its snapshot on cell swap (matches
+  `CellAsyncBuilder`).
+
+### Release set
+
+- `cell_flutter` 2.0.0 (this package).
+- `cell_flutter_compat` 2.0.0 — 1.x import shape for the migration
+  window.
+- `cell_flutter_migration` 1.0.0 — codemods + fixture suite.
+- `cell_flutter_router` 1.0.0 and `cell_flutter_persistence` 1.0.0 —
+  first stable releases, tested against 2.0.0.
+- `cell_flutter_lints` 1.2.0 — four new 2.0-pattern rules.
+- `cell_flutter_devtools` 0.2.0 (+ extension web app) — ledger
+  inspection entry point.
+- `cell` 3.1.0 — the unified error-pulse core release.
+
+### Quality gates
+
+- 423 tests passing (372 baseline + 51 new across beta.1/beta.2), 1
+  skipped (platform-gated soak control phase); ≥95% line coverage
+  maintained; `flutter analyze` clean.
+- `cell` core suite: 1612 tests passing.
+- Ecosystem suites: router 20, persistence 18, lints fixture harness,
+  devtools 7, compat 3, migration 4 — all passing.
+- API surface snapshot (`api_surface.json`) committed; the freeze check
+  (`tool/api_surface_check.dart`) enforces the 2.0.0 surface.
+
+
+
+## cell_flutter (1.2.0)
 
 Minor release — live-feed list orientation and the PulseObservation
 dependency floor. No public API changes: everything here is additive
@@ -20,7 +60,7 @@ or a constraint update, so the 1.0.x API freeze is untouched.
   `onObservation` instead. Consumers on older `cell` releases must
   upgrade the core package to `^3.0.0` when they adopt this version.
 
-## 1.1.0
+## cell_flutter (1.1.0)
 
 - **Barrel doc rewritten** — the stale 0.7.0 "gate failed" status block
   (pre-1.0 content) is gone; the library doc now reflects the 1.x frozen
@@ -102,14 +142,14 @@ or a constraint update, so the 1.0.x API freeze is untouched.
   `example/`, a `doc/` index (plus generated `doc/api/` where
   published), and CHANGELOG/README entries in the Cell framework style.
 
-## 1.0.2
+## cell_flutter (1.0.2)
 
 - **README cleanup**: removed the pre-public "What's new in 0.1" section —
   the first public release is the 1.0.x line, so the README no longer
   presents the unpublished 0.1 history as news (the full history remains
   in this changelog). No code or API changes.
 
-## 1.0.1
+## cell_flutter (1.0.1)
 
 pub.dev scoring pass — no public API changes.
 
@@ -127,7 +167,7 @@ pub.dev scoring pass — no public API changes.
   analysis of the package stays clean while remaining compatible with
   the stable Flutter SDK.
 
-## 1.0.0
+## cell_flutter (1.0.0)
 
 Stable release (production readiness). The public API of
 `cell_flutter.dart` and `hooks.dart` is frozen per the semver policy in
@@ -168,7 +208,7 @@ Stable release (production readiness). The public API of
   `Cell.latestPulse`); the `example/` search screen was updated to the
   journal-required `Cell.asyncMap` signature.
 
-## 0.10.0
+## cell_flutter (0.10.0)
 
 Minor release (developer experience). The widget layer is
 frozen; this release ships the adoption tooling: migration guides, a
@@ -223,7 +263,7 @@ dogfooding-app bug fixes ride along.
   fire/no-fire/unrelated/ignore/generics/nested/async/null-safe) driven
   by one harness test.
 
-## 0.9.0
+## cell_flutter (0.9.0)
 
 Minor release (forms, error boundary, list virtualization).
 Adds the three remaining widget-layer categories a production app needs.
@@ -494,7 +534,7 @@ The full record is kept in the repository.
   emit-from-build rule); `useCellListener` documents its captured-context
   reparenting behavior.
 
-## 0.5.0
+## cell_flutter (0.5.0)
 
 - `doc/CHOOSING.md` — the honest decision document ("should I use
   Mitosis at all?")
@@ -523,7 +563,7 @@ today; `fromStream` and `asyncMap` do not — the migration guides name
 this explicitly for users coming from Riverpod's `AsyncValue` and Bloc's
 error surfaces.
 
-## 0.4.0
+## cell_flutter (0.4.0)
 
 - Add `testing.dart` sub-library with `WidgetTester` extensions:
   `pumpWithCells`, `pumpCell`, `emitAndSettle`, `emitAndPump`,
@@ -545,7 +585,7 @@ type; only `Cell.fromFuture` currently emits error pulses (`fromStream`
 and `asyncMap` do not). Concurrent `asyncMap` effect attribution is
 tracked separately.
 
-## 0.3.0
+## cell_flutter (0.3.0)
 
 - `cell_flutter/hooks.dart` — optional `flutter_hooks` integration with
   `useCell`, `useCellValue`, `useCellNotifier`, `useCellListener`,
@@ -564,7 +604,7 @@ The binding continues to rest on `cell`'s verified replay round-trip
 (commit `05b4895d`). `useCellAsync` inherits `CellAsyncBuilder`'s per-source
 error behavior (only `fromFuture` emits error pulses today) and the concurrency caveat
 
-## 0.2.0
+## cell_flutter (0.2.0)
 
 - `CellAsyncBuilder<V>` — renders `Cell.fromFuture` / `fromStream` / `asyncMap`
   outputs as `AsyncSnapshot`; documents the per-source error-pulse behavior
@@ -590,7 +630,7 @@ about the source's replay fidelity. `fromStream` and `asyncMap` do not
 emit error pulses today; `CellAsyncBuilder` shows the last successful
 value on failure rather than an error snapshot.
 
-## 0.1.0
+## cell_flutter (0.1.0)
 
 - `CellListener<V>` — side-effect primitive with mid-frame deferral and
   documented error-pulse handling
@@ -606,7 +646,7 @@ The binding continues to rest on `cell`'s verified replay round-trip
 separately and is not claimed by this release. `CellListener`
 over an `asyncMap` source with `concurrency > 0` inherits that caveat.
 
-## 0.0.1
+## cell_flutter (0.0.1)
 
 Initial release.
 

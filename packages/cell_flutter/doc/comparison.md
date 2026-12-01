@@ -154,6 +154,29 @@ is the "see it" proof, and
 12. `unmodifiable` / `deputy` — `cell` API docs (proxy views without copy)
 13. `TestCell` — `cell` API docs (validation gate in front of mutations)
 
+## The 2.0.0 feature set (cell_flutter)
+
+The widget layer as of 2.0.0 adds over the 1.x comparison matrix:
+
+- **Unified async error propagation** — `fromStream` / `asyncMap`
+  failures emit `type: 'error'` pulses (core `cell` 3.1.0), so
+  `CellAsyncBuilder` / `useCellAsync` show `hasError` for every async
+  source.
+- **Stabilized hooks** — no cell-swap caveats remain; `useCellKey` is the
+  documented full-reset escape hatch.
+- **`CellListView.diffed`** — keyed reconciliation with state
+  preservation, opt-in and explicit.
+- **`CellFormController`** — multi-cell form federation (validation
+  pipeline, dirty tracking, submission gate) over plain `ValueCell`s; it
+  federates `Form` / `FormField` instead of replacing them.
+- **Adapter widgets** — `CellAnimatedBuilder` and `CellStreamBuilder`.
+- **Migration tooling** — compat shim, codemods, and a
+  fixture-validated migration guide.
+
+Explicitly **not** claimed in 2.0.0: DevTools time-travel editing,
+DevTools screenshots, and an official encryption adapter (the adapter
+*path* is documented). Those remain on the 2.1.0 roadmap.
+
 ## How this page is maintained
 
 This is a living document, not a one-time artifact: the five other

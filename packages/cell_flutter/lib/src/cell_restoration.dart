@@ -223,7 +223,7 @@ RestorableCell<V> restorableState<V>({
 /// 1. Observes the cell through a [CellNotifier] and re-notifies Flutter's
 ///    `RestorationMixin` whenever the cell's value changes.
 /// 2. Implements `createDefaultValue` / `fromPrimitives` / `toPrimitives`
-///    / `initWithValue` by delegating to the cell's codecs and [value].
+///    / `initWithValue` by delegating to the cell's codecs and `snapshot`.
 /// 3. Releases its observation on [dispose] before handing off to
 ///    `RestorableProperty.dispose`, which unregisters from the owner.
 class RestorableCellDelegate<V> extends RestorableProperty<V?> {

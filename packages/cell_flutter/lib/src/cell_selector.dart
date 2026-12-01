@@ -142,12 +142,14 @@ class _CellSelectorState<V, S> extends State<CellSelector<V, S>> {
   late CellNotifier<V> _notifier;
   late S _selected;
   late bool Function(S, S) _equals;
+  Object? _lastValue;
 
   @override
   void initState() {
     super.initState();
     _notifier = CellNotifier<V>(widget.cell);
     _equals = widget.equals ?? _defaultEquals;
+    _lastValue = _notifier.value;
     _selected = widget.select(_notifier.value);
     assert(
       widget.equals != null || !isCollectionLike(_selected),
@@ -166,7 +168,14 @@ class _CellSelectorState<V, S> extends State<CellSelector<V, S>> {
     if (!mounted) return;
     runAfterBuild(() {
       if (!mounted) return;
-      final next = widget.select(_notifier.value);
+      final value = _notifier.value;
+      // Identical-value fast path: an emission carrying the very same
+      // object cannot change the slice, so `select` and the equality check
+      // are skipped entirely. Equal-but-distinct values still run the
+      // normal pipeline (the equality predicate is the contract).
+      if (identical(value, _lastValue)) return;
+      _lastValue = value;
+      final next = widget.select(value);
       if (!_equals(_selected, next)) {
         setState(() => _selected = next);
       }
@@ -181,6 +190,7 @@ class _CellSelectorState<V, S> extends State<CellSelector<V, S>> {
       _notifier.removeListener(_onChange);
       _notifier.dispose();
       _notifier = CellNotifier<V>(widget.cell);
+      _lastValue = _notifier.value;
       _notifier.addListener(_onChange);
       // No setState: didUpdateWidget runs inside the build that follows,
       // so assigning the slice here is exactly what build will render.

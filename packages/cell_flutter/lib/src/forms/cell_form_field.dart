@@ -8,6 +8,7 @@ import 'package:cell/cell.dart';
 import 'package:flutter/widgets.dart';
 
 import '../cell_notifier.dart';
+import 'cell_form_controller.dart';
 
 /// A [FormField] whose value is bound two-way to a [ValueCell<T>].
 ///
@@ -28,6 +29,16 @@ import '../cell_notifier.dart';
 /// 4. Both directions are equality-guarded, so the two-way sync cannot
 ///    loop.
 ///
+/// ### CellFormController binding (2.0.0)
+/// When [controller] and [name] are provided, the field registers its
+/// cell with the controller on `initState` (merge semantics — caller
+/// validators configured via `CellFormController.aggregate` are kept) and
+/// renders the controller's error channel for [name] as the field's error
+/// text, through the standard `FormFieldState` error contract. Controller
+/// errors take precedence over this field's own [validator]; when the
+/// controller reports valid, the local validator runs as usual. A
+/// standalone `CellFormField` (no controller) behaves exactly as in 1.x.
+///
 /// ### Example
 /// ```dart
 /// CellFormField<DateTime>(
@@ -45,16 +56,22 @@ import '../cell_notifier.dart';
 ///
 /// ### See Also:
 /// - [CellTextField] — the text-field counterpart.
+/// - [CellFormController] — the multi-cell aggregation layer.
 /// - [FormField] — the Flutter widget this extends; the state contract is
 ///   identical.
 class CellFormField<T> extends FormField<T> {
   /// Creates a form field bound to [cell].
+  ///
+  /// [controller] and [name] are optional; when both are supplied the
+  /// field federates with the controller (see class docs).
   CellFormField({
     required ValueCell<T> cell,
     required super.builder,
     super.validator,
     super.autovalidateMode,
     super.enabled = true,
+    this.controller,
+    this.name,
     super.key,
   }) : _cell = cell,
        super(initialValue: cell.value);
@@ -64,12 +81,20 @@ class CellFormField<T> extends FormField<T> {
   /// The cell bound to this field's value.
   ValueCell<T> get cell => _cell;
 
+  /// Optional [CellFormController] this field federates with (2.0.0).
+  final CellFormController? controller;
+
+  /// The field name under which this field registers with [controller].
+  final String? name;
+
   @override
   FormFieldState<T> createState() => _CellFormFieldState<T>();
 }
 
 class _CellFormFieldState<T> extends FormFieldState<T> {
   CellNotifier<T>? _notifier;
+  EgressHandle<Pulse<Object?>>? _controllerEgress;
+  String? _controllerError;
   bool _syncing = false;
 
   CellFormField<T> get _field => widget as CellFormField<T>;
@@ -78,6 +103,29 @@ class _CellFormFieldState<T> extends FormFieldState<T> {
   void initState() {
     super.initState();
     _notifier = CellNotifier<T>(_field.cell)..addListener(_syncFromCell);
+    _bindController();
+  }
+
+  /// Registers with the optional [CellFormController] and observes the
+  /// field's error channel: error pulses carry the validation message,
+  /// data pulses clear it (the RFC-001 unified taxonomy).
+  void _bindController() {
+    final controller = _field.controller;
+    final name = _field.name;
+    if (controller == null || name == null) return;
+    controller.aggregate(name, _field.cell);
+    _controllerEgress?.stop();
+    _controllerEgress = Cell.observe<Pulse<Object?>>(
+      source: controller.errorCellOf(name),
+      effect: (pulse) {
+        if (!mounted) return;
+        setState(() {
+          _controllerError =
+              pulse.type == 'error' ? pulse.payload as String? : null;
+        });
+      },
+      initiallyStarted: true,
+    );
   }
 
   @override
@@ -93,7 +141,18 @@ class _CellFormFieldState<T> extends FormFieldState<T> {
         if (mounted) _syncFromCell();
       });
     }
+    if (!identical(oldWidget.controller, _field.controller) ||
+        oldWidget.name != _field.name) {
+      _controllerError = null;
+      _bindController();
+    }
   }
+
+  /// The field's error text: the controller's error channel takes
+  /// precedence; the local [CellFormField.validator] runs as usual when
+  /// the controller reports valid.
+  @override
+  String? get errorText => _controllerError ?? super.errorText;
 
   /// Cell → field: adopt the cell's current value through the standard
   /// `FormFieldState.didChange` path (validation + rebuild included).
@@ -125,6 +184,8 @@ class _CellFormFieldState<T> extends FormFieldState<T> {
 
   @override
   void dispose() {
+    _controllerEgress?.stop();
+    _controllerEgress = null;
     final notifier = _notifier;
     _notifier = null;
     if (notifier != null) {

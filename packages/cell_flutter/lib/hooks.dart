@@ -42,13 +42,16 @@
 /// coupled to `flutter_hooks`' hook API.
 ///
 /// ### Inherited caveats (please read)
-/// `useCellAsync` inherits the per-source **error-pulse behavior** and the
-/// concurrent-`asyncMap` caveat documented in `CellAsyncBuilder`.
-/// In short: only `Cell.fromFuture` emits error pulses today; `fromStream`
-/// and `asyncMap` do not. A `useCellAsync` over an `asyncMap` source with
-/// `concurrency > 0` inherits the concurrent-effect-attribution
-/// caveat. The hooks' own observation is correct; the caveats concern the
-/// source's replay fidelity and the per-source error surface.
+/// `useCellAsync` inherits the **error-pulse behavior** and the
+/// concurrent-`asyncMap` caveat documented in `CellAsyncBuilder`. In
+/// short: under the unified 2.0 contract, `Cell.fromFuture`,
+/// `Cell.fromStream`, and `Cell.asyncMap` all emit `type: 'error'` pulses
+/// on failure, and a `useCellAsync` over an `asyncMap` source with
+/// `concurrency > 0` inherits the concurrent-effect-attribution caveat.
+/// The hooks' own observation is correct; the caveats concern the source's
+/// replay fidelity. Both historical cell-swap caveats are closed in 2.0.0:
+/// `useCell` returns the new cell's slice on the first frame of a swap and
+/// `useCellAsync` resets the snapshot to the new cell's seed.
 ///
 /// ### What this library exports
 /// - [useCell] — the selector hook (equivalent of `CellSelector`).
@@ -59,6 +62,9 @@
 ///   `CellListener`).
 /// - `useCellAsync` — the async-snapshot hook (equivalent of
 ///   `CellAsyncBuilder`).
+/// - [useCellKey] — the optional reset-key escape hatch for the
+///   `flutter_hooks` full-reset idiom (only needed when **other** hooks
+///   must reset together with the cell).
 ///
 /// It also re-exports `cell_flutter` and `flutter_hooks`, so a single
 /// import suffices in a `HookWidget`.

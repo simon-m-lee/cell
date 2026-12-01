@@ -71,17 +71,28 @@ final snapshot = useCellAsync<List<String>>(results);
 
 `ConnectionState.done` is **never reached** (no core operator emits a
 completion pulse). The per-source error table is inherited from
-`CellAsyncBuilder`:
+`CellAsyncBuilder` (unified 2.0 contract):
 
 | Source | Emits error pulse | What `useCellAsync` shows on failure |
 |---|---|---|
 | `Cell.fromFuture` | **Yes** (`type: 'error'`) | `hasError == true` |
-| `Cell.fromStream` | **No** | Last successful value (or `nothing`) |
-| `Cell.asyncMap` | **No** | Last successful value (or `nothing`) |
+| `Cell.fromStream` | **Yes** (`type: 'error'`, before `cancelOnError`) | `hasError == true` |
+| `Cell.asyncMap` | **Yes** (`type: 'error'`, completion order) | `hasError == true` |
 
-**Cell-swap divergence:** unlike `CellAsyncBuilder`, the hook's snapshot
-persists across cell swaps until the new cell emits. To reset, key the
-`HookWidget` on the cell (`key: ValueKey(cell)`).
+**Cell-swap semantics (2.0.0):** the hook matches `CellAsyncBuilder` — on
+a cell swap the snapshot resets synchronously to the new cell's seed
+(`initialSnapshot ?? snapshotForCell(newCell) ?? nothing()`), so the first
+frame after the swap never shows the old cell's state. `useCell` was
+already first-frame-correct; the stale-frame caveat is closed. When
+**other** hooks must reset together with the cell, key the enclosing
+`HookWidget` with `useCellKey(cell)`:
+
+```dart
+HookBuilder(
+  key: useCellKey(cell),
+  builder: (ctx) => ResultsView(cell: cell),
+)
+```
 
 Over `asyncMap` with `concurrency > 0`, the hook inherits the caveat:
 concurrent effect attribution is tracked separately by the `cell` core

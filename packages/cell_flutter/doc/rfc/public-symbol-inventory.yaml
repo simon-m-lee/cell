@@ -1,0 +1,337 @@
+# Public symbol inventory — cell_flutter 1.2.0 (Phase 0 Task 1.2)
+#
+# Source of truth for the migration matrix (Task 3.3). Extracted by grep +
+# manual verification of the four barrels on 2026-11-30 against the actual
+# exports in lib/cell_flutter.dart, lib/hooks.dart, lib/testing.dart, and
+# lib/devtools.dart.
+#
+# disposition legend:
+#   keep             — unchanged in 2.0.0
+#   signature-change — public signature changes in 2.0.0
+#   behavior-change  — signature unchanged, behavior changes
+#   remove           — removed from the barrel in 2.0.0 (compat shim covers it)
+#   add              — new public symbol introduced by 2.0.0
+#
+# Introduced versions are approximate per CHANGELOG/README feature dates.
+
+barrels:
+  cell_flutter.dart:
+    reexports_wholesale: package:cell/cell.dart
+    note: >-
+      The core re-export is wholesale, not curated. Every cell ^3.x minor
+      addition becomes part of cell_flutter's API automatically. Known name
+      hazard: core `Context` collides with package:path's `Context`.
+
+symbols:
+  - symbol: snapshotForPulse
+    barrel: cell_flutter.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+  - symbol: snapshotForCell
+    barrel: cell_flutter.dart
+    introduced: 0.6.1
+    status: stable
+    planned_2_0: keep
+  - symbol: CellAsyncBuilder
+    barrel: cell_flutter.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+    note: behavior-change (hasError now reachable for fromStream/asyncMap errors via RFC-001)
+  - symbol: CellBuilder
+    barrel: cell_flutter.dart
+    introduced: 0.4.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellListener
+    barrel: cell_flutter.dart
+    introduced: 0.4.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellScope
+    barrel: cell_flutter.dart
+    introduced: 0.4.0
+    status: stable
+    planned_2_0: keep
+    note: >-
+      Plan.md mentions a removed `CellScope.of` → `CellScope.valueOf` rename
+      as a codemod example. Verified: no such deprecated `of`/`valueOf` pair
+      exists in lib/src/cell_scope.dart today. No change.
+  - symbol: CellSelector
+    barrel: cell_flutter.dart
+    introduced: 0.4.0
+    status: stable
+    planned_2_0: keep
+    note: identical-value fast path benchmarked (1.6c), no signature change
+  - symbol: CellValueBuilder
+    barrel: cell_flutter.dart
+    introduced: 0.4.0
+    status: stable
+    planned_2_0: keep
+  - symbol: ValueCellBuilder
+    barrel: cell_flutter.dart
+    introduced: 0.4.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellNotifier
+    barrel: cell_flutter.dart
+    introduced: 0.4.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellAsStream
+    barrel: cell_flutter.dart
+    introduced: 0.5.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellAsValue
+    barrel: cell_flutter.dart
+    introduced: 0.5.0
+    status: stable
+    planned_2_0: keep
+  - symbol: MirroredCell
+    barrel: cell_flutter.dart
+    introduced: 0.5.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellEditingController
+    barrel: cell_flutter.dart
+    introduced: 0.9.0
+    status: stable
+    planned_2_0: keep
+  - symbol: cellEditingController
+    barrel: cell_flutter.dart
+    introduced: 0.9.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellTextField
+    barrel: cell_flutter.dart
+    introduced: 0.9.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellFormField
+    barrel: cell_flutter.dart
+    introduced: 0.9.0
+    status: stable
+    planned_2_0: signature-change
+    note: >-
+      Gains an optional `controller:` / `name:` binding so it can register
+      itself with a CellFormController (RFC-004). Existing positional use
+      remains valid: the new parameters are optional.
+  - symbol: CellErrorBoundary
+    barrel: cell_flutter.dart
+    introduced: 0.9.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellErrorBoundaryState
+    barrel: cell_flutter.dart
+    introduced: 0.9.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellListView
+    barrel: cell_flutter.dart
+    introduced: 0.9.0 (builder/keyed); reverse in 1.1.0
+    status: stable
+    planned_2_0: keep
+    note: >-
+      RFC-003 adds the CellListView.diffed alias (add) and keeps
+      .builder/.keyed/.reverse unchanged. No removal.
+  - symbol: CellListView.reverse
+    barrel: cell_flutter.dart
+    introduced: 1.1.0
+    status: stable
+    planned_2_0: keep
+    note: >-
+      Plan 0.3 floated removing reverse; RFC-003 rejects that — reverse
+      composes with diffing and live-feed consumers depend on it.
+  - symbol: RestorableCell
+    barrel: cell_flutter.dart
+    introduced: 0.8.0
+    status: stable
+    planned_2_0: keep
+  - symbol: RestorableCellDelegate
+    barrel: cell_flutter.dart
+    introduced: 0.8.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellRestoration
+    barrel: cell_flutter.dart
+    introduced: 0.8.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellRestorationScope
+    barrel: cell_flutter.dart
+    introduced: 0.8.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellRestorationScopeState
+    barrel: cell_flutter.dart
+    introduced: 0.8.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellRegistry
+    barrel: cell_flutter.dart (legacy re-export)
+    introduced: 0.10.0
+    status: stable
+    planned_2_0: remove
+    note: import package:cell_flutter/devtools.dart instead; compat shim re-exports it
+  - symbol: CellRegistryEntry
+    barrel: cell_flutter.dart (legacy re-export)
+    introduced: 0.10.0
+    status: stable
+    planned_2_0: remove
+    note: compat shim
+  - symbol: CellPulseRecord
+    barrel: cell_flutter.dart (legacy re-export)
+    introduced: 0.10.0
+    status: stable
+    planned_2_0: remove
+    note: compat shim
+  - symbol: CellInspectorOverlay
+    barrel: cell_flutter.dart (legacy re-export)
+    introduced: 0.10.0
+    status: stable
+    planned_2_0: remove
+    note: compat shim
+
+  # hooks.dart ---------------------------------------------------------
+  - symbol: useCell
+    barrel: hooks.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+    note: >-
+      Already first-frame-correct on cell swap in 1.x (verified
+      use_cell_test.dart). No code change.
+  - symbol: useCellValue
+    barrel: hooks.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+  - symbol: useCellNotifier
+    barrel: hooks.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+  - symbol: useCellListener
+    barrel: hooks.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+  - symbol: useCellAsync
+    barrel: hooks.dart
+    introduced: 0.7.0
+    status: stable
+    planned_2_0: behavior-change
+    note: >-
+      RFC-002: snapshot now resets to the new cell's seed on cell swap
+      (matches CellAsyncBuilder). No signature change.
+  - symbol: useCellKey
+    barrel: hooks.dart
+    introduced: 2.0.0 (planned)
+    status: new
+    planned_2_0: add
+    note: RFC-002 escape hatch; Key useCellKey(Object key)
+
+  # testing.dart -------------------------------------------------------
+  - symbol: CellPumpWithCells.pumpWithCells
+    barrel: testing.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellPumpCell.pumpCell
+    barrel: testing.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellEmitAndSettle.emitAndSettle
+    barrel: testing.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellEmitAndSettle.emitAndPump
+    barrel: testing.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellExpectValue.expectCellValue
+    barrel: testing.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellExpectGolden.expectCellGolden
+    barrel: testing.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellRecordPulses.recordPulses
+    barrel: testing.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+    note: >-
+      RFC-001: doc update only — all three async sources now emit error
+      pulses, so the "only fromFuture" caveat is removed. The error-type
+      filter workaround becomes first-class recordErrorPulses (add).
+  - symbol: PulseRecorder
+    barrel: testing.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: keep
+  - symbol: CellTestHarness
+    barrel: testing.dart
+    introduced: 0.6.0
+    status: stable
+    planned_2_0: behavior-change
+    note: 1.5d async-aware teardown (internal, no signature change)
+  - symbol: expectCellError
+    barrel: testing.dart
+    introduced: 2.0.0 (planned)
+    status: new
+    planned_2_0: add
+    note: deliverable 1.5a
+  - symbol: pumpCellAsync
+    barrel: testing.dart
+    introduced: 2.0.0 (planned)
+    status: new
+    planned_2_0: add
+    note: deliverable 1.5b
+  - symbol: recordErrorPulses
+    barrel: testing.dart
+    introduced: 2.0.0 (planned)
+    status: new
+    planned_2_0: add
+    note: deliverable 1.5c
+
+  # devtools.dart ------------------------------------------------------
+  - symbol: CellRegistry
+    barrel: devtools.dart
+    introduced: 1.1.0 (as entry point)
+    status: stable
+    planned_2_0: keep
+  - symbol: CellRegistryEntry
+    barrel: devtools.dart
+    introduced: 1.1.0 (as entry point)
+    status: stable
+    planned_2_0: keep
+  - symbol: CellPulseRecord
+    barrel: devtools.dart
+    introduced: 1.1.0 (as entry point)
+    status: stable
+    planned_2_0: keep
+  - symbol: CellInspectorOverlay
+    barrel: devtools.dart
+    introduced: 1.1.0 (as entry point)
+    status: stable
+    planned_2_0: keep
+  - symbol: registerCellDevTools
+    barrel: devtools.dart
+    introduced: 2.0.0 (planned)
+    status: new
+    planned_2_0: add
+    note: Phase 2 deliverable 2.2a entry point
+
+inventory_checks:
+  - "Every public symbol referenced by the README appears above"
+  - "372-test baseline: test count taken from README Status (2026-11-30)"
+  - "No @Deprecated annotations exist in lib/ at 1.2.0 (verified by grep)"

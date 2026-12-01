@@ -255,8 +255,8 @@ expect(find.text('5'), findsOneWidget);
 <h2 id="install">Install</h2>
 <p>From pub.dev:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
-  cell: ^3.0.0
-  cell_flutter: ^1.2.0  # stable — see Status below
+  cell: ^3.1.0
+  cell_flutter: ^2.0.0  # stable — see Status below
 </code></pre>
 <p>From git:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
@@ -452,9 +452,14 @@ class _CounterScreenState extends State&lt;CounterScreen&gt; {
 <td><code>CellAsyncBuilder</code></td>
 <td><code>AsyncSnapshot</code> for async cells</td>
 </tr>
+<tr>
+<td><code>useCellKey</code></td>
+<td>—</td>
+<td>Reset-key escape hatch for a full <code>flutter_hooks</code> state reset on cell swap</td>
+</tr>
 </tbody>
 </table>
-<p>The hooks layer re-exports <code>flutter_hooks</code> and <code>cell_flutter</code>, so a <code>HookWidget</code> needs only the one import. <code>useCellAsync</code> inherits <code>CellAsyncBuilder</code>'s per-source error behavior and the concurrent-<code>asyncMap</code> caveat; see <code>use_cell_async.dart</code> for the full picture. Two cell-swap caveats differ from the widgets and are documented in the hook docs: <code>useCell</code> shows the previous cell's slice for one frame after a swap, and <code>useCellAsync</code> keeps the previous snapshot across a swap. Key the enclosing <code>HookWidget</code> on the cell when reset-on-swap is required.</p>
+<p>The hooks layer re-exports <code>flutter_hooks</code> and <code>cell_flutter</code>, so a <code>HookWidget</code> needs only the one import. <code>useCellAsync</code> inherits <code>CellAsyncBuilder</code>'s unified error behavior (all three async sources emit error pulses) and the concurrent-<code>asyncMap</code> caveat. The two historical cell-swap caveats are <strong>closed in 2.0.0</strong>: <code>useCell</code> returns the new cell's slice and <code>useCellAsync</code> resets the snapshot to the new cell's seed on the first frame of a swap, matching their widget equivalents. Use <code>useCellKey(cell)</code> to key the enclosing <code>HookWidget</code> only when <em>other</em> hooks must reset together with the cell.</p>
 <hr>
 <h2 id="test-surface">Test surface</h2>
 <p>Import from test files only:</p>
@@ -653,7 +658,17 @@ import 'package:flutter_test/flutter_test.dart';
 <tr>
 <td><strong>cell_flutter_lints</strong></td>
 <td>Now</td>
-<td>Four <code>custom_lint</code> rules guarding known anti-patterns</td>
+<td>Eight <code>custom_lint</code> rules guarding known anti-patterns and 2.0 patterns</td>
+</tr>
+<tr>
+<td><strong>cell_flutter_compat</strong></td>
+<td>2.0.0</td>
+<td>Temporary bridge restoring the 1.x import shape (main barrel + DevTools symbols) for the migration window</td>
+</tr>
+<tr>
+<td><strong>cell_flutter_migration</strong></td>
+<td>2.0.0</td>
+<td>Codemods for the mechanical 1.2.0 → 2.0.0 changes (<code>devtools_barrel_import</code>, <code>record_error_pulses</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -689,42 +704,55 @@ forgotten observation-link disposal, collection selectors without
 <code>equals</code>).</p>
 <hr>
 <h2 id="status">Status</h2>
-<p><strong>1.2.0 — stable.</strong> Since 1.1.0: <code>CellListView.reverse</code> (both the
-<code>.builder</code> and <code>.keyed</code> variants) pins index 0 to the visual bottom —
-the orientation live feeds need — and the dependency floor is
-<code>cell: ^3.0.0</code> (PulseObservation). No public API changes.</p>
-<p>The 1.0.2 production-readiness work is complete.
-Completing it delivered: the <code>cell_flutter_router</code> (<code>0.1.1</code>) and
-<code>cell_flutter_persistence</code> (<code>0.1.1</code>) ecosystem packages, microbenchmark baselines
-with a 15% regression gate (<code>benchmark/</code>, <code>tool/benchmark.dart</code>), CI
-workflows for analysis/coverage/benchmarks/publish dry-runs
-(<code>.github/workflows/cell_flutter*.yml</code>), and the full documentation
-set. The suite is 364 tests (1 intentionally skipped: the release-mode devtools path) with ≥95% line coverage of <code>lib/</code>; the
-golden suite is regeneration-checked in CI; <code>dart doc</code> is warning-free.</p>
-<p>The 1.0.x API freeze covers every public symbol in <code>cell_flutter.dart</code>
-and <code>hooks.dart</code>; breaking changes go through major versions per
-semver. See <a href="ARCHITECTURE-flutter.md">ARCHITECTURE-flutter.md §12</a> for
-the stability policy and roadmap.</p>
-<p>What 1.0.x guarantees:</p>
+<p><strong>2.0.0 — stable.</strong> Breaking changes, new features, and the release set
+are documented in <code>CHANGELOG.md</code>; the migration guide is
+<code>doc/migration/1.2-to-2.0.md</code>; the design record is <code>doc/rfc/</code>.</p>
+<p>The 2.0 line delivers:</p>
+<ul>
+<li><strong>Unified async error propagation</strong>: <code>Cell.fromStream</code> and
+<code>Cell.asyncMap</code> emit <code>type: 'error'</code> pulses on failure (core
+<code>cell</code> 3.1.0), so <code>CellAsyncBuilder</code> / <code>useCellAsync</code> produce
+<code>hasError</code> for all three async sources.</li>
+<li><strong>Hooks stabilization</strong>: the two documented cell-swap caveats are
+closed; <code>useCellKey</code> is the optional full-reset escape hatch.</li>
+<li><strong><code>CellListView.diffed(keyOf:)</code></strong> — explicit keyed reconciliation.</li>
+<li><strong><code>CellFormController</code></strong> — multi-cell aggregation, sync/async
+validation pipeline, dirty tracking, submission gate.</li>
+<li><strong><code>CellAnimatedBuilder</code> / <code>CellStreamBuilder</code></strong> — animation and
+stream interop widgets.</li>
+<li><strong>Test surface</strong>: <code>expectCellError</code>, <code>pumpCellAsync</code>,
+<code>PulseRecorder.recordErrorPulses()</code>, <code>CellTestHarness.disposeAsync()</code>.</li>
+<li><strong>Ecosystem</strong>: <code>cell_flutter_router</code> 1.0.0, <code>cell_flutter_persistence</code>
+1.0.0 (encryption adapter path documented), <code>cell_flutter_lints</code> 1.2.0
+(four new rules), <code>cell_flutter_devtools</code> 0.2.0, plus the
+<code>cell_flutter_compat</code> shim and <code>cell_flutter_migration</code> codemods.</li>
+</ul>
+<p>The suite is <strong>423 tests</strong> (372 baseline + 51 new; 1 platform-gated soak
+control skip) with ≥95% line coverage of <code>lib/</code>; the golden suite is
+regeneration-checked in CI; <code>flutter analyze</code> is clean; the benchmark
+gate runs per-scenario budgets (default 15% + 300µs); the API surface is
+frozen by <code>api_surface.json</code> + <code>tool/api_surface_check.dart</code>
+(<code>doc/RELEASE-POLICY.md</code>).</p>
+<p>What the binding guarantees:</p>
 <ul>
 <li><strong>Live display</strong>: <code>CellBuilder</code>, <code>CellSelector</code>, <code>CellValueBuilder</code> rebuild on the pulses they subscribe to, no more and no less.</li>
 <li><strong>Side effects</strong>: <code>CellListener</code> invokes its handler once per pulse, in order, and never rebuilds its child.</li>
-<li><strong>Async rendering</strong>: <code>CellAsyncBuilder</code> produces <code>AsyncSnapshot</code> transitions equivalent to <code>StreamBuilder</code> for the async sources it receives. Only <code>Cell.fromFuture</code> failures surface as <code>hasError</code>; <code>fromStream</code> / <code>asyncMap</code> failures do not emit error pulses in the core package (see <code>record_pulses.dart</code> and <code>test/error_pulse_sources_test.dart</code>).</li>
-<li><strong>Late-subscriber seeding (0.6.1)</strong>: a <code>fromFuture</code> / <code>fromStream</code> / <code>asyncMap</code> / <code>derive</code> cell that emitted before a widget subscribed <strong>is</strong> replayed into the first frame via <code>Cell.latestPulse</code> (<code>CellValueBuilder</code>, <code>CellAsyncBuilder</code>, <code>asValueCell</code>, <code>asStream</code> — see <code>test/seed_paths_test.dart</code>). The hooks layer is verified to match: <code>useCellAsync</code> seeds from the same retained pulse (0.7.0).</li>
-<li><strong>State restoration (0.8.0)</strong>: <code>restorableState</code> + <code>CellRestorationScope</code> persist primitive values through Flutter's <code>RestorationManager</code>; custom types need <code>toPrimitives</code> / <code>fromPrimitives</code> codecs (see <code>guide/HowTo-Restoration.md</code>).</li>
-<li><strong>Forms (0.9.0)</strong>: <code>CellTextField</code> / <code>CellFormField&lt;T&gt;</code> / <code>cellEditingController</code> bind Flutter form widgets two-way to cells; <code>Form.validate()</code> works unchanged (see <code>guide/HowTo-Forms.md</code>).</li>
-<li><strong>Error containment (0.9.0)</strong>: <code>CellErrorBoundary</code> renders a fallback for invalidated-cell and build-phase errors, with <code>reset()</code> recovery.</li>
-<li><strong>Virtualized lists (0.9.0)</strong>: <code>CellListView.builder</code> and <code>CellListView.keyed</code> render <code>List&lt;T&gt;</code> cells lazily; the keyed variant rebuilds only new keys and preserves item state across reorders.</li>
+<li><strong>Async rendering</strong>: <code>CellAsyncBuilder</code> produces <code>AsyncSnapshot</code> transitions equivalent to <code>StreamBuilder</code> for the async sources it receives. Failures of <code>fromFuture</code>, <code>fromStream</code>, and <code>asyncMap</code> surface as <code>hasError</code> (unified 2.0 contract — see <code>record_pulses.dart</code> and <code>test/error_pulse_sources_test.dart</code>).</li>
+<li><strong>Late-subscriber seeding</strong>: a <code>fromFuture</code> / <code>fromStream</code> / <code>asyncMap</code> / <code>derive</code> cell that emitted before a widget subscribed <strong>is</strong> replayed into the first frame via <code>Cell.latestPulse</code> (<code>CellValueBuilder</code>, <code>CellAsyncBuilder</code>, <code>asValueCell</code>, <code>asStream</code> — see <code>test/seed_paths_test.dart</code>). The hooks layer is verified to match.</li>
+<li><strong>State restoration</strong>: <code>restorableState</code> + <code>CellRestorationScope</code> persist primitive values through Flutter's <code>RestorationManager</code>; custom types need <code>toPrimitives</code> / <code>fromPrimitives</code> codecs.</li>
+<li><strong>Forms</strong>: <code>CellTextField</code> / <code>CellFormField&lt;T&gt;</code> / <code>cellEditingController</code> bind Flutter form widgets two-way to cells; <code>Form.validate()</code> works unchanged. (The multi-cell <code>CellFormController</code> lands in beta.2.)</li>
+<li><strong>Error containment</strong>: <code>CellErrorBoundary</code> renders a fallback for invalidated-cell and build-phase errors, with <code>reset()</code> recovery.</li>
+<li><strong>Virtualized lists</strong>: <code>CellListView.builder</code>, <code>CellListView.keyed</code>, and <code>CellListView.diffed</code> render <code>List&lt;T&gt;</code> cells lazily; the keyed/diffed variants rebuild only new keys and preserve item state across reorders. <code>reverse</code> composes with all three.</li>
 <li><strong>Bridges</strong>: <code>asValueCell</code> mirrors a <code>Cell</code> into a <code>ValueCell</code>; <code>asStream</code> bridges to <code>Stream&lt;V?&gt;</code>; <code>CellNotifier</code> is a correct read-only <code>ValueListenable</code>.</li>
-<li><strong>Hooks</strong>: <code>useCell*</code> mirror the widget contracts, with <code>flutter_hooks</code>' rules inherited and two documented cell-swap caveats (see the hooks layer section).</li>
-<li><strong>Test surface</strong>: <code>pumpWithCells</code> / <code>pumpCell</code> / <code>emitAndSettle</code> / <code>emitAndPump</code> / <code>recordPulses</code> / <code>expectCellValue</code> / <code>expectCellGolden</code> / <code>CellTestHarness</code> behave as documented.</li>
+<li><strong>Hooks</strong>: <code>useCell*</code> mirror the widget contracts, with <code>flutter_hooks</code>' rules inherited and <strong>no known cell-swap caveats</strong> (2.0.0).</li>
+<li><strong>Test surface</strong>: <code>pumpWithCells</code> / <code>pumpCell</code> / <code>emitAndSettle</code> / <code>emitAndPump</code> / <code>recordPulses</code> / <code>expectCellError</code> / <code>pumpCellAsync</code> / <code>expectCellValue</code> / <code>expectCellGolden</code> / <code>CellTestHarness</code> behave as documented.</li>
 <li><strong>Router bridge (<code>cell_flutter_router</code>)</strong>: <code>CellRouterStateMirror</code> mirrors go/push/replace/pop/deep links into a restorable <code>CellRouterState</code> cell; <code>useCellRouter</code> provides a reactive controller. Tested against go_router 18 (the current line).</li>
 <li><strong>Persistence (<code>cell_flutter_persistence</code>)</strong>: <code>PersistedCell</code> composes a <code>RestorableCell</code> with a <code>CellPersistenceAdapter</code> (SharedPreferencesAsync or in-memory) under immediate / debounced / onAppPause write modes.</li>
 </ul>
-<p>What 1.0.x does <strong>not</strong> claim:</p>
+<p>What the 2.0 line does <strong>not</strong> claim:</p>
 <ul>
 <li>Concurrent <code>Cell.asyncMap</code> effect attribution (tracked separately in <code>cell</code>).</li>
-<li>Error-pulse visibility for <code>Cell.fromStream</code> and <code>Cell.asyncMap</code> in the widget layer (they do not emit error pulses in the core package at present; see <code>record_pulses.dart</code>).</li>
+<li>Error-pulse journaling for replay: the live error pulses are emitted, but replay reconstruction of failures is deferred in the core package.</li>
 <li>Per-platform golden precision (see <code>HowTo-Testing.md</code> for the recommended per-platform override pattern).</li>
 <li>Production-readiness for the paths the failed 1.0.0 gates cover (benchmarks, CI-only fuzz, external usability).</li>
 </ul>
@@ -803,7 +831,7 @@ dart doc .
 <footer>
   <span class="no-break">
     cell_flutter
-      1.2.0
+      2.0.0
   </span>
   
 </footer>

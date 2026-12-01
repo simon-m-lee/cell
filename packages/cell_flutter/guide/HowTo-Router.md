@@ -8,8 +8,8 @@ becomes a reactive cell.
 
 ```yaml
 dependencies:
-  cell_flutter: ^1.2.0
-  cell_flutter_router: ^0.1.1
+  cell_flutter: ^2.0.0
+  cell_flutter_router: ^1.0.0
 ```
 
 ```dart
