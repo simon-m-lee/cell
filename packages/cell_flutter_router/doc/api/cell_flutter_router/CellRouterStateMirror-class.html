@@ -54,7 +54,7 @@
 
     
 <section class="desc markdown">
-  <p>Mirrors a <a href="https://pub.dev/documentation/go_router/17.5.0/go_router/GoRouter-class.html">GoRouter</a>'s route state into a <a href="https://pub.dev/documentation/cell/2.0.0/cell/ValueCell-class.html">ValueCell</a>.</p>
+  <p>Mirrors a <a href="https://pub.dev/documentation/go_router/17.5.0/go_router/GoRouter-class.html">GoRouter</a>'s route state into a <code>ValueCell</code>.</p>
 <p><a href="../cell_flutter_router/CellRouterStateMirror-class.html">CellRouterStateMirror</a> does <strong>not</strong> replace <code>go_router</code>'s delegate —
 the developer's <a href="https://pub.dev/documentation/go_router/17.5.0/go_router/GoRouter-class.html">GoRouter</a> configuration keeps working unchanged. The
 mirror listens to the router's delegate and writes a
@@ -109,7 +109,7 @@ links restored from the OS go through <code>go_router</code>'s normal
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="CellRouterStateMirror.new" class="callable">
-          <span class="name"><a href="../cell_flutter_router/CellRouterStateMirror/CellRouterStateMirror.html">CellRouterStateMirror</a></span><span class="signature">({<span class="parameter" id="-param-router"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/go_router/17.5.0/go_router/GoRouter-class.html">GoRouter</a></span> <span class="parameter-name">router</span>, </span><span class="parameter" id="-param-stateCell"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/cell/2.0.0/cell/ValueCell-class.html">ValueCell</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter_router/CellRouterState-class.html">CellRouterState</a></span>&gt;</span></span> <span class="parameter-name">stateCell</span>, </span><span class="parameter" id="-param-child"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/Widget-class.html">Widget</a></span> <span class="parameter-name">child</span>, </span><span class="parameter" id="-param-key"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Key-class.html">Key</a>?</span> <span class="parameter-name">key</span></span>})</span>
+          <span class="name"><a href="../cell_flutter_router/CellRouterStateMirror/CellRouterStateMirror.html">CellRouterStateMirror</a></span><span class="signature">({<span class="parameter" id="-param-router"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/go_router/17.5.0/go_router/GoRouter-class.html">GoRouter</a></span> <span class="parameter-name">router</span>, </span><span class="parameter" id="-param-stateCell"><span>required</span> <span class="type-annotation">ValueCell<span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter_router/CellRouterState-class.html">CellRouterState</a></span>&gt;</span></span> <span class="parameter-name">stateCell</span>, </span><span class="parameter" id="-param-child"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/widgets/Widget-class.html">Widget</a></span> <span class="parameter-name">child</span>, </span><span class="parameter" id="-param-key"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/foundation/Key-class.html">Key</a>?</span> <span class="parameter-name">key</span></span>})</span>
         </dt>
         <dd>
           Creates the mirror.
@@ -185,7 +185,7 @@ links restored from the OS go through <code>go_router</code>'s normal
 
         <dt id="stateCell" class="property">
   <span class="name"><a href="../cell_flutter_router/CellRouterStateMirror/stateCell.html">stateCell</a></span>
-  <span class="signature">&#8594; <a href="https://pub.dev/documentation/cell/2.0.0/cell/ValueCell-class.html">ValueCell</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter_router/CellRouterState-class.html">CellRouterState</a></span>&gt;</span></span>
+  <span class="signature">&#8594; ValueCell<span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_flutter_router/CellRouterState-class.html">CellRouterState</a></span>&gt;</span></span>
   
 
 </dt>
@@ -386,7 +386,7 @@ tools and by <a href="https://api.flutter.dev/flutter/foundation/DiagnosticsNode
 <footer>
   <span class="no-break">
     cell_flutter_router
-      0.1.1
+      1.0.0
   </span>
   
 </footer>

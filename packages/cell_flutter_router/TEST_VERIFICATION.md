@@ -1,7 +1,7 @@
 # cell_flutter_router package - Test Verification Report
 
-**Generated:** 2026-11-28
-**Package:** cell_flutter_router (v0.1.1)
+**Generated:** 2026-12-01
+**Package:** cell_flutter_router (v1.0.0)
 **Test Files Analyzed:** 1
 **Total Tests:** 6 (0 skipped)
 
@@ -33,7 +33,7 @@ This file is **generated**. Edit the script flags or the stub sections at the bo
 
 ### Snapshot
 
-Last `dart test` is **red**: 0 passed, **0 failed** (exit 1).
+Last `dart test` is **green**: **20 passed**, 0 failed (exit 0).
 
 ### Quick Stats
 
@@ -42,7 +42,7 @@ Last `dart test` is **red**: 0 passed, **0 failed** (exit 1).
 | **Total Test Files** | 1 |
 | **Total Tests** | 6 |
 | **Skipped** | 0 |
-| **Last full run** | 0 passed, 0 failed, 0 skipped (exit 1) |
+| **Last full run** | 20 passed, 0 failed, 0 skipped (exit 0) |
 | **Test Groups** | 4 (`group(` declarations) |
 | **Async-ish tests** | ~0 (heuristic) |
 | **Line coverage (`lib/`)** | *(pass `--coverage` or provide lcov.info)* |
@@ -64,14 +64,14 @@ The whole membrane is inventoried: the top-level barrels, the wire vocabulary, t
 
 | Area | Files | Lines | Size |
 |------|------:|------:|-----:|
-| top-level barrels (`cell_flutter_router.dart`, `hooks.dart`) | 6 | 418 | 13.7 KB |
+| top-level barrels (`cell_flutter_router.dart`, `hooks.dart`) | 6 | 418 | 13.5 KB |
 
 | File | Lines | Size |
 |------|------:|-----:|
 | `lib/cell_flutter_router.dart` | 11 | 0.4 KB |
 | `lib/hooks.dart` | 12 | 0.4 KB |
-| `lib/src/cell_router_scope.dart` | 97 | 3.1 KB |
-| `lib/src/cell_router_state.dart` | 86 | 2.8 KB |
+| `lib/src/cell_router_scope.dart` | 97 | 3.0 KB |
+| `lib/src/cell_router_state.dart` | 86 | 2.7 KB |
 | `lib/src/cell_router_state_mirror.dart` | 147 | 4.7 KB |
 | `lib/src/use_cell_router.dart` | 65 | 2.3 KB |
 
@@ -118,46 +118,68 @@ dart test \
 
 | Passed | Failed | Skipped | Exit |
 |-------:|-------:|--------:|-----:|
-| 0 | 0 | 0 | 1 |
+| 20 | 0 | 0 | 0 |
 
-Status: **red**.
+Status: **green**.
 
 <details><summary>tail of test log</summary>
 
 ```
-Resolving dependencies...
-Downloading packages...
-  _fe_analyzer_shared 93.0.0 (111.0.0 available)
-  analyzer 10.0.1 (14.7.0 available)
-! cell 2.2.0 from path ..\cell (overridden)
-! cell_flutter 1.1.0 from path ..\cell_flutter (overridden)
-  cli_util 0.6.0 (0.6.1 available)
-  clock 1.1.2 (1.1.3 available)
-  coverage 1.16.0 (1.16.2 available)
-  flutter_hooks 0.20.5 (0.21.4 available)
-  flutter_lints 4.0.0 (6.0.0 available)
-  frontend_server_client 4.1.0 (4.2.0 available)
-  go_router 17.5.0 (18.1.4 available)
-  lints 4.0.0 (6.1.0 available)
-  matcher 0.12.19 (0.12.20 available)
-  material_color_utilities 0.13.0 (0.13.1 available)
-  meta 1.17.0 (1.19.0 available)
-  package_config 2.2.0 (3.0.0 available)
-  stack_trace 1.12.1 (1.12.2 available)
-  synchronized 3.4.0+1 (3.6.1+1 available)
-  test 1.30.0 (1.33.0 available)
-  test_api 0.7.10 (0.7.15 available)
-  test_core 0.6.16 (0.6.21 available)
-  vector_math 2.2.0 (2.4.4 available)
-  web 1.1.1 (1.1.2 available)
-Got dependencies!
-21 packages have newer versions incompatible with dependency constraints.
-Try `flutter pub outdated` for more information.
-Resolving dependencies in `.\example`...
+e:flutter/src/scheduler/binding.dart:1430:15)
+#465    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#466    AutomatedTestWidgetsFlutterBinding.pump.<anonymous closure> (package:flutter_test/src/binding.dart:1960:9)
+#469    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#470    AutomatedTestWidgetsFlutterBinding.pump (package:flutter_test/src/binding.dart:1949:27)
+#471    WidgetTester.pumpWidget.<anonymous closure> (package:flutter_test/src/widget_tester.dart:598:22)
+#474    TestAsyncUtils.guard (package:flutter_test/src/test_async_utils.dart:74:41)
+#475    WidgetTester.pumpWidget (package:flutter_test/src/widget_tester.dart:595:27)
+#476    main.<anonymous closure>.<anonymous closure> (file:///./test/cell_router_test.dart:331:20)
+#477    testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#478    TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 5 frames from dart:async and package:stack_trace)
 
-Because every version of cell_flutter_router from path depends on cell ^2.2.0 which doesn't match any versions, cell_flutter_router from path is forbidden.
-So, because cell_flutter_router_example depends on cell_flutter_router from path, version solving failed.
-Failed to update packages.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY RENDERING LIBRARY ╞═════════════════════════════════════════════════════════
+The following assertion was thrown during layout:
+A RenderFlex overflowed by 99400 pixels on the bottom.
+
+The relevant error-causing widget was:
+  Column
+  Column:file:///./test/cell_router_test.dart:337:42
+
+The overflowing RenderFlex has an orientation of Axis.vertical.
+The edge of the RenderFlex that is overflowing has been marked in the rendering with a yellow and
+black striped pattern. This is usually caused by the contents being too big for the RenderFlex.
+Consider applying a flex factor (e.g. using an Expanded widget) to force the children of the
+RenderFlex to fit within the available space instead of being sized to their natural size.
+This is considered an error condition because it indicates that there is content that cannot be
+seen. If the content is legitimately bigger than the available space, consider clipping it with a
+ClipRect widget before putting it in the flex, or using a scrollable container rather than a Flex,
+like a ListView.
+The specific RenderFlex in question is: RenderFlex#26611 OVERFLOWING:
+  needs compositing
+  creator: Column ← Builder ← DefaultSelectionStyle ← _ScaffoldMessengerScope ← ScaffoldMessenger ←
+    DefaultSelectionStyle ← IconTheme ← IconTheme ← InheritedCupertinoTheme ← CupertinoTheme ←
+    _InheritedTheme ← Theme ← ⋯
+  parentData: <none> (can use size)
+  constraints: BoxConstraints(w=800.0, h=600.0)
+  size: Size(800.0, 600.0)
+  direction: vertical
+  mainAxisAlignment: start
+  mainAxisSize: max
+  crossAxisAlignment: center
+  verticalDirection: down
+  spacing: 0.0
+◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤◢◤
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+00:02 +19: CellRouterScope + useCellRouter useCellRouter throws without a scope                                                                                                                        
+00:02 +19: CellRouterScope + useCellRouter controller pop delegates to go_router                                                                                                                       
+00:02 +20: CellRouterScope + useCellRouter controller pop delegates to go_router                                                                                                                       
+00:02 +20: All tests passed!
 ```
 
 </details>
@@ -185,4 +207,4 @@ test/
 
 **Total lines of test code:** 476
 
-*Generated 2026-11-28 by generate_test_verification.py*
+*Generated 2026-12-01 by generate_test_verification.py*
