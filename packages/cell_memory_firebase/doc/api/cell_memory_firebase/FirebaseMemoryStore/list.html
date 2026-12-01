@@ -67,14 +67,8 @@
     </section>
     
 <section class="desc markdown">
-  <p>Ids this store currently holds. Order is unspecified.</p>
-<p><strong>Snapshot semantics:</strong> implementations must return a settled view —
-a write that was already in flight when <a href="../../cell_memory_firebase/FirebaseMemoryStore/list.html">list</a> was called is either
-fully included or fully absent. The shipped stores satisfy this by
-waiting for their in-flight operations before scanning.</p>
-<p>A malformed id in the store (e.g. a file whose name fails
-<code>MemoryIdGrammar</code>) is <code>MemoryCorrupt</code>, not a silent omission: a store
-with unreadable records is a store a caller must be told about.</p>
+  <p>Ids this store currently holds, as a settled snapshot excluding
+expired rows (C3, C7). Order is unspecified.</p>
 </section>
 
 
@@ -88,7 +82,7 @@ Future&lt;List&lt;String&gt;&gt; list() async {
     &#47;&#47; A settled snapshot: operations that entered before list() finish
     &#47;&#47; first, so records are included or excluded as whole writes.
     await Future.wait(prior);
-    return _listBody();
+    return _listBody(includeExpired: false);
   });
 }</code></pre>
 </section>

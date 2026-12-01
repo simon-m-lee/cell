@@ -70,24 +70,25 @@ payload whose characters are <code>[1, 2]</code> cannot be confused with a list.
 <code>updatedAt</code> is <a href="https://pub.dev/documentation/cloud_firestore/5.6.12/cloud_firestore/FieldValue/serverTimestamp.html">FieldValue.serverTimestamp</a> on write: the envelope's
 client-side <code>updatedAt</code> is discarded in favour of the server timestamp
 (the file store keeps the client value; this backend does not). Null
-<code>codec</code> and <code>sourceCellId</code> are omitted.</p>
+<code>expiresAt</code>, <code>sourceCellId</code>, and <code>meta</code> are omitted.</p>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">Map&lt;String, dynamic&gt; encodeDocument(MemoryEnvelope envelope) =&gt; {
-      &#39;schema&#39;: envelope.schema,
-      &#39;id&#39;: envelope.id,
-      &#39;kind&#39;: envelope.kind,
-      &#39;revision&#39;: envelope.revision,
-      &#39;generation&#39;: envelope.generation,
-      &#39;updatedAt&#39;: FieldValue.serverTimestamp(),
-      &#39;payload&#39;: jsonEncode(JsonPayloadKey.canonical(envelope.payload)),
-      if (envelope.codec != null) &#39;codec&#39;: envelope.codec,
-      if (envelope.sourceCellId != null) &#39;sourceCellId&#39;: envelope.sourceCellId,
-    };</code></pre>
+  <pre class="language-dart"><code class="language-dart">Map&lt;String, dynamic&gt; encodeDocument(MemoryEnvelope envelope) =&gt;
+    _encodeDocumentShape(
+      id: envelope.id,
+      generation: envelope.generation,
+      revision: envelope.revision,
+      expiresAt: envelope.expiresAt,
+      codec: envelope.codec,
+      codecVersion: envelope.codecVersion,
+      payload: envelope.payload,
+      sourceCellId: envelope.sourceCellId,
+      meta: envelope.meta,
+    );</code></pre>
 </section>
 
 

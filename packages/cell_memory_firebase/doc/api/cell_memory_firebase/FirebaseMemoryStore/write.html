@@ -59,9 +59,9 @@
         <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
     </ol>
   </div>
-<span class="returntype"><a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
-<span class="name ">write</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="write-param-envelope"><span class="type-annotation">MemoryEnvelope</span> <span class="parameter-name">envelope</span>, {</span></li>
-<li><span class="parameter" id="write-param-expectedRevision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expectedRevision</span>, </span></li>
+<span class="returntype"><a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">MemoryEnvelope</span>&gt;</span></span>
+<span class="name ">write</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="write-param-draft"><span class="type-annotation">MemoryDraft</span> <span class="parameter-name">draft</span>, {</span></li>
+<li><span class="parameter" id="write-param-expected"><span class="type-annotation">MemoryVersion?</span> <span class="parameter-name">expected</span>, </span></li>
 </ol>})
 
       
@@ -69,18 +69,16 @@
     </section>
     
 <section class="desc markdown">
-  <p>Installs <code>envelope</code> only when the stored revision equals
-<code>expectedRevision</code>. <code>0</code> means "must be absent". Otherwise throws
-<code>MemoryConflict</code> and leaves the stored record unchanged.</p>
-<p>The envelope must carry <code>revision == expectedRevision + 1</code>; a
-mismatched number is <code>MemoryCorrupt</code>, not a conflict. The generation
-carried on <code>envelope</code> must match the stored row's generation, or the
-write is a <code>MemoryConflict</code> (the delete-and-recreate ABA case).
-<code>MemoryStoreCas</code> implements all three checks; every backend uses it
-so the rules cannot drift.</p>
-<p>An envelope that exactly repeats the stored <code>(id, revision, generation, payload)</code> at <code>expectedRevision</code> or <code>expectedRevision + 1</code>
-is a <strong>successful no-op</strong> — the lost-response retry case. See
-<code>MemoryStoreCas.isIdempotentRetry</code>.</p>
+  <p>Atomically installs <code>draft</code> under the rules of <code>MemoryCas.decide</code>
+and returns the committed envelope (C2).</p>
+<p><code>expected</code> is the version the writer read: <code>null</code> means "the row
+must be absent" (a create); otherwise the store compares revision
+and generation. The store assigns the next revision and the
+commit instant.</p>
+<p><strong>Throws:</strong> <code>MemoryConflict</code> when the decide step refuses the
+write (the stored row rides on the exception when available);
+<code>MemoryCorrupt</code> on a malformed existing row; <code>MemoryIoException</code>
+on backend IO failure.</p>
 </section>
 
 
@@ -88,40 +86,35 @@ is a <strong>successful no-op</strong> — the lost-response retry case. See
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Future&lt;void&gt; write(MemoryEnvelope envelope,
-    {required int expectedRevision}) async {
-  return _lifecycle.run(() =&gt; _perId(envelope.id, () async {
-    &#47;&#47; Numbering pre-check: the only envelopes a write may carry are the
-    &#47;&#47; fresh shape (`expected + 1`) and the equal-revision retry shape
-    &#47;&#47; (`expected`, matching MemoryStoreCas.isIdempotentRetry: the store
-    &#47;&#47; already holds exactly this row). Anything else is corrupt before
-    &#47;&#47; any I&#47;O.
-    if (envelope.revision != expectedRevision + 1 &amp;&amp;
-        envelope.revision != expectedRevision) {
-      throw MemoryCorrupt(
-        &#39;envelope revision ${envelope.revision} is neither &#39;
-        &#39;expectedRevision + 1 ($expectedRevision + 1) nor the &#39;
-        &#39;equal-revision retry shape ($expectedRevision)&#39;,
-      );
-    }
-    final ref = _doc(envelope.id);
+Future&lt;MemoryEnvelope&gt; write(
+  MemoryDraft draft, {
+  MemoryVersion? expected,
+}) async {
+  return _lifecycle.run(() =&gt; _perId(draft.id, () async {
+    final ref = _doc(draft.id);
     &#47;&#47; Encode exactly once, before any I&#47;O: an unencodable payload (for
     &#47;&#47; example a NaN) is a MemoryNotSerializable, never a raw
     &#47;&#47; JsonUnsupportedObjectError from inside the transaction callback,
     &#47;&#47; and the size guard fails with a clear error instead of a generic
     &#47;&#47; invalid-argument from Firestore.
-    final document = _encodeGuarded(envelope);
-    &#47;&#47; Size guard: `FieldValue.serverTimestamp` is not JSON-encodable, so
-    &#47;&#47; measure with a numeric placeholder — accurate to within the few
-    &#47;&#47; bytes of a timestamp&#39;s digits, which is plenty for a guard whose
-    &#47;&#47; purpose is a clear error instead of a generic invalid-argument.
-    final bytes = utf8.encode(jsonEncode({...document, &#39;updatedAt&#39;: 0})).length;
+    final document = _encodeGuarded(draft);
+    &#47;&#47; Size guard: `FieldValue.serverTimestamp` and `Timestamp` are
+    &#47;&#47; not JSON-encodable, so measure with numeric placeholders —
+    &#47;&#47; accurate to within the few bytes of a timestamp&#39;s digits, which
+    &#47;&#47; is plenty for a guard whose purpose is a clear error instead of
+    &#47;&#47; a generic invalid-argument.
+    final bytes = utf8.encode(jsonEncode({
+      ...document,
+      &#39;updatedAt&#39;: 0,
+      if (document.containsKey(&#39;expiresAt&#39;)) &#39;expiresAt&#39;: 0,
+    })).length;
     if (bytes &gt; maxDocumentBytes) {
       throw MemoryNotSerializable(
-        &#39;encoded document for &quot;${envelope.id}&quot; is $bytes bytes; &#39;
+        &#39;encoded document for &quot;${draft.id}&quot; is $bytes bytes; &#39;
         &#39;Firestore caps documents at $maxDocumentBytes bytes (1 MiB)&#39;,
       );
     }
+    final now = DateTime.now().toUtc();
     try {
       &#47;&#47; The handler reports every outcome as a plain return value —
       &#47;&#47; success, MemoryConflict, or MemoryCorrupt — never as a thrown
@@ -133,61 +126,68 @@ Future&lt;void&gt; write(MemoryEnvelope envelope,
       final outcome = await _firestore.runTransaction&lt;Object?&gt;(
         (transaction) async {
           final snapshot = await transaction.get(ref);
-          if (!snapshot.exists) {
-            if (envelope.revision != expectedRevision + 1) {
+          MemoryEnvelope? stored;
+          if (snapshot.exists) {
+            final data = snapshot.data();
+            if (data == null) {
               return MemoryCorrupt(
-                &#39;writing &quot;${envelope.id}&quot;: the record is absent but the &#39;
-                &#39;envelope carries the equal-revision retry shape&#39;,
-              );
+                  &#39;document for &quot;${draft.id}&quot; exists with null data&#39;);
             }
-            transaction.set(ref, document);
-            return null;
+            try {
+              stored = decodeDocument(draft.id, data);
+            } on MemoryCorrupt catch (error) {
+              return error;
+            }
+            if (_expired(stored, now)) {
+              &#47;&#47; An expired row behaves as absent: the create wins and
+              &#47;&#47; the stale document is removed.
+              transaction.delete(ref);
+              stored = null;
+            }
           }
-          final data = snapshot.data();
-          if (data == null) {
-            return MemoryCorrupt(
-                &#39;document for &quot;${envelope.id}&quot; exists with null data&#39;);
-          }
-          final MemoryEnvelope stored;
-          try {
-            stored = decodeDocument(envelope.id, data);
-          } on MemoryCorrupt catch (error) {
-            return error;
-          }
-
-          if (MemoryStoreCas.isIdempotentRetry(
-              stored, envelope, expectedRevision)) {
-            &#47;&#47; The idempotent retry, both shapes: the store already holds
-            &#47;&#47; this exact row at `expected` (plain retry) or at
-            &#47;&#47; `expected + 1` (lost commit response). `sameContent`
-            &#47;&#47; includes the generation, so a retry with a new generation
-            &#47;&#47; is a conflict. Do not set again — a second write of the
-            &#47;&#47; same revision would fail the update rule.
-            return null;
-          }
-          if (stored.revision == expectedRevision &amp;&amp;
-              stored.generation == envelope.generation &amp;&amp;
-              envelope.revision == expectedRevision + 1) {
-            &#47;&#47; The read that decides the compare-and-swap is inside the
-            &#47;&#47; callback: Firestore has nothing to conflict on otherwise.
-            &#47;&#47; A generation mismatch must not fall through here — that is
-            &#47;&#47; the ABA hole.
-            transaction.set(ref, document);
-            return null;
-          }
-          return MemoryConflict(
-            expected: expectedRevision,
-            actual: stored.revision,
+          final decision = MemoryCas.decide(
             stored: stored,
+            draft: draft,
+            expected: expected,
+            updatedAt: now,
           );
+          switch (decision) {
+            case MemoryCasCommit(:final nextRevision):
+              final committed = MemoryEnvelope(
+                id: draft.id,
+                revision: nextRevision,
+                generation:
+                    draft.generation ?? MemoryEnvelope.mintGeneration(),
+                updatedAt: now,
+                expiresAt: draft.expiresAt,
+                codec: draft.codec,
+                codecVersion: draft.codecVersion,
+                payload: draft.payload,
+                sourceCellId: draft.sourceCellId,
+                meta: draft.meta,
+              );
+              transaction.set(ref, encodeDocument(committed));
+              return committed;
+            case MemoryCasAlreadyApplied(:final stored):
+              return stored;
+            case MemoryCasConflict(:final stored):
+              return MemoryConflict(expected: expected, stored: stored);
+          }
         },
         timeout: _transactionTimeout,
         maxAttempts: _transactionMaxAttempts,
       );
-      if (outcome != null) {
+      if (outcome is MemoryEnvelope) return outcome;
+      if (outcome is MemoryConflict) {
         &#47;&#47; ignore: only_throw_errors
         throw outcome;
       }
+      if (outcome is MemoryCorrupt) {
+        &#47;&#47; ignore: only_throw_errors
+        throw outcome;
+      }
+      throw MemoryCorrupt(
+          &#39;firestore transaction returned an unknown outcome: $outcome&#39;);
     } on FirebaseException catch (e) {
       &#47;&#47; permission-denied, unavailable, offline, deadline-exceeded, or
       &#47;&#47; attempts exhausted. None of them is a conflict; none is retried
@@ -195,6 +195,7 @@ Future&lt;void&gt; write(MemoryEnvelope envelope,
       throw MemoryIoException(
         &#39;firestore transaction failed (${e.code}): ${e.message}&#39;,
         cause: e,
+        retryable: _retryable(e.code),
       );
     }
   }));

@@ -71,18 +71,19 @@ silent stale-cache load; an offline read surfaces as
 <code>MemoryIoException</code>), and writes are <code>runTransaction</code> calls that always
 need the server. Offline edits are not queued — the caller decides what
 to retry — and a transaction aborts after the configured timeout.</p>
+<p>The store implements the shared store contract: every <code>write</code> sends a
+<code>MemoryDraft</code> with an optional expected <code>MemoryVersion</code>, the
+compare-and-swap decision is the shared <code>MemoryCas.decide</code> rule engine
+(run inside the transaction callback, so a blind <code>set</code> can never win a
+lost race), and the committed <code>MemoryEnvelope</code> is returned — the
+revision is assigned here, never by the caller.</p>
 <p>v1 is request/response only: no snapshot listener (a listener would
-echo), no <code>collectionGroup</code> query, and no offline-persistence toggling.
-<code>write</code> is one <code>runTransaction</code> whose read and compare-and-swap happen
-inside the callback, so a blind <code>set</code> can never win a lost race.</p>
+echo), no <code>collectionGroup</code> query, and no offline-persistence toggling.</p>
 <p>Firestore limits are load-bearing too: documents are capped at 1 MiB
 (enforced here with a clear error), and one document sustains roughly
 one write per second — prefer <a href="../cell_memory_firebase/firestoreWritePolicy-constant.html">firestoreWritePolicy</a> for cells fed by
-fast pulse streams. <a href="../cell_memory_firebase/FirebaseMemoryStore/remove.html">remove</a> deletes without an expected revision, so
-the revision history resets: a later write to the same id starts at
-revision 1 (a stale writer from before the delete can in principle
-re-win the same revision number — the ABA shape — which is the
-documented cost of the simple delete protocol).</p>
+fast pulse streams. <code>updatedAt</code> is the server timestamp on the wire;
+the envelope returned to the caller carries the client-side stamp.</p>
 </section>
 
 
@@ -101,10 +102,22 @@ documented cost of the simple delete protocol).</p>
   </section>
     
   <section
-      class="summary offset-anchor inherited"
+      class="summary offset-anchor"
       id="instance-properties">
     <h2>Properties</h2>
     <dl class="properties">
+        <dt id="capabilities" class="property">
+  <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/capabilities.html">capabilities</a></span>
+  <span class="signature">&#8594; MemoryStoreCapabilities</span>
+  
+
+</dt>
+<dd>
+  What this backend can guarantee.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
         <dt id="hashCode" class="property inherited">
   <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
   <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
@@ -114,6 +127,18 @@ documented cost of the simple delete protocol).</p>
 <dd class="inherited">
   The hash code for this object.
   <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="name" class="property">
+  <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/name.html">name</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  The backend's display name.
+  <div class="features"><span class="feature">no setter</span></div>
 
 </dd>
 
@@ -146,8 +171,8 @@ documented cost of the simple delete protocol).</p>
 
 </dt>
 <dd>
-  Closes the store. The first call closes it; later calls throw
-<a href="https://api.flutter.dev/flutter/dart-core/StateError-class.html">StateError</a>.
+  Closes the store (C6). Idempotent: a second close returns the
+first close's future. Late calls throw <code>StateError</code>.
   
 
 </dd>
@@ -160,7 +185,8 @@ documented cost of the simple delete protocol).</p>
 
 </dt>
 <dd>
-  Ids this store currently holds. Order is unspecified.
+  Ids this store currently holds, as a settled snapshot excluding
+expired rows (C3, C7). Order is unspecified.
   
 
 </dd>
@@ -178,6 +204,19 @@ documented cost of the simple delete protocol).</p>
 
 </dd>
 
+        <dt id="purgeExpired" class="callable">
+  <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/purgeExpired.html">purgeExpired</a></span><span class="signature">(<wbr>{<span class="parameter" id="purgeExpired-param-now"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">now</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Removes every expired row and returns how many were removed.
+  
+
+</dd>
+
         <dt id="read" class="callable">
   <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/read.html">read</a></span><span class="signature">(<wbr><span class="parameter" id="read-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">MemoryEnvelope?</span>&gt;</span></span>
@@ -186,20 +225,21 @@ documented cost of the simple delete protocol).</p>
 
 </dt>
 <dd>
-  Reads the envelope stored under <code>id</code>, or <code>null</code> when absent.
+  Reads the envelope stored under <code>id</code>, or <code>null</code> when absent or
+expired (C1, C3).
   
 
 </dd>
 
         <dt id="remove" class="callable">
-  <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/remove.html">remove</a></span><span class="signature">(<wbr><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)
+  <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/remove.html">remove</a></span><span class="signature">(<wbr><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, {</span><span class="parameter" id="remove-param-ifVersion"><span class="type-annotation">MemoryVersion?</span> <span class="parameter-name">ifVersion</span></span>})
     <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
   </span>
   
 
 </dt>
 <dd>
-  Deletes the durable record for <code>id</code>. Removing an absent id succeeds.
+  Deletes the durable record for <code>id</code>.
   
 
 </dd>
@@ -218,16 +258,15 @@ documented cost of the simple delete protocol).</p>
 </dd>
 
         <dt id="write" class="callable">
-  <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/write.html">write</a></span><span class="signature">(<wbr><span class="parameter" id="write-param-envelope"><span class="type-annotation">MemoryEnvelope</span> <span class="parameter-name">envelope</span>, {</span><span class="parameter" id="write-param-expectedRevision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">expectedRevision</span></span>})
-    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/write.html">write</a></span><span class="signature">(<wbr><span class="parameter" id="write-param-draft"><span class="type-annotation">MemoryDraft</span> <span class="parameter-name">draft</span>, {</span><span class="parameter" id="write-param-expected"><span class="type-annotation">MemoryVersion?</span> <span class="parameter-name">expected</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">MemoryEnvelope</span>&gt;</span></span>
   </span>
   
 
 </dt>
 <dd>
-  Installs <code>envelope</code> only when the stored revision equals
-<code>expectedRevision</code>. <code>0</code> means "must be absent". Otherwise throws
-<code>MemoryConflict</code> and leaves the stored record unchanged.
+  Atomically installs <code>draft</code> under the rules of <code>MemoryCas.decide</code>
+and returns the committed envelope (C2).
   
 
 </dd>

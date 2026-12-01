@@ -65,13 +65,15 @@
     
 <section class="desc markdown">
   <p>Decodes a Firestore document back into a <code>MemoryEnvelope</code>.</p>
-<p>Strict, like the file envelope: unknown keys, a <code>schema</code> other than 1,
-an <code>id</code> that does not match the path segment, a missing or non-string
-<code>payload</code>, a non-integer or non-positive <code>revision</code>, or an invalid
-<code>updatedAt</code> throw <code>MemoryCorrupt</code> and does not delete the document. A
-server <a href="https://pub.dev/documentation/cloud_firestore_platform_interface/6.6.12/cloud_firestore_platform_interface/Timestamp-class.html">Timestamp</a> is converted to UTC; a <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a> is accepted so
-test doubles may store one directly. <code>revision</code> accepts only <code>int</code>
-(integral doubles are rejected) to match the file envelope exactly.</p>
+<p>Strict, like the file envelope: unknown keys, a <code>schema</code> other than
+the current one, an <code>id</code> that does not match the path segment, a
+missing or non-string <code>payload</code>, a non-integer or non-positive
+<code>revision</code>, a generation that does not match the 32-hex grammar, or
+an invalid <code>updatedAt</code> throw <code>MemoryCorrupt</code> and do not delete the
+document. A server <a href="https://pub.dev/documentation/cloud_firestore_platform_interface/6.6.12/cloud_firestore_platform_interface/Timestamp-class.html">Timestamp</a> is converted to UTC; a <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a> is
+accepted so test doubles may store one directly. <code>revision</code> accepts
+only <code>int</code> (integral doubles are rejected) to match the file envelope
+exactly.</p>
 </section>
 
 
@@ -82,16 +84,18 @@ test doubles may store one directly. <code>revision</code> accepts only <code>in
   const allowedKeys = {
     &#39;schema&#39;,
     &#39;id&#39;,
-    &#39;kind&#39;,
     &#39;revision&#39;,
     &#39;generation&#39;,
     &#39;updatedAt&#39;,
-    &#39;payload&#39;,
+    &#39;expiresAt&#39;,
     &#39;codec&#39;,
+    &#39;codecVersion&#39;,
+    &#39;payload&#39;,
     &#39;sourceCellId&#39;,
+    &#39;meta&#39;,
   };
-  final unknown = data.keys.where((key) =&gt; !allowedKeys.contains(key)).toList()
-    ..sort();
+  final unknown =
+      data.keys.where((key) =&gt; !allowedKeys.contains(key)).toList()..sort();
   if (unknown.isNotEmpty) {
     throw MemoryCorrupt(
         &#39;document for &quot;$id&quot; has unknown keys: ${unknown.join(&#39;, &#39;)}&#39;);
@@ -104,10 +108,6 @@ test doubles may store one directly. <code>revision</code> accepts only <code>in
   if (docId != id) {
     throw MemoryCorrupt(&#39;document id &quot;$docId&quot; does not match path &quot;$id&quot;&#39;);
   }
-  final kind = data[&#39;kind&#39;];
-  if (kind is! String || !MemoryEnvelope.kinds.contains(kind)) {
-    throw MemoryCorrupt(&#39;document for &quot;$id&quot; has unknown kind: $kind&#39;);
-  }
   final revision = data[&#39;revision&#39;];
   if (revision is! int || revision &lt; 1) {
     throw MemoryCorrupt(&#39;document for &quot;$id&quot; has invalid revision: $revision&#39;);
@@ -117,6 +117,15 @@ test doubles may store one directly. <code>revision</code> accepts only <code>in
       !MemoryEnvelope.generationPattern.hasMatch(generation)) {
     throw MemoryCorrupt(
         &#39;document for &quot;$id&quot; generation must be 32 lowercase hex characters&#39;);
+  }
+  final codec = data[&#39;codec&#39;];
+  if (codec is! String || codec.isEmpty) {
+    throw MemoryCorrupt(&#39;document for &quot;$id&quot; codec must be a non-empty string&#39;);
+  }
+  final codecVersion = data[&#39;codecVersion&#39;];
+  if (codecVersion is! int || codecVersion &lt; 1) {
+    throw MemoryCorrupt(
+        &#39;document for &quot;$id&quot; codecVersion must be a positive integer&#39;);
   }
   final payload = data[&#39;payload&#39;];
   if (payload is! String) {
@@ -139,25 +148,48 @@ test doubles may store one directly. <code>revision</code> accepts only <code>in
         &#39;document for &quot;$id&quot; updatedAt must be a server timestamp, got &#39;
         &#39;${updatedAtRaw.runtimeType}&#39;);
   }
-  final codec = data[&#39;codec&#39;];
-  if (codec != null &amp;&amp; codec is! String) {
-    throw MemoryCorrupt(&#39;document for &quot;$id&quot; codec must be a string&#39;);
+  final expiresAtRaw = data[&#39;expiresAt&#39;];
+  DateTime? expiresAt;
+  if (expiresAtRaw is Timestamp) {
+    expiresAt = expiresAtRaw.toDate().toUtc();
+  } else if (expiresAtRaw is DateTime) {
+    expiresAt = expiresAtRaw.toUtc();
+  } else if (expiresAtRaw != null) {
+    throw MemoryCorrupt(
+        &#39;document for &quot;$id&quot; expiresAt must be a server timestamp, got &#39;
+        &#39;${expiresAtRaw.runtimeType}&#39;);
   }
   final sourceCellId = data[&#39;sourceCellId&#39;];
   if (sourceCellId != null &amp;&amp; sourceCellId is! String) {
     throw MemoryCorrupt(&#39;document for &quot;$id&quot; sourceCellId must be a string&#39;);
   }
+  final meta = data[&#39;meta&#39;];
+  if (meta != null &amp;&amp; meta is! Map) {
+    throw MemoryCorrupt(&#39;document for &quot;$id&quot; meta must be a map&#39;);
+  }
+  Map&lt;String, Object?&gt;? typedMeta;
+  if (meta != null) {
+    typedMeta = &lt;String, Object?&gt;{};
+    for (final entry in meta.entries) {
+      final key = entry.key;
+      if (key is! String) {
+        throw MemoryCorrupt(&#39;document for &quot;$id&quot; meta keys must be strings&#39;);
+      }
+      typedMeta[key] = entry.value;
+    }
+  }
 
   return MemoryEnvelope(
     id: id,
-    kind: kind,
     revision: revision,
     generation: generation,
     updatedAt: updatedAt,
-    schema: schema,
+    expiresAt: expiresAt,
+    codec: codec,
+    codecVersion: codecVersion,
     payload: decoded,
-    codec: codec as String?,
     sourceCellId: sourceCellId as String?,
+    meta: typedMeta,
   );
 }</code></pre>
 </section>

@@ -157,11 +157,15 @@ Future<void> main() async {
   final theme = Cell.state<String>(initial: 'light');
   final memory = await rememberState<String>(
     theme,
-    id: 'theme',
-    store: store,
-    codec: JsonMemoryCodec<String>.value(),
-    onConflict: const MemoryConflictPolicy.adopt(),
-    policy: firestoreWritePolicy, // debounced 1 s: Firestore's write budget
+    record: MemoryRecord<String>(
+      id: 'theme',
+      store: store,
+      codec: JsonMemoryCodec<String>.value(),
+    ),
+    strategy: MemoryStrategy(
+      conflict: const MemoryConflictPolicy.adopt(),
+      write: firestoreWritePolicy, // debounced 1 s: Firestore's write budget
+    ),
   );
 
   theme.update('dark');   // accepted pulse -> one transaction per quiet period
@@ -194,15 +198,21 @@ final storeB = FirebaseMemoryStore(firestore: dbB, uid: uid);
 final domainA = Cell.state<int>(initial: 0);
 final cellA = await MemoryCell.open<int>(
   domainA.cell,
-  id: 'stock',
-  store: storeA,
-  codec: JsonMemoryCodec<int>.value(),
-  hydrate: (value) {
-    domainA.update(value);
-    return true;
-  },
-  onConflict: const MemoryConflictPolicy.fail(),
-  policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+  record: MemoryRecord<int>(
+    id: 'stock',
+    store: storeA,
+    codec: JsonMemoryCodec<int>.value(),
+  ),
+  lifecycle: MemoryLifecycle<int>(
+    hydrate: (value) {
+      domainA.update(value);
+      return true;
+    },
+  ),
+  strategy: const MemoryStrategy(
+    conflict: MemoryConflictPolicy.fail(),
+    write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+  ),
 );
 await cellA.attach(domainA.cell);
 domainA.update(1);
@@ -212,15 +222,21 @@ await cellA.save(); // revision 1, generation G
 final domainB = Cell.state<int>(initial: 0);
 final cellB = await MemoryCell.open<int>(
   domainB.cell,
-  id: 'stock',
-  store: storeB,
-  codec: JsonMemoryCodec<int>.value(),
-  hydrate: (value) {
-    domainB.update(value);
-    return true;
-  },
-  onConflict: const MemoryConflictPolicy.fail(),
-  policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+  record: MemoryRecord<int>(
+    id: 'stock',
+    store: storeB,
+    codec: JsonMemoryCodec<int>.value(),
+  ),
+  lifecycle: MemoryLifecycle<int>(
+    hydrate: (value) {
+      domainB.update(value);
+      return true;
+    },
+  ),
+  strategy: const MemoryStrategy(
+    conflict: MemoryConflictPolicy.fail(),
+    write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+  ),
 );
 await cellB.attach(domainB.cell);
 domainB.update(99);

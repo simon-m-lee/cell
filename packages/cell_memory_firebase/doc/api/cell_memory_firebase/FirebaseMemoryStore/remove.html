@@ -60,21 +60,19 @@
     </ol>
   </div>
 <span class="returntype"><a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
-<span class="name ">remove</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span></li>
-</ol>)
+<span class="name ">remove</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, {</span></li>
+<li><span class="parameter" id="remove-param-ifVersion"><span class="type-annotation">MemoryVersion?</span> <span class="parameter-name">ifVersion</span>, </span></li>
+</ol>})
 
       
 
     </section>
     
 <section class="desc markdown">
-  <p>Deletes the durable record for <code>id</code>. Removing an absent id succeeds.</p>
-<p><strong>Not a CAS operation</strong>: <a href="../../cell_memory_firebase/FirebaseMemoryStore/remove.html">remove</a> does not check a revision. A
-concurrent writer that read the record before the delete will see a
-<code>MemoryConflict</code> on its next <a href="../../cell_memory_firebase/FirebaseMemoryStore/write.html">write</a> (generation mismatch), which is
-the intended detection — the delete is the "lose" and the concurrent
-writer is the loser. Use <code>MemoryCell.remove</code> to get the full drain,
-fence, and delete sequence; a raw <a href="../../cell_memory_firebase/FirebaseMemoryStore/remove.html">remove</a> is the backend primitive.</p>
+  <p>Deletes the durable record for <code>id</code>.</p>
+<p>Removing an absent id succeeds. When <code>ifVersion</code> is given, a
+stored row that does not match it throws <code>MemoryConflict</code> and is
+left in place.</p>
 </section>
 
 
@@ -82,25 +80,55 @@ fence, and delete sequence; a raw <a href="../../cell_memory_firebase/FirebaseMe
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
-Future&lt;void&gt; remove(String id) async {
+Future&lt;void&gt; remove(String id, {MemoryVersion? ifVersion}) async {
   return _lifecycle.run(() =&gt; _perId(id, () async {
     final ref = _doc(id);
     try {
-      &#47;&#47; The plan specifies remove as a transaction (get, then delete if
-      &#47;&#47; it exists). `ref.delete()` alone would also be idempotent, but
-      &#47;&#47; v1 keeps the transaction so the rules&#39; read+delete shape is
-      &#47;&#47; exercised. Deletion resets the revision history — see the class
-      &#47;&#47; docs for the ABA note.
-      await _firestore.runTransaction&lt;void&gt;((transaction) async {
-        final snapshot = await transaction.get(ref);
-        if (snapshot.exists) {
+      final outcome = await _firestore.runTransaction&lt;Object?&gt;(
+        (transaction) async {
+          final snapshot = await transaction.get(ref);
+          if (!snapshot.exists) return null;
+          final data = snapshot.data();
+          if (data == null) {
+            return MemoryCorrupt(
+                &#39;document for &quot;$id&quot; exists with null data&#39;);
+          }
+          final MemoryEnvelope stored;
+          try {
+            stored = decodeDocument(id, data);
+          } on MemoryCorrupt catch (error) {
+            return error;
+          }
+          if (_expired(stored, DateTime.now().toUtc())) {
+            &#47;&#47; An expired row is already logically absent; delete the
+            &#47;&#47; stale document and report success.
+            transaction.delete(ref);
+            return null;
+          }
+          if (ifVersion != null &amp;&amp;
+              (stored.revision != ifVersion.revision ||
+                  stored.generation != ifVersion.generation)) {
+            return MemoryConflict(expected: ifVersion, stored: stored);
+          }
           transaction.delete(ref);
-        }
-      });
+          return null;
+        },
+        timeout: _transactionTimeout,
+        maxAttempts: _transactionMaxAttempts,
+      );
+      if (outcome is MemoryConflict) {
+        &#47;&#47; ignore: only_throw_errors
+        throw outcome;
+      }
+      if (outcome is MemoryCorrupt) {
+        &#47;&#47; ignore: only_throw_errors
+        throw outcome;
+      }
     } on FirebaseException catch (e) {
       throw MemoryIoException(
         &#39;firestore transaction failed (${e.code}): ${e.message}&#39;,
         cause: e,
+        retryable: _retryable(e.code),
       );
     }
   }));

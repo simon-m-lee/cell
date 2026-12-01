@@ -114,11 +114,15 @@ void main() {
     final stateA = Cell.state<int>(initial: 0);
     final cellA = await MemoryCell.open<int>(
       stateA.cell,
-      id: 'counter',
-      store: storeA,
-      codec: JsonMemoryCodec<int>.identity(),
-      onConflict: const MemoryConflictPolicy.fail(),
-      policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+      record: MemoryRecord<int>(
+        id: 'counter',
+        store: storeA,
+        codec: JsonMemoryCodec<int>.identity(),
+      ),
+      strategy: const MemoryStrategy(
+        conflict: MemoryConflictPolicy.fail(),
+        write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+      ),
     );
     await _deliver(stateA, cellA, 1);
     await cellA.save();
@@ -130,17 +134,23 @@ void main() {
     final stateB = Cell.state<int>(initial: 0);
     final cellB = await MemoryCell.open<int>(
       stateB.cell,
-      id: 'counter',
-      store: storeB,
-      codec: JsonMemoryCodec<int>.identity(),
-      hydrate: (value) {
-        stateB.update(value);
-        return true;
-      },
-      onConflict: const MemoryConflictPolicy.fail(),
-      policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+      record: MemoryRecord<int>(
+        id: 'counter',
+        store: storeB,
+        codec: JsonMemoryCodec<int>.identity(),
+      ),
+      lifecycle: MemoryLifecycle<int>(
+        hydrate: (value) {
+          stateB.update(value);
+          return true;
+        },
+      ),
+      strategy: const MemoryStrategy(
+        conflict: MemoryConflictPolicy.fail(),
+        write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+      ),
     );
-    expect(cellB.value.revision, 1);
+    expect(cellB.snapshot.revision, 1);
 
     // 4. Cell B removes, then saves 2: the new row is revision 1 again,
     //    with a fresh generation G2.
