@@ -1,0 +1,6 @@
+# The test fixtures are deliberately broken before/after samples of the
+# 1.x API surface; they compile only against cell_flutter 1.2.0 and are
+# consumed as raw text by the transform tests, not analyzed.
+analyzer:
+  exclude:
+    - test/fixtures/**

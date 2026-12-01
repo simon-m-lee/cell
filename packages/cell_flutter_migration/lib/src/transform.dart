@@ -10,6 +10,7 @@
 /// pipeline twice produces the same output as running it once, because
 /// each transform's preconditions (a missing devtools import; a
 /// `.where(...)` filter) stop matching after the first pass.
+library;
 
 const _devtoolsSymbols = [
   'CellRegistry',
@@ -28,12 +29,20 @@ final _errorFilter = RegExp(
 
 /// The result of transforming one file.
 class TransformResult {
+  /// Creates a result carrying the [original] source, the [transformed]
+  /// source, and the rules that [appliedRules] changed.
   TransformResult(this.original, this.transformed, this.appliedRules);
 
+  /// The source before any transform ran.
   final String original;
+
+  /// The source after every transform ran.
   final String transformed;
+
+  /// The names of the rules that modified the source.
   final List<String> appliedRules;
 
+  /// Whether any rule changed the source.
   bool get changed => original != transformed;
 }
 
@@ -96,7 +105,6 @@ String unifiedDiff(String before, String after, {String label = 'file'}) {
       i++;
       j++;
     } else {
-      final hunkFrom = i == 0 ? 0 : i - 1;
       lines.add('--- $label (original)');
       lines.add('+++ $label (transformed)');
       var from = i;

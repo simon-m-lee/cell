@@ -17,6 +17,4 @@
 ///   first-class `recorder.recordErrorPulses()`.
 library;
 
-import 'src/transform.dart';
-
 export 'src/transform.dart';
