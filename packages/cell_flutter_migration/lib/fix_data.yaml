@@ -1,0 +1,13 @@
+# dart-fix data for the cell_flutter 1.2.0 → 2.0.0 migration.
+#
+# The audit (doc/rfc/migration-matrix.md) found NO rename-type breaking
+# changes in the public surface — the 2.0 breaks are an import-site change
+# (devtools barrel split) and a method-call restructuring
+# (recordErrorPulses), neither of which dart fix's change kinds can
+# express usage-gated. Those two codemods are implemented by the
+# standalone script (bin/migrate.dart) in this package, with fixture
+# coverage in test/. This file exists so `dart fix` has a data file to
+# load when this package is a dependency, and as the extension point for
+# future rename-type changes.
+version: 1
+transforms: []
