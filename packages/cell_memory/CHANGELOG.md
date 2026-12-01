@@ -1,3 +1,9 @@
+## 1.0.2
+
+- Add the walk-through  (state + save +
+  reopen hydration) so the package ships a runnable example and scores
+  the full 160 pub points on pub.dev.
+
 ## Memory (1.0.1)
 
 Patch release — dependency floor only, no API changes.

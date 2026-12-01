@@ -1,7 +1,7 @@
 # cell_memory package - Test Verification Report
 
-**Generated:** 2026-12-01
-**Package:** cell_memory (v1.0.1)
+**Generated:** 2026-12-02
+**Package:** cell_memory (v1.0.2)
 **Test Files Analyzed:** 17
 **Total Tests:** 146 (0 skipped)
 
@@ -512,7 +512,8 @@ Status: **green**.
 <details><summary>tail of test log</summary>
 
 ```
-:04 +168 ~1: test/fuzz_test.dart: runtime fuzz seed 991 satisfies the invariants                                                                                                                     
+:03 +168 ~1: test/fuzz_test.dart: runtime fuzz seed 991 satisfies the invariants                                                                                                                     
+00:03 +168 ~1: test/fuzz_test.dart: runtime fuzz seed 424242 satisfies the invariants                                                                                                                  
 00:04 +168 ~1: test/fuzz_test.dart: runtime fuzz seed 424242 satisfies the invariants                                                                                                                  
 00:05 +168 ~1: test/fuzz_test.dart: runtime fuzz seed 424242 satisfies the invariants                                                                                                                  
 00:05 +169 ~1: test/fuzz_test.dart: runtime fuzz seed 424242 satisfies the invariants                                                                                                                  
@@ -528,11 +529,10 @@ Status: **green**.
 00:08 +172 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
 00:09 +172 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
 00:10 +172 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
-00:11 +172 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
-00:11 +173 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
-00:11 +173 ~1: 1 skipped test.                                                                                                                                                                         
+00:10 +173 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
+00:10 +173 ~1: 1 skipped test.                                                                                                                                                                         
 
-00:11 +173 ~1: All other tests passed!
+00:10 +173 ~1: All other tests passed!
 ```
 
 </details>
@@ -576,4 +576,4 @@ test/
 
 **Total lines of test code:** 4,485
 
-*Generated 2026-12-01 by generate_test_verification.py*
+*Generated 2026-12-02 by generate_test_verification.py*

@@ -1,6 +1,6 @@
 name: cell_memory
 description: Durable memory cells for the Cell framework. File store. No Flutter.
-version: 1.0.1
+version: 1.0.2
 resolution: workspace
 repository: https://github.com/simon-m-lee/cell
 environment:

@@ -3,7 +3,7 @@
 //
 // The tokens appear in two shapes:
 //
-//   /// **Live signature:** ... — pinned at `cell_memory: 1.0.1`
+//   /// **Live signature:** ... — pinned at `cell_memory: 1.0.2`
 //
 // and the split form where the version continues on the next line:
 //

@@ -19,7 +19,7 @@ dependencies:
   # Deviation from the Phase 2 plan (which assumed cell_memory 0.1.0):
   # the tagged release that shipped the envelope and MemoryStore contract
   # is 1.0.0, so this package depends on that release.
-  cell_memory: ^1.0.1
+  cell_memory: ^1.0.2
   sqflite: ^2.4.0
 dev_dependencies:
   flutter_test:
