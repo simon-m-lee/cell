@@ -1,0 +1,29 @@
+name: cell_flutter_compat
+description: >-
+  Temporary compatibility bridge for the cell_flutter 1.x → 2.0 migration.
+  Re-provides the 1.x import shape (main barrel + DevTools symbols) under a
+  deprecated library. Not a long-term solution: migrate to
+  package:cell_flutter/cell_flutter.dart and
+  package:cell_flutter/devtools.dart.
+version: 2.0.0
+homepage: https://github.com/simon-m-lee/cell
+repository: https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_compat
+issue_tracker: https://github.com/simon-m-lee/cell/issues
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+  flutter: '>=3.24.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  cell_flutter: ^2.0.0
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter
+dependency_overrides:
+  cell_flutter:
+    path: ../cell_flutter
+  # Local workspace resolution only: cell 3.1.0 is unpublished while the
+  # 2.0 betas are in flight.
+  cell:
+    path: ../cell
