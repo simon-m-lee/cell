@@ -18,9 +18,9 @@ durable state backed by SharedPreferences or custom backends.
 
 ```yaml
 dependencies:
-  cell: ^3.0.0
-  cell_flutter: ^1.2.0
-  cell_flutter_persistence: ^0.1.1
+  cell: ^3.1.0
+  cell_flutter: ^2.0.0
+  cell_flutter_persistence: ^1.0.0
 ```
 
 ## Quick start
@@ -50,3 +50,35 @@ counter.cell.value = 5; // restored + persisted (per writeMode)
 See `test/` for the full contract coverage and the package
 [CHANGELOG.md](https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_persistence/CHANGELOG.md)
 for release history.
+
+## Encryption adapter path (documentation)
+
+`PersistedCell` does not ship an encrypted adapter — encryption-at-rest
+belongs inside the adapter, not in the persistence machinery. The contract
+an encrypted adapter must satisfy:
+
+- Implement `CellPersistenceAdapter.read()` / `write()` for one
+  `String?`-typed cell payload.
+- `PersistedCell.load()` must stay **never-throw**: a failing (or locked)
+  key store returns `false` and leaves the cell untouched.
+- `persistNow()` surfaces adapter errors to the caller.
+- Key management (biometric unlock, hardware keystore, KMS) is the
+  adapter's responsibility; `PersistedCell` only sees plaintext payloads.
+
+```dart
+class EncryptedAdapter implements CellPersistenceAdapter {
+  EncryptedAdapter(this._encrypt, this._decrypt);
+  final String Function(String plain) _encrypt;
+  final String Function(String cipher) _decrypt;
+
+  @override
+  Future<String?> read() async { /* cipher → plain, null on failure */ }
+
+  @override
+  Future<void> write(String payload) async { /* plain → cipher */ }
+}
+```
+
+Implementations are expected to bring their own encryption package
+(`cryptography`, platform channels, …); this package deliberately adds no
+crypto dependency.

@@ -1,7 +1,7 @@
 # cell_flutter_persistence package - Test Verification Report
 
-**Generated:** 2026-11-28
-**Package:** cell_flutter_persistence (v0.1.1)
+**Generated:** 2026-12-01
+**Package:** cell_flutter_persistence (v1.0.0)
 **Test Files Analyzed:** 1
 **Total Tests:** 17 (0 skipped)
 
@@ -33,7 +33,7 @@ This file is **generated**. Edit the script flags or the stub sections at the bo
 
 ### Snapshot
 
-Last `dart test` is **red**: 0 passed, **0 failed** (exit 1).
+Last `dart test` is **green**: **18 passed**, 0 failed (exit 0).
 
 ### Quick Stats
 
@@ -42,7 +42,7 @@ Last `dart test` is **red**: 0 passed, **0 failed** (exit 1).
 | **Total Test Files** | 1 |
 | **Total Tests** | 17 |
 | **Skipped** | 0 |
-| **Last full run** | 0 passed, 0 failed, 0 skipped (exit 1) |
+| **Last full run** | 18 passed, 0 failed, 0 skipped (exit 0) |
 | **Test Groups** | 3 (`group(` declarations) |
 | **Async-ish tests** | ~16 (heuristic) |
 | **Line coverage (`lib/`)** | *(pass `--coverage` or provide lcov.info)* |
@@ -64,7 +64,7 @@ The whole membrane is inventoried: the top-level barrels, the wire vocabulary, t
 
 | Area | Files | Lines | Size |
 |------|------:|------:|-----:|
-| top-level barrel (`cell_flutter_persistence.dart`) | 5 | 404 | 12.4 KB |
+| top-level barrel (`cell_flutter_persistence.dart`) | 5 | 404 | 12.2 KB |
 
 | File | Lines | Size |
 |------|------:|-----:|
@@ -72,7 +72,7 @@ The whole membrane is inventoried: the top-level barrels, the wire vocabulary, t
 | `lib/src/cell_persistence_adapter.dart` | 39 | 1.3 KB |
 | `lib/src/in_memory_adapter.dart` | 38 | 1.2 KB |
 | `lib/src/persisted_cell.dart` | 188 | 5.4 KB |
-| `lib/src/shared_preferences_adapter.dart` | 127 | 4.1 KB |
+| `lib/src/shared_preferences_adapter.dart` | 127 | 4.0 KB |
 
 ---
 
@@ -127,48 +127,33 @@ dart test \
 
 | Passed | Failed | Skipped | Exit |
 |-------:|-------:|--------:|-----:|
-| 0 | 0 | 0 | 1 |
+| 18 | 0 | 0 | 0 |
 
-Status: **red**.
+Status: **green**.
 
 <details><summary>tail of test log</summary>
 
 ```
-Resolving dependencies...
-Downloading packages...
-  _fe_analyzer_shared 93.0.0 (111.0.0 available)
-  analyzer 10.0.1 (14.7.0 available)
-! cell 2.2.0 from path ..\cell (overridden)
-! cell_flutter 1.1.0 from path ..\cell_flutter (overridden)
-  cli_util 0.6.0 (0.6.1 available)
-  clock 1.1.2 (1.1.3 available)
-  coverage 1.16.0 (1.16.2 available)
-  flutter_hooks 0.20.5 (0.21.4 available)
-  flutter_lints 4.0.0 (6.0.0 available)
-  frontend_server_client 4.1.0 (4.2.0 available)
-  lints 4.0.0 (6.1.0 available)
-  matcher 0.12.19 (0.12.20 available)
-  material_color_utilities 0.13.0 (0.13.1 available)
-  meta 1.17.0 (1.19.0 available)
-  package_config 2.2.0 (3.0.0 available)
-  platform 3.1.6 (3.2.0 available)
-  shared_preferences_android 2.4.23 (2.5.5 available)
-  shared_preferences_foundation 2.5.7 (2.6.2 available)
-  stack_trace 1.12.1 (1.12.2 available)
-  synchronized 3.4.0+1 (3.6.1+1 available)
-  test 1.30.0 (1.33.0 available)
-  test_api 0.7.10 (0.7.15 available)
-  test_core 0.6.16 (0.6.21 available)
-  vector_math 2.2.0 (2.4.4 available)
-  web 1.1.1 (1.1.2 available)
-Got dependencies!
-23 packages have newer versions incompatible with dependency constraints.
-Try `flutter pub outdated` for more information.
-Resolving dependencies in `.\example`...
-
-Because every version of cell_flutter_persistence from path depends on cell ^2.2.0 which doesn't match any versions, cell_flutter_persistence from path is forbidden.
-So, because cell_flutter_persistence_example depends on cell_flutter_persistence from path, version solving failed.
-Failed to update packages.
+0:01 +9: PersistedCell load with no persisted data keeps the initial                                                                                                                                  
+00:01 +10: PersistedCell load with no persisted data keeps the initial                                                                                                                                 
+00:01 +10: PersistedCell a failing adapter read is handled gracefully                                                                                                                                  
+00:01 +11: PersistedCell a failing adapter read is handled gracefully                                                                                                                                  
+00:01 +11: PersistedCell immediate mode writes on every change                                                                                                                                         
+00:01 +12: PersistedCell immediate mode writes on every change                                                                                                                                         
+00:01 +12: PersistedCell debounced mode writes after the quiet period                                                                                                                                  
+00:01 +13: PersistedCell debounced mode writes after the quiet period                                                                                                                                  
+00:01 +13: PersistedCell debounced mode coalesces bursts into one write                                                                                                                                
+00:01 +14: PersistedCell debounced mode coalesces bursts into one write                                                                                                                                
+00:01 +14: PersistedCell onAppPause mode writes only on handleAppPaused                                                                                                                                
+00:01 +15: PersistedCell onAppPause mode writes only on handleAppPaused                                                                                                                                
+00:01 +15: PersistedCell persistNow writes immediately                                                                                                                                                 
+00:01 +16: PersistedCell persistNow writes immediately                                                                                                                                                 
+00:01 +16: PersistedCell dispose stops writes and cancels debounce                                                                                                                                     
+00:01 +17: PersistedCell dispose stops writes and cancels debounce                                                                                                                                     
+00:01 +17: PersistedCell composes with CellRestorationScope (process kill)                                                                                                                             
+00:02 +17: PersistedCell composes with CellRestorationScope (process kill)                                                                                                                             
+00:02 +18: PersistedCell composes with CellRestorationScope (process kill)                                                                                                                             
+00:02 +18: All tests passed!
 ```
 
 </details>
@@ -196,4 +181,4 @@ test/
 
 **Total lines of test code:** 335
 
-*Generated 2026-11-28 by generate_test_verification.py*
+*Generated 2026-12-01 by generate_test_verification.py*

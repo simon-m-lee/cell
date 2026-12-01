@@ -9,6 +9,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cell_flutter: ^1.0.0
+  cell_flutter: ^2.0.0-0
   cell_flutter_persistence:
     path: ..
+
+dependency_overrides:
+  cell:
+    path: ../../cell
+  cell_flutter:
+    path: ../../cell_flutter

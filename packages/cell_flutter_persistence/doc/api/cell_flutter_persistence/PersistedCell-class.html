@@ -58,7 +58,7 @@
 <p><a href="../cell_flutter_persistence/PersistedCell-class.html">PersistedCell</a> composes the two mechanisms Flutter offers:</p>
 <ul>
 <li><strong>Restoration</strong> (process kill) — the inner <code>cell</code> is a
-<a href="https://pub.dev/documentation/cell_flutter/1.0.1/cell_flutter/RestorableCell-class.html">RestorableCell</a>; register it with a <code>CellRestorationScope</code> and
+<code>RestorableCell</code>; register it with a <code>CellRestorationScope</code> and
 the value survives the OS killing the app.</li>
 <li><strong>Persistence</strong> (explicit quit) — <a href="../cell_flutter_persistence/PersistedCell/load.html">load</a> reads the durable value
 from <a href="../cell_flutter_persistence/PersistedCell/adapter.html">adapter</a> on mount, and <a href="../cell_flutter_persistence/PersistedCell/writeMode.html">writeMode</a> controls when changes
@@ -113,7 +113,7 @@ errors to the caller.</p>
 
         <dt id="cell" class="property">
   <span class="name"><a href="../cell_flutter_persistence/PersistedCell/cell.html">cell</a></span>
-  <span class="signature">&#8594; <a href="https://pub.dev/documentation/cell_flutter/1.0.1/cell_flutter/RestorableCell-class.html">RestorableCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  <span class="signature">&#8594; RestorableCell<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
   
 
 </dt>
@@ -333,7 +333,7 @@ errors to the caller.</p>
 <footer>
   <span class="no-break">
     cell_flutter_persistence
-      0.1.1
+      1.0.0
   </span>
   
 </footer>

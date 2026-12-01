@@ -59,9 +59,9 @@ immediate, debounced, or on-app-pause modes.</li>
 </ul>
 <h2 id="install">Install</h2>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
-  cell: ^2.2.0
-  cell_flutter: ^1.1.0
-  cell_flutter_persistence: ^0.1.1
+  cell: ^3.1.0
+  cell_flutter: ^2.0.0
+  cell_flutter_persistence: ^1.0.0
 </code></pre>
 <h2 id="quick-start">Quick start</h2>
 <pre class="language-dart"><code class="language-dart">import 'package:cell_flutter_persistence/cell_flutter_persistence.dart';
@@ -86,6 +86,34 @@ counter.cell.value = 5; // restored + persisted (per writeMode)
 <p>See <code>test/</code> for the full contract coverage and the package
 <a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_persistence/CHANGELOG.md">CHANGELOG.md</a>
 for release history.</p>
+<h2 id="encryption-adapter-path-documentation">Encryption adapter path (documentation)</h2>
+<p><code>PersistedCell</code> does not ship an encrypted adapter — encryption-at-rest
+belongs inside the adapter, not in the persistence machinery. The contract
+an encrypted adapter must satisfy:</p>
+<ul>
+<li>Implement <code>CellPersistenceAdapter.read()</code> / <code>write()</code> for one
+<code>String?</code>-typed cell payload.</li>
+<li><code>PersistedCell.load()</code> must stay <strong>never-throw</strong>: a failing (or locked)
+key store returns <code>false</code> and leaves the cell untouched.</li>
+<li><code>persistNow()</code> surfaces adapter errors to the caller.</li>
+<li>Key management (biometric unlock, hardware keystore, KMS) is the
+adapter's responsibility; <code>PersistedCell</code> only sees plaintext payloads.</li>
+</ul>
+<pre class="language-dart"><code class="language-dart">class EncryptedAdapter implements CellPersistenceAdapter {
+  EncryptedAdapter(this._encrypt, this._decrypt);
+  final String Function(String plain) _encrypt;
+  final String Function(String cipher) _decrypt;
+
+  @override
+  Future&lt;String?&gt; read() async { /* cipher → plain, null on failure */ }
+
+  @override
+  Future&lt;void&gt; write(String payload) async { /* plain → cipher */ }
+}
+</code></pre>
+<p>Implementations are expected to bring their own encryption package
+(<code>cryptography</code>, platform channels, …); this package deliberately adds no
+crypto dependency.</p>
 </section>
 
 
@@ -126,7 +154,7 @@ for release history.</p>
 <footer>
   <span class="no-break">
     cell_flutter_persistence
-      0.1.1
+      1.0.0
   </span>
   
 </footer>
