@@ -124,7 +124,8 @@ operator, not a Tissue book.
 revision.
 <strong>When NOT to use:</strong> as a construction target — every pulse comes from
 a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> operation; do not <code>new MemoryPulse(...)</code>.
-<strong>Live signature:</strong> <code>abstract interface class MemoryPulse&lt;T&gt; implements Pulse&lt;T&gt;</code> — pinned at <code>cell_memory: 1.0.0</code>.
+<strong>Live signature:</strong> <code>abstract interface class MemoryPulse&lt;T&gt;</code> implements
+<code>Pulse&lt;T&gt;</code> — pinned at <code>cell_memory: 1.0.1</code>.
 <strong>Do NOT confuse with:</strong> <a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a> (the stored document, not
 the signal) or <code>Pulse</code> (the framework base, no memory metadata).
 <strong>Guide:</strong> see the memory HowTo for "listening to a memory cell".
@@ -134,11 +135,14 @@ the signal) or <code>Pulse</code> (the framework base, no memory metadata).
 do on each event stays in a <code>cell_flow</code> instruction.
 <strong>Minimal compilable example</strong></p>
 <pre class="language-dart"><code class="language-dart">final store = InMemoryMemoryStore();
+final domain = Cell.state&lt;int&gt;(initial: 0);
 final cell = await MemoryCell.open&lt;int&gt;(
-  id: 'k',
-  store: store,
-  codec: JsonMemoryCodec&lt;int&gt;.identity(),
-  initial: 0,
+  domain.cell,
+  record: MemoryRecord&lt;int&gt;(
+    id: 'k',
+    store: store,
+    codec: JsonMemoryCodec&lt;int&gt;.identity(),
+  ),
 );
 final obs = Cell.observe&lt;MemoryPulse&lt;int&gt;&gt;(
   source: cell,
@@ -964,7 +968,7 @@ causal chain.
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

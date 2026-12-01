@@ -38,10 +38,12 @@
 /// [MemoryStore] contract is the same.
 ///
 /// ### How it works
-/// 1. **Open** — [MemoryCell.open] takes a stable id, a store, a codec,
-///    and a write policy. It reads the last envelope (unless
-///    `restore: false`), decodes the payload, and emits one
-///    [MemoryPulse] of [MemoryEvent.loaded].
+/// 1. **Open** — [MemoryCell.open] takes the source cell and a
+///    [MemoryRecord] (stable id, store, codec) plus optional
+///    [MemoryStrategy], [MemoryLifecycle], [MemoryInfrastructure], and
+///    [MemoryGovernance] objects. It reads the last envelope (unless the
+///    mode is [MemoryOpenMode.seed] or [MemoryOpenMode.dormant]), decodes
+///    the payload, and emits one [MemoryPulse] of [MemoryEvent.loaded].
 /// 2. **Ingest** — Accepted pulses from an attached upstream cell, from
 ///    `remember`'s domain binding, or from direct ingress are encoded,
 ///    adopted as the in-memory value, and a write is scheduled according
@@ -52,9 +54,9 @@
 ///    compare-and-swap. The record's `revision` advances; its
 ///    `generation` is preserved (replaced only on delete-and-recreate).
 /// 4. **Replay** — [MemoryWritePolicy.replay] (a policy with
-///    `enabled: false`) together with `restore: false` lets a Causal
-///    Replay host run historical pulses through the cell without writing
-///    them back to the store.
+///    `enabled: false`) together with [MemoryOpenMode.dormant] lets a
+///    Causal Replay host run historical pulses through the cell without
+///    writing them back to the store.
 ///
 /// ### Non-obvious
 /// - **Stable ids, not `Cell.id`.** The memory id is a durable name chosen
@@ -65,7 +67,7 @@
 ///   advances on every successful write. `generation` is minted once per
 ///   record life and copied on every revision, so a delete-and-recreate
 ///   cannot be masqueraded by a stale writer as a normal update. See
-///   [MemoryStoreCas].
+///   [MemoryCas].
 /// - **Codec-owned equality.** A cell is dirty when the codec's encoded
 ///   payload differs from what is stored — not when `T.==` says so. Two
 ///   domain objects that compare equal as Dart values can still differ
@@ -100,7 +102,7 @@
 ///   - as a substitute for a `cell_tissue` book — memory stores one value
 ///     per id, not a collection.
 /// **Live signature:** `library cell_memory;` — pinned at
-/// `cell_memory: 1.0.0`.
+/// `cell_memory: 1.0.1`.
 /// **Do NOT confuse with:** the core `cell` library (reactive graph, no
 /// persistence), `cell_memory_io` (the `dart:io` backend split), or
 /// `cell_tissue` (collection history, not single-value durability).
@@ -114,10 +116,12 @@
 /// ```dart
 /// final store = InMemoryMemoryStore();
 /// final counter = await MemoryCell.open<int>(
-///   id: 'counter',
-///   store: store,
-///   codec: JsonMemoryCodec<int>.identity(),
-///   initial: 0,
+///   Cell.state<int>(initial: 0).cell,
+///   record: MemoryRecord<int>(
+///     id: 'counter',
+///     store: store,
+///     codec: JsonMemoryCodec<int>.identity(),
+///   ),
 /// );
 /// print(counter.loaded); // true
 /// await counter.close();
@@ -136,8 +140,32 @@ export 'src/codec.dart'
     MemoryNotSerializable;
 export 'src/envelope.dart' show JsonPayloadKey, MemoryEnvelope;
 export 'src/id.dart' show MemoryIdGrammar;
+export 'src/memory_action.dart' show MemoryAction;
 export 'src/memory_cell.dart'
-    show MemoryAction, MemoryCell, MemoryCellNucleus;
+    show
+    ApplyInstruction,
+    AttachInstruction,
+    CloseInstruction,
+    DetachInstruction,
+    LoadInstruction,
+    MemoryCell,
+    MemoryCellNucleus,
+    MemoryCellSlots,
+    MemoryFlushContext,
+    MemoryInstructionBase,
+    MemoryRuntime,
+    RemoveInstruction,
+    ResolveInstruction,
+    SaveInstruction,
+    UnloadInstruction;
+export 'src/memory_cell_config.dart'
+    show
+    MemoryGovernance,
+    MemoryInfrastructure,
+    MemoryLifecycle,
+    MemoryOpenMode,
+    MemoryRecord,
+    MemoryStrategy;
 export 'src/memory_pulse.dart'
     show
     CollectiveMemoryPulse,

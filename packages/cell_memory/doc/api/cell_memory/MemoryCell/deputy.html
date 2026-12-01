@@ -71,10 +71,45 @@
     </section>
     
 <section class="desc markdown">
-  <p>Creates a governed, memory-typed projection of this cell that
-shares its runtime. The deputy's rule is chained additively on top
-of this cell's rule — permissions can only narrow. Default
-arguments return <code>this</code>.</p>
+  <p>Creates a governed projection of this cell that shares its underlying
+state and storage logic.</p>
+<h3 id="when-to-use">When to use</h3>
+<ul>
+<li><strong>Permission Narrowing</strong>: Use a <code>testRule</code> to create a restricted view
+of a cell, for example, allowing a component to only call <code>load()</code>
+but not <code>remove()</code>.</li>
+<li><strong>Lifecycle Management</strong>: Provide an <code>ephemeralPolicy</code> to set specific
+signal expiration times or hop limits for interactions performed
+through this instance.</li>
+<li><strong>Identity Overrides</strong>: Use a different <code>context</code> to change the
+actor or reason associated with storage operations without creating
+a new physical cell.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li><strong>Shared Runtime</strong>: The deputy points to the same internal state
+and persistence logic as the original cell. Any update made
+through the deputy is reflected in the original, and vice versa.</li>
+<li><strong>Additive Governance</strong>: Governance rules are layered. The
+deputy's <code>testRule</code> is applied on top of the original cell's rule.
+This means a deputy can only restrict permissions further; it
+cannot grant permissions that the original cell has denied.</li>
+<li><strong>Optimization</strong>: If all parameters are their default values, the
+method returns the current instance (<code>this</code>) to avoid unnecessary
+object allocation.</li>
+<li><strong>Connectivity</strong>: The <code>synapses</code> parameter determines if this
+specific deputy can propagate signals to downstream listeners.</li>
+</ol>
+<h3 id="parameters">Parameters</h3>
+<ul>
+<li><code>ephemeralPolicy</code>: Defines lifecycle constraints like Time-to-Live
+(TTL) for signals originating from this deputy.</li>
+<li><code>context</code>: The security authority and operational metadata for
+requests made via this deputy.</li>
+<li><code>testRule</code>: A governance policy used to intercept and authorize
+specific interactions.</li>
+<li><code>synapses</code>: The connectivity registry for this specific projection.</li>
+</ul>
 </section>
 
 
@@ -129,7 +164,7 @@ FutureOr&lt;MemoryCell&lt;T&gt;&gt; deputy({
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

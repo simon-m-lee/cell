@@ -67,7 +67,36 @@
     </section>
     
 <section class="desc markdown">
-  <p>The stable memory id of this cell.</p>
+  <p>The unique identifier used to address this cell's persistent state in storage.</p>
+<h3 id="when-to-use">When to use</h3>
+<ul>
+<li><strong>Resource Identification</strong>: Use this to identify which physical record
+(e.g., a specific file name or database row key) represents this cell.</li>
+<li><strong>Storage Auditing</strong>: Use this string when inspecting a <a href="../../cell_memory/MemoryStore-class.html">MemoryStore</a>
+externally to locate the specific <a href="../../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a> for this component.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<p>The <a href="../../cell_memory/MemoryCell/memoryId.html">memoryId</a> is established during <a href="../../cell_memory/MemoryCell/open.html">open</a> and remains immutable. It serves
+as the primary lookup key for all persistence operations (<a href="../../cell_memory/MemoryCell/load.html">load</a>, <a href="../../cell_memory/MemoryCell/save.html">save</a>,
+<a href="../../cell_memory/MemoryCell/remove.html">remove</a>). To ensure cross-platform safety, the string is validated against
+<a href="../../cell_memory/MemoryIdGrammar-class.html">MemoryIdGrammar</a>.</p>
+<h3 id="difference-from-cellid">Difference from <code>cell.id</code></h3>
+<p>While both are identifiers, they serve different layers of the system:</p>
+<ul>
+<li><strong><code>cell.id</code> (Reactive Identity)</strong>: Identifies the cell's location within
+ the in-memory <strong>Reactive Graph</strong>. It is used for routing signals,
+debugging the graph topology, and logical naming.</li>
+<li><strong><code>memoryId</code> (Storage Identity)</strong>: Identifies the cell's location within
+the <strong>Persistence Layer</strong>.</li>
+</ul>
+<p>In many cases, these IDs are the same. However, they can differ—for example,
+when multiple cells in different graph locations (different <code>id</code>s) are
+designed to synchronize against the same shared record in storage
+(same <code>memoryId</code>).</p>
+<h3 id="see-also">See also</h3>
+<ul>
+<li><a href="../../cell_memory/MemoryIdGrammar-class.html">MemoryIdGrammar</a>: The rules governing valid persistence identifiers.</li>
+</ul>
 </section>
 
     
@@ -103,7 +132,7 @@
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

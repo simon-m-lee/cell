@@ -73,9 +73,12 @@ Future<int> measureOpenCloseRoundTrip() async {
   final domain = Cell.state<int>(initial: 0);
   final cell = await MemoryCell.open<int>(
     domain.cell,
-    id: 'bench.open',
-    store: store,
-    codec: JsonMemoryCodec<int>.identity(),
+    record: MemoryRecord<int>(
+      id: 'bench.open',
+      store: store,
+      codec: JsonMemoryCodec<int>.identity(),
+    ),
+    lifecycle: MemoryLifecycle<int>(hydrate: (value) => true),
   );
   await cell.close();
   stopwatch.stop();

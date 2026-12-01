@@ -56,19 +56,12 @@
         
 <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
 <span class="name ">rememberState</span>&lt;<wbr><span class="type-parameter">T</span>&gt;(<wbr><ol class="parameter-list"> <li><span class="parameter" id="rememberState-param-state"><span class="type-annotation">StateHandle<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">state</span>, {</span></li>
-<li><span class="parameter" id="rememberState-param-id"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, </span></li>
-<li><span class="parameter" id="rememberState-param-store"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryStore-class.html">MemoryStore</a></span> <span class="parameter-name">store</span>, </span></li>
-<li><span class="parameter" id="rememberState-param-codec"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">codec</span>, </span></li>
+<li><span class="parameter" id="rememberState-param-record"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryRecord-class.html">MemoryRecord</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">record</span>, </span></li>
 <li><span class="parameter" id="rememberState-param-project"><span class="type-annotation">T?</span> <span class="parameter-name">project</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-pulse"><span class="type-annotation">Pulse</span> <span class="parameter-name">pulse</span></span></li>
 </ol>)?, </span></li>
-<li><span class="parameter" id="rememberState-param-context"><span class="type-annotation">Context</span> <span class="parameter-name">context</span> = <span class="default-value">Context.system</span>, </span></li>
-<li><span class="parameter" id="rememberState-param-policy"><span class="type-annotation"><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a></span> <span class="parameter-name">policy</span> = <span class="default-value">const MemoryWritePolicy()</span>, </span></li>
-<li><span class="parameter" id="rememberState-param-onConflict"><span class="type-annotation"><a href="../cell_memory/MemoryConflictPolicy-class.html">MemoryConflictPolicy</a></span> <span class="parameter-name">onConflict</span> = <span class="default-value">const MemoryConflictPolicy.adopt()</span>, </span></li>
-<li><span class="parameter" id="rememberState-param-ttl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">ttl</span>, </span></li>
-<li><span class="parameter" id="rememberState-param-ownsStore"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">ownsStore</span> = <span class="default-value">false</span>, </span></li>
-<li><span class="parameter" id="rememberState-param-scheduler"><span class="type-annotation"><a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a>?</span> <span class="parameter-name">scheduler</span>, </span></li>
-<li><span class="parameter" id="rememberState-param-clock"><span class="type-annotation"><a href="../cell_memory/MemoryClock-class.html">MemoryClock</a>?</span> <span class="parameter-name">clock</span>, </span></li>
-<li><span class="parameter" id="rememberState-param-testRule"><span class="type-annotation">TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span> <span class="parameter-name">testRule</span> = <span class="default-value">TestCell.allowAll</span>, </span></li>
+<li><span class="parameter" id="rememberState-param-strategy"><span class="type-annotation"><a href="../cell_memory/MemoryStrategy-class.html">MemoryStrategy</a></span> <span class="parameter-name">strategy</span> = <span class="default-value">const MemoryStrategy()</span>, </span></li>
+<li><span class="parameter" id="rememberState-param-infrastructure"><span class="type-annotation"><a href="../cell_memory/MemoryInfrastructure-class.html">MemoryInfrastructure</a></span> <span class="parameter-name">infrastructure</span> = <span class="default-value">const MemoryInfrastructure()</span>, </span></li>
+<li><span class="parameter" id="rememberState-param-governance"><span class="type-annotation"><a href="../cell_memory/MemoryGovernance-class.html">MemoryGovernance</a></span> <span class="parameter-name">governance</span> = <span class="default-value">const MemoryGovernance()</span>, </span></li>
 </ol>})
 
         
@@ -81,7 +74,7 @@ directions.</p>
 <p>The state handle is the domain: its <code>value</code> is the read, its
 <code>update</code> is the hydrate, and every accepted state pulse projects to
 its payload. Loading restores the stored value into the state;
-every later state update is persisted per <code>policy</code>.</p>
+every later state update is persisted per <a href="../cell_memory/MemoryStrategy/write.html">MemoryStrategy.write</a>.</p>
 </section>
 
 
@@ -90,39 +83,27 @@ every later state update is persisted per <code>policy</code>.</p>
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Future&lt;MemoryCell&lt;T&gt;&gt; rememberState&lt;T&gt;(
   StateHandle&lt;T&gt; state, {
-  required String id,
-  required MemoryStore store,
-  required MemoryCodec&lt;T&gt; codec,
+  required MemoryRecord&lt;T&gt; record,
   T? Function(Pulse pulse)? project,
-  Context context = Context.system,
-  MemoryWritePolicy policy = const MemoryWritePolicy(),
-  MemoryConflictPolicy onConflict = const MemoryConflictPolicy.adopt(),
-  Duration? ttl,
-  bool ownsStore = false,
-  MemoryScheduler? scheduler,
-  MemoryClock? clock,
-  TestCell testRule = TestCell.allowAll,
+  MemoryStrategy strategy = const MemoryStrategy(),
+  MemoryInfrastructure infrastructure = const MemoryInfrastructure(),
+  MemoryGovernance governance = const MemoryGovernance(),
 }) =&gt;
     remember&lt;T&gt;(
       state.cell,
-      id: id,
-      store: store,
-      codec: codec,
-      hydrate: (value) {
-        state.update(value);
-        &#47;&#47; A restore of the current value is not a transition, so
-        &#47;&#47; `update` reports false without the domain having refused.
-        return true;
-      },
-      project: project ?? ((pulse) =&gt; pulse.payload as T?),
-      context: context,
-      policy: policy,
-      onConflict: onConflict,
-      ttl: ttl,
-      ownsStore: ownsStore,
-      scheduler: scheduler,
-      clock: clock,
-      testRule: testRule,
+      record: record,
+      strategy: strategy,
+      infrastructure: infrastructure,
+      governance: governance,
+      lifecycle: MemoryLifecycle&lt;T&gt;(
+        hydrate: (value) {
+          state.update(value);
+          &#47;&#47; A restore of the current value is not a transition, so
+          &#47;&#47; `update` reports false without the domain having refused.
+          return true;
+        },
+        project: project ?? ((pulse) =&gt; pulse.payload as T?),
+      ),
     );</code></pre>
 </section>
 
@@ -150,7 +131,7 @@ every later state update is persisted per <code>policy</code>.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

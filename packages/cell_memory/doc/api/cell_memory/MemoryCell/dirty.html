@@ -67,7 +67,10 @@
     </section>
     
 <section class="desc markdown">
-  <p>Whether an accepted pulse is still unwritten.</p>
+  <p>Indicates if an update has been accepted but not yet written to storage.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Check this to determine if there is pending I/O. A <code>true</code> value
+indicates that the in-memory state is ahead of the persistent store.</p>
 </section>
 
     
@@ -103,7 +106,7 @@
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

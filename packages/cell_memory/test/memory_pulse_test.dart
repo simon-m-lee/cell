@@ -19,12 +19,16 @@ void main() {
     final domain = Cell.state<int>(initial: 0);
     memory = await MemoryCell.open<int>(
       domain.cell,
-      id: 'counter',
-      store: store,
-      codec: JsonMemoryCodec<int>.identity(),
-      policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
-      onConflict: const MemoryConflictPolicy.fail(),
-      restore: false,
+      record: MemoryRecord<int>(
+        id: 'counter',
+        store: store,
+        codec: JsonMemoryCodec<int>.identity(),
+      ),
+      strategy: const MemoryStrategy(
+        write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        conflict: MemoryConflictPolicy.fail(),
+      ),
+      lifecycle: const MemoryLifecycle<int>(mode: MemoryOpenMode.dormant),
     );
   });
 

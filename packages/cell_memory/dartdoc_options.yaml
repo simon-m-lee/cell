@@ -1,0 +1,19 @@
+
+dartdoc:
+  categories:
+    # ── Essential / basic ──────────────────────────────────────────
+    "Getting Started":
+      markdown: guide/HowTo-Memory.md
+      displayName: Getting Started
+    "Features":
+      markdown: FEATURES-Memory.md
+      displayName: Features
+    "Architecture":
+      markdown: ARCHITECTURE-Memory.md
+      displayName: Architecture
+
+  categoryOrder:
+    - "Getting Started"
+    - "Features"
+    - "Architecture"
+

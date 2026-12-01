@@ -67,10 +67,10 @@
     
 <section class="desc markdown">
   <p>Builds a <a href="../cell_memory/MemoryEvent.html">MemoryEvent.loaded</a> pulse for <code>source</code> carrying <code>value</code>.</p>
-<p>Used by <a href="../cell_memory/MemoryCell/load.html">MemoryCell.load</a> (and by <code>MemoryCell.open</code> with
-<code>restore: true</code>) when the store returns an envelope. Application
-code observes this pulse; it does not build one. Tests that need a
-hand-crafted pulse use this helper.</p>
+<p>Used by <a href="../cell_memory/MemoryCell/load.html">MemoryCell.load</a> (and by a <a href="../cell_memory/MemoryOpenMode.html">MemoryOpenMode.load</a> or
+<a href="../cell_memory/MemoryOpenMode.html">MemoryOpenMode.loadOrSeed</a> open) when the store returns an envelope.
+Application code observes this pulse; it does not build one. Tests
+that need a hand-crafted pulse use this helper.</p>
 <p>The returned pulse carries the emitting cell's <a href="../cell_memory/MemoryCell/memoryId.html">MemoryCell.memoryId</a>
 and the supplied <code>revision</code>. Its <a href="../cell_memory/MemoryPulse/event.html">MemoryPulse.event</a> is
 <a href="../cell_memory/MemoryEvent.html">MemoryEvent.loaded</a>.</p>
@@ -131,7 +131,7 @@ when omitted.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

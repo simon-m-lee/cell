@@ -56,21 +56,11 @@
         
 <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
 <span class="name ">remember</span>&lt;<wbr><span class="type-parameter">T</span>&gt;(<wbr><ol class="parameter-list"> <li><span class="parameter" id="remember-param-domain"><span class="type-annotation">Cell</span> <span class="parameter-name">domain</span>, {</span></li>
-<li><span class="parameter" id="remember-param-id"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, </span></li>
-<li><span class="parameter" id="remember-param-store"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryStore-class.html">MemoryStore</a></span> <span class="parameter-name">store</span>, </span></li>
-<li><span class="parameter" id="remember-param-codec"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">codec</span>, </span></li>
-<li><span class="parameter" id="remember-param-hydrate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span> <span class="parameter-name">hydrate</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span></span></li>
-</ol>)?, </span></li>
-<li><span class="parameter" id="remember-param-project"><span class="type-annotation">T?</span> <span class="parameter-name">project</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-pulse"><span class="type-annotation">Pulse</span> <span class="parameter-name">pulse</span></span></li>
-</ol>)?, </span></li>
-<li><span class="parameter" id="remember-param-context"><span class="type-annotation">Context</span> <span class="parameter-name">context</span> = <span class="default-value">Context.system</span>, </span></li>
-<li><span class="parameter" id="remember-param-policy"><span class="type-annotation"><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a></span> <span class="parameter-name">policy</span> = <span class="default-value">const MemoryWritePolicy()</span>, </span></li>
-<li><span class="parameter" id="remember-param-onConflict"><span class="type-annotation"><a href="../cell_memory/MemoryConflictPolicy-class.html">MemoryConflictPolicy</a></span> <span class="parameter-name">onConflict</span> = <span class="default-value">const MemoryConflictPolicy.adopt()</span>, </span></li>
-<li><span class="parameter" id="remember-param-ttl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">ttl</span>, </span></li>
-<li><span class="parameter" id="remember-param-ownsStore"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">ownsStore</span> = <span class="default-value">false</span>, </span></li>
-<li><span class="parameter" id="remember-param-scheduler"><span class="type-annotation"><a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a>?</span> <span class="parameter-name">scheduler</span>, </span></li>
-<li><span class="parameter" id="remember-param-clock"><span class="type-annotation"><a href="../cell_memory/MemoryClock-class.html">MemoryClock</a>?</span> <span class="parameter-name">clock</span>, </span></li>
-<li><span class="parameter" id="remember-param-testRule"><span class="type-annotation">TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span> <span class="parameter-name">testRule</span> = <span class="default-value">TestCell.allowAll</span>, </span></li>
+<li><span class="parameter" id="remember-param-record"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryRecord-class.html">MemoryRecord</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">record</span>, </span></li>
+<li><span class="parameter" id="remember-param-strategy"><span class="type-annotation"><a href="../cell_memory/MemoryStrategy-class.html">MemoryStrategy</a></span> <span class="parameter-name">strategy</span> = <span class="default-value">const MemoryStrategy()</span>, </span></li>
+<li><span class="parameter" id="remember-param-lifecycle"><span class="type-annotation"><a href="../cell_memory/MemoryLifecycle-class.html">MemoryLifecycle</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">lifecycle</span> = <span class="default-value">const MemoryLifecycle&lt;Never&gt;()</span>, </span></li>
+<li><span class="parameter" id="remember-param-infrastructure"><span class="type-annotation"><a href="../cell_memory/MemoryInfrastructure-class.html">MemoryInfrastructure</a></span> <span class="parameter-name">infrastructure</span> = <span class="default-value">const MemoryInfrastructure()</span>, </span></li>
+<li><span class="parameter" id="remember-param-governance"><span class="type-annotation"><a href="../cell_memory/MemoryGovernance-class.html">MemoryGovernance</a></span> <span class="parameter-name">governance</span> = <span class="default-value">const MemoryGovernance()</span>, </span></li>
 </ol>})
 
         
@@ -78,28 +68,106 @@
     </section>
     
 <section class="desc markdown">
-  <p>Opens a memory cell for <code>domain</code>, restores it, and attaches it.</p>
-<p>Sugar for <code>MemoryCell.open</code> + <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a>. The open restores
-the stored record and hydrates the domain through the cell's
-<code>hydrate</code>; the attach then follows every accepted domain pulse
-through <code>project</code>.</p>
-<p>If <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a> throws, the opened cell is closed (releasing
-an owned store) before the error propagates, so a failed <a href="../cell_memory/remember.html">remember</a>
-leaks nothing.</p>
+  <p>A high-level utility that links a reactive <code>Cell</code> to a persistent <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>.</p>
+<p>This function is a convenience wrapper that combines <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> and
+<a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a>. it automates the process of restoring a cell's previous
+state and establishing a pipeline for persisting future updates.</p>
+<h3 id="when-to-use">When to use</h3>
+<ul>
+<li><strong>State Durability</strong>: Use this to ensure an existing cell's state survives
+application restarts or system reboots.</li>
+<li><strong>Bootstrap Logic</strong>: Use this during application initialization to
+automatically hydrate a domain cell with its last known value from storage.</li>
+<li><strong>Automatic Persistence</strong>: Use this when you want every change in a
+source cell to be written to disk or a database without manual intervention.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li><strong>Initialization</strong>: It opens a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> linked to the provided
+  <a href="../cell_memory/MemoryRecord-class.html">MemoryRecord</a>.</li>
+<li><strong>Restoration</strong>: During the open process, the latest record is retrieved.
+  If a value exists, the <a href="../cell_memory/MemoryLifecycle/hydrate.html">MemoryLifecycle.hydrate</a> callback is invoked to
+  push that value into the <code>domain</code> cell.</li>
+<li><strong>Synchronization</strong>: It calls <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a> to listen for signals
+  produced by the <code>domain</code>.</li>
+<li><strong>Projection</strong>: Every time the <code>domain</code> accepts a signal, the
+  <a href="../cell_memory/MemoryLifecycle/project.html">MemoryLifecycle.project</a> function determines what data should be saved
+  to the store.</li>
+<li><strong>Error Safety</strong>: If the attachment fails (e.g., due to configuration
+  errors), the function automatically closes the newly opened
+  <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> to prevent memory or file handle leaks.</li>
+</ol>
 <h3 id="parameters">Parameters</h3>
 <ul>
-<li><code>domain</code>: the upstream cell whose values are persisted.</li>
-<li><code>hydrate</code>: pushes a restored value back into <code>domain</code>; required
-for the adopt/merge conflict policies. For a <code>Cell.state</code> use
-<a href="../cell_memory/rememberState.html">rememberState</a>, which supplies <code>state.update</code>.</li>
-<li><code>project</code>: maps an accepted domain pulse to the value to store;
-defaults to the pulse payload; returning <code>null</code> suppresses the
-pulse.</li>
-<li><code>onConflict</code>: the conflict policy (<a href="../cell_memory/MemoryConflictPolicy-class.html">MemoryConflictPolicy</a>).</li>
-<li><code>ttl</code>: the expiry of every committed row.</li>
-<li><code>ownsStore</code>: when <code>true</code>, closing the returned cell closes the
-store.</li>
+<li><code>domain</code>: The reactive component whose state transitions are being observed for persistence.</li>
+<li><code>record</code>: The durable record — the stable id, the storage backend, and
+the codec that locate and translate <code>T</code> in the store.</li>
+<li><code>strategy</code>: The durability rules — the write policy, the conflict
+policy, and the record's time-to-live.</li>
+<li><code>lifecycle</code>: The source coupling — how to hydrate a restored value and
+what to project from a pulse — plus the open-time synchronization
+<a href="../cell_memory/MemoryLifecycle/mode.html">MemoryLifecycle.mode</a>.</li>
+<li><code>infrastructure</code>: The system resources — the debounce scheduler, the
+clock, and whether <code>close()</code> also closes the store.</li>
+<li><code>governance</code>: The governance quartet — context, test rule, synapses,
+and the signal <code>EphemeralPolicy</code>.</li>
 </ul>
+<h3 id="example">Example</h3>
+<pre class="language-dart"><code class="language-dart">// 1. Define the domain model
+class UserProfile {
+  final String name;
+  final int age;
+
+  UserProfile({required this.name, required this.age});
+}
+
+// 2. Create a JSON codec for the domain model
+final profileCodec = JsonMemoryCodec&lt;UserProfile&gt;.mapped(
+  toJson: (profile) =&gt; {
+    'name': profile.name,
+    'age': profile.age,
+  },
+  fromJson: (json) {
+    final data = json as Map&lt;String, Object?&gt;;
+    return UserProfile(
+      name: data['name'] as String,
+      age: data['age'] as int,
+    );
+  },
+);
+
+// 3. Setup the storage backend and the reactive domain cell
+final store = FileMemoryStore.directory(Directory('var/profiles'));
+final profileCell = Cell.state(UserProfile(name: 'Guest', age: 0));
+
+// 4. Link the cell to the store using 'remember'
+final persistence = await remember&lt;UserProfile&gt;(
+  profileCell,
+  record: MemoryRecord&lt;UserProfile&gt;(
+    id: 'current_user',
+    store: store,
+    codec: profileCodec,
+  ),
+
+  lifecycle: MemoryLifecycle&lt;UserProfile&gt;(
+    // Restoration logic: apply loaded data back to the domain cell
+    hydrate: (restoredValue) =&gt; profileCell.emit(restoredValue),
+
+    // Projection logic: determine what data to extract from pulses
+    project: (pulse) =&gt; pulse.payload as UserProfile?,
+  ),
+
+  // Write policy: wait for 1 second of inactivity before saving to disk
+  strategy: const MemoryStrategy(
+    write: MemoryWritePolicy(
+      debounce: Duration(seconds: 1),
+    ),
+  ),
+);
+
+// 5. Usage: emitting a new value now triggers automatic background saving
+profileCell.emit(UserProfile(name: 'Alice', age: 30));
+</code></pre>
 </section>
 
 
@@ -108,38 +176,22 @@ store.</li>
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">Future&lt;MemoryCell&lt;T&gt;&gt; remember&lt;T&gt;(
   Cell domain, {
-  required String id,
-  required MemoryStore store,
-  required MemoryCodec&lt;T&gt; codec,
-  FutureOr&lt;bool&gt; Function(T value)? hydrate,
-  T? Function(Pulse pulse)? project,
-  Context context = Context.system,
-  MemoryWritePolicy policy = const MemoryWritePolicy(),
-  MemoryConflictPolicy onConflict = const MemoryConflictPolicy.adopt(),
-  Duration? ttl,
-  bool ownsStore = false,
-  MemoryScheduler? scheduler,
-  MemoryClock? clock,
-  TestCell testRule = TestCell.allowAll,
+  required MemoryRecord&lt;T&gt; record,
+  MemoryStrategy strategy = const MemoryStrategy(),
+  MemoryLifecycle&lt;T&gt; lifecycle = const MemoryLifecycle&lt;Never&gt;(),
+  MemoryInfrastructure infrastructure = const MemoryInfrastructure(),
+  MemoryGovernance governance = const MemoryGovernance(),
 }) async {
   final memory = await MemoryCell.open&lt;T&gt;(
     domain,
-    id: id,
-    store: store,
-    codec: codec,
-    hydrate: hydrate,
-    project: project,
-    context: context,
-    policy: policy,
-    onConflict: onConflict,
-    ttl: ttl,
-    ownsStore: ownsStore,
-    scheduler: scheduler,
-    clock: clock,
-    testRule: testRule,
+    record: record,
+    strategy: strategy,
+    lifecycle: lifecycle,
+    infrastructure: infrastructure,
+    governance: governance,
   );
   try {
-    await memory.attach(domain, project: project);
+    await memory.attach(domain, project: lifecycle.project);
   } catch (_) {
     await memory.close();
     rethrow;
@@ -172,7 +224,7 @@ store.</li>
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

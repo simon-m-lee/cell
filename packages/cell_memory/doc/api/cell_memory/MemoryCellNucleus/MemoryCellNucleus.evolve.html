@@ -61,6 +61,7 @@
 <li><span class="parameter" id="evolve-param-synapses"><span class="type-annotation">Synapses<span class="signature">&lt;<wbr><span class="type-parameter">Pulse</span>, <span class="type-parameter">Cell</span>&gt;</span>?</span> <span class="parameter-name">synapses</span>, </span></li>
 <li><span class="parameter" id="evolve-param-ephemeralPolicy"><span class="type-annotation">EphemeralPolicy<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span>?</span> <span class="parameter-name">ephemeralPolicy</span>, </span></li>
 <li><span class="parameter" id="evolve-param-user"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Record-class.html">Record</a>?</span> <span class="parameter-name">user</span>, </span></li>
+<li><span class="parameter" id="evolve-param-slots"><span class="type-annotation"><a href="../../cell_memory/MemoryCellSlots.html">MemoryCellSlots</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">slots</span>, </span></li>
 <li><span class="parameter" id="evolve-param-overrideNucleus"><span class="type-annotation"><a href="../../cell_memory/MemoryCellNucleus-class.html">MemoryCellNucleus</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span>?</span> <span class="parameter-name">overrideNucleus</span>, </span></li>
 <li><span class="parameter" id="evolve-param-principal"><span>required</span> <span class="type-annotation"><a href="../../cell_memory/MemoryCellNucleus-class.html">MemoryCellNucleus</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">principal</span>, </span></li>
 </ol>})
@@ -69,7 +70,11 @@
 <section class="desc markdown">
   <p>A derivative blueprint sharing <code>principal</code>'s runtime and slots.</p>
 <p>Same shape as <code>ValueNucleus.evolve</code>. <code>synapses</code> defaults to
-enabled so the derivative keeps a working egress registry.</p>
+enabled so the derivative keeps a working egress registry.
+<code>slots</code> is normally omitted (the derivative walks to the
+principal's slots); <a href="../../cell_memory/MemoryCell/MemoryCell.fromNucleus.html">MemoryCell.fromNucleus</a> passes a full record
+when a surface must carry its own instruction catalog (see
+<a href="../../cell_memory/MemoryCell/MemoryCell.fromNucleus.html">MemoryCell.fromNucleus</a>).</p>
 </section>
 
 
@@ -84,6 +89,7 @@ enabled so the derivative keeps a working egress registry.</p>
   Synapses? synapses,
   EphemeralPolicy? ephemeralPolicy,
   Record? user,
+  MemoryCellSlots&lt;T&gt;? slots,
   MemoryCellNucleus&lt;T&gt;? overrideNucleus,
   required MemoryCellNucleus&lt;T&gt; principal,
 }) : this._(((
@@ -96,6 +102,7 @@ local: overrideNucleus?.record.local ??
       synapses: synapses ?? Synapses.enabled,
       user: user,
       ephemeralPolicy: ephemeralPolicy,
+      others: slots == null ? null : (slots: slots),
     ),
 principal: principal,
 )));</code></pre>
@@ -126,7 +133,7 @@ principal: principal,
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

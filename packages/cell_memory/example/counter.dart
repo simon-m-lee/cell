@@ -54,19 +54,25 @@ Future<void> main(List<String> args) async {
   final store = FileMemoryStore.directory(options.directory);
   final memory = await remember<int>(
     counter.cell,
-    id: 'counter',
-    store: store,
-    codec: JsonMemoryCodec<int>.identity(),
-    project: (pulse) => pulse.payload as int?,
-    policy: const MemoryWritePolicy(mode: MemoryWriteMode.immediate),
-    ownsStore: true,
-    // hydrate restores the stored total into the state before the
-    // observer is installed, so restoring does not write it back.
-    hydrate: (loaded) {
-      if (loaded == counter.cell.value) return true;
-      return counter.update(loaded);
-    },
-    onConflict: const MemoryConflictPolicy.adopt(),
+    record: MemoryRecord<int>(
+      id: 'counter',
+      store: store,
+      codec: JsonMemoryCodec<int>.identity(),
+    ),
+    lifecycle: MemoryLifecycle<int>(
+      project: (pulse) => pulse.payload as int?,
+      // hydrate restores the stored total into the state before the
+      // observer is installed, so restoring does not write it back.
+      hydrate: (loaded) {
+        if (loaded == counter.cell.value) return true;
+        return counter.update(loaded);
+      },
+    ),
+    strategy: const MemoryStrategy(
+      write: MemoryWritePolicy(mode: MemoryWriteMode.immediate),
+      conflict: MemoryConflictPolicy.adopt(),
+    ),
+    infrastructure: const MemoryInfrastructure(ownsStore: true),
   );
 
   final loaded = counter.cell.value;

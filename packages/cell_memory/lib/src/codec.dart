@@ -38,7 +38,7 @@ final class MemoryNotSerializable implements Exception {
 ///    structure (null, bool, num, String, List, or Map). A value the
 ///    codec cannot represent throws [MemoryNotSerializable].
 /// 2. **Decoding:** [decode] reconstructs [T] from the stored payload
-///    with the stored [codecVersion].
+///    with the stored [version].
 /// 3. **Round trip:** whatever [encode] writes, [decode] reads back.
 ///    [verifyOnWrite] asserts the invariant in debug and tests.
 /// 4. **Error taxonomy:** only `FormatException`, `TypeError` and
@@ -87,7 +87,7 @@ abstract interface class MemoryCodec<T> {
 /// Typed constructors cover the three shapes:
 ///
 /// - [JsonMemoryCodec.value] — primitive values.
-/// - [JsonMemoryCodec.list] / [JsonMemoryCodec.map] — typed
+/// - [JsonListMemoryCodec] / [JsonMapMemoryCodec] — typed
 ///   collections whose elements are cast on decode, so a
 ///   `List<int>` or `Map<String, int>` loads from a JSON array/object.
 /// - [JsonMemoryCodec.of] — custom `toJson`/`fromJson` pairs with

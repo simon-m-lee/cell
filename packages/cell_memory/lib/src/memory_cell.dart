@@ -6,13 +6,13 @@
 
 /// The persistence cell of the memory layer.
 ///
-/// A [MemoryCell] wraps a domain cell with durability: every accepted
+/// A [MemoryCell] wraps a source cell with durability: every accepted
 /// pulse is projected to a value, encoded, and written through the
 /// store per the cell's write policy, with compare-and-swap conflict
 /// handling and configurable retry.
 ///
-/// The domain cell owns the value. The memory cell owns the record:
-/// [MemoryCell.value] is a [MemorySnapshot] — status, revision,
+/// The source cell owns the value. The memory cell owns the record:
+/// [MemoryCell.snapshot] is a [MemorySnapshot] — status, revision,
 /// generation, and flags — never a `T`.
 library;
 
@@ -24,170 +24,294 @@ import 'codec.dart';
 import 'clock.dart';
 import 'envelope.dart';
 import 'id.dart';
+import 'memory_action.dart';
+import 'memory_cell_config.dart';
 import 'memory_pulse.dart';
 import 'memory_snapshot.dart';
 import 'policy.dart';
 import 'scheduler.dart';
 import 'store.dart';
 
+part 'instruction/apply_instruction.dart';
+part 'instruction/attach_instruction.dart';
+part 'instruction/close_instruction.dart';
+part 'instruction/detach_instruction.dart';
+part 'instruction/load_instruction.dart';
+part 'instruction/memory_instruction_base.dart';
+part 'instruction/remove_instruction.dart';
+part 'instruction/resolve_instruction.dart';
+part 'instruction/save_instruction.dart';
+part 'instruction/unload_instruction.dart';
 part 'memory_cell_chain.dart';
 part 'memory_cell_deputy.dart';
 part 'memory_cell_nucleus.dart';
+part 'memory_flush.dart';
 
-/// The persistence cell of the memory layer.
+/// A durable [Cell] implementation that persists its state to a [MemoryStore].
 ///
-/// ## Binding
+/// [MemoryCell] acts as a managed wrapper around an in-memory state, ensuring
+/// that transitions are recorded and can be recovered across application
+/// restarts. It provides integrated support for optimistic concurrency
+/// control using revision tracking and unique generation identifiers.
 ///
-/// `open` takes the domain cell whose values this cell persists:
+/// Unlike standard cells, a [MemoryCell] does not own the application data
+/// directly; instead, it observes a "source cell" and manages the record
+/// metadata (the "envelope") in storage.
 ///
-/// * [MemoryCell.open.domain] — the cell that owns `T`.
-/// * `read` — how a flush reads the live value; defaults to the domain
-///   cell's `value` when the domain is a `ValueCell`.
-/// * `hydrate` — how a load or conflict adopt writes a restored value
-///   back into the domain; optional, required for adopt/merge.
-/// * `project` — how an incoming pulse maps to `T`; defaults to the
-///   pulse payload; returning `null` suppresses the pulse.
+/// ### When to use
+/// - **Persistent State**: Use this when a component's state must survive
+///   process restarts or system reboots.
+/// - **Conflict Detection**: Use this to ensure that multiple instances of
+///   an application can interact with the same state safely using built-in
+///   Compare-And-Swap (CAS) logic.
+/// - **Audit Requirements**: Use this when you need a stable history of
+///   revisions for a particular state address.
 ///
-/// ## Runtime
+/// ### How it works
+/// 1. **Binding**: The cell is linked to a "source cell" (the source of truth)
+///    and a "store" (the persistence backend).
+/// 2. **Observation**: It monitors the source cell for changes. When a new
+///    value is emitted, the [MemoryCell] projects that value into a
+///    persistent format.
+/// 3. **Persistence Pipeline**: The projected data is wrapped in a
+///    [MemoryEnvelope], assigned a new revision number, and sent to the
+///    [MemoryStore] according to a [MemoryWritePolicy].
+/// 4. **Recovery**: During startup (via [open]), the cell reads from the
+///    store and can automatically update the source cell via a "hydration"
+///    callback.
 ///
-/// Every durability command — load, save, resolve, unload, attach,
-/// detach, close, remove — runs as one turn on the runtime's single
-/// FIFO mailbox. `close`/`unload` latch admission synchronously; turns
-/// already queued drain first. Every admitted command's future
-/// completes exactly once.
+/// ### Concurrency Safety
+/// [MemoryCell] ensures that writes only succeed if the store's current
+/// revision matches the cell's baseline. If a conflict occurs (e.g., another
+/// process updated the record), the cell follows a [MemoryConflictPolicy]
+/// to either fail, overwrite, or adopt the external changes.
 ///
-/// ## Writing
-///
-/// A flush reads the live domain value, encodes it, and compares the
-/// canonical payload key against the stored baseline — dirtiness is
-/// decided by the codec, never by `T.==`. A write sends the baseline
-/// revision/generation as the expected version; [MemoryConflict] routes
-/// through the conflict policy ([MemoryConflictPolicy]); retryable
-/// [MemoryIoException]s retry per [MemoryWritePolicy.retry].
-///
-/// ## Events
-///
-/// [MemoryEvent.applied] on accept, [loaded] on restore, [stored] on
-/// commit, [conflicted]/[resolved]/[failed] on the conflict and failure
-/// paths, [unloaded] on unload, [removed] on remove. Failures are also
-/// reported on [errors].
-final class MemoryCell<T> extends CellBase {
+/// ### See also
+/// - [MemoryStore]: The abstract interface for the storage backend.
+/// - [MemorySnapshot]: The point-in-time view of the record's metadata.
+/// - [MemoryEnvelope]: The container used to move data between memory and storage.
+/// {@category Getting Started}
+/// {@category Architecture}
+/// {@category Features}
+interface class MemoryCell<T> extends CellBase {
+
+  final MemoryCellNucleus<T> _nucleus;
+
   // ignore: use_super_parameters
   MemoryCell._(MemoryCellNucleus<T> nucleus)
       : _nucleus = nucleus,
         super.fromNucleus(nucleus);
 
-  final MemoryCellNucleus<T> _nucleus;
+  /// Creates a [MemoryCell] surface from an existing
+  /// [MemoryCellNucleus].
+  ///
+  /// ### When to use
+  /// - **Capability Hiding**: Use this to wrap a persistence nucleus in
+  ///   a standard [Cell] interface when providing it to downstream
+  ///   components that should not have access to durability actions.
+  ///   The static type does the hiding: `Cell view = ...` exposes only
+  ///   the reactive surface while the machinery stays intact.
+  /// - **Surface Reconstruction**: Use this to create additional
+  ///   handles over the same link — every view shares the nucleus's
+  ///   runtime, so their [snapshot]s report the same revision.
+  /// - **Mix-and-match views**: Pass [catalog] to rebuild the receptor
+  ///   with a different instruction set for this surface only. A
+  ///   partial catalog is fail-closed: an action whose entry is missing
+  ///   completes with [StateError] instead of running.
+  ///
+  /// ### How it works
+  /// Without [catalog], the factory returns a surface over the exact
+  /// nucleus (same receptor, same instruction catalog, same runtime).
+  /// With [catalog], it evolves a derivative nucleus that carries the
+  /// provided instructions in its slots and a fresh receptor chain
+  /// built from them, while still walking to the principal for the
+  /// shared runtime and record state.
+  ///
+  /// ### Non-obvious
+  /// - **Forensic symmetry**: the original cell and every
+  ///   [fromNucleus] view report the same nucleus identity — they are
+  ///   lenses on one persistent link, not copies.
+  /// - **Governance still applies.** [fromNucleus] never bypasses the
+  ///   nucleus's test rule; a catalog override is a capability change
+  ///   *under* the existing gate.
+  factory MemoryCell.fromNucleus(
+    MemoryCellNucleus<T> nucleus, {
+    Map<MemoryAction, Instruction<MemoryCell<T>, Pulse, Pulse>>? catalog,
+  }) {
+    if (catalog == null) return MemoryCell._(nucleus);
+    final slots = nucleus.slots;
+    final derived = MemoryCellNucleus<T>.evolve(
+      principal: nucleus,
+      receptor: Receptor<Cell>.instruction(_memoryDispatcherChain<T>(catalog)),
+      slots: (
+        memoryId: slots.memoryId,
+        store: slots.store,
+        codec: slots.codec,
+        policy: slots.policy,
+        scheduler: slots.scheduler,
+        clock: slots.clock,
+        source: slots.source,
+        read: slots.read,
+        hydrate: slots.hydrate,
+        project: slots.project,
+        onConflict: slots.onConflict,
+        ttl: slots.ttl,
+        ownsStore: slots.ownsStore,
+        runtime: slots.runtime,
+        catalog: catalog,
+      ),
+    );
+    return MemoryCell._(derived);
+  }
 
   // ── front door ────────────────────────────────────────────────────────
 
-  /// Opens a memory cell around [domain].
+  /// Creates and initializes a [MemoryCell] to provide durability for a source cell.
   ///
-  /// [read] defaults to the domain's `value` when [domain] is a
-  /// [ValueCell]; for any other domain a [read] must be supplied, or
-  /// `open` throws [ArgumentError].
+  /// ### When to use
+  /// - **Application Bootstrapping**: Use this during startup to link your core
+  ///   logic cells to persistent storage.
+  /// - **State Restoration**: Use this to automatically recover the last known
+  ///   state of a component from a [MemoryStore].
+  /// - **Persistence Injection**: Use this to wrap an existing reactive cell
+  ///   (the [source]) with a persistence layer without modifying the source logic.
   ///
-  /// `restore: true` (the default) loads the stored record before
-  /// `open` returns; a failed open never leaks: the cell's error stream
-  /// is closed, and an owned store is closed before the error is
-  /// rethrown.
+  /// ### How it works
+  /// 1. **Validation**: The method verifies that conflict policies are
+  ///    correctly paired with a [MemoryLifecycle.hydrate] callback. The
+  ///    [MemoryRecord.id] was already validated by [MemoryRecord.new].
+  /// 2. **Discovery**: If the [source] is a [ValueCell], the method
+  ///    automatically infers how to read its state. Otherwise, an explicit
+  ///    [MemoryLifecycle.read] function must be provided.
+  /// 3. **Initialization**: It constructs a [MemoryCell] instance and sets up
+  ///    an internal command pipeline to handle storage operations.
+  /// 4. **Restoration**: If [MemoryLifecycle.mode] is [MemoryOpenMode.load]
+  ///    or [MemoryOpenMode.loadOrSeed], the cell immediately attempts to
+  ///    [load] the record from the store. If a value is found and
+  ///    [MemoryLifecycle.hydrate] is provided, the source cell is updated.
+  /// 5. **Initial Persistence**: If the mode is [MemoryOpenMode.seed] — or
+  ///    [MemoryOpenMode.loadOrSeed] and the store is empty — the cell writes
+  ///    the source's current state to the store.
+  /// 6. **Cleanup**: If the initialization process fails (e.g., storage I/O
+  ///    error), the method ensures that any owned resources are released
+  ///    before rethrowing the error.
   ///
-  /// `persistInitial: true` writes the domain's current value once when
-  /// the store holds nothing. `ownsStore: true` makes [close] close the
-  /// store. `ttl` sets the expiry of every committed row.
+  /// ### Parameters
+  /// - [source]: The reactive cell whose state is being persisted.
+  /// - [record]: The durable record — the stable id, the storage backend,
+  ///   and the codec that locate and translate `T` in the store.
+  /// - [strategy]: The durability rules — the write policy, the conflict
+  ///   policy, and the record's time-to-live.
+  /// - [lifecycle]: The source coupling — how to read the live value, how
+  ///   to hydrate a restored value, and what to project from a pulse —
+  ///   plus the open-time synchronization [MemoryLifecycle.mode].
+  /// - [infrastructure]: The system resources — the debounce scheduler, the
+  ///   clock, and whether `close()` also closes the store.
+  /// - [governance]: The governance quartet — context, test rule, synapses,
+  ///   and the signal [EphemeralPolicy].
   ///
-  /// The default conflict policy is [MemoryConflictPolicy.adopt], which
-  /// requires [hydrate]; without [hydrate] the default is
-  /// [MemoryConflictPolicy.fail].
-  static Future<MemoryCell<T>> open<T>(
-    Cell domain, {
-    required String id,
-    required MemoryStore store,
-    required MemoryCodec<T> codec,
-    T? Function()? read,
-    FutureOr<bool> Function(T value)? hydrate,
-    T? Function(Pulse pulse)? project,
-    Context context = Context.system,
-    MemoryWritePolicy policy = const MemoryWritePolicy(),
-    MemoryConflictPolicy onConflict = const MemoryConflictPolicy.adopt(),
-    Duration? ttl,
-    bool restore = true,
-    bool persistInitial = false,
-    bool ownsStore = false,
-    MemoryScheduler? scheduler,
-    MemoryClock? clock,
-    TestCell testRule = TestCell.allowAll,
+  /// ### Errors
+  /// - Throws [ArgumentError] if the [source] is not a [ValueCell] and no
+  ///   [MemoryLifecycle.read] function is provided.
+  /// - Throws [ArgumentError] if a conflict policy requiring state adoption
+  ///   is used without a [MemoryLifecycle.hydrate] callback.
+  /// - Throws [ArgumentError] if [MemoryRecord.id] violates
+  ///   [MemoryIdGrammar] (thrown by [MemoryRecord.new]).
+  /// - Throws storage-specific exceptions (e.g., [MemoryIoException]) if
+  ///   the initial restoration fails.
+  static Future<MemoryCell<T>> open<T>(Cell source, {
+    required MemoryRecord<T> record,
+    MemoryStrategy strategy = const MemoryStrategy(),
+    MemoryLifecycle<T> lifecycle = const MemoryLifecycle<Never>(),
+    MemoryInfrastructure infrastructure = const MemoryInfrastructure(),
+    MemoryGovernance governance = const MemoryGovernance(),
   }) async {
-    MemoryIdGrammar.check(id);
-    var effectiveRead = read;
-    if (effectiveRead == null && domain is ValueCell) {
-      final valueDomain = domain;
+    var effectiveRead = lifecycle.read;
+    if (effectiveRead == null && source is ValueCell) {
+      final valueDomain = source;
       effectiveRead = () => valueDomain.value;
     }
     if (effectiveRead == null) {
       throw ArgumentError.value(
-        domain,
-        'domain',
-        'a non-ValueCell domain requires an explicit read function',
+        source,
+        'source',
+        'a non-ValueCell source requires an explicit read function',
       );
     }
-    if (onConflict is AdoptConflictPolicy && hydrate == null) {
+    if (strategy.conflict is AdoptConflictPolicy && lifecycle.hydrate == null) {
       throw ArgumentError.value(
-        onConflict,
-        'onConflict',
+        strategy.conflict,
+        'strategy',
         'the adopt policy requires a hydrate callback',
       );
     }
-    if (onConflict is MergeConflictPolicy && hydrate == null) {
+    if (strategy.conflict is MergeConflictPolicy && lifecycle.hydrate == null) {
       throw ArgumentError.value(
-        onConflict,
-        'onConflict',
+        strategy.conflict,
+        'strategy',
         'the merge policy requires a hydrate callback',
       );
     }
     final runtime = MemoryRuntime<T>();
+    final catalog = _memoryCatalog<T>();
+    final overrides = infrastructure.customCatalog;
+    if (overrides != null) {
+      for (final entry in overrides.entries) {
+        catalog[entry.key] =
+            entry.value as Instruction<MemoryCell<T>, Pulse, Pulse>;
+      }
+    }
     final slots = (
-      memoryId: id,
-      store: store,
-      codec: codec,
-      policy: policy,
-      scheduler: scheduler ?? TimerScheduler(),
-      clock: clock ?? SystemMemoryClock(),
-      domain: domain,
+      memoryId: record.id,
+      store: record.store,
+      codec: record.codec,
+      policy: strategy.write,
+      scheduler: infrastructure.scheduler ?? TimerScheduler(),
+      clock: infrastructure.clock ?? SystemMemoryClock(),
+      source: source,
       read: effectiveRead,
-      hydrate: hydrate,
-      project: project,
-      onConflict: onConflict,
-      ttl: ttl,
-      ownsStore: ownsStore,
+      hydrate: lifecycle.hydrate,
+      project: lifecycle.project,
+      onConflict: strategy.conflict,
+      ttl: strategy.ttl,
+      ownsStore: infrastructure.ownsStore,
       runtime: runtime,
+      catalog: catalog,
     );
-    final receptor = Receptor<Cell>.instruction(
-        _memoryDispatcherChain<T>(_memoryCatalog<T>()));
+
+    final receptor =
+        Receptor<Cell>.instruction(_memoryDispatcherChain<T>(catalog));
     final nucleus = MemoryCellNucleus<T>(
       slots: slots,
       receptor: receptor,
-      context: context,
-      synapses: Synapses(),
-      testRule: testRule,
+      context: governance.context,
+      synapses: governance.synapses,
+      testRule: governance.testRule,
+      ephemeralPolicy: governance.ephemeralPolicy,
     );
-    final cell = MemoryCell<T>._(nucleus);
+
+    final memory = MemoryCell<T>._(nucleus);
     try {
-      if (restore) {
-        await cell.load();
-        if (persistInitial && runtime.revision == 0) {
-          await cell._writeTurn(allowCreate: true);
-        }
-      } else if (persistInitial) {
-        await cell._writeTurn(allowCreate: true);
+      switch (lifecycle.mode) {
+        case MemoryOpenMode.load:
+          await memory.load();
+        case MemoryOpenMode.seed:
+          await memory._writeTurn(allowCreate: true);
+        case MemoryOpenMode.loadOrSeed:
+          await memory.load();
+          if (runtime.revision == 0) {
+            await memory._writeTurn(allowCreate: true);
+          }
+        case MemoryOpenMode.dormant:
+          break;
       }
     } catch (_) {
       // The cell never reaches the caller: close the error stream and
       // release an owned store so a failed open leaks nothing.
       await runtime.releaseStore();
-      if (ownsStore) {
+      if (infrastructure.ownsStore) {
         try {
-          await store.close();
+          await record.store.close();
         } catch (_) {
           // The open error is the caller's error; a failing store
           // close must not replace it.
@@ -195,36 +319,64 @@ final class MemoryCell<T> extends CellBase {
       }
       rethrow;
     }
-    return cell;
+    return memory;
   }
 
   // ── surfaces ──────────────────────────────────────────────────────────
 
-  /// The stable memory id of this cell.
+
+  /// The unique identifier used to address this cell's persistent state in storage.
+  ///
+  /// ### When to use
+  /// - **Resource Identification**: Use this to identify which physical record
+  ///   (e.g., a specific file name or database row key) represents this cell.
+  /// - **Storage Auditing**: Use this string when inspecting a [MemoryStore]
+  ///   externally to locate the specific [MemoryEnvelope] for this component.
+  ///
+  /// ### How it works
+  /// The [memoryId] is established during [open] and remains immutable. It serves
+  /// as the primary lookup key for all persistence operations ([load], [save],
+  /// [remove]). To ensure cross-platform safety, the string is validated against
+  /// [MemoryIdGrammar].
+  ///
+  /// ### Difference from `cell.id`
+  /// While both are identifiers, they serve different layers of the system:
+  /// - **`cell.id` (Reactive Identity)**: Identifies the cell's location within
+  ///    the in-memory **Reactive Graph**. It is used for routing signals,
+  ///   debugging the graph topology, and logical naming.
+  /// - **`memoryId` (Storage Identity)**: Identifies the cell's location within
+  ///   the **Persistence Layer**.
+  ///
+  /// In many cases, these IDs are the same. However, they can differ—for example,
+  /// when multiple cells in different graph locations (different `id`s) are
+  /// designed to synchronize against the same shared record in storage
+  /// (same `memoryId`).
+  ///
+  /// ### See also
+  /// - [MemoryIdGrammar]: The rules governing valid persistence identifiers.
   String get memoryId => _nucleus.slots.memoryId;
 
-  /// The domain cell whose values this cell persists.
-  Cell get domain => _nucleus.slots.domain;
-
-  /// The durable backend.
-  MemoryStore get store => _nucleus.slots.store;
-
-  /// The value codec.
-  MemoryCodec<T> get codec => _nucleus.slots.codec;
-
-  /// The write-through configuration.
-  MemoryWritePolicy get policy => _nucleus.slots.policy;
-
-  /// The debounce scheduler.
-  MemoryScheduler get scheduler => _nucleus.slots.scheduler;
-
-  /// Whether [close] closes [store].
+  /// Whether [close] closes the wrapped store.
   bool get ownsStore => _nucleus.slots.ownsStore;
 
-  /// The point-in-time view of the record this cell owns.
+  /// The point-in-time metadata and synchronization status of the persistent record.
   ///
-  /// Never a `T`: the domain cell owns the value.
-  MemorySnapshot get value {
+  /// ### When to use
+  /// - **UI Integration**: Use this to drive UI indicators (e.g., showing a
+  ///   spinner when [MemorySnapshot.status] is `saving`).
+  /// - **Conflict Resolution**: Inspect [MemoryCell.conflict] to handle
+  ///   optimistic concurrency failures.
+  /// - **Durability Checks**: Check [MemorySnapshot.revision] to verify how many
+  ///   successful writes have occurred.
+  ///
+  /// ### How it works
+  /// This getter returns a [MemorySnapshot] that captures the current
+  /// internal state of the durability pipeline. It is a flyweight object
+  /// derived from the internal [MemoryRuntime].
+  ///
+  /// **Note**: This does not return the application data [T]; that data
+  /// is managed by the source cell.
+  MemorySnapshot get snapshot {
     final runtime = _nucleus.runtime;
     final MemoryStatus status;
     if (runtime.closed) {
@@ -254,13 +406,22 @@ final class MemoryCell<T> extends CellBase {
     );
   }
 
-  /// Whether a load has finished (hit or miss).
+  /// Indicates if the cell has finished its initial synchronization with the store.
+  ///
+  /// ### How it works
+  /// This becomes `true` after the first successful [load] or [save]
+  /// operation completes, regardless of whether a record was actually
+  /// found in the store.
   bool get loaded => _nucleus.runtime.loaded;
 
   /// Whether an upstream observer is installed.
   bool get attached => _nucleus.runtime.attached;
 
-  /// Whether an accepted pulse is still unwritten.
+  /// Indicates if an update has been accepted but not yet written to storage.
+  ///
+  /// ### When to use
+  /// Check this to determine if there is pending I/O. A `true` value
+  /// indicates that the in-memory state is ahead of the persistent store.
   bool get dirty => _nucleus.runtime.touched;
 
   /// Whether the cell has been closed by `unload` or `close`.
@@ -275,15 +436,15 @@ final class MemoryCell<T> extends CellBase {
   /// The stored row held while conflicted, when known.
   MemoryEnvelope? get conflict => _nucleus.runtime.conflict;
 
-  /// The cell's egress registry.
+  /// The topmost *activated* principal surface.
   ///
-  /// Link downstream listeners with
-  /// `memory.synapses.link(memory, downstreamCell: listener)`.
-  Synapses get synapses => _nucleus.synapses;
-
+  /// Deputies walk to the original cell so their emissions mirror to
+  /// the principal's registry. A [fromNucleus] view whose principal
+  /// nucleus was never activated (a standalone composition unit) is
+  /// its own root — there is no principal surface to mirror to.
   MemoryCell<T> get _rootCell {
     MemoryCellNucleus<T> nucleus = _nucleus;
-    while (nucleus.principal != null) {
+    while (nucleus.principal != null && nucleus.principal!.isActivated) {
       nucleus = nucleus.principal!;
     }
     return nucleus.cell as MemoryCell<T>;
@@ -291,11 +452,9 @@ final class MemoryCell<T> extends CellBase {
 
   // ── capability manifest ───────────────────────────────────────────────
 
-  late final Pulse Function({required Completer<Object?> reply}) _load =
-      _loadCommand;
+  late final Pulse Function({required Completer<Object?> reply}) _load = _loadCommand;
 
-  Pulse _loadCommand({required Completer<Object?> reply}) =>
-      MemoryCommand<T>(MemoryAction.load, reply: reply);
+  Pulse _loadCommand({required Completer<Object?> reply}) => MemoryCommand<T>(MemoryAction.load, reply: reply);
 
   late final Pulse Function({required Completer<Object?> reply})
       _save = _saveCommand;
@@ -358,6 +517,39 @@ final class MemoryCell<T> extends CellBase {
   }) => MemoryCommand<T>(MemoryAction.remove, reply: reply, detach: detach,
       ifVersion: ifVersion);
 
+  /// The collection of function references that define the cell's
+  /// governable action surface.
+  ///
+  /// ### When to use
+  /// - **Governance & Testing**: Used by [TestCell] rules to intercept
+  ///   and authorize interactions before they are processed by the cell.
+  /// - **Middleware**: Used by decorators to identify which operations
+  ///   can be wrapped or audited.
+  ///
+  /// ### How it works
+  /// This getter returns a set of function references. In the case of
+  /// [MemoryCell], it includes the standard [apply] method and the
+  /// internal "Command Minting" functions (e.g., [_load], [_save]).
+  ///
+  /// The framework uses these references to perform identity checks.
+  /// When an interaction is attempted, the system compares the target
+  /// function against this list to determine which specific durability
+  /// action is being performed.
+  ///
+  /// ### Design Note: Surface vs. User API
+  /// This list specifically uses internal tear-offs (prefixed with `_`)
+  /// rather than public methods (like `load()` or `save()`).
+  /// - **Stability**: Public methods are ergonomics wrappers that return
+  ///   Futures; internal tear-offs are stable capabilities that return
+  ///   [Pulse] signals.
+  /// - **Security**: Governing the internal "Surface API" ensures that
+  ///   security rules cannot be bypassed by calling the command pipeline
+  ///   directly, while preventing recursive logic errors that can occur
+  ///   when governing public-facing async wrappers.
+  /// - **Encapsulation**: While the references are exposed in this
+  ///   iterable for identity comparison, the functions themselves
+  ///   remain private to prevent external callers from invoking the
+  ///   low-level command pipeline directly.
   @override
   Iterable<Function> get modifiable => {
     apply<dynamic>,
@@ -371,12 +563,28 @@ final class MemoryCell<T> extends CellBase {
     _remove,
   };
 
-  /// The durability action [fn] tears off, or `null` when [fn] is not
-  /// one of this cell's action tear-offs (including `Cell.apply`).
+  /// Identifies the [MemoryAction] associated with a specific durability
+  /// action tear-off.
   ///
-  /// Tear-offs are per instance, so identity — not equality — is the
-  /// test: a deputy's tear-off is never identical to the principal's.
-  MemoryAction? actionOf(Function fn) {
+  /// ### When to use
+  /// - **Governance & Security**: Use this within [TestCell] rules or
+  ///   middleware to determine which specific durability operation (e.g.,
+  ///   `load`, `save`, `remove`) is being attempted.
+  /// - **Command Auditing**: Use this to translate raw function references
+  ///   into a enumerable action type for logging or telemetry.
+  ///
+  /// ### How it works
+  /// This method performs an identity check (`identical`) between the
+  /// provided [fn] and the internal, private tear-offs of the durability
+  /// manifest (such as `_load`, `_save`, etc.).
+  ///
+  /// ### Constraints
+  /// - **Instance Specificity**: Tear-offs are unique to each cell instance.
+  ///   A tear-off from a "Deputy" (proxy) cell will not be identical to
+  ///   the tear-off from its "Principal" (source) cell.
+  /// - **Return Value**: Returns the matching [MemoryAction] if the
+  ///   function is a recognized durability action; otherwise, returns `null`.
+  MemoryAction? _actionOf(Function fn) {
     if (identical(fn, _load)) return MemoryAction.load;
     if (identical(fn, _save)) return MemoryAction.save;
     if (identical(fn, _resolve)) return MemoryAction.resolve;
@@ -388,16 +596,35 @@ final class MemoryCell<T> extends CellBase {
     return null;
   }
 
-  /// A [TestCell] that allows only the durability actions in [allow].
+  /// Creates a [TestCell] governance rule that restricts execution to a specific
+  /// set of durability actions.
   ///
-  /// The only narrowing surface: a function passes only when the host
-  /// maps it to an allowed action; a [MemoryCommand] always passes (its
-  /// tear-off was already gated by `apply`); any other pulse passes
-  /// only when [MemoryAction.apply] is allowed. Everything else fails
-  /// closed — the framework's non-action shapes (null compensation/user
-  /// slots, the apply arguments record, and the reply completer inside
-  /// command arguments) are exempted explicitly because the command
-  /// they belong to already passed the gate.
+  /// ### When to use
+  /// - **Security Sandboxing**: Use this to create a restricted view of a
+  ///   [MemoryCell], preventing certain operations like `remove` or `unload`
+  ///   in specific contexts.
+  /// - **Testing**: Use this in unit tests to verify that a component only
+  ///   attempts to perform the storage actions it is authorized to use.
+  /// - **Read-Only Mode**: Pass a set containing only [MemoryAction.load] to
+  ///   effectively lock the cell against mutations.
+  ///
+  /// ### How it works
+  /// This method returns a [TestCell] that intercepts every interaction attempt.
+  /// It performs the following checks:
+  /// 1. **Commands**: If the object is a [MemoryCommand], it is permitted
+  ///    immediately as its validity was checked when the command was minted.
+  /// 2. **Signal Pulses**: Standard pulses are only allowed if
+  ///    [MemoryAction.apply] is present in the [allow] set.
+  /// 3. **Action Tear-offs**: If a function is passed, the rule identifies if
+  ///    it is one of this cell's durability actions (like `load` or `save`).
+  ///    The call is allowed only if that specific action is in the [allow] set.
+  /// 4. **Infrastructure Support**: Parameters like positional/named arguments,
+  ///    null values, and [Completer] objects are explicitly allowed to ensure
+  ///    the internal command pipeline functions correctly.
+  ///
+  /// ### Errors
+  /// Any interaction not explicitly recognized or authorized by the [allow] set
+  /// results in a "fail-closed" state, where the interaction is denied.
   static TestCell<Cell> allow(Set<MemoryAction> allow) =>
       TestCell<Cell>.chain([
         TestCell<Cell>((object, {host, arguments, user}) {
@@ -406,7 +633,7 @@ final class MemoryCell<T> extends CellBase {
           if (object is Function) {
             final h = host;
             if (h is MemoryCell) {
-              final action = h.actionOf(object);
+              final action = h._actionOf(object);
               if (action != null) return allow.contains(action);
             }
             return false;
@@ -434,14 +661,15 @@ final class MemoryCell<T> extends CellBase {
 
   // ── public operations ─────────────────────────────────────────────────
 
-  /// Reads the store, adopts the stored baseline, and hydrates the
-  /// domain cell with the restored value.
+  /// Refreshes the cell by reading the latest record from the store.
   ///
-  /// A miss keeps the domain value and returns
-  /// `LoadResult(restored: null, applied: false)`. A corrupt row throws
-  /// [MemoryCorrupt]. If a pulse arrived while the read was in flight,
-  /// the baseline is still adopted but the restored value is not
-  /// hydrated — the live value wins.
+  /// ### When to use
+  /// Call this to synchronize the local state with the store if you
+  /// expect the store has been updated by an external process.
+  ///
+  /// ### How it works
+  /// This fetches the latest [MemoryEnvelope]. If [MemoryLifecycle.hydrate] was provided
+  /// during [open], the restored value is pushed into the source cell.
   Future<LoadResult<T>> load() {
     final reply = Completer<Object?>();
     return _submit<LoadResult<T>>(
@@ -458,9 +686,16 @@ final class MemoryCell<T> extends CellBase {
     );
   }
 
-  /// Writes the current domain value when the encoded payload differs
-  /// from the stored baseline. Returns the committed envelope, or
-  /// `null` when there was nothing to write.
+  /// Attempts to write the current in-memory state to the persistent store.
+  ///
+  /// ### How it works
+  /// The cell encodes the source value, increments the local revision,
+  /// and sends a write request to the store. If the write fails due
+  /// to a revision mismatch, the configured [MemoryConflictPolicy] is
+  /// triggered.
+  ///
+  /// Returns a future that completes once the store has acknowledged the
+  /// write or the conflict has been resolved.
   Future<MemoryEnvelope?> save() {
     final reply = Completer<Object?>();
     return _submit<MemoryEnvelope?>(
@@ -481,7 +716,7 @@ final class MemoryCell<T> extends CellBase {
   ///
   /// `keepLocal` rebases the baseline onto the stored row and writes
   /// the local value again. `takeRemote` decodes the stored row,
-  /// hydrates the domain, and adopts the stored baseline. `merge`
+  /// hydrates the source, and adopts the stored baseline. `merge`
   /// computes `merge(local, remote)`, hydrates, and writes.
   ///
   /// No-op when no conflict is held.
@@ -629,10 +864,42 @@ final class MemoryCell<T> extends CellBase {
     return reply.future.then((value) => value as R);
   }
 
-  /// Creates a governed, memory-typed projection of this cell that
-  /// shares its runtime. The deputy's rule is chained additively on top
-  /// of this cell's rule — permissions can only narrow. Default
-  /// arguments return `this`.
+  /// Creates a governed projection of this cell that shares its underlying
+  /// state and storage logic.
+  ///
+  /// ### When to use
+  /// - **Permission Narrowing**: Use a [testRule] to create a restricted view
+  ///   of a cell, for example, allowing a component to only call `load()`
+  ///   but not `remove()`.
+  /// - **Lifecycle Management**: Provide an [ephemeralPolicy] to set specific
+  ///   signal expiration times or hop limits for interactions performed
+  ///   through this instance.
+  /// - **Identity Overrides**: Use a different [context] to change the
+  ///   actor or reason associated with storage operations without creating
+  ///   a new physical cell.
+  ///
+  /// ### How it works
+  /// 1. **Shared Runtime**: The deputy points to the same internal state
+  ///    and persistence logic as the original cell. Any update made
+  ///    through the deputy is reflected in the original, and vice versa.
+  /// 2. **Additive Governance**: Governance rules are layered. The
+  ///    deputy's [testRule] is applied on top of the original cell's rule.
+  ///    This means a deputy can only restrict permissions further; it
+  ///    cannot grant permissions that the original cell has denied.
+  /// 3. **Optimization**: If all parameters are their default values, the
+  ///    method returns the current instance (`this`) to avoid unnecessary
+  ///    object allocation.
+  /// 4. **Connectivity**: The [synapses] parameter determines if this
+  ///    specific deputy can propagate signals to downstream listeners.
+  ///
+  /// ### Parameters
+  /// - [ephemeralPolicy]: Defines lifecycle constraints like Time-to-Live
+  ///   (TTL) for signals originating from this deputy.
+  /// - [context]: The security authority and operational metadata for
+  ///   requests made via this deputy.
+  /// - [testRule]: A governance policy used to intercept and authorize
+  ///   specific interactions.
+  /// - [synapses]: The connectivity registry for this specific projection.
   @override
   FutureOr<MemoryCell<T>> deputy({
     EphemeralPolicy? ephemeralPolicy,
@@ -673,79 +940,6 @@ final class MemoryCell<T> extends CellBase {
     }
   }
 
-  /// The synchronous [MemoryAction.apply] body: called by the
-  /// dispatcher after the TestCell gate. Adopts the pulse payload or
-  /// drops it.
-  MemoryPulse<T>? _applyAction(Pulse pulse) {
-    return _adopt(pulse, _nucleus.slots.project ?? _defaultProject);
-  }
-
-  /// Projects [pulse], encodes the projected value, and — when
-  /// accepted — advances the pulse counter, marks the runtime touched,
-  /// and schedules a write. Returns the emitted [MemoryPulse], or null
-  /// on rejection or echo.
-  ///
-  /// Echoes are suppressed in two ways: a pulse identical to the last
-  /// emission, and any memory pulse whose [Pulse.source] is this cell.
-  /// Once `unload` or `close` has been called, ingress latches: the
-  /// pulse is dropped before projection or encoding, without an
-  /// `errors` report — a rejected pulse is not a failure.
-  MemoryPulse<T>? _adopt(
-    Pulse pulse,
-    T? Function(Pulse pulse) project,
-  ) {
-    final runtime = _nucleus.runtime;
-    if (runtime.closed || runtime.closing) return null;
-    final type = pulse.type;
-    if (type is MemoryEvent) {
-      if (identical(pulse.source, this)) return null;
-      if (type == MemoryEvent.removed || type == MemoryEvent.unloaded) {
-        return null;
-      }
-    }
-    final T? next;
-    try {
-      next = project(pulse);
-    } on MemoryCorrupt catch (e) {
-      _reportError(e);
-      return null;
-    } catch (e) {
-      _reportError(
-          MemoryCorrupt('incoming pulse cannot be retained as $T: $e'));
-      return null;
-    }
-    if (next == null && !_nucleus.slots.codec.acceptsNull) {
-      _reportError(MemoryNotSerializable(
-          'null is not serializable by ${_nucleus.slots.codec.name}'));
-      return null;
-    }
-    // Encode before committing: a non-serializable value must be
-    // rejected without advancing the counter, and the failure belongs
-    // on `errors`, not in the framework's delivery path.
-    final Object? encoded;
-    try {
-      encoded = _encodeValue(next);
-      _payloadKey(encoded);
-    } on MemoryNotSerializable catch (e) {
-      _reportError(e);
-      return null;
-    } catch (e) {
-      _reportError(
-          MemoryCorrupt('incoming value cannot be encoded as $T: $e'));
-      return null;
-    }
-    runtime.pulseCounter++;
-    runtime.touched = true;
-    final emitted = memoryApplied<T>(
-      source: this,
-      value: next,
-      revision: runtime.revision,
-    );
-    runtime.lastEmitted = emitted;
-    _scheduleWrite();
-    return emitted;
-  }
-
   Object? _encodeValue(T? value) =>
       _nucleus.slots.codec.encode(value as T);
 
@@ -778,652 +972,53 @@ final class MemoryCell<T> extends CellBase {
     });
   }
 
-  // -- load --
+  // -- cross-capability routes --------------------------------------------
+  //
+  // The instruction turns call each other through these routes, which
+  // resolve the catalog on the principal cell. The flush barriers of
+  // `unload`/`close`, the rebases of `resolve`, the seed modes of
+  // `open`, and the attach observer's adopt all honor the catalog's
+  // overrides through here.
 
-  void _loadAction(
+  /// Routes one flush through the catalog's save capability.
+  ///
+  /// When the save entry is not a [SaveInstruction], a fully custom
+  /// save owns the persistence contract and the internal flush is a
+  /// no-op.
+  Future<MemoryEnvelope?> _writeTurn({bool allowCreate = false}) {
+    final save = _nucleus.slots.catalog[MemoryAction.save];
+    if (save is SaveInstruction<T>) {
+      return save.writeTurn(
+        this,
+        MemoryFlushContext<T>._(this),
+        allowCreate: allowCreate,
+      );
+    }
+    return Future<MemoryEnvelope?>.value(null);
+  }
+
+  /// Routes one unwiring through the catalog's detach capability.
+  Future<void> _detachTurn() {
+    final detach = _nucleus.slots.catalog[MemoryAction.detach];
+    if (detach is DetachInstruction<T>) {
+      return detach.detachTurn(this);
+    }
+    return Future<void>.value();
+  }
+
+  /// Routes one adopt through the catalog's apply capability.
+  ///
+  /// The attach observer delivers domain pulses through here, so a
+  /// custom [ApplyInstruction] governs attached ingress too.
+  MemoryPulse<T>? _adopt(
     Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
+    T? Function(Pulse pulse) project,
   ) {
-    final command = pulse.type as MemoryCommand<T>;
-    _enqueue(
-      command: command,
-      turn: () async => _loadTurn(),
-      future: future,
-      token: token,
-    );
-  }
-
-  Future<LoadResult<T>> _loadTurn() async {
-    final runtime = _nucleus.runtime;
-    final slots = _nucleus.slots;
-    if (runtime.closed || runtime.closing) {
-      throw StateError('MemoryCell $memoryId is closed');
-    }
-    final before = runtime.pulseCounter;
-    final envelope = await slots.store.read(memoryId);
-    if (runtime.closing) {
-      throw StateError('MemoryCell $memoryId is closed');
-    }
-    runtime.loaded = true;
-    runtime.lastError = null;
-    if (envelope == null) {
-      return LoadResult<T>(restored: null, applied: false);
-    }
-    if (envelope.codec != slots.codec.name) {
-      throw MemoryCorrupt(
-          'stored codec ${envelope.codec} does not match ${slots.codec.name}');
-    }
-    final T restored;
-    try {
-      restored = slots.codec.decode(
-        envelope.payload,
-        fromVersion: envelope.codecVersion,
-      );
-    } catch (e) {
-      throw MemoryCorrupt('cannot decode stored payload for $memoryId: $e');
-    }
-    // Adopt the baseline before hydration: even when the live value
-    // wins, the store holds this row and every later write must count
-    // from here.
-    runtime.revision = envelope.revision;
-    runtime.generation = envelope.generation;
-    runtime.baselineKey = _payloadKey(envelope.payload);
-    runtime.pendingGeneration = null;
-    runtime.touched = false;
-    final restoredAsT = restored as T?;
-    if (runtime.pulseCounter != before) {
-      return LoadResult<T>(restored: restoredAsT, applied: false);
-    }
-    var applied = false;
-    if (slots.hydrate != null) {
-      final accepted = await slots.hydrate!(restored);
-      if (!accepted) {
-        throw MemoryCorrupt(
-            'hydrate refused the stored value of $memoryId');
-      }
-      applied = true;
-    }
-    final emitted = memoryLoaded<T>(
-      source: this,
-      value: restoredAsT,
-      revision: envelope.revision,
-    );
-    runtime.lastEmitted = emitted;
-    _emit(emitted);
-    return LoadResult<T>(restored: restoredAsT, applied: applied);
-  }
-
-  // -- save / flush --
-
-  void _saveAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
-    final command = pulse.type as MemoryCommand<T>;
-    _enqueue(
-      command: command,
-      turn: () async => _writeTurn(),
-      future: future,
-      token: token,
-    );
-  }
-
-  /// One flush: read the live domain value, encode it, compare the
-  /// canonical payload key against the baseline, and write when they
-  /// differ.
-  ///
-  /// [allowCreate] permits a create on a cell with no baseline and no
-  /// touched pulse — only `open(persistInitial: true)` uses it. A
-  /// plain `save()` on a fresh cell is a no-op.
-  Future<MemoryEnvelope?> _writeTurn({bool allowCreate = false}) async {
-    final runtime = _nucleus.runtime;
-    final slots = _nucleus.slots;
-    if (runtime.closed) {
-      throw StateError('MemoryCell $memoryId is closed');
-    }
-    if (runtime.saveSuspended) return null;
-    final before = runtime.pulseCounter;
-    final T? current;
-    try {
-      current = slots.read!();
-    } catch (e) {
-      _reportError(MemoryCorrupt('domain read failed for $memoryId: $e'));
-      return null;
-    }
-    if (current == null && !slots.codec.acceptsNull) {
-      _reportError(MemoryNotSerializable(
-          'null is not serializable by ${slots.codec.name}'));
-      return null;
-    }
-    final Object? encoded;
-    try {
-      encoded = _encodeValue(current);
-    } on MemoryNotSerializable catch (e) {
-      _reportError(e);
-      return null;
-    } catch (e) {
-      _reportError(MemoryCorrupt('value cannot be encoded as $T: $e'));
-      return null;
-    }
-    final key = _payloadKey(encoded);
-    if (key == runtime.baselineKey) {
-      runtime.touched = false;
-      runtime.lastError = null;
-      return null;
-    }
-    if (runtime.baselineKey == null && !runtime.touched && !allowCreate) {
-      return null;
-    }
-    final generation = runtime.generation ??
-        (runtime.pendingGeneration ??= _mintGeneration());
-    final draft = MemoryDraft(
-      id: memoryId,
-      payload: encoded,
-      codec: slots.codec.name,
-      codecVersion: slots.codec.version,
-      generation: generation,
-      expiresAt: slots.ttl == null
-          ? null
-          : slots.clock.now().add(slots.ttl!),
-    );
-    final expected = runtime.revision == 0
-        ? null
-        : (revision: runtime.revision, generation: runtime.generation!);
-    final epoch = runtime.writeEpoch;
-    var attempt = 0;
-    while (true) {
-      if (runtime.writeEpoch != epoch) return null;
-      try {
-        final committed = await slots.store.write(
-          draft,
-          expected: expected,
-        );
-        if (runtime.writeEpoch != epoch) return null;
-        _adoptCommitted(committed, key: key, before: before);
-        return committed;
-      } on MemoryConflict catch (conflict) {
-        if (runtime.writeEpoch != epoch) return null;
-        final handled = await _handleConflict(
-          conflict,
-          draft: draft,
-          key: key,
-          before: before,
-          local: current,
-        );
-        if (handled == null) return null; // policy suspended the save
-        if (handled is MemoryEnvelope) return handled;
-        // The policy rebased and wants another attempt.
-        continue;
-      } on MemoryIoException catch (e) {
-        if (runtime.writeEpoch != epoch) return null;
-        if (e.retryable &&
-            slots.policy.retry.attempts > 0 &&
-            attempt < slots.policy.retry.attempts) {
-          attempt++;
-          await Future<void>.delayed(slots.policy.retry.interval);
-          continue;
-        }
-        _reportError(e);
-        _emit(memoryFailed<T>(
-          source: this,
-          value: current,
-          revision: runtime.revision,
-        ));
-        Error.throwWithStackTrace(e, StackTrace.current);
-      }
-    }
-  }
-
-  /// Commits [envelope] as the new baseline and emits `stored`.
-  ///
-  /// When the pulse counter moved while the write was in flight, the
-  /// live value wins: the baseline is still adopted, no `stored` is
-  /// emitted, and another flush is scheduled.
-  void _adoptCommitted(
-    MemoryEnvelope envelope, {
-    required String key,
-    required int before,
-  }) {
-    final runtime = _nucleus.runtime;
-    runtime.revision = envelope.revision;
-    runtime.generation = envelope.generation;
-    runtime.baselineKey = key;
-    runtime.pendingGeneration = null;
-    runtime.lastError = null;
-    runtime.conflict = null;
-    runtime.saveSuspended = false;
-    final current = _nucleus.slots.read;
-    if (runtime.pulseCounter == before) {
-      runtime.touched = false;
-      final emitted = memoryStored<T>(
-        source: this,
-        value: current != null ? current() : null,
-        revision: envelope.revision,
-      );
-      runtime.lastEmitted = emitted;
-      _emit(emitted);
-    } else {
-      _scheduleWrite();
-    }
-  }
-
-  /// Routes a [MemoryConflict] through the conflict policy.
-  ///
-  /// Returns the committed envelope when the policy already resolved
-  /// the race; `'retry'` when the baseline was rebased and the caller
-  /// should attempt the write again; `null` when autosave is suspended
-  /// (the `fail` policy, or a refused adopt).
-  Future<Object?> _handleConflict(
-    MemoryConflict conflict, {
-    required MemoryDraft draft,
-    required String key,
-    required int before,
-    required T? local,
-  }) async {
-    final runtime = _nucleus.runtime;
-    final slots = _nucleus.slots;
-    final stored = conflict.stored;
-    // Vanished row: a TTL-swept record is recreated once, never
-    // resurrected forever.
-    if (stored == null && runtime.revision > 0 && slots.ttl != null) {
-      runtime.revision = 0;
-      runtime.generation = null;
-      runtime.baselineKey = null;
-      runtime.pendingGeneration = null;
-      return 'retry';
-    }
-    if (stored == null) {
-      return _suspendConflict(conflict);
-    }
-    final policy = slots.onConflict;
-    switch (policy) {
-      case FailConflictPolicy():
-        return _suspendConflict(conflict);
-      case OverwriteConflictPolicy():
-        runtime.revision = stored.revision;
-        runtime.generation = stored.generation;
-        runtime.baselineKey = _payloadKey(stored.payload);
-        runtime.pendingGeneration = null;
-        runtime.conflict = null;
-        runtime.saveSuspended = false;
-        return 'retry';
-      case AdoptConflictPolicy():
-        return _adoptRemote(stored, before: before, local: local);
-      case MergeConflictPolicy(:final merge):
-        final T remote;
-        try {
-          remote = slots.codec.decode(
-            stored.payload,
-            fromVersion: stored.codecVersion,
-          );
-        } catch (e) {
-          _reportError(
-              MemoryCorrupt('cannot decode the stored row of $memoryId: $e'));
-          return _suspendConflict(conflict);
-        }
-        final Object? merged;
-        try {
-          merged = merge(local, remote);
-        } catch (e) {
-          _reportError(MemoryCorrupt('merge failed for $memoryId: $e'));
-          return _suspendConflict(conflict);
-        }
-        final accepted = await slots.hydrate!(merged as T);
-        if (!accepted) {
-          _reportError(
-              MemoryCorrupt('hydrate refused the merged value of $memoryId'));
-          return _suspendConflict(conflict);
-        }
-        runtime.revision = stored.revision;
-        runtime.generation = stored.generation;
-        runtime.baselineKey = _payloadKey(stored.payload);
-        runtime.conflict = null;
-        runtime.saveSuspended = false;
-        return 'retry';
-    }
-  }
-
-  /// Suspends autosave, reports the conflict, and completes the
-  /// caller with the [MemoryConflict].
-  Future<Object?> _suspendConflict(MemoryConflict conflict) {
-    final runtime = _nucleus.runtime;
-    runtime.conflict = conflict.stored;
-    runtime.saveSuspended = true;
-    _reportError(conflict);
-    final local = _nucleus.slots.read != null
-        ? _nucleus.slots.read!()
-        : null;
-    _emit(memoryConflicted<T>(
-      source: this,
-      value: local,
-      revision: runtime.revision,
-    ));
-    return Future<Object?>.error(conflict);
-  }
-
-  /// Decodes the stored row, hydrates the domain with it, and adopts
-  /// the stored baseline (the adopt conflict policy and
-  /// `resolve(takeRemote:)`).
-  Future<Object?> _adoptRemote(
-    MemoryEnvelope stored, {
-    required int before,
-    required T? local,
-  }) async {
-    final runtime = _nucleus.runtime;
-    final slots = _nucleus.slots;
-    final T remote;
-    try {
-      remote = slots.codec.decode(
-        stored.payload,
-        fromVersion: stored.codecVersion,
-      );
-    } catch (e) {
-      _reportError(
-          MemoryCorrupt('cannot decode the stored row of $memoryId: $e'));
-      return _suspendConflict(MemoryConflict(expected: null, stored: stored));
-    }
-    final accepted = await slots.hydrate!(remote);
-    if (!accepted) {
-      _reportError(
-          MemoryCorrupt('hydrate refused the stored value of $memoryId'));
-      return _suspendConflict(MemoryConflict(expected: null, stored: stored));
-    }
-    runtime.revision = stored.revision;
-    runtime.generation = stored.generation;
-    runtime.baselineKey = _payloadKey(stored.payload);
-    runtime.pendingGeneration = null;
-    runtime.touched = false;
-    runtime.conflict = null;
-    runtime.saveSuspended = false;
-    runtime.lastError = null;
-    _emit(memoryResolved<T>(
-      source: this,
-      value: remote,
-      revision: stored.revision,
-    ));
-    if (runtime.pulseCounter != before) {
-      _scheduleWrite();
+    final apply = _nucleus.slots.catalog[MemoryAction.apply];
+    if (apply is ApplyInstruction<T>) {
+      return apply.adopt(this, pulse, project);
     }
     return null;
-  }
-
-  // -- resolve --
-
-  void _resolveAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
-    final command = pulse.type as MemoryCommand<T>;
-    _enqueue(
-      command: command,
-      turn: () async => _resolveTurn(command.resolution!),
-      future: future,
-      token: token,
-    );
-  }
-
-  Future<void> _resolveTurn(MemoryResolution resolution) async {
-    final runtime = _nucleus.runtime;
-    final slots = _nucleus.slots;
-    if (runtime.closed || runtime.closing) {
-      throw StateError('MemoryCell $memoryId is closed');
-    }
-    final stored = runtime.conflict;
-    if (stored == null) return;
-    switch (resolution) {
-      case KeepLocalResolution():
-        runtime.conflict = null;
-        runtime.saveSuspended = false;
-        await _writeTurn();
-      case TakeRemoteResolution():
-        await _adoptRemote(
-          stored,
-          before: runtime.pulseCounter,
-          local: slots.read != null ? slots.read!() : null,
-        );
-      case MergeResolution(:final merge):
-        final T? local =
-            slots.read != null ? slots.read!() : null;
-        final T remote;
-        try {
-          remote = slots.codec.decode(
-            stored.payload,
-            fromVersion: stored.codecVersion,
-          );
-        } catch (e) {
-          throw MemoryCorrupt(
-              'cannot decode the stored row of $memoryId: $e');
-        }
-        final Object? merged;
-        try {
-          merged = merge(local, remote);
-        } catch (e) {
-          throw MemoryCorrupt('merge failed for $memoryId: $e');
-        }
-        final accepted = await slots.hydrate!(merged as T);
-        if (!accepted) {
-          throw MemoryCorrupt('hydrate refused the merged value of $memoryId');
-        }
-        runtime.conflict = null;
-        runtime.saveSuspended = false;
-        await _writeTurn();
-    }
-  }
-
-  // -- attach / detach --
-
-  void _attachAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
-    final command = pulse.type as MemoryCommand<T>;
-    _enqueue(
-      command: command,
-      turn: () async => _attachTurn(command.source!, command.project),
-      future: future,
-      token: token,
-    );
-  }
-
-  Future<void> _attachTurn(
-    Cell upstream,
-    T? Function(Pulse pulse)? project,
-  ) async {
-    final runtime = _nucleus.runtime;
-    if (runtime.closed || runtime.closing) {
-      throw StateError('MemoryCell $memoryId is closed');
-    }
-    if (runtime.attached) {
-      throw StateError('MemoryCell $memoryId is already attached');
-    }
-    final token = Object();
-    runtime.attachToken = token;
-    final project_ = project ?? _nucleus.slots.project ?? _defaultProject;
-    final observer = Cell.observe<Pulse<dynamic>>(
-      source: upstream,
-      effect: (pulse) {
-        if (!identical(runtime.attachToken, token)) return;
-        final adopted = _adopt(pulse, project_);
-        if (adopted != null) _emit(adopted);
-      },
-    );
-    runtime.observer = observer;
-    runtime.attached = true;
-  }
-
-  void _detachAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
-    final command = pulse.type as MemoryCommand<T>;
-    _enqueue(
-      command: command,
-      turn: () async => _detachTurn(),
-      future: future,
-      token: token,
-    );
-  }
-
-  Future<void> _detachTurn() async {
-    final runtime = _nucleus.runtime;
-    runtime.attachToken = null;
-    final observer = runtime.observer;
-    runtime.observer = null;
-    runtime.attached = false;
-    if (observer != null) {
-      try {
-        observer.stop();
-      } catch (_) {
-        // An already-stopped observer is fine; the wiring is gone
-        // either way.
-      }
-    }
-  }
-
-  // -- unload / close / remove --
-
-  void _unloadAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
-    final command = pulse.type as MemoryCommand<T>;
-    _enqueue(
-      command: command,
-      turn: () async => _unloadTurn(),
-      future: future,
-      token: token,
-    );
-  }
-
-  Future<void> _unloadTurn() async {
-    final runtime = _nucleus.runtime;
-    if (runtime.closed) {
-      throw StateError('MemoryCell $memoryId is closed');
-    }
-    if (runtime.closing) return;
-    runtime.closing = true;
-    runtime.writeEpoch++;
-    runtime.debounce?.cancel();
-    runtime.maxWait?.cancel();
-    await (runtime.writeFuture ?? Future<void>.value());
-    try {
-      if (runtime.loaded && runtime.touched) {
-        await _writeTurn();
-      }
-    } catch (e) {
-      runtime.flushError = e;
-    }
-    await _detachTurn();
-    runtime.loaded = false;
-    _emit(memoryUnloaded<T>(
-      source: this,
-      value: runtime.lastEmitted?.payload,
-      revision: runtime.revision,
-    ));
-    runtime.closed = true;
-    final flushError = runtime.flushError;
-    if (flushError != null) {
-      Error.throwWithStackTrace(flushError, StackTrace.current);
-    }
-  }
-
-  void _closeAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
-    final command = pulse.type as MemoryCommand<T>;
-    _enqueue(
-      command: command,
-      turn: () async => _closeTurn(),
-      future: future,
-      token: token,
-    );
-  }
-
-  Future<void> _closeTurn() async {
-    final runtime = _nucleus.runtime;
-    final slots = _nucleus.slots;
-    if (runtime.closed && runtime.storeReleased) return;
-    runtime.closing = true;
-    runtime.writeEpoch++;
-    runtime.debounce?.cancel();
-    runtime.maxWait?.cancel();
-    await (runtime.writeFuture ?? Future<void>.value());
-    try {
-      if (!runtime.closed && runtime.loaded && runtime.touched) {
-        await _writeTurn();
-      }
-    } catch (e) {
-      runtime.flushError ??= e;
-    }
-    await _detachTurn();
-    runtime.closed = true;
-    if (slots.ownsStore) {
-      await slots.store.close();
-    }
-    await runtime.releaseStore();
-    final flushError = runtime.flushError;
-    if (flushError != null) {
-      runtime.flushError = null;
-      Error.throwWithStackTrace(flushError, StackTrace.current);
-    }
-  }
-
-  void _removeAction(
-    Pulse pulse,
-    void Function({required Pulse? result, required dynamic token})? future,
-    dynamic token,
-  ) {
-    final command = pulse.type as MemoryCommand<T>;
-    _enqueue(
-      command: command,
-      turn: () async => _removeTurn(
-        detach: command.detach,
-        ifVersion: command.ifVersion,
-      ),
-      future: future,
-      token: token,
-    );
-  }
-
-  Future<void> _removeTurn({
-    required bool detach,
-    MemoryVersion? ifVersion,
-  }) async {
-    final runtime = _nucleus.runtime;
-    final slots = _nucleus.slots;
-    if (runtime.closed) {
-      throw StateError('MemoryCell $memoryId is closed');
-    }
-    runtime.writeEpoch++;
-    runtime.debounce?.cancel();
-    runtime.maxWait?.cancel();
-    await (runtime.writeFuture ?? Future<void>.value());
-    if (detach) await _detachTurn();
-    final guard = ifVersion ??
-        (runtime.revision > 0
-            ? (revision: runtime.revision, generation: runtime.generation!)
-            : null);
-    await slots.store.remove(memoryId, ifVersion: guard);
-    runtime.revision = 0;
-    runtime.generation = null;
-    runtime.baselineKey = null;
-    runtime.pendingGeneration = null;
-    runtime.touched = false;
-    runtime.conflict = null;
-    runtime.saveSuspended = false;
-    runtime.lastError = null;
-    _emit(memoryRemoved<T>(
-      source: this,
-      value: runtime.lastEmitted?.payload,
-    ));
   }
 
   // ── scheduling ─────────────────────────────────────────────────────────
@@ -1501,9 +1096,9 @@ final class MemoryCell<T> extends CellBase {
   /// delivery on the same registry.
   void _emit(MemoryPulse<T> pulse) {
     if (_nucleus.runtime.closed) return;
-    synapses.call(pulse);
+    _nucleus.synapses.call(pulse);
     final root = _rootCell;
-    if (!identical(this, root)) root.synapses.call(pulse);
+    if (!identical(this, root)) root._nucleus.synapses.call(pulse);
   }
 
   void _reportError(Object error) {

@@ -67,7 +67,11 @@
     </section>
     
 <section class="desc markdown">
-  <p>Whether a load has finished (hit or miss).</p>
+  <p>Indicates if the cell has finished its initial synchronization with the store.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>This becomes <code>true</code> after the first successful <a href="../../cell_memory/MemoryCell/load.html">load</a> or <a href="../../cell_memory/MemoryCell/save.html">save</a>
+operation completes, regardless of whether a record was actually
+found in the store.</p>
 </section>
 
     
@@ -103,7 +107,7 @@
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

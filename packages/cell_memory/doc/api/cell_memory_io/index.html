@@ -138,7 +138,7 @@ exports only the file store;</li>
 <li>when in-memory persistence is enough for the lifetime of one
 process (use <a href="../cell_memory/InMemoryMemoryStore-class.html">InMemoryMemoryStore</a> from the web-safe library).
 <strong>Live signature:</strong> <code>library cell_memory_io;</code> — pinned at
-<code>cell_memory: 1.0.0</code>.
+<code>cell_memory: 1.0.1</code>.
 <strong>Do NOT confuse with:</strong> <code>package:cell_memory/cell_memory.dart</code> (the
 web-safe core this library extends) — the two imports are meant to be
 used together, not interchangeably. Do not import <code>cell_memory_io.dart</code>
@@ -159,11 +159,14 @@ Future&lt;void&gt; main() async {
   final store =
       FileMemoryStore.directory(Directory.systemTemp.createTempSync().path
           as dynamic);
+  final domain = Cell.state&lt;int&gt;(initial: 0);
   final counter = await MemoryCell.open&lt;int&gt;(
-    id: 'counter',
-    store: store,
-    codec: JsonMemoryCodec&lt;int&gt;.identity(),
-    initial: 0,
+    domain.cell,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'counter',
+      store: store,
+      codec: JsonMemoryCodec&lt;int&gt;.identity(),
+    ),
   );
   print(counter.loaded); // true
   await counter.close();
@@ -211,6 +214,10 @@ a directory: <code>&lt;root&gt;/&lt;id&gt;.json</code>.
 
     <h5><span class="package-name">cell_memory</span> <span class="package-kind">package</span></h5>
     <ol>
+      <li class="section-title">Topics</li>
+        <li><a href="../topics/Getting Started-topic.html">Getting&nbsp;Started</a></li>
+        <li><a href="../topics/Features-topic.html">Features</a></li>
+        <li><a href="../topics/Architecture-topic.html">Architecture</a></li>
       <li class="section-title">Libraries</li>
       <li><a href="../cell_memory/">cell_memory</a></li>
       <li><a href="../cell_memory_io/">cell_memory_io</a></li>
@@ -224,7 +231,7 @@ a directory: <code>&lt;root&gt;/&lt;id&gt;.json</code>.
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

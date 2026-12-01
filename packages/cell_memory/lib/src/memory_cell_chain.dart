@@ -6,73 +6,19 @@
 
 part of 'memory_cell.dart';
 
-/// The durability actions a [MemoryCell] routes through its receptor chain.
+/// The action an incoming pulse selects.
 ///
-/// One instruction per action. `apply` is the synchronous adopt; the
-/// other eight are `Instruction.future` bodies that serialize on the
-/// runtime's mailbox and resume the receptor continuation exactly once.
-///
-/// ### How it works
-/// The nine values are the nine durability actions a memory cell
-/// performs, in roughly the order a typical call site exercises them:
-/// [apply], [load], [save], [resolve], [unload], [attach], [detach],
-/// [close], [remove].
-///
-/// [of] classifies a pulse into one of these values; the dispatcher then
-/// invokes the matching instruction.
-///
-/// ### Non-obvious
-/// - **[apply] is the only synchronous action.** The other eight are
-///   asynchronous (`Instruction.future` bodies); they serialize on the
-///   runtime's mailbox and resume the receptor continuation once.
-/// - **A drop calls the continuation never.**
-enum MemoryAction {
-  /// Adopt the pulse payload as the domain value.
-  ///
-  /// The synchronous action: projects the payload, encodes it, advances
-  /// the pulse counter, marks the runtime touched, and schedules a
-  /// write per the cell's policy. Emits one [MemoryPulse] of
-  /// [MemoryEvent.applied].
-  apply,
-
-  /// Read the store, adopt the baseline, and hydrate the domain cell.
-  load,
-
-  /// Write the current domain value with one compare-and-swap attempt.
-  save,
-
-  /// Resolve a held conflict with [MemoryResolution].
-  resolve,
-
-  /// Flush, detach, and stop emitting; the durable record remains.
-  unload,
-
-  /// Wire the domain cell through `Cell.observe`.
-  attach,
-
-  /// Stop the upstream wiring created by `attach`.
-  detach,
-
-  /// Flush once, release an owned store, and stop emitting.
-  close,
-
-  /// Delete the durable record and clear the baseline.
-  remove;
-
-  /// The action an incoming pulse selects.
-  ///
-  /// The framework's receptor pipeline wraps every non-composite pulse
-  /// in a step wrapper before the chain runs, so `pulse is
-  /// MemoryCommand` is false inside the dispatcher. The wrapper
-  /// delegates [Pulse.type], and a [MemoryCommand] reports itself as
-  /// its own type tag — that is the classification seam. Everything
-  /// else, including a transaction commit and a domain [MemoryPulse],
-  /// selects [apply]; the adopt body drops its own echoes.
-  static MemoryAction of(Pulse pulse) {
-    final tag = pulse.type;
-    if (tag is MemoryCommand) return tag.action;
-    return MemoryAction.apply;
-  }
+/// The framework's receptor pipeline wraps every non-composite pulse in
+/// a step wrapper before the chain runs, so `pulse is MemoryCommand` is
+/// false inside the dispatcher. The wrapper delegates [Pulse.type], and
+/// a [MemoryCommand] reports itself as its own type tag — that is the
+/// classification seam. Everything else, including a transaction commit
+/// and a domain memory pulse, selects [MemoryAction.apply]; the adopt
+/// body drops its own echoes.
+MemoryAction _memoryActionOf(Pulse pulse) {
+  final tag = pulse.type;
+  if (tag is MemoryCommand) return tag.action;
+  return MemoryAction.apply;
 }
 
 /// The command pulse a public method's tear-off builds.
@@ -86,8 +32,8 @@ enum MemoryAction {
 ///
 /// ### Non-obvious
 /// - **`type` returns `this`, not a string.** The framework's routing
-///   reads [Pulse.type]; a command reports itself so [MemoryAction.of]
-///   can classify it through the step wrapper.
+///   reads [Pulse.type]; a command reports itself so the dispatcher's
+///   classifier can recognize it through the step wrapper.
 /// - **The [reply] completer is the public method's return channel.**
 final class MemoryCommand<T> extends PulseBase<T?> {
   /// Builds the command for [action].
@@ -128,8 +74,8 @@ final class MemoryCommand<T> extends PulseBase<T?> {
   /// The expected version guard for [MemoryAction.remove].
   final MemoryVersion? ifVersion;
 
-  /// Reports itself as its own type tag so [MemoryAction.of] can
-  /// classify it through the step wrapper.
+  /// Reports itself as its own type tag so the dispatcher's classifier
+  /// can recognize it through the step wrapper.
   @override
   dynamic get type => this;
 
@@ -151,20 +97,33 @@ final class MemoryCommand<T> extends PulseBase<T?> {
 /// deputy's own registry. Principal observers therefore hear actions
 /// performed through a context-only deputy, and each registry still
 /// receives exactly one callback.
+///
+/// A catalog without an entry for an action is **fail-closed**: the
+/// command completes with [StateError], and an ingress pulse whose
+/// [MemoryAction.apply] entry is missing is dropped silently.
 Instruction<MemoryCell<T>, Pulse, Pulse> _memoryDispatcherChain<T>(
     Map<MemoryAction, Instruction<MemoryCell<T>, Pulse, Pulse>> catalog,
     ) {
   final dispatcher = Instruction<MemoryCell<T>, Pulse, Pulse>.future(
         (pulse, {cell, user, future, token}) {
       final host = cell!;
-      final chosen = catalog[MemoryAction.of(pulse)]!;
+      final action = _memoryActionOf(pulse);
+      final chosen = catalog[action];
+      if (chosen == null) {
+        final tag = pulse.type;
+        if (tag is MemoryCommand<T>) {
+          tag.reply
+              ?.completeError(StateError('$action is not in the catalog'));
+        }
+        return null;
+      }
       void resume({required Pulse? result, required dynamic token}) {
         if (result != null) {
           final root = host._rootCell;
           if (!identical(host, root)) {
             // The continuation owns the deputy's broadcast; the mirror
             // owns the principal's. Not the S5 double delivery.
-            root.synapses.call(result);
+            root._nucleus.synapses.call(result);
           }
           future?.call(result: result, token: token);
         }
@@ -181,63 +140,23 @@ Instruction<MemoryCell<T>, Pulse, Pulse> _memoryDispatcherChain<T>(
   return Instruction<MemoryCell<T>, Pulse, Pulse>.chain([dispatcher]);
 }
 
-/// The nine library-private action instructions of a [MemoryCell].
+/// The nine default action instructions of a [MemoryCell].
 ///
-/// The bodies are the cell's instance action methods. Every instruction
-/// resolves its host through the framework's `cell` argument — nothing
-/// is captured — so a deputy or clone runs the action on its own
-/// nucleus.
+/// One named, documented, subclassable capability per [MemoryAction].
+/// The default bodies are the cell's instance action methods. Every
+/// instruction resolves its host through the framework's `cell`
+/// argument — nothing is captured — so a deputy or clone runs the
+/// action on its own nucleus. [MemoryCell.open] merges
+/// [MemoryInfrastructure.customCatalog] overrides over this catalog.
 Map<MemoryAction, Instruction<MemoryCell<T>, Pulse, Pulse>> _memoryCatalog<T>() =>
     {
-      MemoryAction.apply: Instruction<MemoryCell<T>, Pulse, Pulse>(
-            (pulse, {cell, user}) => cell!._applyAction(pulse),
-      ),
-      MemoryAction.load: Instruction<MemoryCell<T>, Pulse, Pulse>.future(
-            (pulse, {cell, user, future, token}) {
-          cell!._loadAction(pulse, future, token);
-          return null;
-        },
-      ),
-      MemoryAction.save: Instruction<MemoryCell<T>, Pulse, Pulse>.future(
-            (pulse, {cell, user, future, token}) {
-          cell!._saveAction(pulse, future, token);
-          return null;
-        },
-      ),
-      MemoryAction.resolve: Instruction<MemoryCell<T>, Pulse, Pulse>.future(
-            (pulse, {cell, user, future, token}) {
-          cell!._resolveAction(pulse, future, token);
-          return null;
-        },
-      ),
-      MemoryAction.unload: Instruction<MemoryCell<T>, Pulse, Pulse>.future(
-            (pulse, {cell, user, future, token}) {
-          cell!._unloadAction(pulse, future, token);
-          return null;
-        },
-      ),
-      MemoryAction.attach: Instruction<MemoryCell<T>, Pulse, Pulse>.future(
-            (pulse, {cell, user, future, token}) {
-          cell!._attachAction(pulse, future, token);
-          return null;
-        },
-      ),
-      MemoryAction.detach: Instruction<MemoryCell<T>, Pulse, Pulse>.future(
-            (pulse, {cell, user, future, token}) {
-          cell!._detachAction(pulse, future, token);
-          return null;
-        },
-      ),
-      MemoryAction.close: Instruction<MemoryCell<T>, Pulse, Pulse>.future(
-            (pulse, {cell, user, future, token}) {
-          cell!._closeAction(pulse, future, token);
-          return null;
-        },
-      ),
-      MemoryAction.remove: Instruction<MemoryCell<T>, Pulse, Pulse>.future(
-            (pulse, {cell, user, future, token}) {
-          cell!._removeAction(pulse, future, token);
-          return null;
-        },
-      ),
+      MemoryAction.apply: ApplyInstruction<T>(),
+      MemoryAction.load: LoadInstruction<T>(),
+      MemoryAction.save: SaveInstruction<T>(),
+      MemoryAction.resolve: ResolveInstruction<T>(),
+      MemoryAction.unload: UnloadInstruction<T>(),
+      MemoryAction.attach: AttachInstruction<T>(),
+      MemoryAction.detach: DetachInstruction<T>(),
+      MemoryAction.close: CloseInstruction<T>(),
+      MemoryAction.remove: RemoveInstruction<T>(),
     };

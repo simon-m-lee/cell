@@ -72,46 +72,39 @@
     </section>
     
 <section class="desc markdown">
-  <p>Defines the exhaustive whitelist of functions and commands authorized for
-execution on this node via the dynamic <a href="../../cell_memory/MemoryCell/apply.html">apply</a> method.</p>
-<p>This property is a foundational component of the framework's <strong>Command
-Pattern</strong> and <strong>Action-Based Security</strong> architecture. It acts as a
-reflective <strong>Capability Manifest</strong>, declaring which specific operations
-are exposed for external or dynamic manipulation on this <code>Cell</code> instance.</p>
-<h3 id="relationship-with-cellunmodifiable">Relationship with <code>Cell.unmodifiable</code></h3>
-<p>There is a direct, reciprocal relationship between these two members:</p>
-<ul>
-<li><strong><code>Cell.modifiable</code> (The Authority)</strong>: Provides the set of "Keys" or
-capabilities that allow a caller to trigger state transitions via
-the <a href="../../cell_memory/MemoryCell/apply.html">apply</a> gateway.</li>
-<li><strong><code>Cell.unmodifiable</code> (The Egress)</strong>: Produces a <code>Cell</code> projection where
-this <a href="../../cell_memory/MemoryCell/modifiable.html">modifiable</a> list is <strong>explicitly nullified</strong>. While the deputy
-retains the same state, it possesses zero capabilities from this
-manifest, ensuring it remains read-only.</li>
-</ul>
+  <p>The collection of function references that define the cell's
+governable action surface.</p>
 <h3 id="when-to-use">When to use</h3>
 <ul>
-<li><strong>Internal Orchestration</strong>: Used by the <a href="../../cell_memory/MemoryCell/apply.html">apply</a> method to verify if a
-requested command is within the cell's authorized perimeter.</li>
-<li><strong>Security Auditing</strong>: Checking the surface area of a reactive node to
-determine what mutations are possible at runtime.</li>
-<li><strong>Dynamic UI Generation</strong>: Discovering available actions to
-automatically render buttons or controls that map to whitelisted commands.</li>
+<li><strong>Governance &amp; Testing</strong>: Used by <code>TestCell</code> rules to intercept
+and authorize interactions before they are processed by the cell.</li>
+<li><strong>Middleware</strong>: Used by decorators to identify which operations
+can be wrapped or audited.</li>
 </ul>
 <h3 id="how-it-works">How it works</h3>
-<ol>
-<li><strong>Capability Matching</strong>: When <a href="../../cell_memory/MemoryCell/apply.html">apply</a> is called with a function
-reference, the cell checks if that reference exists within this <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a>.</li>
-<li><strong>Integrity Gate</strong>: Even if a function is in this manifest, the
-<code>TestCell</code> (Integrity Gate) may still reject the specific execution
-context or payload.</li>
-<li><strong>Deputy Restriction</strong>: In "Deputy" nodes (created via <code>Cell.unmodifiable</code>),
-this getter is hardcoded to return an empty collection, effectively
-disabling the command pattern gateway.</li>
-</ol>
-<h3 id="returns">Returns:</h3>
-<p>An <a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a> of <code>Function</code> references that represent the authorized
-mutation surface of this node.</p>
+<p>This getter returns a set of function references. In the case of
+<a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a>, it includes the standard <code>apply</code> method and the
+internal "Command Minting" functions (e.g., <code>_load</code>, <code>_save</code>).</p>
+<p>The framework uses these references to perform identity checks.
+When an interaction is attempted, the system compares the target
+function against this list to determine which specific durability
+action is being performed.</p>
+<h3 id="design-note-surface-vs-user-api">Design Note: Surface vs. User API</h3>
+<p>This list specifically uses internal tear-offs (prefixed with <code>_</code>)
+rather than public methods (like <code>load()</code> or <code>save()</code>).</p>
+<ul>
+<li><strong>Stability</strong>: Public methods are ergonomics wrappers that return
+Futures; internal tear-offs are stable capabilities that return
+<code>Pulse</code> signals.</li>
+<li><strong>Security</strong>: Governing the internal "Surface API" ensures that
+security rules cannot be bypassed by calling the command pipeline
+directly, while preventing recursive logic errors that can occur
+when governing public-facing async wrappers.</li>
+<li><strong>Encapsulation</strong>: While the references are exposed in this
+iterable for identity comparison, the functions themselves
+remain private to prevent external callers from invoking the
+low-level command pipeline directly.</li>
+</ul>
 </section>
 
     
@@ -158,7 +151,7 @@ Iterable&lt;Function&gt; get modifiable =&gt; {
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

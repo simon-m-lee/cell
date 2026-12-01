@@ -26,7 +26,8 @@ import 'memory_cell.dart';
 /// A [MemoryCell] emits exactly one [MemoryPulse] per event, in the order
 /// the event happened:
 /// 1. **[loaded]** — the store returned an envelope on
-///    [MemoryCell.load] or `MemoryCell.open(restore: true)`.
+///    [MemoryCell.load] or a [MemoryOpenMode.load]/[MemoryOpenMode.loadOrSeed]
+///    open.
 /// 2. **[applied]** — an accepted pulse became the retained value.
 /// 3. **[stored]** — a scheduled write completed successfully.
 /// 4. **[unloaded]** — [MemoryCell.unload] flushed and is about to stop
@@ -45,7 +46,7 @@ import 'memory_cell.dart';
 ///   usually match — but not always, because a failed write is retried
 ///   and emits no `stored` until it lands.
 /// - **`loaded` fires only on a store hit.** A miss (empty store) emits
-///   nothing; the cell keeps [MemoryCell.open]'s `initial`. A listener
+///   nothing; the domain keeps its current value. A listener
 ///   that needs "load finished, hit or miss" reads [MemoryCell.loaded]
 ///   after `await MemoryCell.load()`.
 /// - **`removed` always carries revision 0.** After a delete there is no
@@ -66,7 +67,7 @@ import 'memory_cell.dart';
 /// happened. Switch on `pulse.event` to handle the five cases.
 /// **When NOT to use:** as a state — [MemoryEvent] describes an operation,
 /// not a value. The value is on [MemoryPulse.payload].
-/// **Live signature:** `enum MemoryEvent` — pinned at `cell_memory: 1.0.0`.
+/// **Live signature:** `enum MemoryEvent` — pinned at `cell_memory: 1.0.1`.
 /// **Do NOT confuse with:** `TissueEvent` (a bitmask flag set, a different
 /// shape) or [MemoryWriteMode] (a configuration choice, not an event).
 /// **Guide:** see the memory HowTo for "listening to a memory cell".
@@ -77,11 +78,14 @@ import 'memory_cell.dart';
 /// **Minimal compilable example**
 /// ```dart
 /// final store = InMemoryMemoryStore();
+/// final domain = Cell.state<int>(initial: 0);
 /// final cell = await MemoryCell.open<int>(
-///   id: 'k',
-///   store: store,
-///   codec: JsonMemoryCodec<int>.identity(),
-///   initial: 0,
+///   domain.cell,
+///   record: MemoryRecord<int>(
+///     id: 'k',
+///     store: store,
+///     codec: JsonMemoryCodec<int>.identity(),
+///   ),
 /// );
 /// final seen = <MemoryEvent>[];
 /// final obs = Cell.observe<MemoryPulse<int>>(
@@ -97,7 +101,7 @@ enum MemoryEvent {
   /// `load()` restored an envelope and is notifying listeners.
   ///
   /// Emitted once per store hit. A miss (empty store) emits nothing and
-  /// leaves the cell at [MemoryCell.open]'s `initial`. Under a race with
+  /// leaves the domain at its current value. Under a race with
   /// an in-flight pulse, the loaded value is dropped but the envelope's
   /// revision is still adopted; no `loaded` pulse is emitted in that case.
   loaded,
@@ -222,8 +226,8 @@ enum MemoryEvent {
 /// revision.
 /// **When NOT to use:** as a construction target — every pulse comes from
 /// a [MemoryCell] operation; do not `new MemoryPulse(...)`.
-/// **Live signature:** `abstract interface class MemoryPulse<T> implements
-/// Pulse<T>` — pinned at `cell_memory: 1.0.0`.
+/// **Live signature:** `abstract interface class MemoryPulse<T>` implements
+/// `Pulse<T>` — pinned at `cell_memory: 1.0.1`.
 /// **Do NOT confuse with:** [MemoryEnvelope] (the stored document, not
 /// the signal) or `Pulse` (the framework base, no memory metadata).
 /// **Guide:** see the memory HowTo for "listening to a memory cell".
@@ -234,11 +238,14 @@ enum MemoryEvent {
 /// **Minimal compilable example**
 /// ```dart
 /// final store = InMemoryMemoryStore();
+/// final domain = Cell.state<int>(initial: 0);
 /// final cell = await MemoryCell.open<int>(
-///   id: 'k',
-///   store: store,
-///   codec: JsonMemoryCodec<int>.identity(),
-///   initial: 0,
+///   domain.cell,
+///   record: MemoryRecord<int>(
+///     id: 'k',
+///     store: store,
+///     codec: JsonMemoryCodec<int>.identity(),
+///   ),
 /// );
 /// final obs = Cell.observe<MemoryPulse<int>>(
 ///   source: cell,
@@ -342,9 +349,9 @@ abstract interface class MemoryPulse<T> implements Pulse<T> {
 /// **When NOT to use:** as a single-pulse handle — read [MemoryPulse]
 /// directly for one event; use this only when several pulses arrive
 /// together.
-/// **Live signature:** `abstract interface class CollectiveMemoryPulse<T>
-/// implements MemoryPulse<Iterable<Pulse<T>>>, CollectivePulse<T>` —
-/// pinned at `cell_memory: 1.0.0`.
+/// **Live signature:** `abstract interface class CollectiveMemoryPulse<T>`
+/// implements `MemoryPulse<Iterable<Pulse<T>>>`, `CollectivePulse<T>` —
+/// pinned at `cell_memory: 1.0.1`.
 /// **Do NOT confuse with:** `CollectivePulse` (the framework base, no
 /// memory metadata) or [MemoryPulse] (a single pulse, not a bundle).
 /// **Guide:** see the memory HowTo for "aggregating memory pulses".
@@ -412,9 +419,9 @@ abstract interface class CollectiveMemoryPulse<T>
 /// existing memory pulse already extends this base.
 /// **When NOT to use:** application code — a [MemoryCell] emits the pulses
 /// a caller observes; nobody outside the package needs to build one.
-/// **Live signature:** `abstract class MemoryPulseBase<T> extends
-/// PulseBase<T> implements MemoryPulse<T>` — pinned at
-/// `cell_memory: 1.0.0`.
+/// **Live signature:** `abstract class MemoryPulseBase<T>` extends
+/// `PulseBase<T>` implements `MemoryPulse<T>` — pinned at
+/// `cell_memory: 1.0.1`.
 /// **Do NOT confuse with:** [PulseBase] (the framework base without memory
 /// metadata) or [MemoryPulse] (the interface).
 abstract class MemoryPulseBase<T> extends PulseBase<T>
@@ -627,10 +634,10 @@ class _UnmodifiableMemoryPulse<T> extends MemoryPulseBase<T> {
 
 /// Builds a [MemoryEvent.loaded] pulse for [source] carrying [value].
 ///
-/// Used by [MemoryCell.load] (and by `MemoryCell.open` with
-/// `restore: true`) when the store returns an envelope. Application
-/// code observes this pulse; it does not build one. Tests that need a
-/// hand-crafted pulse use this helper.
+/// Used by [MemoryCell.load] (and by a [MemoryOpenMode.load] or
+/// [MemoryOpenMode.loadOrSeed] open) when the store returns an envelope.
+/// Application code observes this pulse; it does not build one. Tests
+/// that need a hand-crafted pulse use this helper.
 ///
 /// The returned pulse carries the emitting cell's [MemoryCell.memoryId]
 /// and the supplied [revision]. Its [MemoryPulse.event] is

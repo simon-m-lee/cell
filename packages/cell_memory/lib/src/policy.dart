@@ -234,18 +234,18 @@ final class MemoryWritePolicy {
   final bool enabled;
 
   /// A policy that performs zero writes. Use with
-  /// `MemoryCell.open(restore: false, policy: MemoryWritePolicy.replay)`.
+  /// `MemoryCell.open(..., lifecycle: MemoryLifecycle(mode: MemoryOpenMode.dormant), strategy: MemoryStrategy(write: MemoryWritePolicy.replay))`.
   ///
   /// Equivalent to `const MemoryWritePolicy(enabled: false)`. The
   /// remaining fields keep their defaults but are never read because
   /// [enabled] is `false`.
   ///
   /// ### When to use
-  /// In a Causal Replay host: open the cell with `restore: false` so
-  /// the historical value is not loaded, pass [replay] so the
-  /// historical pulses are not written back, and feed the recorded
-  /// pulses through the cell. The cell emits the same memory pulses
-  /// the original run emitted, without duplicating writes to the
-  /// durable store.
+  /// In a Causal Replay host: open the cell with
+  /// [MemoryOpenMode.dormant] so the historical value is not loaded,
+  /// pass [replay] so the historical pulses are not written back, and
+  /// feed the recorded pulses through the cell. The cell emits the same
+  /// memory pulses the original run emitted, without duplicating writes
+  /// to the durable store.
   static const MemoryWritePolicy replay = MemoryWritePolicy(enabled: false);
 }

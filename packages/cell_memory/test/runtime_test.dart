@@ -119,7 +119,7 @@ class FlakyStore implements MemoryStore {
 /// A store that writes the [winner] row before every write, simulating
 /// a racing writer.
 class RacingStore implements MemoryStore {
-  RacingStore(this.inner, {MemoryEnvelope? winner}) : winner = winner;
+  RacingStore(this.inner, {this.winner});
 
   final MemoryStore inner;
   MemoryEnvelope? winner;
@@ -167,21 +167,27 @@ void main() {
       final domain = Cell.state<int>(initial: 7);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'counter',
-        store: store,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'counter',
+          store: store,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       expect(domain.cell.value, 7);
-      expect(memory.value.status, MemoryStatus.clean);
-      expect(memory.value.revision, 0);
-      expect(memory.value.loaded, isTrue);
-      expect(memory.value.dirty, isFalse);
+      expect(memory.snapshot.status, MemoryStatus.clean);
+      expect(memory.snapshot.revision, 0);
+      expect(memory.snapshot.loaded, isTrue);
+      expect(memory.snapshot.dirty, isFalse);
       expect(store.writes, 0);
       expect(store.reads, 1);
       await memory.close();
@@ -199,19 +205,25 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'counter',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'counter',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       expect(domain.cell.value, 42);
-      expect(memory.value.revision, 1);
-      expect(memory.value.status, MemoryStatus.clean);
+      expect(memory.snapshot.revision, 1);
+      expect(memory.snapshot.status, MemoryStatus.clean);
       await memory.close();
     });
 
@@ -226,15 +238,21 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'row',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        restore: false,
+        record: MemoryRecord<int>(
+          id: 'row',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+          mode: MemoryOpenMode.dormant,
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+        ),
       );
       final result = await memory.load();
       expect(result.restored, 5);
@@ -256,15 +274,21 @@ void main() {
       await expectLater(
         MemoryCell.open<int>(
           domain.cell,
-          id: 'bad',
-          store: inner,
-          codec: JsonMemoryCodec<int>.identity(),
-          hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-          onConflict: const MemoryConflictPolicy.fail(),
-          ownsStore: true,
+          record: MemoryRecord<int>(
+            id: 'bad',
+            store: inner,
+            codec: JsonMemoryCodec<int>.identity(),
+          ),
+          lifecycle: MemoryLifecycle<int>(
+            hydrate: (value) {
+              domain.update(value);
+              return true;
+            },
+          ),
+          strategy: const MemoryStrategy(
+            conflict: MemoryConflictPolicy.fail(),
+          ),
+          infrastructure: const MemoryInfrastructure(ownsStore: true),
         ),
         throwsA(isA<MemoryCorrupt>()),
       );
@@ -284,14 +308,20 @@ void main() {
       await expectLater(
         MemoryCell.open<int>(
           domain.cell,
-          id: 'row',
-          store: inner,
-          codec: JsonMemoryCodec<int>.identity(),
-          hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-          onConflict: const MemoryConflictPolicy.fail(),
+          record: MemoryRecord<int>(
+            id: 'row',
+            store: inner,
+            codec: JsonMemoryCodec<int>.identity(),
+          ),
+          lifecycle: MemoryLifecycle<int>(
+            hydrate: (value) {
+              domain.update(value);
+              return true;
+            },
+          ),
+          strategy: const MemoryStrategy(
+            conflict: MemoryConflictPolicy.fail(),
+          ),
         ),
         throwsA(isA<MemoryCorrupt>()),
       );
@@ -305,20 +335,26 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: store,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: store,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+        ),
       );
       await pulse(memory, domain, 1);
       await pulse(memory, domain, 1);
       await memory.save();
       expect(store.writes, 1);
-      expect(memory.value.revision, 1);
+      expect(memory.snapshot.revision, 1);
       expect((await store.read('c'))!.payload, 1);
       await memory.close();
     });
@@ -329,14 +365,20 @@ void main() {
       final domain = Cell.state<int>(initial: 3);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: store,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: store,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+        ),
       );
       await memory.save();
       expect(store.writes, 0, reason: 'no record existed and nothing '
@@ -354,15 +396,21 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: store,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: store,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       await pulse(memory, domain, 1);
       await Future<void>.delayed(Duration.zero);
@@ -380,16 +428,22 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: store,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.debounced),
-        scheduler: scheduler,
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: store,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.debounced),
+        ),
+        infrastructure: MemoryInfrastructure(scheduler: scheduler),
       );
       await pulse(memory, domain, 1);
       expect(scheduler.isPending, isTrue);
@@ -406,19 +460,25 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: store,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: store,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+        ),
       );
       await pulse(memory, domain, 1);
       await memory.save();
       expect(store.attempts, 2);
-      expect(memory.value.revision, 1);
+      expect(memory.snapshot.revision, 1);
       expect((await inner.read('c'))!.payload, 1);
       await memory.close();
     });
@@ -429,21 +489,27 @@ void main() {
       final domain = Cell.state<Point>(initial: const Point(0, 0));
       final memory = await MemoryCell.open<Point>(
         domain.cell,
-        id: 'p',
-        store: store,
-        codec: JsonMemoryCodec<Point>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<Point>(
+          id: 'p',
+          store: store,
+          codec: JsonMemoryCodec<Point>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<Point>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       final errors = <Object>[];
       memory.errors.listen(errors.add);
       await pulse(memory, domain, const Point(1, 2));
       await memory.save();
-      expect(memory.value.revision, 0,
+      expect(memory.snapshot.revision, 0,
           reason: 'the value is not JSON-serialisable: nothing commits');
       expect(errors, isNotEmpty);
       await memory.close();
@@ -456,15 +522,21 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       domain.update(1);
       await deliverValue(memory, 1);
@@ -486,22 +558,28 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       await pulse(memory, domain, 1);
       final save = memory.save();
       final closing = memory.close();
       await save;
       await closing;
-      expect(memory.value.status, MemoryStatus.closed);
+      expect(memory.snapshot.status, MemoryStatus.closed);
       expect((await inner.read('c'))!.payload, 1);
       // Admission after close latches: the command completes with
       // StateError exactly once.
@@ -514,15 +592,21 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       await pulse(memory, domain, 1);
       await memory.save();
@@ -542,26 +626,32 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       await memory.attach(domain.cell, project: (pulse) => pulse.payload);
       domain.update(3);
       await Future<void>.delayed(Duration.zero);
-      expect(memory.value.dirty, isTrue);
+      expect(memory.snapshot.dirty, isTrue);
       await memory.save();
       expect((await inner.read('c'))!.payload, 3);
       await memory.detach();
       domain.update(4);
       await Future<void>.delayed(Duration.zero);
-      expect(memory.value.dirty, isFalse, reason: 'detached: no pulse '
+      expect(memory.snapshot.dirty, isFalse, reason: 'detached: no pulse '
           'arrives');
       await memory.close();
     });
@@ -571,15 +661,21 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       await memory.attach(
         domain.cell,
@@ -587,10 +683,10 @@ void main() {
       );
       domain.update(4);
       await Future<void>.delayed(Duration.zero);
-      expect(memory.value.dirty, isFalse);
+      expect(memory.snapshot.dirty, isFalse);
       domain.update(9);
       await Future<void>.delayed(Duration.zero);
-      expect(memory.value.dirty, isTrue);
+      expect(memory.snapshot.dirty, isTrue);
       await memory.close();
     });
 
@@ -598,14 +694,20 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: InMemoryMemoryStore(),
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: InMemoryMemoryStore(),
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+        ),
       );
       await memory.attach(domain.cell);
       await expectLater(memory.attach(domain.cell), throwsA(isA<StateError>()));
@@ -619,21 +721,27 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       final recorder = PulseRecorder();
       await linkRecorder(memory, recorder);
       await pulse(memory, domain, 1);
       await memory.unload();
-      expect(memory.value.status, MemoryStatus.closed);
+      expect(memory.snapshot.status, MemoryStatus.closed);
       expect(memory.loaded, isFalse);
       expect((await inner.read('c'))!.payload, 1);
       expect(recorder.memory<int>().map((p) => p.event),
@@ -646,31 +754,43 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+        ),
       );
       await memory.close();
       await memory.close();
       expect(await inner.read('c'), isNull);
+      final ownedStore = InMemoryMemoryStore();
       final owned = await MemoryCell.open<int>(
         domain.cell,
-        id: 'o',
-        store: InMemoryMemoryStore(),
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        ownsStore: true,
+        record: MemoryRecord<int>(
+          id: 'o',
+          store: ownedStore,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+        ),
+        infrastructure: const MemoryInfrastructure(ownsStore: true),
       );
-      final ownedStore = owned.store;
       await owned.close();
       await expectLater(() => ownedStore.read('o'),
           throwsA(isA<StateError>()));
@@ -682,23 +802,29 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       await pulse(memory, domain, 1);
       await memory.save();
       await memory.remove();
-      expect(memory.value.revision, 0);
+      expect(memory.snapshot.revision, 0);
       await pulse(memory, domain, 2);
       await memory.save();
-      expect(memory.value.revision, 1);
+      expect(memory.snapshot.revision, 1);
       await memory.close();
     });
   });
@@ -728,19 +854,25 @@ void main() {
       final domain = Cell.state<int>(initial: 10);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: racing,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: racing,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       domain.update(11);
       await expectLater(memory.save(), throwsA(isA<MemoryConflict>()));
-      expect(memory.value.status, MemoryStatus.conflicted);
+      expect(memory.snapshot.status, MemoryStatus.conflicted);
       expect(memory.conflict, isNotNull);
       // Autosave is suspended: the racing store now delegates, but the
       // suspended flush stays quiet.
@@ -763,21 +895,27 @@ void main() {
       final domain = Cell.state<int>(initial: 10);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: racing,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.adopt(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: racing,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.adopt(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       domain.update(11);
       await memory.save();
       expect(domain.cell.value, 10, reason: 'the stored value wins');
-      expect(memory.value.revision, stored!.revision);
-      expect(memory.value.status, isNot(MemoryStatus.conflicted));
+      expect(memory.snapshot.revision, stored!.revision);
+      expect(memory.snapshot.status, isNot(MemoryStatus.conflicted));
       await memory.close();
     });
 
@@ -794,15 +932,21 @@ void main() {
       final domain = Cell.state<int>(initial: 10);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: racing,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.overwrite(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: racing,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.overwrite(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       domain.update(11);
       final committed = await memory.save();
@@ -825,21 +969,27 @@ void main() {
       final domain = Cell.state<int>(initial: 10);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: racing,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: racing,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       domain.update(11);
       await expectLater(memory.save(), throwsA(isA<MemoryConflict>()));
       await memory.resolve(const MemoryResolution.takeRemote());
       expect(domain.cell.value, 10);
-      expect(memory.value.status, isNot(MemoryStatus.conflicted));
+      expect(memory.snapshot.status, isNot(MemoryStatus.conflicted));
       await memory.close();
     });
   });
@@ -856,15 +1006,21 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       final loadOnly = await memory.deputy(
         testRule: MemoryCell.allow({MemoryAction.load}),
@@ -880,14 +1036,20 @@ void main() {
       final domain = Cell.state<int>(initial: 0);
       final memory = await MemoryCell.open<int>(
         domain.cell,
-        id: 'c',
-        store: InMemoryMemoryStore(),
-        codec: JsonMemoryCodec<int>.identity(),
-        hydrate: (value) {
-        domain.update(value);
-        return true;
-      },
-        onConflict: const MemoryConflictPolicy.fail(),
+        record: MemoryRecord<int>(
+          id: 'c',
+          store: InMemoryMemoryStore(),
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        lifecycle: MemoryLifecycle<int>(
+          hydrate: (value) {
+            domain.update(value);
+            return true;
+          },
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.fail(),
+        ),
       );
       final view = memory.unmodifiable;
       await expectLater(view.save(), throwsA(isA<UnsupportedError>()));
@@ -919,16 +1081,20 @@ void main() {
       final state = Cell.state<int>(initial: 0);
       final memory = await rememberState<int>(
         state,
-        id: 'count',
-        store: inner,
-        codec: JsonMemoryCodec<int>.identity(),
-        onConflict: const MemoryConflictPolicy.adopt(),
-        policy: const MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        record: MemoryRecord<int>(
+          id: 'count',
+          store: inner,
+          codec: JsonMemoryCodec<int>.identity(),
+        ),
+        strategy: const MemoryStrategy(
+          conflict: MemoryConflictPolicy.adopt(),
+          write: MemoryWritePolicy(mode: MemoryWriteMode.explicit),
+        ),
       );
       expect(state.cell.value, 5);
       state.update(9);
       await Future<void>.delayed(Duration.zero);
-      expect(memory.value.dirty, isTrue);
+      expect(memory.snapshot.dirty, isTrue);
       await memory.save();
       expect((await inner.read('count'))!.payload, 9);
       await memory.close();

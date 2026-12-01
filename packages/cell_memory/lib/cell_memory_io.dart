@@ -80,7 +80,7 @@
 ///   - when in-memory persistence is enough for the lifetime of one
 ///     process (use [InMemoryMemoryStore] from the web-safe library).
 /// **Live signature:** `library cell_memory_io;` — pinned at
-/// `cell_memory: 1.0.0`.
+/// `cell_memory: 1.0.1`.
 /// **Do NOT confuse with:** `package:cell_memory/cell_memory.dart` (the
 /// web-safe core this library extends) — the two imports are meant to be
 /// used together, not interchangeably. Do not import `cell_memory_io.dart`
@@ -101,11 +101,14 @@
 ///   final store =
 ///       FileMemoryStore.directory(Directory.systemTemp.createTempSync().path
 ///           as dynamic);
+///   final domain = Cell.state<int>(initial: 0);
 ///   final counter = await MemoryCell.open<int>(
-///     id: 'counter',
-///     store: store,
-///     codec: JsonMemoryCodec<int>.identity(),
-///     initial: 0,
+///     domain.cell,
+///     record: MemoryRecord<int>(
+///       id: 'counter',
+///       store: store,
+///       codec: JsonMemoryCodec<int>.identity(),
+///     ),
 ///   );
 ///   print(counter.loaded); // true
 ///   await counter.close();

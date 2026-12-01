@@ -144,20 +144,26 @@ Future<void> runSeed(int seed) async {
 
   var memory = await MemoryCell.open<int>(
     domain.cell,
-    id: 'fuzz',
-    store: store,
-    codec: JsonMemoryCodec<int>.identity(),
-    hydrate: (value) {
-      allowed.add(value);
-      domain.update(value);
-      return true;
-    },
-    onConflict: const MemoryConflictPolicy.adopt(),
-    policy: const MemoryWritePolicy(mode: MemoryWriteMode.immediate),
+    record: MemoryRecord<int>(
+      id: 'fuzz',
+      store: store,
+      codec: JsonMemoryCodec<int>.identity(),
+    ),
+    lifecycle: MemoryLifecycle<int>(
+      hydrate: (value) {
+        allowed.add(value);
+        domain.update(value);
+        return true;
+      },
+    ),
+    strategy: const MemoryStrategy(
+      conflict: MemoryConflictPolicy.adopt(),
+      write: MemoryWritePolicy(mode: MemoryWriteMode.immediate),
+    ),
   );
 
-  var lastStoredRevision = memory.value.revision;
-  var lastObservedRevision = memory.value.revision;
+  var lastStoredRevision = memory.snapshot.revision;
+  var lastObservedRevision = memory.snapshot.revision;
   var removed = false;
   var closed = false;
   var openedForStore = store;
@@ -179,7 +185,7 @@ Future<void> runSeed(int seed) async {
   }
 
   Future<void> checkInvariants() async {
-    final snapshot = memory.value;
+    final snapshot = memory.snapshot;
     expect(snapshot.revision >= lastObservedRevision, isTrue,
         reason: 'revision went backwards');
     lastObservedRevision = snapshot.revision;
@@ -224,35 +230,41 @@ Future<void> runSeed(int seed) async {
       case 6:
         await fault(() => memory.remove());
         removed = true;
-        lastObservedRevision = memory.value.revision;
-        lastStoredRevision = memory.value.revision;
+        lastObservedRevision = memory.snapshot.revision;
+        lastStoredRevision = memory.snapshot.revision;
       case 7:
         // Close and reopen on the same store: the round-trip check.
         await fault(() => memory.close());
         closed = true;
         memory = await MemoryCell.open<int>(
           domain.cell,
-          id: 'fuzz',
-          store: store,
-          codec: JsonMemoryCodec<int>.identity(),
-          hydrate: (value) {
-            allowed.add(value);
-            domain.update(value);
-            return true;
-          },
-          onConflict: const MemoryConflictPolicy.adopt(),
-          policy: const MemoryWritePolicy(mode: MemoryWriteMode.immediate),
+          record: MemoryRecord<int>(
+            id: 'fuzz',
+            store: store,
+            codec: JsonMemoryCodec<int>.identity(),
+          ),
+          lifecycle: MemoryLifecycle<int>(
+            hydrate: (value) {
+              allowed.add(value);
+              domain.update(value);
+              return true;
+            },
+          ),
+          strategy: const MemoryStrategy(
+            conflict: MemoryConflictPolicy.adopt(),
+            write: MemoryWritePolicy(mode: MemoryWriteMode.immediate),
+          ),
         );
         closed = false;
         openedForStore = store;
-        lastStoredRevision = memory.value.revision;
+        lastStoredRevision = memory.snapshot.revision;
         removed = false;
       case 8:
         // A no-op save is also an operation.
         await memory.save();
       default:
         // A read through the snapshot surface.
-        expect(memory.value.revision, isNonNegative);
+        expect(memory.snapshot.revision, isNonNegative);
     }
     await checkInvariants();
   }
@@ -270,18 +282,24 @@ Future<void> runSeed(int seed) async {
     // round-trip invariant.
     final probe = await MemoryCell.open<int>(
       domain.cell,
-      id: 'fuzz',
-      store: openedForStore,
-      codec: JsonMemoryCodec<int>.identity(),
-      hydrate: (value) {
-        allowed.add(value);
-        domain.update(value);
-        return true;
-      },
-      onConflict: const MemoryConflictPolicy.adopt(),
-      policy: const MemoryWritePolicy(mode: MemoryWriteMode.immediate),
+      record: MemoryRecord<int>(
+        id: 'fuzz',
+        store: openedForStore,
+        codec: JsonMemoryCodec<int>.identity(),
+      ),
+      lifecycle: MemoryLifecycle<int>(
+        hydrate: (value) {
+          allowed.add(value);
+          domain.update(value);
+          return true;
+        },
+      ),
+      strategy: const MemoryStrategy(
+        conflict: MemoryConflictPolicy.adopt(),
+        write: MemoryWritePolicy(mode: MemoryWriteMode.immediate),
+      ),
     );
-    expect(probe.value.revision, row.revision);
+    expect(probe.snapshot.revision, row.revision);
     await fault(() => probe.close());
   }
   // The closed runtime performed no further store calls: every call

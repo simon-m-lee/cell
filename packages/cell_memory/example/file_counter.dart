@@ -27,17 +27,23 @@ Future<void> main() async {
   final counter = Cell.state<int>(initial: 0);
   final memory = await remember<int>(
     counter.cell,
-    id: 'counter',
-    store: store,
-    codec: JsonMemoryCodec<int>.identity(),
-    project: (pulse) => pulse.payload as int? ?? 0,
-    hydrate: (loaded) {
-      counter.update(loaded);
-      return true;
-    },
-    onConflict: const MemoryConflictPolicy.adopt(),
-    // Immediate, so the example is deterministic without a sleep.
-    policy: const MemoryWritePolicy(mode: MemoryWriteMode.immediate),
+    record: MemoryRecord<int>(
+      id: 'counter',
+      store: store,
+      codec: JsonMemoryCodec<int>.identity(),
+    ),
+    lifecycle: MemoryLifecycle<int>(
+      project: (pulse) => pulse.payload as int? ?? 0,
+      hydrate: (loaded) {
+        counter.update(loaded);
+        return true;
+      },
+    ),
+    strategy: const MemoryStrategy(
+      conflict: MemoryConflictPolicy.adopt(),
+      // Immediate, so the example is deterministic without a sleep.
+      write: MemoryWritePolicy(mode: MemoryWriteMode.immediate),
+    ),
   );
 
   final start = counter.cell.value ?? 0;

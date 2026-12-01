@@ -62,13 +62,13 @@
     </section>
     
 <section class="desc markdown">
-  <p>Reads the store, adopts the stored baseline, and hydrates the
-domain cell with the restored value.</p>
-<p>A miss keeps the domain value and returns
-<code>LoadResult(restored: null, applied: false)</code>. A corrupt row throws
-<a href="../../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a>. If a pulse arrived while the read was in flight,
-the baseline is still adopted but the restored value is not
-hydrated — the live value wins.</p>
+  <p>Refreshes the cell by reading the latest record from the store.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Call this to synchronize the local state with the store if you
+expect the store has been updated by an external process.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>This fetches the latest <a href="../../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>. If <a href="../../cell_memory/MemoryLifecycle/hydrate.html">MemoryLifecycle.hydrate</a> was provided
+during <a href="../../cell_memory/MemoryCell/open.html">open</a>, the restored value is pushed into the source cell.</p>
 </section>
 
 
@@ -117,7 +117,7 @@ hydrated — the live value wins.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

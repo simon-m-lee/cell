@@ -4,75 +4,129 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-import 'dart:async';
-
 import 'package:cell/cell.dart';
 
-import 'clock.dart';
-import 'codec.dart';
 import 'memory_cell.dart';
-import 'memory_snapshot.dart';
-import 'policy.dart';
-import 'scheduler.dart';
-import 'store.dart';
+import 'memory_cell_config.dart';
 
-/// Opens a memory cell for [domain], restores it, and attaches it.
+/// A high-level utility that links a reactive [Cell] to a persistent [MemoryStore].
 ///
-/// Sugar for `MemoryCell.open` + [MemoryCell.attach]. The open restores
-/// the stored record and hydrates the domain through the cell's
-/// `hydrate`; the attach then follows every accepted domain pulse
-/// through [project].
+/// This function is a convenience wrapper that combines [MemoryCell.open] and
+/// [MemoryCell.attach]. it automates the process of restoring a cell's previous
+/// state and establishing a pipeline for persisting future updates.
 ///
-/// If [MemoryCell.attach] throws, the opened cell is closed (releasing
-/// an owned store) before the error propagates, so a failed [remember]
-/// leaks nothing.
+/// ### When to use
+/// - **State Durability**: Use this to ensure an existing cell's state survives
+///   application restarts or system reboots.
+/// - **Bootstrap Logic**: Use this during application initialization to
+///   automatically hydrate a domain cell with its last known value from storage.
+/// - **Automatic Persistence**: Use this when you want every change in a
+///   source cell to be written to disk or a database without manual intervention.
+///
+/// ### How it works
+/// 1. **Initialization**: It opens a [MemoryCell] linked to the provided
+///   [MemoryRecord].
+/// 2. **Restoration**: During the open process, the latest record is retrieved.
+///   If a value exists, the [MemoryLifecycle.hydrate] callback is invoked to
+///   push that value into the [domain] cell.
+/// 3. **Synchronization**: It calls [MemoryCell.attach] to listen for signals
+///   produced by the [domain].
+/// 4. **Projection**: Every time the [domain] accepts a signal, the
+///   [MemoryLifecycle.project] function determines what data should be saved
+///   to the store.
+/// 5. **Error Safety**: If the attachment fails (e.g., due to configuration
+///   errors), the function automatically closes the newly opened
+///   [MemoryCell] to prevent memory or file handle leaks.
 ///
 /// ### Parameters
-/// - [domain]: the upstream cell whose values are persisted.
-/// - [hydrate]: pushes a restored value back into [domain]; required
-///   for the adopt/merge conflict policies. For a `Cell.state` use
-///   [rememberState], which supplies `state.update`.
-/// - [project]: maps an accepted domain pulse to the value to store;
-///   defaults to the pulse payload; returning `null` suppresses the
-///   pulse.
-/// - [onConflict]: the conflict policy ([MemoryConflictPolicy]).
-/// - [ttl]: the expiry of every committed row.
-/// - [ownsStore]: when `true`, closing the returned cell closes the
-///   store.
+/// - [domain]: The reactive component whose state transitions are being observed for persistence.
+/// - [record]: The durable record — the stable id, the storage backend, and
+///   the codec that locate and translate `T` in the store.
+/// - [strategy]: The durability rules — the write policy, the conflict
+///   policy, and the record's time-to-live.
+/// - [lifecycle]: The source coupling — how to hydrate a restored value and
+///   what to project from a pulse — plus the open-time synchronization
+///   [MemoryLifecycle.mode].
+/// - [infrastructure]: The system resources — the debounce scheduler, the
+///   clock, and whether `close()` also closes the store.
+/// - [governance]: The governance quartet — context, test rule, synapses,
+///   and the signal [EphemeralPolicy].
+///
+/// ### Example
+/// ```dart
+/// // 1. Define the domain model
+/// class UserProfile {
+///   final String name;
+///   final int age;
+///
+///   UserProfile({required this.name, required this.age});
+/// }
+///
+/// // 2. Create a JSON codec for the domain model
+/// final profileCodec = JsonMemoryCodec<UserProfile>.mapped(
+///   toJson: (profile) => {
+///     'name': profile.name,
+///     'age': profile.age,
+///   },
+///   fromJson: (json) {
+///     final data = json as Map<String, Object?>;
+///     return UserProfile(
+///       name: data['name'] as String,
+///       age: data['age'] as int,
+///     );
+///   },
+/// );
+///
+/// // 3. Setup the storage backend and the reactive domain cell
+/// final store = FileMemoryStore.directory(Directory('var/profiles'));
+/// final profileCell = Cell.state(UserProfile(name: 'Guest', age: 0));
+///
+/// // 4. Link the cell to the store using 'remember'
+/// final persistence = await remember<UserProfile>(
+///   profileCell,
+///   record: MemoryRecord<UserProfile>(
+///     id: 'current_user',
+///     store: store,
+///     codec: profileCodec,
+///   ),
+///
+///   lifecycle: MemoryLifecycle<UserProfile>(
+///     // Restoration logic: apply loaded data back to the domain cell
+///     hydrate: (restoredValue) => profileCell.emit(restoredValue),
+///
+///     // Projection logic: determine what data to extract from pulses
+///     project: (pulse) => pulse.payload as UserProfile?,
+///   ),
+///
+///   // Write policy: wait for 1 second of inactivity before saving to disk
+///   strategy: const MemoryStrategy(
+///     write: MemoryWritePolicy(
+///       debounce: Duration(seconds: 1),
+///     ),
+///   ),
+/// );
+///
+/// // 5. Usage: emitting a new value now triggers automatic background saving
+/// profileCell.emit(UserProfile(name: 'Alice', age: 30));
+/// ```
 Future<MemoryCell<T>> remember<T>(
   Cell domain, {
-  required String id,
-  required MemoryStore store,
-  required MemoryCodec<T> codec,
-  FutureOr<bool> Function(T value)? hydrate,
-  T? Function(Pulse pulse)? project,
-  Context context = Context.system,
-  MemoryWritePolicy policy = const MemoryWritePolicy(),
-  MemoryConflictPolicy onConflict = const MemoryConflictPolicy.adopt(),
-  Duration? ttl,
-  bool ownsStore = false,
-  MemoryScheduler? scheduler,
-  MemoryClock? clock,
-  TestCell testRule = TestCell.allowAll,
+  required MemoryRecord<T> record,
+  MemoryStrategy strategy = const MemoryStrategy(),
+  MemoryLifecycle<T> lifecycle = const MemoryLifecycle<Never>(),
+  MemoryInfrastructure infrastructure = const MemoryInfrastructure(),
+  MemoryGovernance governance = const MemoryGovernance(),
 }) async {
   final memory = await MemoryCell.open<T>(
     domain,
-    id: id,
-    store: store,
-    codec: codec,
-    hydrate: hydrate,
-    project: project,
-    context: context,
-    policy: policy,
-    onConflict: onConflict,
-    ttl: ttl,
-    ownsStore: ownsStore,
-    scheduler: scheduler,
-    clock: clock,
-    testRule: testRule,
+    record: record,
+    strategy: strategy,
+    lifecycle: lifecycle,
+    infrastructure: infrastructure,
+    governance: governance,
   );
   try {
-    await memory.attach(domain, project: project);
+    await memory.attach(domain, project: lifecycle.project);
   } catch (_) {
     await memory.close();
     rethrow;
@@ -86,40 +140,28 @@ Future<MemoryCell<T>> remember<T>(
 /// The state handle is the domain: its `value` is the read, its
 /// `update` is the hydrate, and every accepted state pulse projects to
 /// its payload. Loading restores the stored value into the state;
-/// every later state update is persisted per [policy].
+/// every later state update is persisted per [MemoryStrategy.write].
 Future<MemoryCell<T>> rememberState<T>(
   StateHandle<T> state, {
-  required String id,
-  required MemoryStore store,
-  required MemoryCodec<T> codec,
+  required MemoryRecord<T> record,
   T? Function(Pulse pulse)? project,
-  Context context = Context.system,
-  MemoryWritePolicy policy = const MemoryWritePolicy(),
-  MemoryConflictPolicy onConflict = const MemoryConflictPolicy.adopt(),
-  Duration? ttl,
-  bool ownsStore = false,
-  MemoryScheduler? scheduler,
-  MemoryClock? clock,
-  TestCell testRule = TestCell.allowAll,
+  MemoryStrategy strategy = const MemoryStrategy(),
+  MemoryInfrastructure infrastructure = const MemoryInfrastructure(),
+  MemoryGovernance governance = const MemoryGovernance(),
 }) =>
     remember<T>(
       state.cell,
-      id: id,
-      store: store,
-      codec: codec,
-      hydrate: (value) {
-        state.update(value);
-        // A restore of the current value is not a transition, so
-        // `update` reports false without the domain having refused.
-        return true;
-      },
-      project: project ?? ((pulse) => pulse.payload as T?),
-      context: context,
-      policy: policy,
-      onConflict: onConflict,
-      ttl: ttl,
-      ownsStore: ownsStore,
-      scheduler: scheduler,
-      clock: clock,
-      testRule: testRule,
+      record: record,
+      strategy: strategy,
+      infrastructure: infrastructure,
+      governance: governance,
+      lifecycle: MemoryLifecycle<T>(
+        hydrate: (value) {
+          state.update(value);
+          // A restore of the current value is not a transition, so
+          // `update` reports false without the domain having refused.
+          return true;
+        },
+        project: project ?? ((pulse) => pulse.payload as T?),
+      ),
     );

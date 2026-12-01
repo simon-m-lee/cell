@@ -3,7 +3,7 @@
 // Apache-2.0 license that can be found in the LICENSE file.
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//
+
 // The shared [MemoryStore] conformance battery. Every backend runs it
 // so the contract clauses (C1-C8) cannot drift between
 // implementations.
@@ -39,23 +39,33 @@ MemoryDraft env(
 
 /// Runs the contract cases every [MemoryStore] must satisfy.
 ///
-/// [createWithClock] enables the expiry cases; backends that cannot
-/// take an injected clock simply skip them (they still must pass
-/// everything else).
+/// Pass exactly one of [create] (synchronous factory) or [createAsync]
+/// (asynchronous factory — backends whose open involves IO, like
+/// SQLite). The clock-taking variants enable the expiry cases;
+/// backends that cannot take an injected clock simply skip them (they
+/// still must pass everything else).
 void runStoreContractSuite(
   String name,
-  MemoryStore Function() create, {
+  MemoryStore Function()? create, {
   MemoryStore Function(MemoryClock clock)? createWithClock,
+  Future<MemoryStore> Function()? createAsync,
+  Future<MemoryStore> Function(MemoryClock clock)? createAsyncWithClock,
 }) {
+  assert((create == null) != (createAsync == null),
+      'pass exactly one of create or createAsync');
+
+  Future<MemoryStore> openStore() async =>
+      createAsync != null ? createAsync() : create!();
+
   group('$name: store contract', () {
     test('read of a missing id returns null', () async {
-      final store = create();
+      final store = await openStore();
       expect(await store.read('cart'), isNull);
       await store.close();
     });
 
     test('a create commits revision 1', () async {
-      final store = create();
+      final store = await openStore();
       final committed = await store.write(env('cart', 1));
       expect(committed.revision, 1);
       expect((await store.read('cart'))!.payload, 1);
@@ -64,7 +74,7 @@ void runStoreContractSuite(
 
     test('expected N installs N+1; a stale writer gets MemoryConflict and '
         'the winner remains', () async {
-      final store = create();
+      final store = await openStore();
       var generation = '';
       for (var r = 1; r <= 4; r++) {
         final committed = await store.write(
@@ -90,7 +100,7 @@ void runStoreContractSuite(
 
     test('a retry at the same expected revision commits the next revision',
         () async {
-      final store = create();
+      final store = await openStore();
       final committed = await store.write(env('cart', 1));
       final retried = await store.write(
         env('cart', 1, generation: committed.generation),
@@ -103,7 +113,7 @@ void runStoreContractSuite(
 
     test('the lost-response retry of a create is a successful no-op',
         () async {
-      final store = create();
+      final store = await openStore();
       final committed = await store.write(env('cart', 7));
       final retried = await store.write(
         env('cart', 7, generation: committed.generation),
@@ -115,7 +125,7 @@ void runStoreContractSuite(
 
     test('a different payload against a stale expected version is a '
         'conflict, not a retry', () async {
-      final store = create();
+      final store = await openStore();
       final committed = await store.write(env('cart', 7));
       await expectLater(
         store.write(env('cart', 8, generation: committed.generation),
@@ -127,7 +137,7 @@ void runStoreContractSuite(
     });
 
     test('remove deletes and a second remove succeeds', () async {
-      final store = create();
+      final store = await openStore();
       await store.write(env('cart', 1));
       await store.remove('cart');
       expect(await store.read('cart'), isNull);
@@ -137,7 +147,7 @@ void runStoreContractSuite(
 
     test('remove(ifVersion) refuses a stale version and leaves the row',
         () async {
-      final store = create();
+      final store = await openStore();
       final committed = await store.write(env('cart', 1));
       await expectLater(
         store.remove('cart',
@@ -149,7 +159,7 @@ void runStoreContractSuite(
     });
 
     test('list returns the stored ids', () async {
-      final store = create();
+      final store = await openStore();
       await store.write(env('a', 1));
       await store.write(env('b', 2));
       expect(await store.list(), unorderedEquals(['a', 'b']));
@@ -157,7 +167,7 @@ void runStoreContractSuite(
     });
 
     test('close is idempotent; later calls throw StateError', () async {
-      final store = create();
+      final store = await openStore();
       final firstClose = store.close();
       final secondClose = store.close();
       await firstClose;
@@ -168,7 +178,7 @@ void runStoreContractSuite(
     // ── generation (the ABA protocol) ──────────────────────────────────
 
     test('create with G, then revision 2 with G', () async {
-      final store = create();
+      final store = await openStore();
       final first = await store.write(env('cart', 1));
       final g = first.generation;
       final second = await store.write(env('cart', 2, generation: g),
@@ -181,7 +191,7 @@ void runStoreContractSuite(
     test('revision 2 with a different generation at the right expected '
         'revision is MemoryConflict; the winner rides on the conflict',
         () async {
-      final store = create();
+      final store = await openStore();
       final first = await store.write(env('cart', 1));
       try {
         await store.write(env('cart', 2, generation: suiteGenerationB),
@@ -198,7 +208,7 @@ void runStoreContractSuite(
 
     test('remove, create a new life, advance it; the stale writer sends the '
         'old generation and conflicts', () async {
-      final store = create();
+      final store = await openStore();
       await store.write(env('cart', 1));
       await store.remove('cart');
       final b1 = await store.write(env('cart', 10));
@@ -218,7 +228,7 @@ void runStoreContractSuite(
 
     test('a retry of the same content at the same revision commits the '
         'next revision', () async {
-      final store = create();
+      final store = await openStore();
       final committed = await store.write(env('cart', 5));
       await store.write(env('cart', 5, generation: committed.generation),
           expected: (revision: 1, generation: committed.generation));
@@ -230,7 +240,7 @@ void runStoreContractSuite(
 
     test('retry with the same payload and a new generation conflicts',
         () async {
-      final store = create();
+      final store = await openStore();
       final committed = await store.write(env('cart', 5));
       await expectLater(
         store.write(env('cart', 5, generation: suiteGenerationB),
@@ -242,7 +252,7 @@ void runStoreContractSuite(
     });
 
     test('hostile ids are rejected before any IO', () async {
-      final store = create();
+      final store = await openStore();
       for (final bad in ['.', '..', 'a/b', '', 'x' * 129]) {
         expect(
           () => store.read(bad),
@@ -256,7 +266,7 @@ void runStoreContractSuite(
 
     test('reads return defensive copies (payload aliasing is impossible)',
         () async {
-      final store = create();
+      final store = await openStore();
       await store.write(env('cart', [1, 2]));
       final read = await store.read('cart');
       (read!.payload as List).add(3);
@@ -267,12 +277,16 @@ void runStoreContractSuite(
     // ── expiry (C3) ────────────────────────────────────────────────────
 
     final withClock = createWithClock;
-    if (withClock == null) return;
+    final withAsyncClock = createAsyncWithClock;
+    if (withClock == null && withAsyncClock == null) return;
+
+    Future<MemoryStore> openWithClock(MemoryClock clock) async =>
+        withAsyncClock != null ? withAsyncClock(clock) : withClock!(clock);
 
     test('expired rows read as absent and a create succeeds over them',
         () async {
       final clock = ManualMemoryClock();
-      final store = withClock(clock);
+      final store = await openWithClock(clock);
       await store.write(env('cart', 1,
           expiresAt: clock.now().add(const Duration(minutes: 5))));
       expect(await store.read('cart'), isNotNull);
@@ -287,7 +301,7 @@ void runStoreContractSuite(
     test('expired rows are excluded from list and purgeExpired removes '
         'them', () async {
       final clock = ManualMemoryClock();
-      final store = withClock(clock);
+      final store = await openWithClock(clock);
       await store.write(env('a', 1,
           expiresAt: clock.now().add(const Duration(minutes: 5))));
       await store.write(env('b', 2));
@@ -302,7 +316,7 @@ void runStoreContractSuite(
     test('a stale writer after expiry conflicts instead of reviving the '
         'row', () async {
       final clock = ManualMemoryClock();
-      final store = withClock(clock);
+      final store = await openWithClock(clock);
       final committed = await store.write(env('cart', 1,
           expiresAt: clock.now().add(const Duration(minutes: 5))));
       clock.advance(const Duration(minutes: 6));
@@ -316,7 +330,7 @@ void runStoreContractSuite(
 
     test('a new codec version round-trips through the envelope', () async {
       final clock = ManualMemoryClock();
-      final store = withClock(clock);
+      final store = await openWithClock(clock);
       final committed =
           await store.write(env('cart', 1, codecVersion: 99));
       expect(committed.codecVersion, 99);

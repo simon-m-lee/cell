@@ -55,25 +55,12 @@
     <section class="multi-line-signature">
       
 <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
-<span class="name ">open</span>&lt;<wbr><span class="type-parameter">T</span>&gt;(<wbr><ol class="parameter-list"> <li><span class="parameter" id="open-param-domain"><span class="type-annotation">Cell</span> <span class="parameter-name">domain</span>, {</span></li>
-<li><span class="parameter" id="open-param-id"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, </span></li>
-<li><span class="parameter" id="open-param-store"><span>required</span> <span class="type-annotation"><a href="../../cell_memory/MemoryStore-class.html">MemoryStore</a></span> <span class="parameter-name">store</span>, </span></li>
-<li><span class="parameter" id="open-param-codec"><span>required</span> <span class="type-annotation"><a href="../../cell_memory/MemoryCodec-class.html">MemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">codec</span>, </span></li>
-<li><span class="parameter" id="open-param-read"><span class="type-annotation">T?</span> <span class="parameter-name">read</span>()?, </span></li>
-<li><span class="parameter" id="open-param-hydrate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span></span> <span class="parameter-name">hydrate</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span></span></li>
-</ol>)?, </span></li>
-<li><span class="parameter" id="open-param-project"><span class="type-annotation">T?</span> <span class="parameter-name">project</span>(<ol class="parameter-list single-line"> <li><span class="parameter" id="param-pulse"><span class="type-annotation">Pulse</span> <span class="parameter-name">pulse</span></span></li>
-</ol>)?, </span></li>
-<li><span class="parameter" id="open-param-context"><span class="type-annotation">Context</span> <span class="parameter-name">context</span> = <span class="default-value">Context.system</span>, </span></li>
-<li><span class="parameter" id="open-param-policy"><span class="type-annotation"><a href="../../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a></span> <span class="parameter-name">policy</span> = <span class="default-value">const MemoryWritePolicy()</span>, </span></li>
-<li><span class="parameter" id="open-param-onConflict"><span class="type-annotation"><a href="../../cell_memory/MemoryConflictPolicy-class.html">MemoryConflictPolicy</a></span> <span class="parameter-name">onConflict</span> = <span class="default-value">const MemoryConflictPolicy.adopt()</span>, </span></li>
-<li><span class="parameter" id="open-param-ttl"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="parameter-name">ttl</span>, </span></li>
-<li><span class="parameter" id="open-param-restore"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">restore</span> = <span class="default-value">true</span>, </span></li>
-<li><span class="parameter" id="open-param-persistInitial"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">persistInitial</span> = <span class="default-value">false</span>, </span></li>
-<li><span class="parameter" id="open-param-ownsStore"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">ownsStore</span> = <span class="default-value">false</span>, </span></li>
-<li><span class="parameter" id="open-param-scheduler"><span class="type-annotation"><a href="../../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a>?</span> <span class="parameter-name">scheduler</span>, </span></li>
-<li><span class="parameter" id="open-param-clock"><span class="type-annotation"><a href="../../cell_memory/MemoryClock-class.html">MemoryClock</a>?</span> <span class="parameter-name">clock</span>, </span></li>
-<li><span class="parameter" id="open-param-testRule"><span class="type-annotation">TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span> <span class="parameter-name">testRule</span> = <span class="default-value">TestCell.allowAll</span>, </span></li>
+<span class="name ">open</span>&lt;<wbr><span class="type-parameter">T</span>&gt;(<wbr><ol class="parameter-list"> <li><span class="parameter" id="open-param-source"><span class="type-annotation">Cell</span> <span class="parameter-name">source</span>, {</span></li>
+<li><span class="parameter" id="open-param-record"><span>required</span> <span class="type-annotation"><a href="../../cell_memory/MemoryRecord-class.html">MemoryRecord</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">record</span>, </span></li>
+<li><span class="parameter" id="open-param-strategy"><span class="type-annotation"><a href="../../cell_memory/MemoryStrategy-class.html">MemoryStrategy</a></span> <span class="parameter-name">strategy</span> = <span class="default-value">const MemoryStrategy()</span>, </span></li>
+<li><span class="parameter" id="open-param-lifecycle"><span class="type-annotation"><a href="../../cell_memory/MemoryLifecycle-class.html">MemoryLifecycle</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">lifecycle</span> = <span class="default-value">const MemoryLifecycle&lt;Never&gt;()</span>, </span></li>
+<li><span class="parameter" id="open-param-infrastructure"><span class="type-annotation"><a href="../../cell_memory/MemoryInfrastructure-class.html">MemoryInfrastructure</a></span> <span class="parameter-name">infrastructure</span> = <span class="default-value">const MemoryInfrastructure()</span>, </span></li>
+<li><span class="parameter" id="open-param-governance"><span class="type-annotation"><a href="../../cell_memory/MemoryGovernance-class.html">MemoryGovernance</a></span> <span class="parameter-name">governance</span> = <span class="default-value">const MemoryGovernance()</span>, </span></li>
 </ol>})
 
       <div class="features"><span class="feature">override</span></div>
@@ -81,115 +68,162 @@
     </section>
     
 <section class="desc markdown">
-  <p>Opens a memory cell around <code>domain</code>.</p>
-<p><code>read</code> defaults to the domain's <code>value</code> when <code>domain</code> is a
-<code>ValueCell</code>; for any other domain a <code>read</code> must be supplied, or
-<code>open</code> throws <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a>.</p>
-<p><code>restore: true</code> (the default) loads the stored record before
-<code>open</code> returns; a failed open never leaks: the cell's error stream
-is closed, and an owned store is closed before the error is
-rethrown.</p>
-<p><code>persistInitial: true</code> writes the domain's current value once when
-the store holds nothing. <code>ownsStore: true</code> makes <a href="../../cell_memory/MemoryCell/close.html">close</a> close the
-store. <code>ttl</code> sets the expiry of every committed row.</p>
-<p>The default conflict policy is <a href="../../cell_memory/MemoryConflictPolicy/MemoryConflictPolicy.adopt.html">MemoryConflictPolicy.adopt</a>, which
-requires <code>hydrate</code>; without <code>hydrate</code> the default is
-<a href="../../cell_memory/MemoryConflictPolicy/MemoryConflictPolicy.fail.html">MemoryConflictPolicy.fail</a>.</p>
+  <p>Creates and initializes a <a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a> to provide durability for a source cell.</p>
+<h3 id="when-to-use">When to use</h3>
+<ul>
+<li><strong>Application Bootstrapping</strong>: Use this during startup to link your core
+logic cells to persistent storage.</li>
+<li><strong>State Restoration</strong>: Use this to automatically recover the last known
+state of a component from a <a href="../../cell_memory/MemoryStore-class.html">MemoryStore</a>.</li>
+<li><strong>Persistence Injection</strong>: Use this to wrap an existing reactive cell
+(the <code>source</code>) with a persistence layer without modifying the source logic.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li><strong>Validation</strong>: The method verifies that conflict policies are
+correctly paired with a <a href="../../cell_memory/MemoryLifecycle/hydrate.html">MemoryLifecycle.hydrate</a> callback. The
+<a href="../../cell_memory/MemoryRecord/id.html">MemoryRecord.id</a> was already validated by <a href="../../cell_memory/MemoryRecord/MemoryRecord.html">MemoryRecord.new</a>.</li>
+<li><strong>Discovery</strong>: If the <code>source</code> is a <code>ValueCell</code>, the method
+automatically infers how to read its state. Otherwise, an explicit
+<a href="../../cell_memory/MemoryLifecycle/read.html">MemoryLifecycle.read</a> function must be provided.</li>
+<li><strong>Initialization</strong>: It constructs a <a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a> instance and sets up
+an internal command pipeline to handle storage operations.</li>
+<li><strong>Restoration</strong>: If <a href="../../cell_memory/MemoryLifecycle/mode.html">MemoryLifecycle.mode</a> is <a href="../../cell_memory/MemoryOpenMode.html">MemoryOpenMode.load</a>
+or <a href="../../cell_memory/MemoryOpenMode.html">MemoryOpenMode.loadOrSeed</a>, the cell immediately attempts to
+<a href="../../cell_memory/MemoryCell/load.html">load</a> the record from the store. If a value is found and
+<a href="../../cell_memory/MemoryLifecycle/hydrate.html">MemoryLifecycle.hydrate</a> is provided, the source cell is updated.</li>
+<li><strong>Initial Persistence</strong>: If the mode is <a href="../../cell_memory/MemoryOpenMode.html">MemoryOpenMode.seed</a> — or
+<a href="../../cell_memory/MemoryOpenMode.html">MemoryOpenMode.loadOrSeed</a> and the store is empty — the cell writes
+the source's current state to the store.</li>
+<li><strong>Cleanup</strong>: If the initialization process fails (e.g., storage I/O
+error), the method ensures that any owned resources are released
+before rethrowing the error.</li>
+</ol>
+<h3 id="parameters">Parameters</h3>
+<ul>
+<li><code>source</code>: The reactive cell whose state is being persisted.</li>
+<li><code>record</code>: The durable record — the stable id, the storage backend,
+and the codec that locate and translate <code>T</code> in the store.</li>
+<li><code>strategy</code>: The durability rules — the write policy, the conflict
+policy, and the record's time-to-live.</li>
+<li><code>lifecycle</code>: The source coupling — how to read the live value, how
+to hydrate a restored value, and what to project from a pulse —
+plus the open-time synchronization <a href="../../cell_memory/MemoryLifecycle/mode.html">MemoryLifecycle.mode</a>.</li>
+<li><code>infrastructure</code>: The system resources — the debounce scheduler, the
+clock, and whether <code>close()</code> also closes the store.</li>
+<li><code>governance</code>: The governance quartet — context, test rule, synapses,
+and the signal <code>EphemeralPolicy</code>.</li>
+</ul>
+<h3 id="errors">Errors</h3>
+<ul>
+<li>Throws <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> if the <code>source</code> is not a <code>ValueCell</code> and no
+<a href="../../cell_memory/MemoryLifecycle/read.html">MemoryLifecycle.read</a> function is provided.</li>
+<li>Throws <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> if a conflict policy requiring state adoption
+is used without a <a href="../../cell_memory/MemoryLifecycle/hydrate.html">MemoryLifecycle.hydrate</a> callback.</li>
+<li>Throws <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> if <a href="../../cell_memory/MemoryRecord/id.html">MemoryRecord.id</a> violates
+<a href="../../cell_memory/MemoryIdGrammar-class.html">MemoryIdGrammar</a> (thrown by <a href="../../cell_memory/MemoryRecord/MemoryRecord.html">MemoryRecord.new</a>).</li>
+<li>Throws storage-specific exceptions (e.g., <a href="../../cell_memory/MemoryIoException-class.html">MemoryIoException</a>) if
+the initial restoration fails.</li>
+</ul>
 </section>
 
 
     
 <section class="summary source-code" id="source">
   <h2><span>Implementation</span></h2>
-  <pre class="language-dart"><code class="language-dart">static Future&lt;MemoryCell&lt;T&gt;&gt; open&lt;T&gt;(
-  Cell domain, {
-  required String id,
-  required MemoryStore store,
-  required MemoryCodec&lt;T&gt; codec,
-  T? Function()? read,
-  FutureOr&lt;bool&gt; Function(T value)? hydrate,
-  T? Function(Pulse pulse)? project,
-  Context context = Context.system,
-  MemoryWritePolicy policy = const MemoryWritePolicy(),
-  MemoryConflictPolicy onConflict = const MemoryConflictPolicy.adopt(),
-  Duration? ttl,
-  bool restore = true,
-  bool persistInitial = false,
-  bool ownsStore = false,
-  MemoryScheduler? scheduler,
-  MemoryClock? clock,
-  TestCell testRule = TestCell.allowAll,
+  <pre class="language-dart"><code class="language-dart">static Future&lt;MemoryCell&lt;T&gt;&gt; open&lt;T&gt;(Cell source, {
+  required MemoryRecord&lt;T&gt; record,
+  MemoryStrategy strategy = const MemoryStrategy(),
+  MemoryLifecycle&lt;T&gt; lifecycle = const MemoryLifecycle&lt;Never&gt;(),
+  MemoryInfrastructure infrastructure = const MemoryInfrastructure(),
+  MemoryGovernance governance = const MemoryGovernance(),
 }) async {
-  MemoryIdGrammar.check(id);
-  var effectiveRead = read;
-  if (effectiveRead == null &amp;&amp; domain is ValueCell) {
-    final valueDomain = domain;
+  var effectiveRead = lifecycle.read;
+  if (effectiveRead == null &amp;&amp; source is ValueCell) {
+    final valueDomain = source;
     effectiveRead = () =&gt; valueDomain.value;
   }
   if (effectiveRead == null) {
     throw ArgumentError.value(
-      domain,
-      &#39;domain&#39;,
-      &#39;a non-ValueCell domain requires an explicit read function&#39;,
+      source,
+      &#39;source&#39;,
+      &#39;a non-ValueCell source requires an explicit read function&#39;,
     );
   }
-  if (onConflict is AdoptConflictPolicy &amp;&amp; hydrate == null) {
+  if (strategy.conflict is AdoptConflictPolicy &amp;&amp; lifecycle.hydrate == null) {
     throw ArgumentError.value(
-      onConflict,
-      &#39;onConflict&#39;,
+      strategy.conflict,
+      &#39;strategy&#39;,
       &#39;the adopt policy requires a hydrate callback&#39;,
     );
   }
-  if (onConflict is MergeConflictPolicy &amp;&amp; hydrate == null) {
+  if (strategy.conflict is MergeConflictPolicy &amp;&amp; lifecycle.hydrate == null) {
     throw ArgumentError.value(
-      onConflict,
-      &#39;onConflict&#39;,
+      strategy.conflict,
+      &#39;strategy&#39;,
       &#39;the merge policy requires a hydrate callback&#39;,
     );
   }
   final runtime = MemoryRuntime&lt;T&gt;();
+  final catalog = _memoryCatalog&lt;T&gt;();
+  final overrides = infrastructure.customCatalog;
+  if (overrides != null) {
+    for (final entry in overrides.entries) {
+      catalog[entry.key] =
+          entry.value as Instruction&lt;MemoryCell&lt;T&gt;, Pulse, Pulse&gt;;
+    }
+  }
   final slots = (
-    memoryId: id,
-    store: store,
-    codec: codec,
-    policy: policy,
-    scheduler: scheduler ?? TimerScheduler(),
-    clock: clock ?? SystemMemoryClock(),
-    domain: domain,
+    memoryId: record.id,
+    store: record.store,
+    codec: record.codec,
+    policy: strategy.write,
+    scheduler: infrastructure.scheduler ?? TimerScheduler(),
+    clock: infrastructure.clock ?? SystemMemoryClock(),
+    source: source,
     read: effectiveRead,
-    hydrate: hydrate,
-    project: project,
-    onConflict: onConflict,
-    ttl: ttl,
-    ownsStore: ownsStore,
+    hydrate: lifecycle.hydrate,
+    project: lifecycle.project,
+    onConflict: strategy.conflict,
+    ttl: strategy.ttl,
+    ownsStore: infrastructure.ownsStore,
     runtime: runtime,
+    catalog: catalog,
   );
-  final receptor = Receptor&lt;Cell&gt;.instruction(
-      _memoryDispatcherChain&lt;T&gt;(_memoryCatalog&lt;T&gt;()));
+
+  final receptor =
+      Receptor&lt;Cell&gt;.instruction(_memoryDispatcherChain&lt;T&gt;(catalog));
   final nucleus = MemoryCellNucleus&lt;T&gt;(
     slots: slots,
     receptor: receptor,
-    context: context,
-    synapses: Synapses(),
-    testRule: testRule,
+    context: governance.context,
+    synapses: governance.synapses,
+    testRule: governance.testRule,
+    ephemeralPolicy: governance.ephemeralPolicy,
   );
-  final cell = MemoryCell&lt;T&gt;._(nucleus);
+
+  final memory = MemoryCell&lt;T&gt;._(nucleus);
   try {
-    if (restore) {
-      await cell.load();
-      if (persistInitial &amp;&amp; runtime.revision == 0) {
-        await cell._writeTurn(allowCreate: true);
-      }
-    } else if (persistInitial) {
-      await cell._writeTurn(allowCreate: true);
+    switch (lifecycle.mode) {
+      case MemoryOpenMode.load:
+        await memory.load();
+      case MemoryOpenMode.seed:
+        await memory._writeTurn(allowCreate: true);
+      case MemoryOpenMode.loadOrSeed:
+        await memory.load();
+        if (runtime.revision == 0) {
+          await memory._writeTurn(allowCreate: true);
+        }
+      case MemoryOpenMode.dormant:
+        break;
     }
   } catch (_) {
     &#47;&#47; The cell never reaches the caller: close the error stream and
     &#47;&#47; release an owned store so a failed open leaks nothing.
     await runtime.releaseStore();
-    if (ownsStore) {
+    if (infrastructure.ownsStore) {
       try {
-        await store.close();
+        await record.store.close();
       } catch (_) {
         &#47;&#47; The open error is the caller&#39;s error; a failing store
         &#47;&#47; close must not replace it.
@@ -197,7 +231,7 @@ requires <code>hydrate</code>; without <code>hydrate</code> the default is
     }
     rethrow;
   }
-  return cell;
+  return memory;
 }</code></pre>
 </section>
 
@@ -226,7 +260,7 @@ requires <code>hydrate</code>; without <code>hydrate</code> the default is
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

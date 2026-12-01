@@ -66,7 +66,7 @@ from the low-level representation required by storage backends.</p>
 structure (null, bool, num, String, List, or Map). A value the
 codec cannot represent throws <a href="../cell_memory/MemoryNotSerializable-class.html">MemoryNotSerializable</a>.</li>
 <li><strong>Decoding:</strong> <a href="../cell_memory/MemoryCodec/decode.html">decode</a> reconstructs <code>T</code> from the stored payload
-with the stored <code>codecVersion</code>.</li>
+with the stored <a href="../cell_memory/MemoryCodec/version.html">version</a>.</li>
 <li><strong>Round trip:</strong> whatever <a href="../cell_memory/MemoryCodec/encode.html">encode</a> writes, <a href="../cell_memory/MemoryCodec/decode.html">decode</a> reads back.
 <a href="../cell_memory/MemoryCodec/verifyOnWrite.html">verifyOnWrite</a> asserts the invariant in debug and tests.</li>
 <li><strong>Error taxonomy:</strong> only <code>FormatException</code>, <code>TypeError</code> and
@@ -307,7 +307,7 @@ touched so the migrated payload is written back.
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

@@ -75,7 +75,8 @@ persistence reads <a href="../cell_memory/MemoryEvent.html">stored</a>; a listen
 the event happened:</p>
 <ol>
 <li><strong><a href="../cell_memory/MemoryEvent.html">loaded</a></strong> — the store returned an envelope on
-<a href="../cell_memory/MemoryCell/load.html">MemoryCell.load</a> or <code>MemoryCell.open(restore: true)</code>.</li>
+<a href="../cell_memory/MemoryCell/load.html">MemoryCell.load</a> or a <a href="../cell_memory/MemoryOpenMode.html">MemoryOpenMode.load</a>/<a href="../cell_memory/MemoryOpenMode.html">MemoryOpenMode.loadOrSeed</a>
+open.</li>
 <li><strong><a href="../cell_memory/MemoryEvent.html">applied</a></strong> — an accepted pulse became the retained value.</li>
 <li><strong><a href="../cell_memory/MemoryEvent.html">stored</a></strong> — a scheduled write completed successfully.</li>
 <li><strong><a href="../cell_memory/MemoryEvent.html">unloaded</a></strong> — <a href="../cell_memory/MemoryCell/unload.html">MemoryCell.unload</a> flushed and is about to stop
@@ -95,7 +96,7 @@ settled value). Under <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteM
 usually match — but not always, because a failed write is retried
 and emits no <code>stored</code> until it lands.</li>
 <li><strong><code>loaded</code> fires only on a store hit.</strong> A miss (empty store) emits
-nothing; the cell keeps <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a>'s <code>initial</code>. A listener
+nothing; the domain keeps its current value. A listener
 that needs "load finished, hit or miss" reads <a href="../cell_memory/MemoryCell/loaded.html">MemoryCell.loaded</a>
 after <code>await MemoryCell.load()</code>.</li>
 <li><strong><code>removed</code> always carries revision 0.</strong> After a delete there is no
@@ -117,7 +118,7 @@ book.
 happened. Switch on <code>pulse.event</code> to handle the five cases.
 <strong>When NOT to use:</strong> as a state — <a href="../cell_memory/MemoryEvent.html">MemoryEvent</a> describes an operation,
 not a value. The value is on <code>MemoryPulse.payload</code>.
-<strong>Live signature:</strong> <code>enum MemoryEvent</code> — pinned at <code>cell_memory: 1.0.0</code>.
+<strong>Live signature:</strong> <code>enum MemoryEvent</code> — pinned at <code>cell_memory: 1.0.1</code>.
 <strong>Do NOT confuse with:</strong> <code>TissueEvent</code> (a bitmask flag set, a different
 shape) or <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a> (a configuration choice, not an event).
 <strong>Guide:</strong> see the memory HowTo for "listening to a memory cell".
@@ -127,11 +128,14 @@ shape) or <a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a> (a c
 do on each event stays in a <code>cell_flow</code> instruction.
 <strong>Minimal compilable example</strong></p>
 <pre class="language-dart"><code class="language-dart">final store = InMemoryMemoryStore();
+final domain = Cell.state&lt;int&gt;(initial: 0);
 final cell = await MemoryCell.open&lt;int&gt;(
-  id: 'k',
-  store: store,
-  codec: JsonMemoryCodec&lt;int&gt;.identity(),
-  initial: 0,
+  domain.cell,
+  record: MemoryRecord&lt;int&gt;(
+    id: 'k',
+    store: store,
+    codec: JsonMemoryCodec&lt;int&gt;.identity(),
+  ),
 );
 final seen = &lt;MemoryEvent&gt;[];
 final obs = Cell.observe&lt;MemoryPulse&lt;int&gt;&gt;(
@@ -183,7 +187,7 @@ print(seen); // [stored]
 <dd>
   <p><code>load()</code> restored an envelope and is notifying listeners.</p>
 <p>Emitted once per store hit. A miss (empty store) emits nothing and
-leaves the cell at <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a>'s <code>initial</code>. Under a race with
+leaves the domain at its current value. Under a race with
 an in-flight pulse, the loaded value is dropped but the envelope's
 revision is still adopted; no <code>loaded</code> pulse is emitted in that case.</p>
   
@@ -460,7 +464,7 @@ the failed state. Reported on <code>errors</code> as well.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

@@ -1,6 +1,10 @@
-# Changelog
+## Memory (1.0.1)
 
-## 1.0.0
+Patch release — dependency floor only, no API changes.
+
+- `cell: ^3.1.0` — the unified async error-pulse core release.
+
+## Memory (1.0.0)
 
 The first release of `cell_memory`: durable memory cells over pluggable
 stores, in the domain-owned-value shape.

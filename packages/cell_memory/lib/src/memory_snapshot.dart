@@ -8,7 +8,7 @@ import 'envelope.dart';
 
 /// The lifecycle state of a memory cell's record.
 ///
-/// [MemoryCell.value] is a [MemorySnapshot]; this enum is the
+/// [MemoryCell.snapshot] is a [MemorySnapshot]; this enum is the
 /// snapshot's status axis.
 enum MemoryStatus {
   /// No baseline: nothing stored and nothing loaded yet.

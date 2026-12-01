@@ -59,15 +59,20 @@ class PulseRecorder extends CellBase {
   /// Pulses observed, in order.
   final pulses = <Pulse>[];
 
+  /// The observation handle installed by [linkRecorder]; retained so the
+  /// link outlives the call.
+  EgressHandle? link;
+
   /// Memory pulses observed, in order.
   List<MemoryPulse<T>> memory<T>() =>
       pulses.whereType<MemoryPulse<T>>().toList();
 }
 
-/// Links [recorder] downstream of [cell] through the cell's public
-/// synapses object.
+/// Links [recorder] downstream of [cell] through [Cell.observe], which
+/// registers on the cell's egress registry.
 Future<void> linkRecorder(MemoryCell<Object?> cell, PulseRecorder recorder) async {
-  final linked =
-      await cell.synapses.link(cell, downstreamCell: recorder);
-  assert(linked, 'link returned false');
+  recorder.link = Cell.observe<Pulse<dynamic>>(
+    source: cell,
+    effect: (pulse) => recorder.pulses.add(pulse),
+  );
 }

@@ -63,15 +63,36 @@
     </section>
     
 <section class="desc markdown">
-  <p>A <code>TestCell</code> that allows only the durability actions in <code>allow</code>.</p>
-<p>The only narrowing surface: a function passes only when the host
-maps it to an allowed action; a <code>MemoryCommand</code> always passes (its
-tear-off was already gated by <code>apply</code>); any other pulse passes
-only when <a href="../../cell_memory/MemoryAction.html">MemoryAction.apply</a> is allowed. Everything else fails
-closed — the framework's non-action shapes (null compensation/user
-slots, the apply arguments record, and the reply completer inside
-command arguments) are exempted explicitly because the command
-they belong to already passed the gate.</p>
+  <p>Creates a <code>TestCell</code> governance rule that restricts execution to a specific
+set of durability actions.</p>
+<h3 id="when-to-use">When to use</h3>
+<ul>
+<li><strong>Security Sandboxing</strong>: Use this to create a restricted view of a
+<a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a>, preventing certain operations like <code>remove</code> or <code>unload</code>
+in specific contexts.</li>
+<li><strong>Testing</strong>: Use this in unit tests to verify that a component only
+attempts to perform the storage actions it is authorized to use.</li>
+<li><strong>Read-Only Mode</strong>: Pass a set containing only <a href="../../cell_memory/MemoryAction.html">MemoryAction.load</a> to
+effectively lock the cell against mutations.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<p>This method returns a <code>TestCell</code> that intercepts every interaction attempt.
+It performs the following checks:</p>
+<ol>
+<li><strong>Commands</strong>: If the object is a <code>MemoryCommand</code>, it is permitted
+immediately as its validity was checked when the command was minted.</li>
+<li><strong>Signal Pulses</strong>: Standard pulses are only allowed if
+<a href="../../cell_memory/MemoryAction.html">MemoryAction.apply</a> is present in the <code>allow</code> set.</li>
+<li><strong>Action Tear-offs</strong>: If a function is passed, the rule identifies if
+it is one of this cell's durability actions (like <code>load</code> or <code>save</code>).
+The call is allowed only if that specific action is in the <code>allow</code> set.</li>
+<li><strong>Infrastructure Support</strong>: Parameters like positional/named arguments,
+null values, and <a href="https://api.flutter.dev/flutter/dart-async/Completer-class.html">Completer</a> objects are explicitly allowed to ensure
+the internal command pipeline functions correctly.</li>
+</ol>
+<h3 id="errors">Errors</h3>
+<p>Any interaction not explicitly recognized or authorized by the <code>allow</code> set
+results in a "fail-closed" state, where the interaction is denied.</p>
 </section>
 
 
@@ -86,7 +107,7 @@ they belong to already passed the gate.</p>
         if (object is Function) {
           final h = host;
           if (h is MemoryCell) {
-            final action = h.actionOf(object);
+            final action = h._actionOf(object);
             if (action != null) return allow.contains(action);
           }
           return false;
@@ -138,7 +159,7 @@ they belong to already passed the gate.</p>
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

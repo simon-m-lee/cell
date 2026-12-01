@@ -28,7 +28,7 @@ typedef MemoryCellSlots<T> = ({
   MemoryWritePolicy policy,
   MemoryScheduler scheduler,
   MemoryClock clock,
-  Cell domain,
+  Cell source,
   T? Function()? read,
   FutureOr<bool> Function(T value)? hydrate,
   T? Function(Pulse pulse)? project,
@@ -36,6 +36,7 @@ typedef MemoryCellSlots<T> = ({
   Duration? ttl,
   bool ownsStore,
   MemoryRuntime<T> runtime,
+  Map<MemoryAction, Instruction<MemoryCell<T>, Pulse, Pulse>> catalog,
 });
 
 /// The one mutable holder of a [MemoryCell]'s durability state.
@@ -261,6 +262,10 @@ class MemoryCellNucleus<T> extends NucleusBase {
   ///
   /// Same shape as [ValueNucleus.evolve]. `synapses` defaults to
   /// enabled so the derivative keeps a working egress registry.
+  /// [slots] is normally omitted (the derivative walks to the
+  /// principal's slots); [MemoryCell.fromNucleus] passes a full record
+  /// when a surface must carry its own instruction catalog (see
+  /// [MemoryCell.fromNucleus]).
   MemoryCellNucleus.evolve({
     Cell? bind,
     Context? context,
@@ -269,6 +274,7 @@ class MemoryCellNucleus<T> extends NucleusBase {
     Synapses? synapses,
     EphemeralPolicy? ephemeralPolicy,
     Record? user,
+    MemoryCellSlots<T>? slots,
     MemoryCellNucleus<T>? overrideNucleus,
     required MemoryCellNucleus<T> principal,
   }) : this._(((
@@ -281,6 +287,7 @@ class MemoryCellNucleus<T> extends NucleusBase {
         synapses: synapses ?? Synapses.enabled,
         user: user,
         ephemeralPolicy: ephemeralPolicy,
+        others: slots == null ? null : (slots: slots),
       ),
   principal: principal,
   )));

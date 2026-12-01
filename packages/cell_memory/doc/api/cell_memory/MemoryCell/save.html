@@ -62,9 +62,14 @@
     </section>
     
 <section class="desc markdown">
-  <p>Writes the current domain value when the encoded payload differs
-from the stored baseline. Returns the committed envelope, or
-<code>null</code> when there was nothing to write.</p>
+  <p>Attempts to write the current in-memory state to the persistent store.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>The cell encodes the source value, increments the local revision,
+and sends a write request to the store. If the write fails due
+to a revision mismatch, the configured <a href="../../cell_memory/MemoryConflictPolicy-class.html">MemoryConflictPolicy</a> is
+triggered.</p>
+<p>Returns a future that completes once the store has acknowledged the
+write or the conflict has been resolved.</p>
 </section>
 
 
@@ -113,7 +118,7 @@ from the stored baseline. Returns the committed envelope, or
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.0
+      1.0.1
   </span>
   
 </footer>
