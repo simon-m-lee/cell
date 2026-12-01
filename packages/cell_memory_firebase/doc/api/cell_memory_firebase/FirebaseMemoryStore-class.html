@@ -66,7 +66,7 @@ caller already has — rules still require the request token's uid to
 equal that path segment. One store per session: the uid is fixed at
 construction, so close the store (and its cells) on sign-out and build
 a fresh one after the next sign-in.</p>
-<p>Connectivity is load-bearing: reads use <a href="https://pub.dev/documentation/cloud_firestore_platform_interface/6.6.12/cloud_firestore_platform_interface/Source.html">Source.server</a> by default (no
+<p>Connectivity is load-bearing: reads use <a href="https://pub.dev/documentation/cloud_firestore_platform_interface/8.0.7/cloud_firestore_platform_interface/Source.html">Source.server</a> by default (no
 silent stale-cache load; an offline read surfaces as
 <code>MemoryIoException</code>), and writes are <code>runTransaction</code> calls that always
 need the server. Offline edits are not queued — the caller decides what
@@ -93,7 +93,7 @@ the envelope returned to the caller carries the client-side stamp.</p>
     <h2>Constructors</h2>
     <dl class="constructor-summary-list">
         <dt id="FirebaseMemoryStore.new" class="callable">
-          <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/FirebaseMemoryStore.html">FirebaseMemoryStore</a></span><span class="signature">({<span class="parameter" id="-param-firestore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/cloud_firestore/5.6.12/cloud_firestore/FirebaseFirestore-class.html">FirebaseFirestore</a></span> <span class="parameter-name">firestore</span>, </span><span class="parameter" id="-param-uid"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">uid</span>, </span><span class="parameter" id="-param-readSource"><span class="type-annotation"><a href="https://pub.dev/documentation/cloud_firestore_platform_interface/6.6.12/cloud_firestore_platform_interface/Source.html">Source</a></span> <span class="parameter-name">readSource</span> = <span class="default-value">Source.server</span>, </span><span class="parameter" id="-param-transactionTimeout"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">transactionTimeout</span> = <span class="default-value">const Duration(seconds: 30)</span>, </span><span class="parameter" id="-param-transactionMaxAttempts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">transactionMaxAttempts</span> = <span class="default-value">5</span></span>})</span>
+          <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/FirebaseMemoryStore.html">FirebaseMemoryStore</a></span><span class="signature">({<span class="parameter" id="-param-firestore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/cloud_firestore/6.10.2/cloud_firestore/FirebaseFirestore-class.html">FirebaseFirestore</a></span> <span class="parameter-name">firestore</span>, </span><span class="parameter" id="-param-uid"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">uid</span>, </span><span class="parameter" id="-param-readSource"><span class="type-annotation"><a href="https://pub.dev/documentation/cloud_firestore_platform_interface/8.0.7/cloud_firestore_platform_interface/Source.html">Source</a></span> <span class="parameter-name">readSource</span> = <span class="default-value">Source.server</span>, </span><span class="parameter" id="-param-transactionTimeout"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">transactionTimeout</span> = <span class="default-value">const Duration(seconds: 30)</span>, </span><span class="parameter" id="-param-transactionMaxAttempts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">transactionMaxAttempts</span> = <span class="default-value">5</span></span>})</span>
         </dt>
         <dd>
           Creates a store for <code>uid</code> over <code>firestore</code>.
@@ -165,7 +165,7 @@ the envelope returned to the caller carries the client-side stamp.</p>
     <dl class="callables">
         <dt id="close" class="callable">
   <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/close.html">close</a></span><span class="signature">(<wbr>)
-    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
   </span>
   
 
@@ -179,7 +179,7 @@ first close's future. Late calls throw <code>StateError</code>.
 
         <dt id="list" class="callable">
   <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/list.html">list</a></span><span class="signature">(<wbr>)
-    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/List-class.html">List</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>&gt;</span></span>&gt;</span></span>
   </span>
   
 
@@ -206,7 +206,7 @@ expired rows (C3, C7). Order is unspecified.
 
         <dt id="purgeExpired" class="callable">
   <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/purgeExpired.html">purgeExpired</a></span><span class="signature">(<wbr>{<span class="parameter" id="purgeExpired-param-now"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">now</span></span>})
-    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>&gt;</span></span>
   </span>
   
 
@@ -219,7 +219,7 @@ expired rows (C3, C7). Order is unspecified.
 
         <dt id="read" class="callable">
   <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/read.html">read</a></span><span class="signature">(<wbr><span class="parameter" id="read-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)
-    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">MemoryEnvelope?</span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">MemoryEnvelope?</span>&gt;</span></span>
   </span>
   
 
@@ -233,7 +233,7 @@ expired (C1, C3).
 
         <dt id="remove" class="callable">
   <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/remove.html">remove</a></span><span class="signature">(<wbr><span class="parameter" id="remove-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, {</span><span class="parameter" id="remove-param-ifVersion"><span class="type-annotation">MemoryVersion?</span> <span class="parameter-name">ifVersion</span></span>})
-    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
   </span>
   
 
@@ -259,7 +259,7 @@ expired (C1, C3).
 
         <dt id="write" class="callable">
   <span class="name"><a href="../cell_memory_firebase/FirebaseMemoryStore/write.html">write</a></span><span class="signature">(<wbr><span class="parameter" id="write-param-draft"><span class="type-annotation">MemoryDraft</span> <span class="parameter-name">draft</span>, {</span><span class="parameter" id="write-param-expected"><span class="type-annotation">MemoryVersion?</span> <span class="parameter-name">expected</span></span>})
-    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">MemoryEnvelope</span>&gt;</span></span>
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">MemoryEnvelope</span>&gt;</span></span>
   </span>
   
 
@@ -356,7 +356,7 @@ nor <code>..</code>. Rejected before a request is sent.
 <footer>
   <span class="no-break">
     cell_memory_firebase
-      1.0.0
+      1.0.1
   </span>
   
 </footer>

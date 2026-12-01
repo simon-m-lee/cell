@@ -1,3 +1,9 @@
+## 1.0.1
+
+- Raise the Firebase floor to the supported majors (cloud_firestore
+  ^6.0.0, firebase_core ^4.0.0) and add the walk-through
+  Flutter example (example/) for the full 160-point pub.dev score.
+
 # Changelog
 
 ## Memory-Firebase (1.0.0)

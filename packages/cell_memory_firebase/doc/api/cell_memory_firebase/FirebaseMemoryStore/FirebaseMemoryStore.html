@@ -54,9 +54,9 @@
 
     <section class="multi-line-signature">
       
-      <span class="name ">FirebaseMemoryStore</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="-param-firestore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/cloud_firestore/5.6.12/cloud_firestore/FirebaseFirestore-class.html">FirebaseFirestore</a></span> <span class="parameter-name">firestore</span>, </span></li>
+      <span class="name ">FirebaseMemoryStore</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="-param-firestore"><span>required</span> <span class="type-annotation"><a href="https://pub.dev/documentation/cloud_firestore/6.10.2/cloud_firestore/FirebaseFirestore-class.html">FirebaseFirestore</a></span> <span class="parameter-name">firestore</span>, </span></li>
 <li><span class="parameter" id="-param-uid"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">uid</span>, </span></li>
-<li><span class="parameter" id="-param-readSource"><span class="type-annotation"><a href="https://pub.dev/documentation/cloud_firestore_platform_interface/6.6.12/cloud_firestore_platform_interface/Source.html">Source</a></span> <span class="parameter-name">readSource</span> = <span class="default-value">Source.server</span>, </span></li>
+<li><span class="parameter" id="-param-readSource"><span class="type-annotation"><a href="https://pub.dev/documentation/cloud_firestore_platform_interface/8.0.7/cloud_firestore_platform_interface/Source.html">Source</a></span> <span class="parameter-name">readSource</span> = <span class="default-value">Source.server</span>, </span></li>
 <li><span class="parameter" id="-param-transactionTimeout"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">transactionTimeout</span> = <span class="default-value">const Duration(seconds: 30)</span>, </span></li>
 <li><span class="parameter" id="-param-transactionMaxAttempts"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">transactionMaxAttempts</span> = <span class="default-value">5</span>, </span></li>
 </ol>})
@@ -68,8 +68,8 @@
 or one containing <code>/</code> throws <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> before any request;
 other uid grammars are the auth provider's business and surface at
 request time.</p>
-<p><code>readSource</code> selects the get source (<a href="https://pub.dev/documentation/cloud_firestore_platform_interface/6.6.12/cloud_firestore_platform_interface/Source.html">Source.server</a> by default: a
-load never silently returns stale cached state; pass <a href="https://pub.dev/documentation/cloud_firestore_platform_interface/6.6.12/cloud_firestore_platform_interface/Source.html">Source.cache</a> to
+<p><code>readSource</code> selects the get source (<a href="https://pub.dev/documentation/cloud_firestore_platform_interface/8.0.7/cloud_firestore_platform_interface/Source.html">Source.server</a> by default: a
+load never silently returns stale cached state; pass <a href="https://pub.dev/documentation/cloud_firestore_platform_interface/8.0.7/cloud_firestore_platform_interface/Source.html">Source.cache</a> to
 opt back into cache reads).</p>
 <p><code>transactionTimeout</code> and <code>transactionMaxAttempts</code> tune
 <code>runTransaction</code> (SDK defaults: 30 s, 5 attempts).</p>
@@ -125,7 +125,7 @@ opt back into cache reads).</p>
 <footer>
   <span class="no-break">
     cell_memory_firebase
-      1.0.0
+      1.0.1
   </span>
   
 </footer>
