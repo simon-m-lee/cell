@@ -16,10 +16,26 @@ pubspec.lock
 !/packages/cell_skin/**
 !/packages/cell_flutter/
 !/packages/cell_flutter/**
+!/packages/cell_flutter_compat/
+!/packages/cell_flutter_compat/**
+!/packages/cell_flutter_migration/
+!/packages/cell_flutter_migration/**
+!/packages/cell_flutter_router/
+!/packages/cell_flutter_router/**
+!/packages/cell_flutter_persistence/
+!/packages/cell_flutter_persistence/**
+!/packages/cell_flutter_lints/
+!/packages/cell_flutter_lints/**
+!/packages/cell_flutter_devtools/
+!/packages/cell_flutter_devtools/**
 !/packages/cell_memory/
 !/packages/cell_memory/**
 !/packages/cell_memory_firebase/
 !/packages/cell_memory_firebase/**
+!/packages/cell_memory_sqlite/
+!/packages/cell_memory_sqlite/**
+!/packages/cell_tissue_memory/
+!/packages/cell_tissue_memory/**
 /demo/**
 /skills_lint.yaml
 
