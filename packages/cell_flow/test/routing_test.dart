@@ -207,8 +207,8 @@ void main() {
       await b.gate.emitAsync(3);
       await b.probe.settle();
       expect(b.probe.payloads, [
-        (matched: true, value: 2),
-        (matched: false, value: 3),
+        (matched: true, snapshot: 2),
+        (matched: false, snapshot: 3),
       ]);
       expect(b.probe.steps,
           containsAll(['PartitionTag.then', 'PartitionTag.else']));

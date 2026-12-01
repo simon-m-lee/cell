@@ -1,7 +1,7 @@
 # cell_flow package - Test Verification Report
 
-**Generated:** 2026-11-29
-**Package:** cell_flow (v1.3.0)
+**Generated:** 2026-12-01
+**Package:** cell_flow (v1.3.1)
 **Test Files Analyzed:** 47
 **Total Tests:** 1092 (0 skipped)
 
@@ -77,7 +77,7 @@ This file is **generated**. Edit the script flags or the stub sections at the bo
 
 ### Snapshot
 
-Last `dart test` is **green**: **1092 passed**, 0 failed (exit 0).
+Last `dart test` is **red**: 1091 passed, **1 failed** (exit 1).
 
 `lib/` line coverage is **96.3%** (5557 / 5768).
 
@@ -90,7 +90,7 @@ No `lib/` file is below 70% in this lcov.
 | **Total Test Files** | 47 |
 | **Total Tests** | 1092 |
 | **Skipped** | 0 |
-| **Last full run** | 1092 passed, 0 failed, 0 skipped (exit 0) |
+| **Last full run** | 1091 passed, 1 failed, 0 skipped (exit 1) |
 | **Test Groups** | 452 (`group(` declarations) |
 | **Async-ish tests** | ~1016 (heuristic) |
 | **Line coverage (`lib/`)** | **96.3%** (5557 / 5768) |
@@ -101,9 +101,9 @@ No `lib/` file is below 70% in this lcov.
 
 | # | File | Lines | Tests | Size | Focus |
 |---|------|------:|------:|------:|-------|
-| 1 | ai_guide_examples_test.dart | 43 | 3 | 1.7 KB | ai guide examples test |
+| 1 | ai_guide_examples_test.dart | 43 | 3 | 1.6 KB | ai guide examples test |
 | 2 | ai_preflight_test.dart | 22 | 1 | 0.8 KB | ai preflight test |
-| 3 | ai_tissue_command_test.dart | 1,195 | 59 | 40.0 KB | ai tissue command test; groups: TissueVerb / verbByName, TissueCommand, Reject, systemPrompt, AiConfig, StubInterpreter… |
+| 3 | ai_tissue_command_test.dart | 1,195 | 59 | 38.8 KB | ai tissue command test; groups: TissueVerb / verbByName, TissueCommand, Reject, systemPrompt, AiConfig, StubInterpreter… |
 | 4 | api_chooser_up_to_date_test.dart | 36 | 2 | 1.4 KB | api chooser up to date test |
 | 5 | async_expand_test.dart | 365 | 24 | 11.7 KB | async expand test; groups: AsyncExpand, AsyncExpandConcurrent, AsyncExpandLatest, AsyncExpandExhaust, edges, performance… |
 | 6 | async_fold_test.dart | 360 | 20 | 11.3 KB | async fold test; groups: AsyncFold snapshot, AsyncFoldLatest snapshot, AsyncFoldExhaust snapshot, edges, performance, AsyncFold extra… |
@@ -137,7 +137,7 @@ No `lib/` file is below 70% in this lcov.
 | 34 | routing_test.dart | 453 | 29 | 13.9 KB | routing test; groups: Iif, RouteWhen, RouteByKey, PartitionTag, Iif extra, RouteWhen extra… |
 | 35 | sample_test.dart | 263 | 16 | 8.4 KB | sample test; groups: Sample, SampleTime, Audit, AuditTime, edges, performance… |
 | 36 | scan_test.dart | 278 | 16 | 8.3 KB | scan test; groups: Scan, ScanSeeded, ScanIndexed, Scan extra, ScanSeeded extra, ScanIndexed extra… |
-| 37 | seam_test.dart | 89 | 2 | 2.8 KB | seam test |
+| 37 | seam_test.dart | 89 | 2 | 2.7 KB | seam test |
 | 38 | share_test.dart | 293 | 19 | 9.0 KB | share test; groups: Share, ShareLatest, ShareReplay, ShareReplayStart, Share extra, ShareLatest extra… |
 | 39 | skip_test.dart | 392 | 26 | 11.7 KB | skip test; groups: Skip, SkipWhile, SkipUntil, SkipUntilTime, SkipFirst, SkipLast… |
 | 40 | start_with_test.dart | 293 | 21 | 9.4 KB | start with test; groups: StartWith, StartWithValue, StartWithMany, StartWithFactory, StartWith extra, StartWithMany extra… |
@@ -148,7 +148,7 @@ No `lib/` file is below 70% in this lcov.
 | 45 | timeout_test.dart | 323 | 19 | 10.6 KB | timeout test; groups: Timeout, TimeoutWithError, TimeoutWithFallback, TimeoutFirst, TimeoutLast, Timeout extra… |
 | 46 | window_test.dart | 295 | 17 | 8.7 KB | window test; groups: WindowCount, WindowSize, WindowTime, WindowWhen, WindowCount extra, WindowTime extra… |
 | 47 | zip_test.dart | 249 | 14 | 7.1 KB | zip test; groups: ZipWith, Zip, ZipAll, edges, performance, ZipWith extra… |
-| **Total** | | **16,807** | **1092** | **526.5 KB** | |
+| **Total** | | **16,807** | **1092** | **525.2 KB** | |
 
 ---
 
@@ -2188,15 +2188,14 @@ dart test \
 
 | Passed | Failed | Skipped | Exit |
 |-------:|-------:|--------:|-----:|
-| 1092 | 0 | 0 | 0 |
+| 1091 | 1 | 0 | 1 |
 
-Status: **green**.
+Status: **red**.
 
 <details><summary>tail of test log</summary>
 
 ```
-bodies from_stream                                                                                                   
-00:10 +1089: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_stream                                                                                                   
+1: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_stream                                                                                                
 â”€â”€ FromStream Operators Demo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 1. FromStream
@@ -2221,9 +2220,9 @@ bodies from_stream
 
 â”€â”€ finished â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-00:10 +1090: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_stream                                                                                                   
-00:10 +1090: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                          
-00:10 +1090: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                          
+00:09 +1089 -1: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_stream                                                                                                
+00:09 +1089 -1: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                       
+00:09 +1089 -1: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                       
 â”€â”€ Race Operators Demo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 1. Race - fastest future
@@ -2244,9 +2243,9 @@ bodies from_stream
 
 â”€â”€ finished â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-00:10 +1091: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                          
-00:10 +1091: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                   
-00:10 +1091: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                   
+00:09 +1090 -1: test/instruction_demo_test.dart: instruction demo mains emit through bodies race                                                                                                       
+00:09 +1090 -1: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                
+00:09 +1090 -1: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                
 â”€â”€ FromFuture Operators Demo â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 1. FromFuture - One-shot load
@@ -2287,8 +2286,11 @@ bodies from_stream
 
 â”€â”€ finished â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-00:11 +1092: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                   
-00:11 +1092: All tests passed!
+00:10 +1091 -1: test/instruction_demo_test.dart: instruction demo mains emit through bodies from_future                                                                                                
+00:10 +1091 -1: Some tests failed.                                                                                                                                                                     
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.
 ```
 
 </details>
@@ -2358,9 +2360,9 @@ bodies from_stream
 
 ```
 test/
-├── ai_guide_examples_test.dart  (3 tests, 1.7 KB, 43 lines)
+├── ai_guide_examples_test.dart  (3 tests, 1.6 KB, 43 lines)
 ├── ai_preflight_test.dart  (1 tests, 0.8 KB, 22 lines)
-├── ai_tissue_command_test.dart  (59 tests, 40.0 KB, 1,195 lines)
+├── ai_tissue_command_test.dart  (59 tests, 38.8 KB, 1,195 lines)
 ├── api_chooser_up_to_date_test.dart  (2 tests, 1.4 KB, 36 lines)
 ├── async_expand_test.dart  (24 tests, 11.7 KB, 365 lines)
 ├── async_fold_test.dart  (20 tests, 11.3 KB, 360 lines)
@@ -2394,7 +2396,7 @@ test/
 ├── routing_test.dart  (29 tests, 13.9 KB, 453 lines)
 ├── sample_test.dart  (16 tests, 8.4 KB, 263 lines)
 ├── scan_test.dart  (16 tests, 8.3 KB, 278 lines)
-├── seam_test.dart  (2 tests, 2.8 KB, 89 lines)
+├── seam_test.dart  (2 tests, 2.7 KB, 89 lines)
 ├── share_test.dart  (19 tests, 9.0 KB, 293 lines)
 ├── skip_test.dart  (26 tests, 11.7 KB, 392 lines)
 ├── start_with_test.dart  (21 tests, 9.4 KB, 293 lines)
@@ -2409,4 +2411,4 @@ test/
 
 **Total lines of test code:** 16,807
 
-*Generated 2026-11-29 by generate_test_verification.py*
+*Generated 2026-12-01 by generate_test_verification.py*

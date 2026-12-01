@@ -1,10 +1,9 @@
-# Changelog
+## Flow (1.3.1) - Cell 3.1.0 Dependency
 
-All notable changes to **cell_flow** are documented in this file.
+Patch release — dependency floor only, no API changes.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Version numbers follow [SemVer](https://semver.org/). **Flow** is the
-release codename; it is not part of the SemVer string.
+- `cell: ^3.1.0` — the unified async error-pulse core release
+  (`fromStream` / `asyncMap` failures now emit `type: 'error'` pulses).
 
 ## Flow (1.3.0) - Cell 3.0.0 Dependency
 

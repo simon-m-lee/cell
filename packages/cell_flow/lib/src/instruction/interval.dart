@@ -336,7 +336,7 @@ class Interval extends FlowInstructionBase<Cell, Pulse, Pulse> {
 /// A [FlowInstruction] that emits a custom value at each tick (Rx `interval` + map).
 ///
 /// [IntervalWithValue] is similar to [Interval] but allows you to specify
-/// what value to emit at each tick. You can either provide a fixed [value]
+/// what value to emit at each tick. You can either provide a fixed [snapshot]
 /// or a [valueOf] function that computes the value from the tick index.
 ///
 /// ### When to use
@@ -383,7 +383,7 @@ class Interval extends FlowInstructionBase<Cell, Pulse, Pulse> {
 /// 2. A `Timer.periodic` is started with the specified [period].
 /// 3. On each tick, the [valueOf] function is called with the current [tick].
 /// 4. The returned value is emitted.
-/// 5. If [value] is provided instead of [valueOf], that fixed value is
+/// 5. If [snapshot] is provided instead of [valueOf], that fixed value is
 ///    emitted on every tick.
 /// 6. The [tick] counter increments by 1 each emission.
 /// 7. If [maxTicks] is set, the timer stops after that many emissions.
@@ -391,9 +391,9 @@ class Interval extends FlowInstructionBase<Cell, Pulse, Pulse> {
 ///
 /// ### Parameters:
 /// - [period]: **The Tick Interval.** The duration between each emission.
-/// - [value]: **Fixed Value.** Optional. Emitted on every tick if provided.
+/// - [snapshot]: **Fixed Value.** Optional. Emitted on every tick if provided.
 /// - [valueOf]: **Value Function.** Optional. Computes the value from the
-///   tick index. Must be provided if [value] is not.
+///   tick index. Must be provided if [snapshot] is not.
 /// - [maxTicks]: **Maximum Emissions.** Optional. Stops after this many ticks.
 /// - [resetOnSource]: **Reset on Trigger.** If `true`, a later source pulse
 ///   resets the counter to 0. Defaults to `false`.
@@ -739,9 +739,9 @@ class IntervalWithState<A> extends FlowInstructionBase<Cell, Pulse, Pulse> {
 ///
 /// ### Parameters:
 /// - [delay]: **The Delay Duration.** The time to wait before emission.
-/// - [value]: **Fixed Value.** Optional. Emitted when the timer fires.
+/// - [snapshot]: **Fixed Value.** Optional. Emitted when the timer fires.
 /// - [valueOf]: **Value Function.** Optional. Computes the value when
-///   the timer fires. Must be provided if [value] is not.
+///   the timer fires. Must be provided if [snapshot] is not.
 /// - [onError]: **Error Handler.** Optional callback for handling errors.
 /// - [user]: **User Metadata.** Optional metadata.
 ///

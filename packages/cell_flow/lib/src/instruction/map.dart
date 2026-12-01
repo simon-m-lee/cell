@@ -232,7 +232,7 @@ Pulse<T> _out<T>(T value, Pulse trigger, Cell? cell, String step) {
 /// **Layer:** Flow — projection operator (Rx `map`). Not a Cell factory, not a Tissue book.
 /// **When to use:** project a rich `*Decision` onto the narrow seam enum — required on the Cell-variant chain; **never** inside the custom instruction.
 /// **When NOT to use:** emitting a level directly from the decision itself (the instruction emits the rich decision; `MapValue` narrows it).
-/// **Live signature:** `MapValue<S, T>(T Function(S value) project, {MapErrorHandler? onError, dynamic user})` — pinned at `cell_flow: 1.3.0`
+/// **Live signature:** `MapValue<S, T>(T Function(S value) project, {MapErrorHandler? onError, dynamic user})` — pinned at `cell_flow: 1.3.1`
 /// **Do NOT confuse with:** `Map` (dart:core, a data structure; this is a Flow projection operator).
 /// **Guide:** `HowTo-Mitose-Flow.md` §3.2 "Transform" (#flow-transform)
 /// **Example:** `example/cell_flow_example.dart`
@@ -289,7 +289,7 @@ class MapValue<S, T> extends FlowInstructionBase<Cell, Pulse, Pulse> {
 // MapTo - Constant Mapping
 // ─────────────────────────────────────────────────────────────
 
-/// A [FlowInstruction] that emits [value] for every typed pulse
+/// A [FlowInstruction] that emits [snapshot] for every typed pulse
 /// (Rx `mapTo`).
 ///
 /// [MapTo] is a specialized mapping operator that always emits the
@@ -332,12 +332,12 @@ class MapValue<S, T> extends FlowInstructionBase<Cell, Pulse, Pulse> {
 ///
 /// ### How it works
 /// 1. Each incoming pulse is type-checked.
-/// 2. If the type matches, the constant [value] is emitted.
+/// 2. If the type matches, the constant [snapshot] is emitted.
 /// 3. The input value is ignored (only the type is checked).
 /// 4. The emitted pulse gets the step `'MapTo'` for provenance.
 ///
 /// ### Parameters:
-/// - [value]: **Constant Value.** The value to emit for every input.
+/// - [snapshot]: **Constant Value.** The value to emit for every input.
 /// - [onError]: **Error Handler.** Optional callback for handling errors.
 /// - [user]: **User Metadata.** Optional metadata.
 ///

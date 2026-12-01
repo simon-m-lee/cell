@@ -343,7 +343,7 @@ class Reduce<S, A> extends FlowInstructionBase<Cell, Pulse, Pulse> {
 
   /// The shared snapshot containing the current state.
   ///
-  /// Use this to access the [value] and [generation] from outside
+  /// Use this to access the [snapshot] and [generation] from outside
   /// the instruction.
   ///
   /// ### Example
@@ -704,7 +704,7 @@ class ReduceMachine<E, A> extends FlowInstructionBase<Cell, Pulse, Pulse> {
 
   /// The shared snapshot containing the current state.
   ///
-  /// Use this to access the [value] and [generation] from outside
+  /// Use this to access the [snapshot] and [generation] from outside
   /// the instruction.
   ///
   /// ### Example

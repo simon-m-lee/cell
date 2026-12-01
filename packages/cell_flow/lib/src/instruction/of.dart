@@ -471,12 +471,12 @@ class Range extends FlowInstructionBase<Cell, Pulse, Pulse> {
 ///
 /// ### How it works
 /// 1. The first source pulse arms the instruction.
-/// 2. [value] is emitted [count] times.
+/// 2. [snapshot] is emitted [count] times.
 /// 3. Later pulses are ignored.
 /// 4. Each emitted value gets the step `'Repeat'` for provenance.
 ///
 /// ### Parameters:
-/// - [value]: **The Value to Repeat.** The value to emit multiple times.
+/// - [snapshot]: **The Value to Repeat.** The value to emit multiple times.
 /// - [count]: **Number of Repetitions.** How many times to emit the value.
 ///   Defaults to 1.
 /// - [onError]: **Error Handler.** Optional callback for handling errors.
