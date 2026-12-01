@@ -12,6 +12,10 @@ pubspec.lock
 !/packages/
 !/packages/cell/
 !/packages/cell/**
+!/packages/cell_flow/
+!/packages/cell_flow/**
+!/packages/cell_tissue/
+!/packages/cell_tissue/**
 !/packages/cell_skin/
 !/packages/cell_skin/**
 !/packages/cell_flutter/
