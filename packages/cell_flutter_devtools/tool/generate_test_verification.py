@@ -238,7 +238,15 @@ def run_tests(package: Path, files: list[Path], coverage: bool, runner: str) -> 
         for f in files
     ]
     print("+", " ".join(cmd), file=sys.stderr)
-    proc = subprocess.run(cmd, cwd=package, capture_output=True, text=True, shell=False)
+    proc = subprocess.run(
+        cmd,
+        cwd=package,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        shell=False,
+    )
     out = proc.stdout + "\n" + proc.stderr
     passed = failed = skipped = 0
     summaries = list(_SUMMARY_RE.finditer(out))

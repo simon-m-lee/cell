@@ -1,3 +1,9 @@
+## 0.2.0
+
+- `cell: ^3.1.0` floor — the unified async error pulses release.
+- `registerCellDevTools` and the ledger-inspection surface are unchanged;
+  this is a dependency-floor release in the cell_flutter 2.0.0-beta line.
+
 # Changelog
 
 ## 0.1.0

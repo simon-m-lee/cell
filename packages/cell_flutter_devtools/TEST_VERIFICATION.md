@@ -1,7 +1,7 @@
 # cell_flutter_devtools package - Test Verification Report
 
-**Generated:** 2026-11-21
-**Package:** cell_flutter_devtools (v0.1.0)
+**Generated:** 2026-12-01
+**Package:** cell_flutter_devtools (v0.2.0)
 **Test Files Analyzed:** 1
 **Total Tests:** 7 (0 skipped)
 
@@ -53,8 +53,8 @@ Last `dart test` is **green**: **7 passed**, 0 failed (exit 0).
 
 | # | File | Lines | Tests | Size | Focus |
 |---|------|------:|------:|------:|-------|
-| 1 | cell_devtools_test.dart | 116 | 7 | 3.5 KB | cell devtools; groups: serializeReceipt, buildCellLedgerResponse, registerCellDevTools |
-| **Total** | | **116** | **7** | **3.5 KB** | |
+| 1 | cell_devtools_test.dart | 116 | 7 | 3.4 KB | cell devtools; groups: serializeReceipt, buildCellLedgerResponse, registerCellDevTools |
+| **Total** | | **116** | **7** | **3.4 KB** | |
 
 ---
 
@@ -65,12 +65,12 @@ The provider surface is inventoried: the top-level barrel (`cell_flutter_devtool
 | Area | Files | Lines | Size |
 |------|------:|------:|-----:|
 | top-level entry points | 1 | 29 | 0.9 KB |
-| `lib/src/` — implementation | 1 | 131 | 4.6 KB |
+| `lib/src/` — implementation | 1 | 131 | 4.5 KB |
 
 | File | Lines | Size |
 |------|------:|-----:|
 | `lib/cell_flutter_devtools.dart` | 29 | 0.9 KB |
-| `lib/src/cell_devtools.dart` | 131 | 4.6 KB |
+| `lib/src/cell_devtools.dart` | 131 | 4.5 KB |
 
 ---
 
@@ -156,9 +156,9 @@ Status: **green**.
 
 ```
 test/
-├── cell_devtools_test.dart  (7 tests, 3.5 KB, 116 lines)
+├── cell_devtools_test.dart  (7 tests, 3.4 KB, 116 lines)
 ```
 
 **Total lines of test code:** 116
 
-*Generated 2026-11-21 by generate_test_verification.py*
+*Generated 2026-12-01 by generate_test_verification.py*

@@ -28,7 +28,7 @@ inside your app (for in-app display, use
 
    ```yaml
    dev_dependencies:
-     cell_flutter_devtools: ^0.1.0
+     cell_flutter_devtools: ^0.2.0
    ```
 
 2. Register the ledger in `main()`:

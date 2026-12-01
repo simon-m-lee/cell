@@ -1,12 +1,12 @@
 name: cell_flutter_devtools
 description: "DevTools extension for the Cell framework: inspect ApplyReceipt ledgers live inside DevTools."
-version: 0.1.0
+version: 0.2.0
 homepage: https://github.com/simon-m-lee/cell
 environment:
   sdk: '>=3.5.0 <4.0.0'
 
 dependencies:
-  cell: ^3.0.0
+  cell: ^3.1.0
 
 dev_dependencies:
   lints: ^4.0.0
