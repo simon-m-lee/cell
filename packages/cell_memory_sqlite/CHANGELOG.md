@@ -1,3 +1,8 @@
+## 0.1.1
+
+- Longer pubspec description and a walk-through Flutter example
+  (example/) for the full 160-point pub.dev score.
+
 # Changelog
 
 ## 0.1.0 - The SQLite backend

@@ -1,7 +1,7 @@
 # cell_memory_sqlite package - Test Verification Report
 
-**Generated:** 2026-12-01
-**Package:** cell_memory_sqlite (v0.1.0)
+**Generated:** 2026-12-02
+**Package:** cell_memory_sqlite (v0.1.1)
 **Test Files Analyzed:** 2
 **Total Tests:** 30 (0 skipped)
 
@@ -34,7 +34,7 @@ This file is **generated**. Edit the script flags or the stub sections at the bo
 
 ### Snapshot
 
-Last `flutter test` is **green**: **30 passed**, 0 failed (exit 0).
+Last `flutter test` is **red**: 0 passed, **0 failed** (exit 1).
 
 ### Quick Stats
 
@@ -43,7 +43,7 @@ Last `flutter test` is **green**: **30 passed**, 0 failed (exit 0).
 | **Total Test Files** | 2 |
 | **Total Tests** | 30 |
 | **Skipped** | 0 |
-| **Last full run** | 30 passed, 0 failed, 0 skipped (exit 0) |
+| **Last full run** | 0 passed, 0 failed, 0 skipped (exit 1) |
 | **Test Groups** | 1 (`group(` declarations) |
 | **Async-ish tests** | ~30 (heuristic) |
 | **Line coverage (`lib/`)** | *(pass `--coverage` or provide lcov.info)* |
@@ -148,33 +148,66 @@ flutter test \
 
 | Passed | Failed | Skipped | Exit |
 |-------:|-------:|--------:|-----:|
-| 30 | 0 | 0 | 0 |
+| 0 | 0 | 0 | 1 |
 
-Status: **green**.
+Status: **red**.
 
 <details><summary>tail of test log</summary>
 
 ```
-0:01 +21: ./test/sqlite_store_test.dart: SqliteMemoryStore a different payload against a stale expected version is a conflict, not a retry   
-00:01 +22: ./test/sqlite_store_test.dart: SqliteMemoryStore a different payload against a stale expected version is a conflict, not a retry   
-00:01 +22: ./test/sqlite_store_test.dart: ... generation at the right expected revision is MemoryConflict; the winner rides on the conflict   
-00:01 +23: ./test/sqlite_store_test.dart: ... generation at the right expected revision is MemoryConflict; the winner rides on the conflict   
-00:01 +23: ./test/sqlite_store_test.dart: ... remove, create a new life, advance it; the stale writer sends the old generation and conflicts  
-00:01 +24: ./test/sqlite_store_test.dart: ... remove, create a new life, advance it; the stale writer sends the old generation and conflicts  
-00:01 +24: ./test/sqlite_store_test.dart: SqliteMemoryStore a retry of the same content at the same revision commits the next revision        
-00:01 +25: ./test/sqlite_store_test.dart: SqliteMemoryStore a retry of the same content at the same revision commits the next revision        
-00:01 +25: ./test/sqlite_store_test.dart: SqliteMemoryStore retry with the same payload and a new generation conflicts                        
-00:01 +26: ./test/sqlite_store_test.dart: SqliteMemoryStore retry with the same payload and a new generation conflicts                        
-00:01 +26: ./test/sqlite_store_test.dart: SqliteMemoryStore expired rows read as absent and a create succeeds over them                       
-00:01 +27: ./test/sqlite_store_test.dart: SqliteMemoryStore expired rows read as absent and a create succeeds over them                       
-00:01 +27: ./test/sqlite_store_test.dart: SqliteMemoryStore expired rows are excluded from list and purgeExpired removes them                 
-00:01 +28: ./test/sqlite_store_test.dart: SqliteMemoryStore expired rows are excluded from list and purgeExpired removes them                 
-00:01 +28: ./test/sqlite_store_test.dart: SqliteMemoryStore a stale writer after expiry conflicts instead of reviving the row                 
-00:01 +29: ./test/sqlite_store_test.dart: SqliteMemoryStore a stale writer after expiry conflicts instead of reviving the row                 
-00:01 +29: ./test/sqlite_store_test.dart: SqliteMemoryStore a new codec version round-trips through the envelope                              
-00:01 +30: ./test/sqlite_store_test.dart: SqliteMemoryStore a new codec version round-trips through the envelope                              
-00:01 +30: ./test/sqlite_store_test.dart: (tearDownAll)                                                                                       
-00:01 +30: All tests passed!
+Resolving dependencies in `.
+Downloading packages...
+  _fe_analyzer_shared 91.0.0 (111.0.0 available)
+  _flutterfire_internals 1.3.59 (1.4.0 available)
+  analyzer 8.4.1 (14.7.0 available)
+  cli_util 0.6.1 (0.6.2 available)
+  clock 1.1.2 (1.1.3 available)
+  cloud_firestore 5.6.12 (7.2.0 available)
+  cloud_firestore_platform_interface 6.6.12 (8.2.0 available)
+  cloud_firestore_web 4.4.12 (5.9.0 available)
+  code_assets 1.2.1 (2.2.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  firebase_auth 5.7.0 (7.1.0 available)
+  firebase_auth_platform_interface 7.7.3 (9.2.0 available)
+  firebase_auth_web 5.15.3 (6.4.0 available)
+  firebase_core 3.15.2 (5.2.0 available)
+  firebase_core_platform_interface 6.0.3 (8.2.0 available)
+  firebase_core_web 2.24.1 (4.2.0 available)
+  frontend_server_client 4.0.0 (4.2.0 available)
+  hooks 2.0.2 (2.2.0 available)
+  http_multi_server 3.2.2 (3.2.3 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.17.0 (1.19.0 available)
+  native_toolchain_c 0.19.2 (0.19.6 available)
+  package_config 2.2.0 (3.0.0 available)
+  platform 3.1.6 (3.2.0 available)
+  record_use 0.6.0 (1.1.1 available)
+  shelf 1.4.2 (1.4.3 available)
+  shelf_static 1.1.3 (1.2.0 available)
+  sqflite 2.4.2+1 (2.4.6 available)
+  sqflite_android 2.4.2+3 (2.4.6 available)
+  sqflite_common 2.5.8 (2.5.17 available)
+  sqflite_common_ffi 2.4.0+3 (2.4.7 available)
+  sqflite_darwin 2.4.2 (2.4.6 available)
+  sqflite_platform_interface 2.4.0 (2.4.4 available)
+  sqlite3 3.5.2 (3.9.2 available)
+  sqlite3_flutter_libs 0.5.42 (0.6.0+eol available)
+  stack_trace 1.12.1 (1.12.2 available)
+  synchronized 3.4.0+1 (3.6.1+1 available)
+  test 1.30.0 (1.33.0 available)
+  test_api 0.7.10 (0.7.15 available)
+  test_core 0.6.16 (0.6.21 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 14.3.1 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies in `.
+44 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Resolving dependencies in `..\..\packages\cell_memory_sqlite\example`...
+
+Because cell_memory_sqlite_example depends on cell_memory ^1.0.2 which doesn't match any versions, version solving failed.
+Failed to update packages.
 ```
 
 </details>
@@ -202,4 +235,4 @@ test/
 
 **Total lines of test code:** 582
 
-*Generated 2026-12-01 by generate_test_verification.py*
+*Generated 2026-12-02 by generate_test_verification.py*
