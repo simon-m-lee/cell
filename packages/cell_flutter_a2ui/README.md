@@ -63,6 +63,18 @@ not invent cell ids — they use only ids the host listed.
 and the adapter is the only writer. Components never write the model,
 and nothing is projected automatically.
 
+## Mitose pipeline
+
+The Mitose UI guide is **optional**: `doc/HowTo-Mitose-A2ui.md`
+classifies BRD sentences as logic or presentation, and
+`doc/A2UI-SURFACE-AI-Generator.md` fills a `MitoseSurfacePlan` that
+`MitoseA2ui` turns into messages, catalog markdown, and a presentation
+library. The fixture is `counter` in `test/mitose_fixture`; its pump
+test executes the emitted messages and its JSON is the checked-in
+generator lock. CI does not call a model, and verification of a UI row
+requires an executed Flutter test — reading the generated Dart is not
+Verified.
+
 ## Stable surface
 
 - Phase 0: `CellRegistry` (`register`, `unregister`, `cell`, `anyCell`,

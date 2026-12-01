@@ -15,6 +15,10 @@ export 'src/model/cell_data_model_adapter.dart' show CellDataModelAdapter;
 export 'src/model/cell_model_binding.dart' show CellModelBinding;
 export 'src/model/cell_model_direction.dart' show CellModelDirection;
 export 'src/model/cell_model_sync_error.dart' show CellModelSyncError;
+export 'src/mitose/mitose_a2ui.dart' show MitoseA2ui;
+export 'src/mitose/mitose_cell_kind.dart' show MitoseCellKind;
+export 'src/mitose/mitose_surface_plan.dart'
+    show MitoseCellRef, MitoseComponentSpec, MitoseSurfacePlan;
 export 'src/processor/mitosis_processor.dart' show MitosisMessageProcessor;
 export 'src/registry/cell_registry.dart' show CellRegistry;
 export 'src/registry/cell_registry_exception.dart'

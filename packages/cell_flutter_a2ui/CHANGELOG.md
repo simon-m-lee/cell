@@ -19,3 +19,9 @@
 - Add `CellDataModelAdapter`. Components still do not write the data
   model.
 - Add the `example/advanced_bindings` demo app.
+
+## 0.0.4
+
+- Add `MitoseSurfacePlan` and `MitoseA2ui` emitters.
+- Add an optional Mitose presentation guide. Demo.dart stays free of
+  Flutter.

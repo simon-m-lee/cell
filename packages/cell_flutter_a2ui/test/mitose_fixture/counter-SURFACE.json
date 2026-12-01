@@ -1,0 +1,38 @@
+[
+  {
+    "version": "1.0",
+    "createSurface": {
+      "surfaceId": "main",
+      "catalogId": "https://opencell.dev/catalogs/mitosis/v1/catalog.json"
+    }
+  },
+  {
+    "version": "1.0",
+    "updateComponents": {
+      "surfaceId": "main",
+      "components": [
+        {
+          "id": "root",
+          "component": "Column",
+          "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+          "children": [
+            "count",
+            "inc"
+          ]
+        },
+        {
+          "id": "count",
+          "component": "CellValue",
+          "cellId": "counter"
+        },
+        {
+          "id": "inc",
+          "component": "CellButton",
+          "cellId": "commands",
+          "label": "Increment",
+          "payload": "increment"
+        }
+      ]
+    }
+  }
+]
