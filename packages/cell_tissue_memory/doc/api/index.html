@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="cell_tissue_memory API docs, for the Dart programming language.">
+  <title>cell_tissue_memory - Dart API docs</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="static-assets/github.css?v1">
+  <link rel="stylesheet" href="static-assets/styles.css?v1">
+  <link rel="icon" href="static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li class="self-crumb">cell_tissue_memory package</li>
+  </ol>
+  <div class="self-name">cell_tissue_memory</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div id="dartdoc-main-content" class="main-content">
+      
+<section class="desc markdown">
+  <h1 id="cell_tissue_memory">cell_tissue_memory</h1>
+<p>Durable Tissue persistence for the Cell framework.</p>
+<p><code>MemoryTissue</code> links a governed reactive collection (<code>TissueList</code>,
+<code>TissueSet</code>, <code>TissueQueue</code>) or scalar (<code>TissueValue</code>, <code>TissueMap</code>) to a
+<code>MemoryStore</code> with entity-aware hydration and optimistic concurrency.
+Every wrapper implements <code>MemoryCell</code>, so it can be passed anywhere a
+memory cell is expected; the wrapper exposes no handle back to either
+concrete tissue class.</p>
+<h2 id="quickstart">Quickstart</h2>
+<pre class="language-dart"><code class="language-dart">import 'package:cell_tissue_memory/cell_tissue_memory.dart';
+
+final store = InMemoryMemoryStore();
+final source = TissueList.of(&lt;int&gt;[0]);
+
+final tissue = await MemoryTissue.openList&lt;int&gt;(
+  source,
+  record: MemoryRecord&lt;List&lt;int&gt;&gt;(
+    id: 'tasks',
+    store: store,
+    codec: JsonListMemoryCodec&lt;int&gt;(),
+  ),
+);
+
+// The tissue you passed in is the same governed collection; a stored
+// restored it on open, and governed mutations persist per the
+// MemoryStrategy.
+await tissue.close();
+</code></pre>
+<h2 id="what-it-adds-on-top-of-cell_memory">What it adds on top of cell_memory</h2>
+<ul>
+<li><code>MemoryTissue.open</code> / <code>openList</code> / <code>openSet</code> / <code>openQueue</code> — hydrate a
+collection from a <code>MemoryRecord</code>.</li>
+<li><code>MemoryTissueValue</code> and <code>MemoryTissueMap</code> — the scalar and keyed
+counterparts.</li>
+<li><code>remember</code> / <code>rememberList</code> / ... — open and attach in one call, so
+governed mutations persist automatically.</li>
+</ul>
+<h2 id="see-also">See also</h2>
+<ul>
+<li><code>packages/cell_memory</code> — the <code>MemoryStore</code> / <code>MemoryCell</code> runtime.</li>
+<li><code>packages/cell_tissue</code> — the governed collections.</li>
+<li><code>guide/</code> — the package HowTo and worked examples.</li>
+</ul>
+<h2 id="license">License</h2>
+<p>MIT OR Apache-2.0. See <a href="LICENSE">LICENSE</a>.</p>
+</section>
+
+
+      <section class="summary">
+          <h2>Libraries</h2>
+        <dl>
+          <dt id="cell_tissue_memory">
+  <span class="name"><a href="cell_tissue_memory/">cell_tissue_memory</a></span> 
+
+</dt>
+<dd>The <strong>Durable Tissue Surface</strong> of the Cell framework — the seam where
+governed reactive collections meet persistent storage.
+</dd>
+
+        </dl>
+      </section>
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li class="self-crumb">cell_tissue_memory package</li>
+</ol>
+
+    <h5 class="hidden-xs"><span class="package-name">cell_tissue_memory</span> <span class="package-kind">package</span></h5>
+    <ol>
+      <li class="section-title">Topics</li>
+        <li><a href="topics/Walkthroughs-topic.html">Walkthroughs</a></li>
+      <li class="section-title">Libraries</li>
+      <li><a href="cell_tissue_memory/">cell_tissue_memory</a></li>
+</ol>
+
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div>
+</main>
+<footer>
+  <span class="no-break">
+    cell_tissue_memory
+      0.1.0
+  </span>
+  
+</footer>
+
+
+<script src="static-assets/highlight.pack.js?v1"></script>
+<script src="static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

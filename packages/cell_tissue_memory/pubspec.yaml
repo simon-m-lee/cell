@@ -1,0 +1,22 @@
+name: cell_tissue_memory
+description: >-
+  Durable Tissue persistence for the Cell framework. MemoryTissue links a
+  governed reactive collection (TissueList, TissueSet, TissueQueue) or scalar
+  (TissueValue, TissueMap) to a MemoryStore with entity-aware hydration and
+  optimistic concurrency.
+version: 0.1.0
+resolution: workspace
+repository: https://github.com/simon-m-lee/cell
+issue_tracker: https://github.com/simon-m-lee/cell/issues
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  cell: ^3.1.0
+  cell_memory: ^1.0.1
+  cell_tissue: ^3.0.1
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0
