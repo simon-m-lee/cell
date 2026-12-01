@@ -1,7 +1,7 @@
 # cell_flutter_lints package - Test Verification Report
 
-**Generated:** 2026-11-28
-**Package:** cell_flutter_lints (v0.1.1)
+**Generated:** 2026-12-01
+**Package:** cell_flutter_lints (v1.2.0)
 **Test Files Analyzed:** 1
 **Total Tests:** 1 (0 skipped)
 
@@ -27,13 +27,13 @@
 
 The cell_flutter_lints test suite contains **1 unit tests** across **1 files** in `test/`. Counts are `test(` declarations.
 
-The library under test is **5 source files** in `lib/`: **5** in top-level barrel (`cell_flutter_lints.dart`).
+The library under test is **9 source files** in `lib/`: **9** in top-level barrel (`cell_flutter_lints.dart`).
 
 This file is **generated**. Edit the script flags or the stub sections at the bottom; do not hand-count `test(`.
 
 ### Snapshot
 
-Last `dart test` is **red**: 0 passed, **1 failed** (exit 1).
+Last `dart test` is **green**: **1 passed**, 0 failed (exit 0).
 
 ### Quick Stats
 
@@ -42,7 +42,7 @@ Last `dart test` is **red**: 0 passed, **1 failed** (exit 1).
 | **Total Test Files** | 1 |
 | **Total Tests** | 1 |
 | **Skipped** | 0 |
-| **Last full run** | 0 passed, 1 failed, 0 skipped (exit 1) |
+| **Last full run** | 1 passed, 0 failed, 0 skipped (exit 0) |
 | **Test Groups** | 0 (`group(` declarations) |
 | **Async-ish tests** | ~1 (heuristic) |
 | **Line coverage (`lib/`)** | *(pass `--coverage` or provide lcov.info)* |
@@ -64,14 +64,18 @@ The whole membrane is inventoried: the top-level barrels, the wire vocabulary, t
 
 | Area | Files | Lines | Size |
 |------|------:|------:|-----:|
-| top-level barrel (`cell_flutter_lints.dart`) | 5 | 473 | 15.2 KB |
+| top-level barrel (`cell_flutter_lints.dart`) | 9 | 786 | 25.8 KB |
 
 | File | Lines | Size |
 |------|------:|-----:|
-| `lib/cell_flutter_lints.dart` | 25 | 0.9 KB |
+| `lib/cell_flutter_lints.dart` | 34 | 1.3 KB |
 | `lib/src/rules/avoid_cell_creation_in_build.dart` | 89 | 2.8 KB |
 | `lib/src/rules/collection_selector_without_equals.dart` | 103 | 3.4 KB |
+| `lib/src/rules/compat_dual_import.dart` | 54 | 1.9 KB |
 | `lib/src/rules/forgotten_cell_dispose.dart` | 136 | 4.3 KB |
+| `lib/src/rules/keyed_diffing_list.dart` | 65 | 2.3 KB |
+| `lib/src/rules/prefer_form_controller.dart` | 61 | 2.2 KB |
+| `lib/src/rules/prefer_pump_cell_async.dart` | 124 | 3.7 KB |
 | `lib/src/rules/unkeyed_hook_builder.dart` | 120 | 3.9 KB |
 
 ---
@@ -108,33 +112,33 @@ dart test \
 
 | Passed | Failed | Skipped | Exit |
 |-------:|-------:|--------:|-----:|
-| 0 | 1 | 0 | 1 |
+| 1 | 0 | 0 | 0 |
 
-Status: **red**.
+Status: **green**.
 
 <details><summary>tail of test log</summary>
 
 ```
-
-00:00 +0: loading test/expect_lint_test.dart                                                                                                                                                           
-00:00 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
-00:00 +0 -1: every expect_lint fixture in example/ is fulfilled [E]                                                                                                                                    
-  custom_lint failed (exit 255):
-  
-  Because every version of cell_flutter from path depends on cell ^2.2.0 which doesn't match any versions, cell_flutter from path is forbidden.
-  So, because cell_flutter_lints_example depends on cell_flutter from path, version solving failed.
-  
-  
-  package:matcher                  fail
-  test\expect_lint_test.dart 30:7  main.<fn>
-  
-
-To run this test again: D:\opt\flutter\flutter-3.41.9\bin\cache\dart-sdk\bin\dart.exe test test/expect_lint_test.dart -p vm --plain-name "every expect_lint fixture in example/ is fulfilled"
-
-00:00 +0 -1: Some tests failed.                                                                                                                                                                        
-
-Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
-For example, 'dart test --chain-stack-traces'.
+0:13 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:14 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:15 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:16 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:17 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:18 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:19 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:20 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:21 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:22 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:23 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:24 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:25 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:26 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:27 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:28 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:29 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:30 +0: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:30 +1: every expect_lint fixture in example/ is fulfilled                                                                                                                                           
+00:30 +1: All tests passed!
 ```
 
 </details>
@@ -162,4 +166,4 @@ test/
 
 **Total lines of test code:** 38
 
-*Generated 2026-11-28 by generate_test_verification.py*
+*Generated 2026-12-01 by generate_test_verification.py*

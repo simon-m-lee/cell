@@ -49,7 +49,7 @@ documentation warns about. Powered by <code>custom_lint</code>; 0.1.0.</p>
 <h2 id="usage">Usage</h2>
 <pre class="language-yaml"><code class="language-yaml"># pubspec.yaml
 dev_dependencies:
-  cell_flutter_lints: ^0.1.1
+  cell_flutter_lints: ^1.2.0
   custom_lint: ^0.8.0
 </code></pre>
 <pre class="language-yaml"><code class="language-yaml"># analysis_options.yaml
@@ -57,7 +57,7 @@ analyzer:
   plugins:
     - custom_lint
 </code></pre>
-<h2 id="the-four-rules">The four rules</h2>
+<h2 id="the-core-rules">The core rules</h2>
 <h3 id="cell_avoid_creation_in_build"><code>cell_avoid_creation_in_build</code></h3>
 <p>Do not create a cell inside <code>build</code> — move it to <code>initState</code>, a <code>State</code>
 field, or a top-level <code>final</code>. Creating a cell in <code>build</code> resets its
@@ -145,6 +145,23 @@ content is equal.</p>
 )
 </code></pre>
 <p>Covers <code>List</code>, <code>Set</code>, <code>Map</code>, <code>Iterable</code>, and <code>Collection</code> slices.</p>
+<h2 id="the-20-pattern-rules-120">The 2.0-pattern rules (1.2.0)</h2>
+<ul>
+<li><strong><code>cell_prefer_form_controller</code></strong> (warning) — a class with three or
+more <code>ValueCell</code> fields and a <code>submit</code>/<code>validate</code> method, but no
+<code>CellFormController</code>: prefer the federation controller over
+hand-rolled aggregation.</li>
+<li><strong><code>cell_prefer_pump_cell_async</code></strong> (warning) — a <code>testWidgets</code> body with
+a hand-rolled pump loop (<code>while</code>/<code>for</code> calling <code>tester.pump*</code>): use
+<code>pumpCellAsync</code>.</li>
+<li><strong><code>cell_keyed_diffing_list</code></strong> (info) — <code>CellListView.builder</code> with
+per-item <code>CellBuilder</code> rows: use <code>.diffed</code>/<code>.keyed</code> so item state
+survives reorders and mutations.</li>
+<li><strong><code>cell_compat_dual_import</code></strong> (warning) — a file importing both
+<code>package:cell_flutter/cell_flutter.dart</code> and the
+<code>cell_flutter_compat</code> shim.</li>
+</ul>
+<p>Each rule ships pass/fail <code>expect_lint</code> fixtures in <code>example/lib/</code>.</p>
 <h2 id="testing">Testing</h2>
 <p><code>dart test</code> runs the custom_lint CLI over <code>example/lib</code>; every
 <code>// expect_lint:</code> comment in the fixtures is verified by the client
@@ -192,7 +209,7 @@ widgets, async closures, and null-safe types.</p>
 <footer>
   <span class="no-break">
     cell_flutter_lints
-      0.1.1
+      1.2.0
   </span>
   
 </footer>

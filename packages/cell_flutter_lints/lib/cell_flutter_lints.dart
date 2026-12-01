@@ -8,7 +8,11 @@ import 'package:custom_lint_builder/custom_lint_builder.dart';
 
 import 'src/rules/avoid_cell_creation_in_build.dart';
 import 'src/rules/collection_selector_without_equals.dart';
+import 'src/rules/compat_dual_import.dart';
 import 'src/rules/forgotten_cell_dispose.dart';
+import 'src/rules/keyed_diffing_list.dart';
+import 'src/rules/prefer_form_controller.dart';
+import 'src/rules/prefer_pump_cell_async.dart';
 import 'src/rules/unkeyed_hook_builder.dart';
 
 /// Creates the cell_flutter_lints plugin.
@@ -21,5 +25,10 @@ class _CellFlutterLintsPlugin extends PluginBase {
         UnkeyedHookBuilderRule(),
         ForgottenCellDisposeRule(),
         CollectionSelectorWithoutEqualsRule(),
+        // 2.0-pattern guards (RFC-005, cell_flutter_lints 1.2.0).
+        PreferFormControllerRule(),
+        PreferPumpCellAsyncRule(),
+        KeyedDiffingListRule(),
+        CompatDualImportRule(),
       ];
 }

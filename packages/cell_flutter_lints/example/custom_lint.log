@@ -1134,3 +1134,600 @@ at:
 [custom_lint] 2026-11-23T21:40:59.893478 === Crash occurred when compiling package:front_end/src/builder/function_type_builder.dart_FunctionTypeBuilderImpl_buildAliased in optimizing JIT mode in ApplyClassIds pass
 [custom_lint] 2026-11-23T21:40:59.893478
 [custom_lint] 2026-11-23T21:40:59.893478
+The request analysis.setContextRoots failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setSubscriptions failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.updateContent failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setPriorityFiles failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setContextRoots failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setSubscriptions failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.updateContent failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setPriorityFiles failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setContextRoots failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setSubscriptions failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.updateContent failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setPriorityFiles failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setContextRoots failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setSubscriptions failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.updateContent failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setPriorityFiles failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setContextRoots failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setSubscriptions failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.updateContent failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+The request analysis.setPriorityFiles failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+The plugin cell_flutter_compat was not found in the package config at D:\Users\Simon\Workspaces\cell\packages\cell_flutter_lints\example. Make sure to run `pub get` first.
+at:
+#0      CustomLintProject.parse.<anonymous closure> (package:custom_lint/src/workspace.dart:948)
+#1      MappedIterator.moveNext (dart:_internal/iterable.dart:420)
+#2      Future.wait (dart:async/future.dart:544)
+#3      CustomLintProject.parse (package:custom_lint/src/workspace.dart:940)
+<asynchronous suspension>
+#4      Future.wait.<anonymous closure> (dart:async/future.dart:546)
+<asynchronous suspension>
+#5      CustomLintWorkspace.fromContextRoots (package:custom_lint/src/workspace.dart:515)
+<asynchronous suspension>
+#6      SocketCustomLintServerToClientChannel.create (package:custom_lint/src/v2/server_to_client_channel.dart:54)
+<asynchronous suspension>
+#7      CustomLintServer._maybeSpawnCustomLintPlugin (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:362)
+<asynchronous suspension>
+#8      CustomLintServer._handleAnalysisSetContextRoots.<anonymous closure> (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:343)
+<asynchronous suspension>
+#9      PendingOperation.run (package:custom_lint/src/async_operation.dart:22)
+<asynchronous suspension>
+#10     CustomLintServer._handleRequest (package:custom_lint/src/v2/custom_lint_analyzer_plugin.dart:175)
+<asynchronous suspension>
+
+[custom_lint] 2026-11-30T22:48:11.832387 /d:/Users/Simon/Workspaces/cell/packages/cell_flutter_lints/lib/src/rules/keyed_diffing_list.dart:37:32: Error: The getter 'lexeme' isn't defined for the type 'SimpleIdentifier'.
+[custom_lint] 2026-11-30T22:48:11.832387  - 'SimpleIdentifier' is from 'package:analyzer/src/dart/ast/ast.dart' ('/C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/analyzer-8.4.0/lib/src/dart/ast/ast.dart').
+[custom_lint] 2026-11-30T22:48:11.832387 Try correcting the name to the name of an existing getter, or defining a getter or field named 'lexeme'.
+[custom_lint] 2026-11-30T22:48:11.832387       if (ctor != null && ctor.lexeme != 'builder') return;
+[custom_lint] 2026-11-30T22:48:11.832387                                ^^^^^^
+[custom_lint] 2026-11-30T22:48:11.832387 /d:/Users/Simon/Workspaces/cell/packages/cell_flutter_lints/lib/src/rules/prefer_form_controller.dart:57:30: Error: The argument type 'Token' can't be assigned to the parameter type 'AstNode'.
+[custom_lint] 2026-11-30T22:48:11.832387  - 'Token' is from 'package:_fe_analyzer_shared/src/scanner/token.dart' ('/C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/_fe_analyzer_shared-91.0.0/lib/src/scanner/token.dart').
+[custom_lint] 2026-11-30T22:48:11.832387  - 'AstNode' is from 'package:analyzer/src/dart/ast/ast.dart' ('/C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/analyzer-8.4.0/lib/src/dart/ast/ast.dart').
+[custom_lint] 2026-11-30T22:48:11.832387         reporter.atNode(node.name, _code);
+[custom_lint] 2026-11-30T22:48:11.832387                              ^
+[custom_lint] 2026-11-30T22:48:11.832387
+[custom_lint] 2026-11-30T22:48:11.832387
+Failed to start pluginsThe request analysis.setContextRoots failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+Bad state: Failed to start the plugins.
+at:
+#0      SocketCustomLintServerToClientChannel._checkInitializationFail.<anonymous closure> (package:custom_lint/src/v2/server_to_client_channel.dart:223:11)
+<asynchronous suspension>
+#1      Future.any.onValue (dart:async/future.dart:637:5)
+<asynchronous suspension>
+
+[custom_lint] 2026-11-30T22:48:11.917126 _PrettyRequestFailure: {"code":"PLUGIN_ERROR","message":"Bad state: Failed to start the plugins.","stackTrace":"#0      SocketCustomLintServerToClientChannel._checkInitializationFail.<anonymous closure> (package:custom_lint/src/v2/server_to_client_channel.dart:223:11)\n<asynchronous suspension>\n#1      Future.any.onValue (dart:async/future.dart:637:5)\n<asynchronous suspension>\n"}
+[custom_lint] 2026-11-30T22:48:11.917126 #0      ChannelBase.sendRequest (package:custom_lint/src/server_isolate_channel.dart:82:7)
+[custom_lint] 2026-11-30T22:48:11.917126 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:48:11.917126 #1      CustomLintRunner.initialize.<anonymous closure> (package:custom_lint/src/runner.dart:41:5)
+[custom_lint] 2026-11-30T22:48:11.917126 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:48:11.917126 #2      _runServer.<anonymous closure> (package:custom_lint/custom_lint.dart:96:7)
+[custom_lint] 2026-11-30T22:48:11.917126 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:48:11.917126 #3      _AsyncCompleter.complete (dart:async/future_impl.dart:96:3)
+[custom_lint] 2026-11-30T22:48:11.917126 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:48:11.917126 #4      _runServer.<anonymous closure> (package:custom_lint/custom_lint.dart:126:19)
+[custom_lint] 2026-11-30T22:48:11.917126 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:48:11.917126 #5      _runServer (package:custom_lint/custom_lint.dart:86:3)
+[custom_lint] 2026-11-30T22:48:11.917126 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:48:11.917126 #6      customLint (package:custom_lint/custom_lint.dart:50:5)
+[custom_lint] 2026-11-30T22:48:11.917126 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:48:11.917126 #7      entrypoint (file:///C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/custom_lint-0.8.1/bin/custom_lint.dart:68:3)
+[custom_lint] 2026-11-30T22:48:11.917126 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:48:11.917126 #8      main (file:///C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/custom_lint-0.8.1/bin/custom_lint.dart:80:5)
+[custom_lint] 2026-11-30T22:48:11.917126 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:48:11.917126
+[custom_lint] 2026-11-30T22:54:25.424680 /d:/Users/Simon/Workspaces/cell/packages/cell_flutter_lints/lib/src/rules/keyed_diffing_list.dart:37:32: Error: The getter 'lexeme' isn't defined for the type 'SimpleIdentifier'.
+[custom_lint] 2026-11-30T22:54:25.424680  - 'SimpleIdentifier' is from 'package:analyzer/src/dart/ast/ast.dart' ('/C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/analyzer-8.4.0/lib/src/dart/ast/ast.dart').
+[custom_lint] 2026-11-30T22:54:25.424680 Try correcting the name to the name of an existing getter, or defining a getter or field named 'lexeme'.
+[custom_lint] 2026-11-30T22:54:25.424680       if (ctor != null && ctor.lexeme != 'builder') return;
+[custom_lint] 2026-11-30T22:54:25.424680                                ^^^^^^
+[custom_lint] 2026-11-30T22:54:25.424680 /d:/Users/Simon/Workspaces/cell/packages/cell_flutter_lints/lib/src/rules/prefer_form_controller.dart:57:30: Error: The argument type 'Token' can't be assigned to the parameter type 'AstNode'.
+[custom_lint] 2026-11-30T22:54:25.424680  - 'Token' is from 'package:_fe_analyzer_shared/src/scanner/token.dart' ('/C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/_fe_analyzer_shared-91.0.0/lib/src/scanner/token.dart').
+[custom_lint] 2026-11-30T22:54:25.424680  - 'AstNode' is from 'package:analyzer/src/dart/ast/ast.dart' ('/C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/analyzer-8.4.0/lib/src/dart/ast/ast.dart').
+[custom_lint] 2026-11-30T22:54:25.424680         reporter.atNode(node.name, _code);
+[custom_lint] 2026-11-30T22:54:25.424680                              ^
+[custom_lint] 2026-11-30T22:54:25.424680
+[custom_lint] 2026-11-30T22:54:25.424680
+Failed to start pluginsThe request analysis.setContextRoots failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+Bad state: Failed to start the plugins.
+at:
+#0      SocketCustomLintServerToClientChannel._checkInitializationFail.<anonymous closure> (package:custom_lint/src/v2/server_to_client_channel.dart:223:11)
+<asynchronous suspension>
+#1      Future.any.onValue (dart:async/future.dart:637:5)
+<asynchronous suspension>
+
+[custom_lint] 2026-11-30T22:54:25.448076 _PrettyRequestFailure: {"code":"PLUGIN_ERROR","message":"Bad state: Failed to start the plugins.","stackTrace":"#0      SocketCustomLintServerToClientChannel._checkInitializationFail.<anonymous closure> (package:custom_lint/src/v2/server_to_client_channel.dart:223:11)\n<asynchronous suspension>\n#1      Future.any.onValue (dart:async/future.dart:637:5)\n<asynchronous suspension>\n"}
+[custom_lint] 2026-11-30T22:54:25.448076 #0      ChannelBase.sendRequest (package:custom_lint/src/server_isolate_channel.dart:82:7)
+[custom_lint] 2026-11-30T22:54:25.448076 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:25.448076 #1      CustomLintRunner.initialize.<anonymous closure> (package:custom_lint/src/runner.dart:41:5)
+[custom_lint] 2026-11-30T22:54:25.448076 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:25.448076 #2      _runServer.<anonymous closure> (package:custom_lint/custom_lint.dart:96:7)
+[custom_lint] 2026-11-30T22:54:25.448076 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:25.448076 #3      _AsyncCompleter.complete (dart:async/future_impl.dart:96:3)
+[custom_lint] 2026-11-30T22:54:25.448076 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:25.448076 #4      _runServer.<anonymous closure> (package:custom_lint/custom_lint.dart:126:19)
+[custom_lint] 2026-11-30T22:54:25.448076 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:25.448076 #5      _runServer (package:custom_lint/custom_lint.dart:86:3)
+[custom_lint] 2026-11-30T22:54:25.448076 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:25.448076 #6      customLint (package:custom_lint/custom_lint.dart:50:5)
+[custom_lint] 2026-11-30T22:54:25.448076 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:25.448076 #7      entrypoint (file:///C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/custom_lint-0.8.1/bin/custom_lint.dart:68:3)
+[custom_lint] 2026-11-30T22:54:25.448076 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:25.448076 #8      main (file:///C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/custom_lint-0.8.1/bin/custom_lint.dart:80:5)
+[custom_lint] 2026-11-30T22:54:25.448076 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:25.448076
+[custom_lint] 2026-11-30T22:54:48.909588 /d:/Users/Simon/Workspaces/cell/packages/cell_flutter_lints/lib/src/rules/keyed_diffing_list.dart:37:37: Error: The getter 'lexeme' isn't defined for the type 'String'.
+[custom_lint] 2026-11-30T22:54:48.909588 Try correcting the name to the name of an existing getter, or defining a getter or field named 'lexeme'.
+[custom_lint] 2026-11-30T22:54:48.909588       if (ctor != null && ctor.name.lexeme != 'builder') return;
+[custom_lint] 2026-11-30T22:54:48.909588                                     ^^^^^^
+[custom_lint] 2026-11-30T22:54:48.909588
+[custom_lint] 2026-11-30T22:54:48.909588
+Failed to start pluginsThe request analysis.setContextRoots failed with the following error:
+RequestErrorCode.PLUGIN_ERROR
+Bad state: Failed to start the plugins.
+at:
+#0      SocketCustomLintServerToClientChannel._checkInitializationFail.<anonymous closure> (package:custom_lint/src/v2/server_to_client_channel.dart:223:11)
+<asynchronous suspension>
+#1      Future.any.onValue (dart:async/future.dart:637:5)
+<asynchronous suspension>
+
+[custom_lint] 2026-11-30T22:54:48.943880 _PrettyRequestFailure: {"code":"PLUGIN_ERROR","message":"Bad state: Failed to start the plugins.","stackTrace":"#0      SocketCustomLintServerToClientChannel._checkInitializationFail.<anonymous closure> (package:custom_lint/src/v2/server_to_client_channel.dart:223:11)\n<asynchronous suspension>\n#1      Future.any.onValue (dart:async/future.dart:637:5)\n<asynchronous suspension>\n"}
+[custom_lint] 2026-11-30T22:54:48.943880 #0      ChannelBase.sendRequest (package:custom_lint/src/server_isolate_channel.dart:82:7)
+[custom_lint] 2026-11-30T22:54:48.943880 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:48.943880 #1      CustomLintRunner.initialize.<anonymous closure> (package:custom_lint/src/runner.dart:41:5)
+[custom_lint] 2026-11-30T22:54:48.943880 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:48.943880 #2      _runServer.<anonymous closure> (package:custom_lint/custom_lint.dart:96:7)
+[custom_lint] 2026-11-30T22:54:48.943880 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:48.943880 #3      _AsyncCompleter.complete (dart:async/future_impl.dart:96:3)
+[custom_lint] 2026-11-30T22:54:48.943880 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:48.943880 #4      _runServer.<anonymous closure> (package:custom_lint/custom_lint.dart:126:19)
+[custom_lint] 2026-11-30T22:54:48.943880 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:48.943880 #5      _runServer (package:custom_lint/custom_lint.dart:86:3)
+[custom_lint] 2026-11-30T22:54:48.943880 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:48.943880 #6      customLint (package:custom_lint/custom_lint.dart:50:5)
+[custom_lint] 2026-11-30T22:54:48.943880 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:48.943880 #7      entrypoint (file:///C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/custom_lint-0.8.1/bin/custom_lint.dart:68:3)
+[custom_lint] 2026-11-30T22:54:48.943880 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:48.943880 #8      main (file:///C:/Users/Simon/AppData/Local/Pub/Cache/hosted/pub.dev/custom_lint-0.8.1/bin/custom_lint.dart:80:5)
+[custom_lint] 2026-11-30T22:54:48.943880 <asynchronous suspension>
+[custom_lint] 2026-11-30T22:54:48.943880

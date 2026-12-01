@@ -8,7 +8,7 @@ documentation warns about. Powered by `custom_lint`; 0.1.0.
 ```yaml
 # pubspec.yaml
 dev_dependencies:
-  cell_flutter_lints: ^0.1.1
+  cell_flutter_lints: ^1.2.0
   custom_lint: ^0.8.0
 ```
 
@@ -19,7 +19,7 @@ analyzer:
     - custom_lint
 ```
 
-## The four rules
+## The core rules
 
 ### `cell_avoid_creation_in_build`
 
@@ -143,6 +143,24 @@ CellSelector<String, List<String>>(
 ```
 
 Covers `List`, `Set`, `Map`, `Iterable`, and `Collection` slices.
+
+## The 2.0-pattern rules (1.2.0)
+
+- **`cell_prefer_form_controller`** (warning) — a class with three or
+  more `ValueCell` fields and a `submit`/`validate` method, but no
+  `CellFormController`: prefer the federation controller over
+  hand-rolled aggregation.
+- **`cell_prefer_pump_cell_async`** (warning) — a `testWidgets` body with
+  a hand-rolled pump loop (`while`/`for` calling `tester.pump*`): use
+  `pumpCellAsync`.
+- **`cell_keyed_diffing_list`** (info) — `CellListView.builder` with
+  per-item `CellBuilder` rows: use `.diffed`/`.keyed` so item state
+  survives reorders and mutations.
+- **`cell_compat_dual_import`** (warning) — a file importing both
+  `package:cell_flutter/cell_flutter.dart` and the
+  `cell_flutter_compat` shim.
+
+Each rule ships pass/fail `expect_lint` fixtures in `example/lib/`.
 
 ## Testing
 
