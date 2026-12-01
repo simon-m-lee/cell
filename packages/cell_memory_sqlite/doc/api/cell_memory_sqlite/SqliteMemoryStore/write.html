@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the write method from the SqliteMemoryStore class, for the Dart programming language.">
+  <title>write method - SqliteMemoryStore class - cell_memory_sqlite library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_memory_sqlite</a></li>
+    <li><a href="../../cell_memory_sqlite/">cell_memory_sqlite.dart</a></li>
+    <li><a href="../../cell_memory_sqlite/SqliteMemoryStore-class.html">SqliteMemoryStore</a></li>
+    <li class="self-crumb">write method</li>
+  </ol>
+  <div class="self-name">write</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory_sqlite&#47;SqliteMemoryStore-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">write</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
+    </ol>
+  </div>
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">MemoryEnvelope</span>&gt;</span></span>
+<span class="name ">write</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="write-param-draft"><span class="type-annotation">MemoryDraft</span> <span class="parameter-name">draft</span>, {</span></li>
+<li><span class="parameter" id="write-param-expected"><span class="type-annotation">MemoryVersion?</span> <span class="parameter-name">expected</span>, </span></li>
+</ol>})
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Compare-and-swap in one <code>BEGIN IMMEDIATE</code> transaction: the read and
+the write are the same transaction, so a bare update can never
+masquerade as a compare. The decision is the shared
+<code>MemoryCas.decide</code>; a refused write throws <code>MemoryConflict</code>
+carrying the row the store holds, and the transaction rolls back,
+so the row stays the winner's.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">@override
+Future&lt;MemoryEnvelope&gt; write(MemoryDraft draft, {MemoryVersion? expected}) {
+  MemoryIdGrammar.check(draft.id);
+  return _lifecycle.run(() async {
+    return _db.transaction((txn) async {
+      final rows = await txn.query(
+        _table,
+        columns: _rowColumns,
+        where: &#39;id = ?&#39;,
+        whereArgs: [draft.id],
+      );
+      var existing =
+          rows.isEmpty ? null : _rowToEnvelope(rows.single, draft.id);
+      final now = _clock.now();
+      if (existing != null &amp;&amp; _isExpired(existing, now)) {
+        existing = null; &#47;&#47; expired is equivalent to absent (C3)
+      }
+
+      final decision = MemoryCas.decide(
+        stored: existing,
+        draft: draft,
+        expected: expected,
+        updatedAt: now,
+      );
+      switch (decision) {
+        case MemoryCasCommit(:final nextRevision):
+          final generation =
+              draft.generation ?? MemoryEnvelope.mintGeneration();
+          final committed = MemoryEnvelope(
+            id: draft.id,
+            revision: nextRevision,
+            generation: generation,
+            updatedAt: now,
+            expiresAt: draft.expiresAt,
+            codec: draft.codec,
+            codecVersion: draft.codecVersion,
+            payload: draft.payload,
+            sourceCellId: draft.sourceCellId,
+            meta: draft.meta,
+          );
+          await txn.insert(
+            _table,
+            _rowFromEnvelope(committed),
+            &#47;&#47; The row physically present but expired (or the update
+            &#47;&#47; case) is a replace; the decide step already ran inside
+            &#47;&#47; this IMMEDIATE transaction, so nothing else can move
+            &#47;&#47; underneath it.
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+          return committed;
+        case MemoryCasAlreadyApplied(:final stored):
+          return stored;
+        case MemoryCasConflict(:final stored):
+          throw MemoryConflict(expected: expected, stored: stored);
+      }
+    });
+  });
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_memory_sqlite</a></li>
+    <li><a href="../../cell_memory_sqlite/">cell_memory_sqlite</a></li>
+    <li><a href="../../cell_memory_sqlite/SqliteMemoryStore-class.html">SqliteMemoryStore</a></li>
+    <li class="self-crumb">write method</li>
+</ol>
+
+    <h5>SqliteMemoryStore class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory_sqlite
+      0.1.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

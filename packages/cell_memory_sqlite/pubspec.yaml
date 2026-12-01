@@ -1,0 +1,31 @@
+name: cell_memory_sqlite
+description: SQLite MemoryStore for cell_memory. Flutter only.
+version: 0.1.0
+resolution: workspace
+homepage: https://github.com/simon-m-lee/cell
+repository: https://github.com/simon-m-lee/cell/tree/master/packages/cell_memory_sqlite
+issue_tracker: https://github.com/simon-m-lee/cell/issues
+topics:
+  - sqlite
+  - reactive
+  - persistence
+  - mitosis
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  # Deviation from the Phase 2 plan (which assumed cell_memory 0.1.0):
+  # the tagged release that shipped the envelope and MemoryStore contract
+  # is 1.0.0, so this package depends on that release.
+  cell_memory: ^1.0.1
+  sqflite: ^2.4.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  sqflite_common_ffi: ^2.3.0
+  # Bundles the sqlite3 native library so `flutter test` on Windows and
+  # Linux hosts can open a real SQLite database through the FFI factory.
+  sqlite3_flutter_libs: ^0.5.0
+  flutter_lints: ^6.0.0

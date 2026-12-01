@@ -1,0 +1,6 @@
+{
+  "write_read_round_trip": {
+    "ceilingMicros": 1225,
+    "allowance": 2.5
+  }
+}

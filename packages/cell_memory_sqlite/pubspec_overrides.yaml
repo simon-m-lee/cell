@@ -1,0 +1,3 @@
+# `dart pub publish` does not pack this file. The local workspace resolves
+# the framework sources directly; `dependency_overrides` is intentionally
+# empty.
