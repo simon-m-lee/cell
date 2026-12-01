@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the memoryRemoved function from the cell_memory library, for the Dart programming language.">
+  <title>memoryRemoved function - cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory.dart</a></li>
+    <li class="self-crumb">memoryRemoved&lt;<wbr><span class="type-parameter">T</span>&gt; function</li>
+  </ol>
+  <div class="self-name">memoryRemoved</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="cell_memory&#47;cell_memory-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">memoryRemoved&lt;<wbr><span class="type-parameter">T</span>&gt;</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype"><a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+<span class="name ">memoryRemoved</span>&lt;<wbr><span class="type-parameter">T</span>&gt;(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="memoryRemoved-param-source"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">source</span>, </span></li>
+<li><span class="parameter" id="memoryRemoved-param-value"><span>required</span> <span class="type-annotation">T?</span> <span class="parameter-name">value</span>, </span></li>
+<li><span class="parameter" id="memoryRemoved-param-timestamp"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">timestamp</span>, </span></li>
+</ol>})
+
+        
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Builds a <a href="../cell_memory/MemoryEvent.html">MemoryEvent.removed</a> pulse for <code>source</code> carrying <code>value</code>.</p>
+<p>Used by <a href="../cell_memory/MemoryCell/remove.html">MemoryCell.remove</a> after the store's delete succeeds. Unlike
+the other factory helpers, there is no <code>revision</code> parameter: the pulse
+always carries <a href="../cell_memory/MemoryPulse/revision.html">MemoryPulse.revision</a> 0, because after a delete there
+is no stored revision to report.</p>
+<h3 id="parameters">Parameters:</h3>
+<ul>
+<li><code>source</code>: The emitting cell. Required.</li>
+<li><code>value</code>: The last value before the delete. Optional; <code>null</code> is a
+valid value.</li>
+<li><code>timestamp</code>: The emission time. Optional; the framework supplies one
+when omitted.</li>
+</ul>
+<h3 id="returns">Returns:</h3>
+<p>A <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a> of <a href="../cell_memory/MemoryEvent.html">MemoryEvent.removed</a> for <code>source</code> with revision 0.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">MemoryPulse&lt;T&gt; memoryRemoved&lt;T&gt;({
+  required MemoryCell&lt;T&gt; source,
+  required T? value,
+  DateTime? timestamp,
+}) =&gt;
+    _MemoryPulse&lt;T&gt;(
+      event: MemoryEvent.removed,
+      memoryId: source.memoryId,
+      revision: 0,
+      payload: value,
+      source: source,
+      timestamp: timestamp,
+    );</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory</a></li>
+    <li class="self-crumb">memoryRemoved&lt;<wbr><span class="type-parameter">T</span>&gt; function</li>
+</ol>
+
+    <h5>cell_memory library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.0.1
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the encodeDocument function from the cell_memory_firebase library, for the Dart programming language.">
+  <title>encodeDocument function - cell_memory_firebase library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory_firebase</a></li>
+    <li><a href="../cell_memory_firebase/">cell_memory_firebase.dart</a></li>
+    <li class="self-crumb">encodeDocument function</li>
+  </ol>
+  <div class="self-name">encodeDocument</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="cell_memory_firebase&#47;cell_memory_firebase-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">encodeDocument</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter">dynamic</span>&gt;</span></span>
+<span class="name ">encodeDocument</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="encodeDocument-param-envelope"><span class="type-annotation">MemoryEnvelope</span> <span class="parameter-name">envelope</span></span></li>
+</ol>)
+
+        
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Encodes an envelope into the Firestore document shape.</p>
+<p><code>payload</code> is <strong>always</strong> a JSON string on the wire — including <code>null</code>,
+<code>[]</code>, and <code>{}</code> — so one rule covers every payload shape and a string
+payload whose characters are <code>[1, 2]</code> cannot be confused with a list.
+<code>updatedAt</code> is <a href="https://pub.dev/documentation/cloud_firestore/5.6.12/cloud_firestore/FieldValue/serverTimestamp.html">FieldValue.serverTimestamp</a> on write: the envelope's
+client-side <code>updatedAt</code> is discarded in favour of the server timestamp
+(the file store keeps the client value; this backend does not). Null
+<code>expiresAt</code>, <code>sourceCellId</code>, and <code>meta</code> are omitted.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">Map&lt;String, dynamic&gt; encodeDocument(MemoryEnvelope envelope) =&gt;
+    _encodeDocumentShape(
+      id: envelope.id,
+      generation: envelope.generation,
+      revision: envelope.revision,
+      expiresAt: envelope.expiresAt,
+      codec: envelope.codec,
+      codecVersion: envelope.codecVersion,
+      payload: envelope.payload,
+      sourceCellId: envelope.sourceCellId,
+      meta: envelope.meta,
+    );</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory_firebase</a></li>
+    <li><a href="../cell_memory_firebase/">cell_memory_firebase</a></li>
+    <li class="self-crumb">encodeDocument function</li>
+</ol>
+
+    <h5>cell_memory_firebase library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory_firebase
+      1.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

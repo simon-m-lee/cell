@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="cell_memory_io library API docs, for the Dart programming language.">
+  <title>cell_memory_io library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li class="self-crumb">cell_memory_io.dart</li>
+  </ol>
+  <div class="self-name">cell_memory_io</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar=""
+    data-below-sidebar="cell_memory_io&#47;cell_memory_io-library-sidebar.html">
+  
+    <div>
+      
+
+      <h1>
+        <span class="kind-library">cell_memory_io</span>
+        library 
+ 
+
+      </h1>
+    </div>
+
+    
+<section class="desc markdown">
+  <p>The <strong>Local Disk Sub-cortex</strong> of <code>cell_memory</code> — the <code>dart:io</code> backend
+that turns a memory id into a JSON file on the host filesystem.</p>
+<p>Import this library in addition to <code>package:cell_memory/cell_memory.dart</code>
+when you want the file store; the core library stays web-safe. The split
+is structural, not stylistic: <code>cell_memory.dart</code> must compile for Flutter
+Web, and <code>dart:io</code> does not. Separating the backend into its own library
+is what lets one package serve mobile, desktop, and web without a
+conditional-import dance at every call site.</p>
+<p>In the framework's biological metaphor, this is the <strong>Local Disk
+Sub-cortex</strong>: the part of Memory that writes to a physical substrate
+(files under a root directory) rather than living purely in the
+process's working set.</p>
+<h3 id="why-it-is-used">Why it is used</h3>
+<ul>
+<li><strong>Web-safe by structure</strong>: A web build that imports only
+<code>package:cell_memory/cell_memory.dart</code> never sees <code>dart:io</code>. Nothing
+is tree-shaken to make this true — the import graph simply does not
+contain it.</li>
+<li><strong>Explicit opt-in</strong>: Adding <code>import 'package:cell_memory/cell_memory_io.dart';</code>
+is a one-line declaration that this build targets a filesystem and
+knows it. No hidden IO on a platform that cannot do IO.</li>
+<li><strong>Single symbol surface</strong>: Exactly one public type (<a href="../cell_memory_io/FileMemoryStore-class.html">FileMemoryStore</a>)
+is exported here. Everything else a caller needs — <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>,
+<a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>, <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>, <a href="../cell_memory/MemoryIdGrammar-class.html">MemoryIdGrammar</a> — comes from the
+web-safe library, so the two imports never overlap.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li>A caller imports <code>cell_memory.dart</code> for the cell, envelope, and store
+contract, and <code>cell_memory_io.dart</code> for the file backend.</li>
+<li><code>FileMemoryStore.directory(root)</code> or <code>FileMemoryStore.file(file)</code>
+constructs a <a href="../cell_memory_io/FileMemoryStore-class.html">FileMemoryStore</a> bound to a path on the host.</li>
+<li>That instance is passed wherever a <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> is expected —
+<code>MemoryCell.open(store: ...)</code>, <code>remember(store: ...)</code>, or a
+Firestore-style swap for a different backend. No call site knows or
+cares that the store is file-backed.</li>
+<li>The <code>dart:io</code> import lives entirely inside
+<code>src/stores/file_store.dart</code>; this barrel merely re-exports the
+public type.</li>
+</ol>
+<h3 id="technical-details">Technical Details</h3>
+<ul>
+<li><strong>No conditional imports</strong>: The split is deliberate. <code>dart:io</code> cannot
+be loaded on the web at all, and conditional imports would push the
+decision into every file that touches a store. One extra import in
+the app's composition root is the cost; one conditional-import
+helper per call site is the alternative, and it is worse.</li>
+<li><strong>Single-symbol export</strong>: Only <a href="../cell_memory_io/FileMemoryStore-class.html">FileMemoryStore</a> is exported. Internal
+helpers in <code>src/stores/file_store.dart</code> (path construction, tmp-file
+cleanup, case-collision checks) are not part of the public surface and
+can change without a breaking version.</li>
+<li><strong>Backend-neutral contract</strong>: Every method this type implements is
+declared on <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> in the web-safe library. Nothing here adds
+IO-specific surface — a Firestore backend satisfies the same
+interface with the same semantics.</li>
+</ul>
+<p>See also:</p>
+<ul>
+<li><a href="../cell_memory_io/FileMemoryStore-class.html">FileMemoryStore</a> — the only public type in this library.</li>
+<li><a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> — the backend contract <a href="../cell_memory_io/FileMemoryStore-class.html">FileMemoryStore</a> implements.</li>
+<li><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> — the durable cell that consumes a store.</li>
+<li><code>package:cell_memory/cell_memory.dart</code> — the web-safe core library
+this one extends.</li>
+</ul>
+<h3 id="ai-agent-guide">AI Agent Guide</h3>
+<p><strong>Layer:</strong> Memory — this is the <code>dart:io</code> backend split. Not a <code>Cell</code>
+factory, not a <code>Flow</code> operator, not a <code>Tissue</code> book.
+<strong>When to use:</strong> a server or desktop app that wants durable memory
+backed by the local filesystem.
+<strong>When NOT to use:</strong></p>
+<ul>
+<li>in a Flutter Web build (this library does not compile for web —
+that is its purpose);</li>
+<li>when a cloud backend (Firestore) is the target — this barrel
+exports only the file store;</li>
+<li>when in-memory persistence is enough for the lifetime of one
+process (use <a href="../cell_memory/InMemoryMemoryStore-class.html">InMemoryMemoryStore</a> from the web-safe library).
+<strong>Live signature:</strong> <code>library cell_memory_io;</code> — pinned at
+<code>cell_memory: 1.0.1</code>.
+<strong>Do NOT confuse with:</strong> <code>package:cell_memory/cell_memory.dart</code> (the
+web-safe core this library extends) — the two imports are meant to be
+used together, not interchangeably. Do not import <code>cell_memory_io.dart</code>
+when the target does not have <code>dart:io</code>.
+<strong>Guide:</strong> see the memory HowTo for "choosing a store backend".
+<strong>Example:</strong> <code>example/memory_file_example.dart</code>.
+<strong>Cross-layer:</strong> <a href="../cell_memory_io/FileMemoryStore-class.html">FileMemoryStore</a> satisfies the same <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>
+contract as <a href="../cell_memory/InMemoryMemoryStore-class.html">InMemoryMemoryStore</a> and a future Firestore backend; the
+choice of backend is a composition-root decision, not a call-site one.
+<strong>Minimal compilable example</strong></li>
+</ul>
+<pre class="language-dart"><code class="language-dart">import 'dart:io';
+
+import 'package:cell_memory/cell_memory.dart';
+import 'package:cell_memory/cell_memory_io.dart';
+
+Future&lt;void&gt; main() async {
+  final store =
+      FileMemoryStore.directory(Directory.systemTemp.createTempSync().path
+          as dynamic);
+  final domain = Cell.state&lt;int&gt;(initial: 0);
+  final counter = await MemoryCell.open&lt;int&gt;(
+    domain.cell,
+    record: MemoryRecord&lt;int&gt;(
+      id: 'counter',
+      store: store,
+      codec: JsonMemoryCodec&lt;int&gt;.identity(),
+    ),
+  );
+  print(counter.loaded); // true
+  await counter.close();
+  await store.close();
+}
+</code></pre>
+</section>
+
+
+    <section class="summary offset-anchor" id="classes">
+      <h2>Classes</h2>
+      <dl>
+          <dt id="FileMemoryStore">
+  <span class="name "><a href="../cell_memory_io/FileMemoryStore-class.html">FileMemoryStore</a></span> 
+
+</dt>
+<dd>
+  A persistent <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> that stores one JSON file per record in
+a directory: <code>&lt;root&gt;/&lt;id&gt;.json</code>.
+</dd>
+
+      </dl>
+    </section>
+
+
+
+
+
+
+
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li class="self-crumb">cell_memory_io.dart</li>
+</ol>
+
+    <h5><span class="package-name">cell_memory</span> <span class="package-kind">package</span></h5>
+    <ol>
+      <li class="section-title">Topics</li>
+        <li><a href="../topics/Getting Started-topic.html">Getting&nbsp;Started</a></li>
+        <li><a href="../topics/Features-topic.html">Features</a></li>
+        <li><a href="../topics/Architecture-topic.html">Architecture</a></li>
+      <li class="section-title">Libraries</li>
+      <li><a href="../cell_memory/">cell_memory</a></li>
+      <li><a href="../cell_memory_io/">cell_memory_io</a></li>
+</ol>
+
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+    <h5>cell_memory_io library</h5>
+  </div><!--/sidebar-offcanvas-right-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.0.1
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the modifiable property from the MemoryTissueMap class, for the Dart programming language.">
+  <title>modifiable property - MemoryTissueMap class - cell_tissue_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_tissue_memory</a></li>
+    <li><a href="../../cell_tissue_memory/">cell_tissue_memory.dart</a></li>
+    <li><a href="../../cell_tissue_memory/MemoryTissueMap-class.html">MemoryTissueMap<span class="signature">&lt;<wbr><span class="type-parameter">K</span>, <span class="type-parameter">V</span>&gt;</span></a></li>
+    <li class="self-crumb">modifiable property</li>
+  </ol>
+  <div class="self-name">modifiable</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_tissue_memory&#47;MemoryTissueMap-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-property">modifiable</span> property 
+</h1></div>
+
+    
+
+    
+        
+  <section id="getter">
+    <section class="multi-line-signature">
+      
+  <div>
+    <ol class="annotation-list">
+        <li>@<a href="https://api.flutter.dev/flutter/dart-core/override-constant.html">override</a></li>
+    </ol>
+  </div>
+      <span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Iterable-class.html">Iterable</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Function-class.html">Function</a></span>&gt;</span></span>
+      get
+      <span class="name ">modifiable</span>
+      <div class="features"><span class="feature">inherited</span></div>
+
+    </section>
+    
+<section class="desc markdown">
+  <p>The collection of function references that define the cell's
+governable action surface.</p>
+<h3 id="when-to-use">When to use</h3>
+<ul>
+<li><strong>Governance &amp; Testing</strong>: Used by <a href="../../cell_tissue_memory/TestCell-class.html">TestCell</a> rules to intercept
+and authorize interactions before they are processed by the cell.</li>
+<li><strong>Middleware</strong>: Used by decorators to identify which operations
+can be wrapped or audited.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<p>This getter returns a set of function references. In the case of
+<a href="../../cell_tissue_memory/MemoryCell-class.html">MemoryCell</a>, it includes the standard <a href="../../cell_tissue_memory/MemoryTissueMap/apply.html">apply</a> method and the
+internal "Command Minting" functions (e.g., <code>_load</code>, <code>_save</code>).</p>
+<p>The framework uses these references to perform identity checks.
+When an interaction is attempted, the system compares the target
+function against this list to determine which specific durability
+action is being performed.</p>
+<h3 id="design-note-surface-vs-user-api">Design Note: Surface vs. User API</h3>
+<p>This list specifically uses internal tear-offs (prefixed with <code>_</code>)
+rather than public methods (like <code>load()</code> or <code>save()</code>).</p>
+<ul>
+<li><strong>Stability</strong>: Public methods are ergonomics wrappers that return
+Futures; internal tear-offs are stable capabilities that return
+<a href="../../cell_tissue_memory/Pulse-class.html">Pulse</a> signals.</li>
+<li><strong>Security</strong>: Governing the internal "Surface API" ensures that
+security rules cannot be bypassed by calling the command pipeline
+directly, while preventing recursive logic errors that can occur
+when governing public-facing async wrappers.</li>
+<li><strong>Encapsulation</strong>: While the references are exposed in this
+iterable for identity comparison, the functions themselves
+remain private to prevent external callers from invoking the
+low-level command pipeline directly.</li>
+</ul>
+</section>
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">@override
+Iterable&lt;Function&gt; get modifiable =&gt; _delegate.modifiable;</code></pre>
+</section>
+
+  </section>
+
+
+</div> <!-- /.main-content -->
+<div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+  <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_tissue_memory</a></li>
+    <li><a href="../../cell_tissue_memory/">cell_tissue_memory</a></li>
+    <li><a href="../../cell_tissue_memory/MemoryTissueMap-class.html">MemoryTissueMap<span class="signature">&lt;<wbr><span class="type-parameter">K</span>, <span class="type-parameter">V</span>&gt;</span></a></li>
+    <li class="self-crumb">modifiable property</li>
+</ol>
+
+  <h5>MemoryTissueMap class</h5>
+  <div id="dartdoc-sidebar-left-content"></div>
+</div><!--/.sidebar-offcanvas-->
+<div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_tissue_memory
+      0.1.0
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

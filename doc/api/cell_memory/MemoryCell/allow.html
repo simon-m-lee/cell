@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the allow method from the MemoryCell class, for the Dart programming language.">
+  <title>allow method - MemoryCell class - cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_memory</a></li>
+    <li><a href="../../cell_memory/">cell_memory.dart</a></li>
+    <li><a href="../../cell_memory/MemoryCell-class.html">MemoryCell<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">allow static method</li>
+  </ol>
+  <div class="self-name">allow</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory&#47;MemoryCell-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">allow</span> static method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype">TestCell<span class="signature">&lt;<wbr><span class="type-parameter">Cell</span>&gt;</span></span>
+<span class="name ">allow</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="allow-param-allow"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Set-class.html">Set</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_memory/MemoryAction.html">MemoryAction</a></span>&gt;</span></span> <span class="parameter-name">allow</span></span></li>
+</ol>)
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates a <code>TestCell</code> governance rule that restricts execution to a specific
+set of durability actions.</p>
+<h3 id="when-to-use">When to use</h3>
+<ul>
+<li><strong>Security Sandboxing</strong>: Use this to create a restricted view of a
+<a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a>, preventing certain operations like <code>remove</code> or <code>unload</code>
+in specific contexts.</li>
+<li><strong>Testing</strong>: Use this in unit tests to verify that a component only
+attempts to perform the storage actions it is authorized to use.</li>
+<li><strong>Read-Only Mode</strong>: Pass a set containing only <a href="../../cell_memory/MemoryAction.html">MemoryAction.load</a> to
+effectively lock the cell against mutations.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<p>This method returns a <code>TestCell</code> that intercepts every interaction attempt.
+It performs the following checks:</p>
+<ol>
+<li><strong>Commands</strong>: If the object is a <code>MemoryCommand</code>, it is permitted
+immediately as its validity was checked when the command was minted.</li>
+<li><strong>Signal Pulses</strong>: Standard pulses are only allowed if
+<a href="../../cell_memory/MemoryAction.html">MemoryAction.apply</a> is present in the <code>allow</code> set.</li>
+<li><strong>Action Tear-offs</strong>: If a function is passed, the rule identifies if
+it is one of this cell's durability actions (like <code>load</code> or <code>save</code>).
+The call is allowed only if that specific action is in the <code>allow</code> set.</li>
+<li><strong>Infrastructure Support</strong>: Parameters like positional/named arguments,
+null values, and <a href="https://api.flutter.dev/flutter/dart-async/Completer-class.html">Completer</a> objects are explicitly allowed to ensure
+the internal command pipeline functions correctly.</li>
+</ol>
+<h3 id="errors">Errors</h3>
+<p>Any interaction not explicitly recognized or authorized by the <code>allow</code> set
+results in a "fail-closed" state, where the interaction is denied.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">static TestCell&lt;Cell&gt; allow(Set&lt;MemoryAction&gt; allow) =&gt;
+    TestCell&lt;Cell&gt;.chain([
+      TestCell&lt;Cell&gt;((object, {host, arguments, user}) {
+        if (object is MemoryCommand) return true;
+        if (object is Pulse) return allow.contains(MemoryAction.apply);
+        if (object is Function) {
+          final h = host;
+          if (h is MemoryCell) {
+            final action = h._actionOf(object);
+            if (action != null) return allow.contains(action);
+          }
+          return false;
+        }
+        &#47;&#47; The framework vets the command&#39;s arguments record through
+        &#47;&#47; this rule after the command itself passed: the record is
+        &#47;&#47; not an action surface and must stay permitted. A null
+        &#47;&#47; compensation&#47;user slot is equally not an action surface.
+        if (object == null) return true;
+        if (object is ({
+          Map&lt;Symbol, Object?&gt;? namedArguments,
+          List&lt;Object?&gt;? positionalArguments,
+        })) {
+          return true;
+        }
+        &#47;&#47; The reply completer travels in the command&#39;s named
+        &#47;&#47; arguments; it is a completion channel, not an action
+        &#47;&#47; surface, and the command already passed the gate.
+        if (object is Completer) return true;
+        &#47;&#47; Fail-closed: an object this gate does not recognize is
+        &#47;&#47; denied, not allowed by default.
+        return false;
+      }),
+    ]);</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_memory</a></li>
+    <li><a href="../../cell_memory/">cell_memory</a></li>
+    <li><a href="../../cell_memory/MemoryCell-class.html">MemoryCell<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">allow static method</li>
+</ol>
+
+    <h5>MemoryCell class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.0.1
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -1045,7 +1045,7 @@ serving as a specialized <strong>Ranked Execution Buffer</strong> for the reacti
 
 </dt>
 <dd>
-  The terminal event for a governed <a href="../mitosis/Pulse-class.html">Pulse</a> that finished successfully.
+  The terminal observation indicating that a signal finished successfully.
 </dd>
 
           <dt id="PulseContext">
@@ -1079,7 +1079,7 @@ for a <a href="../mitosis/Pulse-class.html">Pulse</a> as it traverses the reacti
 
 </dt>
 <dd>
-  The terminal event for a governed <a href="../mitosis/Pulse-class.html">Pulse</a> that failed.
+  The terminal observation indicating that a signal failed during processing.
 </dd>
 
           <dt id="PulseObservation">
@@ -1087,7 +1087,7 @@ for a <a href="../mitosis/Pulse-class.html">Pulse</a> as it traverses the reacti
 
 </dt>
 <dd>
-  A passive, one-way report about a governed <a href="../mitosis/Pulse-class.html">Pulse</a>'s execution.
+  A passive, read-only report describing the execution status of a governed <a href="../mitosis/Pulse-class.html">Pulse</a>.
 </dd>
 
           <dt id="PulseProgress">
@@ -1095,7 +1095,7 @@ for a <a href="../mitosis/Pulse-class.html">Pulse</a> as it traverses the reacti
 
 </dt>
 <dd>
-  A non-terminal progress report for a governed <a href="../mitosis/Pulse-class.html">Pulse</a>.
+  A non-terminal report indicating a milestone in a signal's processing journey.
 </dd>
 
           <dt id="PulseReconstructor">
@@ -3531,7 +3531,7 @@ participant cell, or a rejected command at commit time.
 <footer>
   <span class="no-break">
     mitosis
-      3.3.0
+      3.4.0
   </span>
   
 </footer>

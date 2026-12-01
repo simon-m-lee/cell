@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the CellExpectError extension from the cell_flutter_testing library, for the Dart programming language.">
+  <title>CellExpectError extension - cell_flutter_testing library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_flutter</a></li>
+    <li><a href="../cell_flutter_testing/">testing.dart</a></li>
+    <li class="self-crumb">CellExpectError extension</li>
+  </ol>
+  <div class="self-name">CellExpectError</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content extension-page"
+    data-above-sidebar="cell_flutter_testing&#47;cell_flutter_testing-library-sidebar.html"
+    data-below-sidebar="cell_flutter_testing&#47;CellExpectError-extension-sidebar.html">
+    <div>
+<h1><span class="kind-class">CellExpectError</span> extension 
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>An extension on <a href="https://api.flutter.dev/flutter/flutter_test/WidgetTester-class.html">WidgetTester</a> that waits for a <a href="../cell_flutter/Cell-class.html">Cell</a> to emit an error
+pulse and asserts on the failure payload.</p>
+<p><a href="../cell_flutter_testing/CellExpectError.html">CellExpectError</a> is the binding's <strong>Error Assertion Helper</strong> — the
+deliverable-1.5 counterpart of <a href="../cell_flutter_testing/CellExpectValue.html">CellExpectValue</a> for the unified 2.0
+error taxonomy. Where <code>expectCellValue</code> asserts a <code>ValueCell</code>'s current
+value, <code>expectCellError</code> asserts that any <a href="../cell_flutter/Cell-class.html">Cell</a> failed: it pumps until
+a <code>type == 'error'</code> pulse arrives and then runs the payload through
+<code>matcher</code>.</p>
+<h3 id="why-it-is-used">Why it is used</h3>
+<ul>
+<li><strong>One call covers all three async sources</strong>: <code>Cell.fromFuture</code>,
+<code>Cell.fromStream</code>, and <code>Cell.asyncMap</code> all emit <code>type: 'error'</code>
+pulses on failure under the unified contract (RFC-001), so this
+helper works uniformly where 1.x tests needed three hand-rolled
+idioms.</li>
+<li><strong>Timer-safe pumping</strong>: it pumps with an explicit 10 ms step, so
+<code>Future.delayed</code>-driven failures settle without depending on
+<code>pumpAndSettle</code>'s animation-settling behavior.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li>Opens one recorder on <code>cell</code> via <a href="../cell_flutter_testing/CellRecordPulses/recordPulses.html">CellRecordPulses.recordPulses</a>.</li>
+<li>Pumps 10 ms steps until <a href="../cell_flutter_testing/PulseRecorder/recordErrorPulses.html">PulseRecorder.recordErrorPulses</a> is
+non-empty or <code>timeout</code> is exhausted.</li>
+<li>Asserts the first error pulse's payload against <code>matcher</code>
+(default <code>isNotNull</code>).</li>
+<li>Releases the recorder in <code>finally</code>, so a failed expectation never
+leaks the observation link.</li>
+</ol>
+<h3 id="design-note-tester-extension-not-a-free-function">Design Note: tester extension, not a free function</h3>
+<p>The pump loop needs a <a href="https://api.flutter.dev/flutter/flutter_test/WidgetTester-class.html">WidgetTester</a> to advance the test clock; plain
+<code>test()</code> bodies that drive a cell without widgets should use
+<a href="../cell_flutter_testing/CellRecordPulses/recordPulses.html">CellRecordPulses.recordPulses</a> +
+<a href="../cell_flutter_testing/PulseRecorder/recordErrorPulses.html">PulseRecorder.recordErrorPulses</a> directly (see
+<code>test/error_pulse_ordering_test.dart</code>).</p>
+<h3 id="example">Example</h3>
+<pre class="language-dart"><code class="language-dart">testWidgets('fromStream failure renders as an error', (tester) async {
+  final cell = Cell.fromStream&lt;int&gt;(
+    Stream&lt;int&gt;.error(StateError('boom')),
+    journal: RecordingJournal(),
+  );
+  await tester.expectCellError(cell, matcher: isA&lt;StateError&gt;());
+});
+</code></pre>
+<h3 id="see-also">See Also:</h3>
+<ul>
+<li><a href="../cell_flutter_testing/CellRecordPulses/recordPulses.html">CellRecordPulses.recordPulses</a> — the underlying recorder.</li>
+<li><a href="../cell_flutter_testing/PulseRecorder/recordErrorPulses.html">PulseRecorder.recordErrorPulses</a> — the error-only filter.</li>
+<li><code>test/error_pulse_sources_test.dart</code> — the authoritative per-source
+statement.</li>
+</ul>
+</section>
+
+    <section>
+      <dl class="dl-horizontal">
+        <dt>on</dt>
+        <dd>
+          <ul class="comma-separated clazz-relationships">
+            <li><a href="https://api.flutter.dev/flutter/flutter_test/WidgetTester-class.html">WidgetTester</a></li>
+          </ul>
+        </dd>
+      </dl>
+      
+
+
+    </section>
+    
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="expectCellError" class="callable">
+  <span class="name"><a href="../cell_flutter_testing/CellExpectError/expectCellError.html">expectCellError</a></span><span class="signature">(<wbr><span class="parameter" id="expectCellError-param-cell"><span class="type-annotation"><a href="../cell_flutter/Cell-class.html">Cell</a></span> <span class="parameter-name">cell</span>, {</span><span class="parameter" id="expectCellError-param-matcher"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">matcher</span>, </span><span class="parameter" id="expectCellError-param-timeout"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a></span> <span class="parameter-name">timeout</span> = <span class="default-value">const Duration(seconds: 5)</span>, </span><span class="parameter" id="expectCellError-param-reason"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">reason</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/flutter_test/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter">void</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+      <p class="from-extension">
+        <span>Available on <a href="https://api.flutter.dev/flutter/flutter_test/WidgetTester-class.html">WidgetTester</a>,
+        provided by the <a href="../cell_flutter_testing/CellExpectError.html">CellExpectError</a> extension</span>
+      </p>
+  Pumps until <code>cell</code> emits an error pulse, then asserts the payload.
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+    
+
+</div> <!-- /.main-content -->
+<div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+  <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_flutter</a></li>
+    <li><a href="../cell_flutter_testing/">cell_flutter_testing</a></li>
+    <li class="self-crumb">CellExpectError extension</li>
+</ol>
+
+  <h5>cell_flutter_testing library</h5>
+  <div id="dartdoc-sidebar-left-content"></div>
+</div>
+<div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_flutter
+      2.0.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+
+
+

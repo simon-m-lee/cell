@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MemoryEnvelope class from the cell_memory library, for the Dart programming language.">
+  <title>MemoryEnvelope class - cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory.dart</a></li>
+    <li class="self-crumb">MemoryEnvelope class</li>
+  </ol>
+  <div class="self-name">MemoryEnvelope</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory&#47;cell_memory-library-sidebar.html"
+    data-below-sidebar="cell_memory&#47;MemoryEnvelope-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">MemoryEnvelope</span> class 
+    <a href="https://dart.dev/language/class-modifiers#final" class="feature feature-final" title="This class can neither be extended, implemented, nor mixed in.">final</a>
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>The standardized data container for all <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> persistence
+operations.</p>
+<p>The envelope is <strong>schema 2</strong>: <code>schema</code>, <code>id</code>, <code>revision</code>,
+<code>generation</code>, <code>updatedAt</code>, <code>expiresAt?</code>, <code>codec</code>, <code>codecVersion</code>,
+<code>payload</code>, <code>sourceCellId?</code>, <code>meta?</code> — in that key order when
+serialised, with null optionals omitted.</p>
+<p><a href="../cell_memory/MemoryEnvelope/payload.html">payload</a> is the JSON-encoded form of the retained value; it is
+never a Dart object. <a href="../cell_memory/MemoryEnvelope/revision.html">revision</a> is monotonic per <a href="../cell_memory/MemoryEnvelope/id.html">id</a>, starting at
+1; <code>0</code> is never written — it means "absent" as an <code>expected</code>
+revision. <a href="../cell_memory/MemoryEnvelope/generation.html">generation</a> is the life of the record: minted once on
+the create and copied onto every later revision. <code>remove</code> ends the
+life; the next create mints a new one. A writer that carries a
+stale generation after a delete-and-recreate is a conflict,
+closing the revision-number ABA hole.</p>
+<h3 id="error-split">Error split</h3>
+<p>A <strong>caller mistake</strong> — a bad id, a non-positive revision, a
+malformed generation, a missing timestamp or codec — throws
+<a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> at construction. A <strong>stored-data problem</strong> —
+schema 1, unknown top-level keys, wrong field types, a malformed
+timestamp string — throws <a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> from <a href="../cell_memory/MemoryEnvelope/fromJson.html">fromJson</a>. The two
+classes are deliberately separate: the caller can fix the first
+without touching the store, and the second names a corrupt row.</p>
+<h3 id="non-obvious">Non-obvious</h3>
+<ul>
+<li><strong><code>updatedAt</code> has no default.</strong> The store or the caller supplies
+the commit instant; the envelope never reads <code>DateTime.now()</code>.
+That keeps writes reproducible under an injected clock.</li>
+<li><strong>Unknown <code>meta</code> keys are ignored</strong> on read. <code>meta</code> is the open
+extension point: new keys can appear in newer writers without
+breaking older readers. Unknown <em>top-level</em> keys are
+<code>MemoryCorrupt</code> — that is the schema boundary.</li>
+<li><strong><code>codecVersion</code> travels with the payload.</strong> A newer codec
+version than the reader knows is <code>MemoryCorrupt(unsupported)</code> at
+decode time, never a silent misread.</li>
+</ul>
+</section>
+
+
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="MemoryEnvelope.new" class="callable">
+          <span class="name"><a href="../cell_memory/MemoryEnvelope/MemoryEnvelope.html">MemoryEnvelope</a></span><span class="signature">({<span class="parameter" id="-param-id"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span>, </span><span class="parameter" id="-param-revision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">revision</span>, </span><span class="parameter" id="-param-generation"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">generation</span>, </span><span class="parameter" id="-param-updatedAt"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a></span> <span class="parameter-name">updatedAt</span>, </span><span class="parameter" id="-param-expiresAt"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">expiresAt</span>, </span><span class="parameter" id="-param-codec"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">codec</span>, </span><span class="parameter" id="-param-codecVersion"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">codecVersion</span>, </span><span class="parameter" id="-param-payload"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">payload</span>, </span><span class="parameter" id="-param-sourceCellId"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span> <span class="parameter-name">sourceCellId</span>, </span><span class="parameter" id="-param-meta"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span> <span class="parameter-name">meta</span></span>})</span>
+        </dt>
+        <dd>
+          Creates a data envelope for persistent storage.
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="codec" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/codec.html">codec</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  The name of the codec that encoded <a href="../cell_memory/MemoryEnvelope/payload.html">payload</a>.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="codecVersion" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/codecVersion.html">codecVersion</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  The version of the codec that encoded <a href="../cell_memory/MemoryEnvelope/payload.html">payload</a>.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="expiresAt" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/expiresAt.html">expiresAt</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span>
+  
+
+</dt>
+<dd>
+  When the record expires, if a <code>ttl</code> was set. Expired records are
+equivalent to absent.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="generation" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/generation.html">generation</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  A unique ID representing the current "life" of the record.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="id" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/id.html">id</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  The stable identifier for the stored data.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="meta" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/meta.html">meta</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span>?</span>
+  
+
+</dt>
+<dd>
+  An open extension map. Unknown keys are ignored by readers.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="payload" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/payload.html">payload</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>
+  
+
+</dt>
+<dd>
+  The JSON-compatible application data.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="revision" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/revision.html">revision</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  The monotonic version number for this record, starting at 1.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="sourceCellId" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/sourceCellId.html">sourceCellId</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  
+
+</dt>
+<dd>
+  Optional identifier for the component that produced this data.
+Refreshed from the domain cell id on every write.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+        <dt id="updatedAt" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/updatedAt.html">updatedAt</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a></span>
+  
+
+</dt>
+<dd>
+  The UTC timestamp identifying when this record was committed to
+storage. Supplied by the store or the caller, never defaulted.
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="sameContent" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/sameContent.html">sameContent</a></span><span class="signature">(<wbr><span class="parameter" id="sameContent-param-other"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Compares the canonical content of two envelopes.
+  
+
+</dd>
+
+        <dt id="toJson" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/toJson.html">toJson</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Converts the envelope to a JSON map with a deterministic key
+order.
+  
+
+</dd>
+
+        <dt id="toString" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  A string representation of this object.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section class="summary offset-anchor" id="static-properties">
+    <h2>Static Properties</h2>
+    <dl class="properties">
+        <dt id="generationPattern" class="property">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/generationPattern.html">generationPattern</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/RegExp-class.html">RegExp</a></span>
+  
+
+</dt>
+<dd>
+  Validation pattern for record generations (16 bytes as a hex
+string).
+  <div class="features"><span class="feature">final</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section class="summary offset-anchor" id="static-methods">
+    <h2>Static Methods</h2>
+    <dl class="callables">
+        <dt id="fromJson" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/fromJson.html">fromJson</a></span><span class="signature">(<wbr><span class="parameter" id="fromJson-param-json"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>, <span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span> <span class="parameter-name">json</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Decodes a JSON map into a <a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a> with strict validation.
+  
+
+</dd>
+
+        <dt id="mintGeneration" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryEnvelope/mintGeneration.html">mintGeneration</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Generates a new 128-bit random identifier (32 hex characters) to
+identify a record's lifecycle.
+  
+
+</dd>
+
+    </dl>
+  </section>
+    
+
+  <section class="summary offset-anchor" id="constants">
+    <h2>Constants</h2>
+    <dl class="properties">
+        <dt id="schemaVersion" class="constant">
+    <span class="name "><a href="../cell_memory/MemoryEnvelope/schemaVersion-constant.html">schemaVersion</a></span>
+  <span class="signature">&#8594; const <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  The version of the envelope schema. Schema 1 is rejected as
+<a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a> on read; this is the fail-closed upgrade
+boundary.
+  
+
+</dd>
+
+    </dl>
+  </section>
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory</a></li>
+    <li class="self-crumb">MemoryEnvelope class</li>
+</ol>
+
+    <h5>cell_memory library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.0.1
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

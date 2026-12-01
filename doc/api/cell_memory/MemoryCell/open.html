@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the open method from the MemoryCell class, for the Dart programming language.">
+  <title>open method - MemoryCell class - cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_memory</a></li>
+    <li><a href="../../cell_memory/">cell_memory.dart</a></li>
+    <li><a href="../../cell_memory/MemoryCell-class.html">MemoryCell<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">open&lt;<wbr><span class="type-parameter">T</span>&gt; static method</li>
+  </ol>
+  <div class="self-name">open</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory&#47;MemoryCell-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">open&lt;<wbr><span class="type-parameter">T</span>&gt;</span> static method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+<span class="name ">open</span>&lt;<wbr><span class="type-parameter">T</span>&gt;(<wbr><ol class="parameter-list"> <li><span class="parameter" id="open-param-source"><span class="type-annotation">Cell</span> <span class="parameter-name">source</span>, {</span></li>
+<li><span class="parameter" id="open-param-record"><span>required</span> <span class="type-annotation"><a href="../../cell_memory/MemoryRecord-class.html">MemoryRecord</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">record</span>, </span></li>
+<li><span class="parameter" id="open-param-strategy"><span class="type-annotation"><a href="../../cell_memory/MemoryStrategy-class.html">MemoryStrategy</a></span> <span class="parameter-name">strategy</span> = <span class="default-value">const MemoryStrategy()</span>, </span></li>
+<li><span class="parameter" id="open-param-lifecycle"><span class="type-annotation"><a href="../../cell_memory/MemoryLifecycle-class.html">MemoryLifecycle</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">lifecycle</span> = <span class="default-value">const MemoryLifecycle&lt;Never&gt;()</span>, </span></li>
+<li><span class="parameter" id="open-param-infrastructure"><span class="type-annotation"><a href="../../cell_memory/MemoryInfrastructure-class.html">MemoryInfrastructure</a></span> <span class="parameter-name">infrastructure</span> = <span class="default-value">const MemoryInfrastructure()</span>, </span></li>
+<li><span class="parameter" id="open-param-governance"><span class="type-annotation"><a href="../../cell_memory/MemoryGovernance-class.html">MemoryGovernance</a></span> <span class="parameter-name">governance</span> = <span class="default-value">const MemoryGovernance()</span>, </span></li>
+</ol>})
+
+      <div class="features"><span class="feature">override</span></div>
+
+    </section>
+    
+<section class="desc markdown">
+  <p>Creates and initializes a <a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a> to provide durability for a source cell.</p>
+<h3 id="when-to-use">When to use</h3>
+<ul>
+<li><strong>Application Bootstrapping</strong>: Use this during startup to link your core
+logic cells to persistent storage.</li>
+<li><strong>State Restoration</strong>: Use this to automatically recover the last known
+state of a component from a <a href="../../cell_memory/MemoryStore-class.html">MemoryStore</a>.</li>
+<li><strong>Persistence Injection</strong>: Use this to wrap an existing reactive cell
+(the <code>source</code>) with a persistence layer without modifying the source logic.</li>
+</ul>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li><strong>Validation</strong>: The method verifies that conflict policies are
+correctly paired with a <a href="../../cell_memory/MemoryLifecycle/hydrate.html">MemoryLifecycle.hydrate</a> callback. The
+<a href="../../cell_memory/MemoryRecord/id.html">MemoryRecord.id</a> was already validated by <a href="../../cell_memory/MemoryRecord/MemoryRecord.html">MemoryRecord.new</a>.</li>
+<li><strong>Discovery</strong>: If the <code>source</code> is a <code>ValueCell</code>, the method
+automatically infers how to read its state. Otherwise, an explicit
+<a href="../../cell_memory/MemoryLifecycle/read.html">MemoryLifecycle.read</a> function must be provided.</li>
+<li><strong>Initialization</strong>: It constructs a <a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a> instance and sets up
+an internal command pipeline to handle storage operations.</li>
+<li><strong>Restoration</strong>: If <a href="../../cell_memory/MemoryLifecycle/mode.html">MemoryLifecycle.mode</a> is <a href="../../cell_memory/MemoryOpenMode.html">MemoryOpenMode.load</a>
+or <a href="../../cell_memory/MemoryOpenMode.html">MemoryOpenMode.loadOrSeed</a>, the cell immediately attempts to
+<a href="../../cell_memory/MemoryCell/load.html">load</a> the record from the store. If a value is found and
+<a href="../../cell_memory/MemoryLifecycle/hydrate.html">MemoryLifecycle.hydrate</a> is provided, the source cell is updated.</li>
+<li><strong>Initial Persistence</strong>: If the mode is <a href="../../cell_memory/MemoryOpenMode.html">MemoryOpenMode.seed</a> — or
+<a href="../../cell_memory/MemoryOpenMode.html">MemoryOpenMode.loadOrSeed</a> and the store is empty — the cell writes
+the source's current state to the store.</li>
+<li><strong>Cleanup</strong>: If the initialization process fails (e.g., storage I/O
+error), the method ensures that any owned resources are released
+before rethrowing the error.</li>
+</ol>
+<h3 id="parameters">Parameters</h3>
+<ul>
+<li><code>source</code>: The reactive cell whose state is being persisted.</li>
+<li><code>record</code>: The durable record — the stable id, the storage backend,
+and the codec that locate and translate <code>T</code> in the store.</li>
+<li><code>strategy</code>: The durability rules — the write policy, the conflict
+policy, and the record's time-to-live.</li>
+<li><code>lifecycle</code>: The source coupling — how to read the live value, how
+to hydrate a restored value, and what to project from a pulse —
+plus the open-time synchronization <a href="../../cell_memory/MemoryLifecycle/mode.html">MemoryLifecycle.mode</a>.</li>
+<li><code>infrastructure</code>: The system resources — the debounce scheduler, the
+clock, and whether <code>close()</code> also closes the store.</li>
+<li><code>governance</code>: The governance quartet — context, test rule, synapses,
+and the signal <code>EphemeralPolicy</code>.</li>
+</ul>
+<h3 id="errors">Errors</h3>
+<ul>
+<li>Throws <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> if the <code>source</code> is not a <code>ValueCell</code> and no
+<a href="../../cell_memory/MemoryLifecycle/read.html">MemoryLifecycle.read</a> function is provided.</li>
+<li>Throws <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> if a conflict policy requiring state adoption
+is used without a <a href="../../cell_memory/MemoryLifecycle/hydrate.html">MemoryLifecycle.hydrate</a> callback.</li>
+<li>Throws <a href="https://api.flutter.dev/flutter/dart-core/ArgumentError-class.html">ArgumentError</a> if <a href="../../cell_memory/MemoryRecord/id.html">MemoryRecord.id</a> violates
+<a href="../../cell_memory/MemoryIdGrammar-class.html">MemoryIdGrammar</a> (thrown by <a href="../../cell_memory/MemoryRecord/MemoryRecord.html">MemoryRecord.new</a>).</li>
+<li>Throws storage-specific exceptions (e.g., <a href="../../cell_memory/MemoryIoException-class.html">MemoryIoException</a>) if
+the initial restoration fails.</li>
+</ul>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">static Future&lt;MemoryCell&lt;T&gt;&gt; open&lt;T&gt;(Cell source, {
+  required MemoryRecord&lt;T&gt; record,
+  MemoryStrategy strategy = const MemoryStrategy(),
+  MemoryLifecycle&lt;T&gt; lifecycle = const MemoryLifecycle&lt;Never&gt;(),
+  MemoryInfrastructure infrastructure = const MemoryInfrastructure(),
+  MemoryGovernance governance = const MemoryGovernance(),
+}) async {
+  var effectiveRead = lifecycle.read;
+  if (effectiveRead == null &amp;&amp; source is ValueCell) {
+    final valueDomain = source;
+    effectiveRead = () =&gt; valueDomain.value;
+  }
+  if (effectiveRead == null) {
+    throw ArgumentError.value(
+      source,
+      &#39;source&#39;,
+      &#39;a non-ValueCell source requires an explicit read function&#39;,
+    );
+  }
+  if (strategy.conflict is AdoptConflictPolicy &amp;&amp; lifecycle.hydrate == null) {
+    throw ArgumentError.value(
+      strategy.conflict,
+      &#39;strategy&#39;,
+      &#39;the adopt policy requires a hydrate callback&#39;,
+    );
+  }
+  if (strategy.conflict is MergeConflictPolicy &amp;&amp; lifecycle.hydrate == null) {
+    throw ArgumentError.value(
+      strategy.conflict,
+      &#39;strategy&#39;,
+      &#39;the merge policy requires a hydrate callback&#39;,
+    );
+  }
+  final runtime = MemoryRuntime&lt;T&gt;();
+  final catalog = _memoryCatalog&lt;T&gt;();
+  final overrides = infrastructure.customCatalog;
+  if (overrides != null) {
+    for (final entry in overrides.entries) {
+      catalog[entry.key] =
+          entry.value as Instruction&lt;MemoryCell&lt;T&gt;, Pulse, Pulse&gt;;
+    }
+  }
+  final slots = (
+    memoryId: record.id,
+    store: record.store,
+    codec: record.codec,
+    policy: strategy.write,
+    scheduler: infrastructure.scheduler ?? TimerScheduler(),
+    clock: infrastructure.clock ?? SystemMemoryClock(),
+    source: source,
+    read: effectiveRead,
+    hydrate: lifecycle.hydrate,
+    project: lifecycle.project,
+    onConflict: strategy.conflict,
+    ttl: strategy.ttl,
+    ownsStore: infrastructure.ownsStore,
+    runtime: runtime,
+    catalog: catalog,
+  );
+
+  final receptor =
+      Receptor&lt;Cell&gt;.instruction(_memoryDispatcherChain&lt;T&gt;(catalog));
+  final nucleus = MemoryCellNucleus&lt;T&gt;(
+    slots: slots,
+    receptor: receptor,
+    context: governance.context,
+    synapses: governance.synapses,
+    testRule: governance.testRule,
+    ephemeralPolicy: governance.ephemeralPolicy,
+  );
+
+  final memory = MemoryCell&lt;T&gt;._(nucleus);
+  try {
+    switch (lifecycle.mode) {
+      case MemoryOpenMode.load:
+        await memory.load();
+      case MemoryOpenMode.seed:
+        await memory._writeTurn(allowCreate: true);
+      case MemoryOpenMode.loadOrSeed:
+        await memory.load();
+        if (runtime.revision == 0) {
+          await memory._writeTurn(allowCreate: true);
+        }
+      case MemoryOpenMode.dormant:
+        break;
+    }
+  } catch (_) {
+    &#47;&#47; The cell never reaches the caller: close the error stream and
+    &#47;&#47; release an owned store so a failed open leaks nothing.
+    await runtime.releaseStore();
+    if (infrastructure.ownsStore) {
+      try {
+        await record.store.close();
+      } catch (_) {
+        &#47;&#47; The open error is the caller&#39;s error; a failing store
+        &#47;&#47; close must not replace it.
+      }
+    }
+    rethrow;
+  }
+  return memory;
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_memory</a></li>
+    <li><a href="../../cell_memory/">cell_memory</a></li>
+    <li><a href="../../cell_memory/MemoryCell-class.html">MemoryCell<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">open&lt;<wbr><span class="type-parameter">T</span>&gt; static method</li>
+</ol>
+
+    <h5>MemoryCell class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.0.1
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

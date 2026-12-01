@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the TissueResolver class from the cell_tissue_memory library, for the Dart programming language.">
+  <title>TissueResolver class - cell_tissue_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_tissue_memory</a></li>
+    <li><a href="../cell_tissue_memory/">cell_tissue_memory.dart</a></li>
+    <li class="self-crumb">TissueResolver class</li>
+  </ol>
+  <div class="self-name">TissueResolver</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_tissue_memory&#47;cell_tissue_memory-library-sidebar.html"
+    data-below-sidebar="cell_tissue_memory&#47;TissueResolver-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">TissueResolver</span> class 
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>Resolves a <code>Cell.id</code> to a live <a href="../cell_tissue_memory/Cell-class.html">Cell</a> for the tissue codec.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Pass a <a href="../cell_tissue_memory/TissueResolver-class.html">TissueResolver</a> to <a href="../cell_tissue_memory/decodeTissueNucleus.html">decodeTissueNucleus</a> / <code>TissueXxx.fromJson</code> so
+that <code>Cell</code> elements, Map keys, and the upstream <code>bind</code> recorded on the
+wire are re-linked to the live cells of the current process.</p>
+<h3 id="contract">Contract</h3>
+<p>Return the live cell for <code>id</code>, or <code>null</code> when the id is not present in the
+current graph. The null paths are deliberately asymmetric per field:</p>
+<ul>
+<li><strong>Elements (List/Set/Queue/Value):</strong> an unresolved cell becomes a
+<code>null</code> element in both modes.</li>
+<li><strong>Map keys/values:</strong> strict mode throws <a href="../cell_tissue_memory/TissueNucleusDecodeError-class.html">TissueNucleusDecodeError</a>; lenient
+mode skips the entry and reports it.</li>
+<li><strong><code>bind</code>:</strong> an unresolved bind id yields <code>bind == null</code> in both modes.</li>
+</ul>
+<p>Losing an element is a data gap; losing a governance reference can be a
+security hole — which is why governance resolution (see
+<a href="../cell_tissue_memory/TissueNucleusGovernanceResolver.html">TissueNucleusGovernanceResolver</a>) fails closed.</p>
+<h3 id="non-obvious">Non-obvious</h3>
+<p><a href="../cell_tissue_memory/TissueResolver-class.html">TissueResolver</a> extends <code>CellResolver</code> (from <code>package:cell</code>), so a single
+instance can be passed to both <a href="../cell_tissue_memory/decodeTissueNucleus.html">decodeTissueNucleus</a> <strong>and</strong>
+<code>Cell.fromJson</code>'s <code>cellResolver:</code> parameter — the tissue package and the
+cell package share one resolver contract.</p>
+<p><strong>Breaking change from 1.2.0:</strong> this was previously a function typedef
+(<code>typedef TissueResolver = Cell? Function(String id);</code>). A bare lambda
+at a <code>cellResolver:</code> call site no longer type-checks; wrap it:</p>
+<pre class="language-dart"><code class="language-dart">// before (1.2.0):
+decodeTissueNucleus(json, cellResolver: (id) =&gt; graph[id]);
+
+// after (2.0.0):
+decodeTissueNucleus(json, cellResolver: TissueResolver((id) =&gt; graph[id]));
+// or, without the tissue-specific name:
+decodeTissueNucleus(json, cellResolver: FunctionCellResolver((id) =&gt; graph[id]));
+</code></pre>
+</section>
+
+
+    <section>
+      <dl class="dl-horizontal">
+        
+  <dt>Inheritance</dt>
+  <dd>
+    <ul class="gt-separated dark clazz-relationships">
+      <li><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></li>
+        <li><a href="../cell_tissue_memory/CellResolver-class.html">CellResolver</a></li>
+      <li>TissueResolver</li>
+    </ul>
+  </dd>
+
+        
+        
+
+
+        
+        
+
+
+      </dl>
+    </section>
+
+    
+  <section class="summary offset-anchor" id="constructors">
+    <h2>Constructors</h2>
+    <dl class="constructor-summary-list">
+        <dt id="TissueResolver.new" class="callable">
+          <span class="name"><a href="../cell_tissue_memory/TissueResolver/TissueResolver.html">TissueResolver</a></span><span class="signature">(<span class="parameter" id="-param-_resolve"><span class="type-annotation"><a href="../cell_tissue_memory/Cell-class.html">Cell</a>?</span> <span class="parameter-name">_resolve</span>(<span class="parameter" id="param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)</span>)</span>
+        </dt>
+        <dd>
+          Creates a resolver from <code>_resolve</code>.
+        </dd>
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="call" class="callable inherited">
+  <span class="name"><a href="../cell_tissue_memory/CellResolver/call.html">call</a></span><span class="signature">(<wbr><span class="parameter" id="call-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../cell_tissue_memory/Cell-class.html">Cell</a>?</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Alias for <a href="../cell_tissue_memory/CellResolver/resolveCell.html">resolveCell</a> so <code>resolver(id)</code> works.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="resolveCell" class="callable">
+  <span class="name"><a href="../cell_tissue_memory/TissueResolver/resolveCell.html">resolveCell</a></span><span class="signature">(<wbr><span class="parameter" id="resolveCell-param-id"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">id</span></span>)
+    <span class="returntype parameter">&#8594; <a href="../cell_tissue_memory/Cell-class.html">Cell</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Resolves <code>id</code> to a live <a href="../cell_tissue_memory/Cell-class.html">Cell</a>, or <code>null</code> when the id is not present
+in the current graph.
+  <div class="features"><span class="feature">override</span></div>
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_tissue_memory</a></li>
+    <li><a href="../cell_tissue_memory/">cell_tissue_memory</a></li>
+    <li class="self-crumb">TissueResolver class</li>
+</ol>
+
+    <h5>cell_tissue_memory library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_tissue_memory
+      0.1.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

@@ -62,7 +62,6 @@ DEFAULT_SKIP = {
     "cell_ontogeny",
     "cell_organ",
     "mitose_flutter",
-    "cell_memory_sqlite",
 }
 
 # Path parts that never carry authoritative version references.

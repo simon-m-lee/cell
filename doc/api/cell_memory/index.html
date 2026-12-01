@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="cell_memory library API docs, for the Dart programming language.">
+  <title>cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li class="self-crumb">cell_memory.dart</li>
+  </ol>
+  <div class="self-name">cell_memory</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar=""
+    data-below-sidebar="cell_memory&#47;cell_memory-library-sidebar.html">
+  
+    <div>
+      
+
+      <h1>
+        <span class="kind-library">cell_memory</span>
+        library 
+ 
+
+      </h1>
+    </div>
+
+    
+<section class="desc markdown">
+  <p>The <strong>Durable Memory Surface</strong> of the Cell framework — the
+<strong>Hippocampus</strong> where a reactive signal becomes a stable, replayable
+record.</p>
+<p>Memory retains the latest value; the ledger retains causality. A
+<a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> is itself a <code>Cell</code> — it loads stored data, receives pulses
+through the framework, and emits <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a>s downstream. Backends
+implement <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>; this library ships the pure-Dart surface plus
+<a href="../cell_memory/InMemoryMemoryStore-class.html">InMemoryMemoryStore</a>. The <code>dart:io</code>-based <a href="../cell_memory_io/FileMemoryStore-class.html">FileMemoryStore</a> lives in
+<code>package:cell_memory/cell_memory_io.dart</code>, so importing this library
+never pulls <code>dart:io</code> into a web build.</p>
+<p>In the framework's biological metaphor, this is the <strong>Hippocampus</strong>:
+where short-lived signal activity is consolidated into a long-lived
+engram that survives the process. The <code>cell</code> package is the nervous
+system; this package is the durable trace it leaves.</p>
+<h3 id="when-to-use">When to use</h3>
+<p>Import <code>package:cell_memory/cell_memory.dart</code> when the app needs a
+reactive value to survive a process restart: remembered settings, a
+last-known selection, a persisted counter, an offline-tolerant cache of
+the latest read from a remote source.</p>
+<p>Use <a href="../cell_memory/remember.html">remember</a> for the one-call open + seed + attach shape; use
+<a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> followed by <a href="../cell_memory/MemoryCell/attach.html">MemoryCell.attach</a> when the seed step
+needs to run between open and attach, or when the cell is bound to an
+already-running domain.</p>
+<p>For a pure-in-memory test double, <a href="../cell_memory/InMemoryMemoryStore-class.html">InMemoryMemoryStore</a> from this
+library is enough. For disk, add <code>cell_memory_io.dart</code> and use
+<code>FileMemoryStore</code>. For cloud, add the Firestore backend package; the
+<a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> contract is the same.</p>
+<h3 id="how-it-works">How it works</h3>
+<ol>
+<li><strong>Open</strong> — <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> takes the source cell and a
+<a href="../cell_memory/MemoryRecord-class.html">MemoryRecord</a> (stable id, store, codec) plus optional
+<a href="../cell_memory/MemoryStrategy-class.html">MemoryStrategy</a>, <a href="../cell_memory/MemoryLifecycle-class.html">MemoryLifecycle</a>, <a href="../cell_memory/MemoryInfrastructure-class.html">MemoryInfrastructure</a>, and
+<a href="../cell_memory/MemoryGovernance-class.html">MemoryGovernance</a> objects. It reads the last envelope (unless the
+mode is <a href="../cell_memory/MemoryOpenMode.html">MemoryOpenMode.seed</a> or <a href="../cell_memory/MemoryOpenMode.html">MemoryOpenMode.dormant</a>), decodes
+the payload, and emits one <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a> of <a href="../cell_memory/MemoryEvent.html">MemoryEvent.loaded</a>.</li>
+<li><strong>Ingest</strong> — Accepted pulses from an attached upstream cell, from
+<code>remember</code>'s domain binding, or from direct ingress are encoded,
+adopted as the in-memory value, and a write is scheduled according
+to the policy. Every value movement is broadcast as a
+<a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a> — <a href="../cell_memory/MemoryEvent.html">MemoryEvent.applied</a> for an update,
+<a href="../cell_memory/MemoryEvent.html">MemoryEvent.stored</a> for a successful write.</li>
+<li><strong>Commit</strong> — A write goes through <a href="../cell_memory/MemoryStore/write.html">MemoryStore.write</a> under
+compare-and-swap. The record's <code>revision</code> advances; its
+<code>generation</code> is preserved (replaced only on delete-and-recreate).</li>
+<li><strong>Replay</strong> — <a href="../cell_memory/MemoryWritePolicy/replay-constant.html">MemoryWritePolicy.replay</a> (a policy with
+<code>enabled: false</code>) together with <a href="../cell_memory/MemoryOpenMode.html">MemoryOpenMode.dormant</a> lets a
+Causal Replay host run historical pulses through the cell without
+writing them back to the store.</li>
+</ol>
+<h3 id="non-obvious">Non-obvious</h3>
+<ul>
+<li><strong>Stable ids, not <code>Cell.id</code>.</strong> The memory id is a durable name chosen
+by the caller. <code>Cell.id</code> is assigned per process and would rename the
+record on every restart. The two namespaces are unrelated; the id
+passed to <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> is what names the record.</li>
+<li><strong>Revision vs. generation.</strong> <code>revision</code> is monotonic per id and
+advances on every successful write. <code>generation</code> is minted once per
+record life and copied on every revision, so a delete-and-recreate
+cannot be masqueraded by a stale writer as a normal update. See
+<a href="../cell_memory/MemoryCas-class.html">MemoryCas</a>.</li>
+<li><strong>Codec-owned equality.</strong> A cell is dirty when the codec's encoded
+payload differs from what is stored — not when <code>T.==</code> says so. Two
+domain objects that compare equal as Dart values can still differ
+once encoded, and vice versa.</li>
+<li><strong>Shutdown is a barrier.</strong> A store call that was admitted finishes
+even if <code>close()</code> is called while it is queued; a call that arrives
+after <code>close()</code> throws. <code>list()</code> returns a settled snapshot. See
+<a href="../cell_memory/MemoryStore/close.html">MemoryStore.close</a> for the per-backend semantics.</li>
+</ul>
+<h3 id="see-also">See also:</h3>
+<ul>
+<li><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> — the durable cell this library exists to provide.</li>
+<li><a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> — the backend contract every store implements.</li>
+<li><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a> — the JSON document a backend persists.</li>
+<li><a href="../cell_memory/MemoryIdGrammar-class.html">MemoryIdGrammar</a> — the stable-id law shared by every backend.</li>
+<li><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a> — when a write is scheduled (immediate,
+debounced, explicit, replay).</li>
+<li><a href="../cell_memory/remember.html">remember</a> — one-call sugar for open + attach + seed.</li>
+</ul>
+<h3 id="ai-agent-guide">AI Agent Guide</h3>
+<p><strong>Layer:</strong> Memory — this is the persistence seam. Not a <code>Cell</code> factory,
+not a <code>Flow</code> operator, not a <code>Tissue</code> book. Memory retains the <strong>latest</strong>
+value; the ledger retains the <strong>causality</strong>; this library durably
+persists that latest value.
+<strong>When to use:</strong> a BRD says "remember this across restarts", "persist
+this setting", or "load the last known value on boot".
+<strong>When NOT to use:</strong></p>
+<ul>
+<li>for causal history (that is the ledger);</li>
+<li>for optimistic concurrency across many records (that is a Firestore
+transaction, not a per-id CAS);</li>
+<li>when the value is genuinely ephemeral — a <code>Cell.state</code> with no
+durability requirement is simpler;</li>
+<li>as a substitute for a <code>cell_tissue</code> book — memory stores one value
+per id, not a collection.
+<strong>Live signature:</strong> <code>library cell_memory;</code> — pinned at
+<code>cell_memory: 1.0.1</code>.
+<strong>Do NOT confuse with:</strong> the core <code>cell</code> library (reactive graph, no
+persistence), <code>cell_memory_io</code> (the <code>dart:io</code> backend split), or
+<code>cell_tissue</code> (collection history, not single-value durability).
+<strong>Guide:</strong> see the memory HowTo for "choosing a store backend" and
+"when to use <code>remember</code> vs. <code>MemoryCell.open</code> + <code>attach</code>".
+<strong>Example:</strong> <code>example/memory_example.dart</code>.
+<strong>Cross-layer:</strong> a <code>Cell.observe</code> side effect that writes into a
+<a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> is the Flow → Memory glue for persistence; the <em>decision</em>
+about what to persist stays in a <code>cell_flow</code> instruction.
+<strong>Minimal compilable example</strong></li>
+</ul>
+<pre class="language-dart"><code class="language-dart">final store = InMemoryMemoryStore();
+final counter = await MemoryCell.open&lt;int&gt;(
+  Cell.state&lt;int&gt;(initial: 0).cell,
+  record: MemoryRecord&lt;int&gt;(
+    id: 'counter',
+    store: store,
+    codec: JsonMemoryCodec&lt;int&gt;.identity(),
+  ),
+);
+print(counter.loaded); // true
+await counter.close();
+await store.close();
+</code></pre>
+</section>
+
+
+    <section class="summary offset-anchor" id="classes">
+      <h2>Classes</h2>
+      <dl>
+          <dt id="ApplyInstruction">
+  <span class="name "><a href="../cell_memory/ApplyInstruction-class.html">ApplyInstruction</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The <a href="../cell_memory/MemoryAction.html">MemoryAction.apply</a> capability: synchronous state adoption.
+</dd>
+
+          <dt id="AttachInstruction">
+  <span class="name "><a href="../cell_memory/AttachInstruction-class.html">AttachInstruction</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The <a href="../cell_memory/MemoryAction.html">MemoryAction.attach</a> capability: wire the upstream domain.
+</dd>
+
+          <dt id="CloseInstruction">
+  <span class="name "><a href="../cell_memory/CloseInstruction-class.html">CloseInstruction</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The <a href="../cell_memory/MemoryAction.html">MemoryAction.close</a> capability: final flush and shutdown.
+</dd>
+
+          <dt id="CollectiveMemoryPulse">
+  <span class="name "><a href="../cell_memory/CollectiveMemoryPulse-class.html">CollectiveMemoryPulse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A bundle of memory pulses travelling as one wave.
+</dd>
+
+          <dt id="DetachInstruction">
+  <span class="name "><a href="../cell_memory/DetachInstruction-class.html">DetachInstruction</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The <a href="../cell_memory/MemoryAction.html">MemoryAction.detach</a> capability: stop the upstream wiring.
+</dd>
+
+          <dt id="InMemoryMemoryStore">
+  <span class="name "><a href="../cell_memory/InMemoryMemoryStore-class.html">InMemoryMemoryStore</a></span> 
+
+</dt>
+<dd>
+  A volatile, in-memory implementation of <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>.
+</dd>
+
+          <dt id="JsonListMemoryCodec">
+  <span class="name "><a href="../cell_memory/JsonListMemoryCodec-class.html">JsonListMemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">E</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A typed-list <a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a>: <code>List&lt;E&gt;</code> values load from a stored
+JSON array with elements cast to <code>E</code>.
+</dd>
+
+          <dt id="JsonMapMemoryCodec">
+  <span class="name "><a href="../cell_memory/JsonMapMemoryCodec-class.html">JsonMapMemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">V</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A typed-map <a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a>: <code>Map&lt;String, V&gt;</code> values load from a
+stored JSON object with values cast to <code>V</code>.
+</dd>
+
+          <dt id="JsonMemoryCodec">
+  <span class="name "><a href="../cell_memory/JsonMemoryCodec-class.html">JsonMemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The standard <a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a> implementation for JSON data
+structures.
+</dd>
+
+          <dt id="JsonPayloadKey">
+  <span class="name "><a href="../cell_memory/JsonPayloadKey-class.html">JsonPayloadKey</a></span> 
+
+</dt>
+<dd>
+  A utility for consistent payload comparison and serialization.
+</dd>
+
+          <dt id="LoadInstruction">
+  <span class="name "><a href="../cell_memory/LoadInstruction-class.html">LoadInstruction</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The <a href="../cell_memory/MemoryAction.html">MemoryAction.load</a> capability: recovery and hydration.
+</dd>
+
+          <dt id="LoadResult">
+  <span class="name "><a href="../cell_memory/LoadResult-class.html">LoadResult</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The result of <code>MemoryCell.load()</code>.
+</dd>
+
+          <dt id="ManualMemoryClock">
+  <span class="name "><a href="../cell_memory/ManualMemoryClock-class.html">ManualMemoryClock</a></span> 
+
+</dt>
+<dd>
+  A deterministic clock for tests.
+</dd>
+
+          <dt id="ManualScheduler">
+  <span class="name "><a href="../cell_memory/ManualScheduler-class.html">ManualScheduler</a></span> 
+
+</dt>
+<dd>
+  A deterministic, virtual-time scheduler for tests.
+</dd>
+
+          <dt id="MemoryCas">
+  <span class="name "><a href="../cell_memory/MemoryCas-class.html">MemoryCas</a></span> 
+
+</dt>
+<dd>
+  The pure compare-and-swap rule engine every store runs inside its
+atomic section.
+</dd>
+
+          <dt id="MemoryCasAlreadyApplied">
+  <span class="name "><a href="../cell_memory/MemoryCasAlreadyApplied-class.html">MemoryCasAlreadyApplied</a></span> 
+
+</dt>
+<dd>
+  The store already holds this exact content: treat the write as
+having succeeded and return <a href="../cell_memory/MemoryCasAlreadyApplied/stored.html">stored</a>.
+</dd>
+
+          <dt id="MemoryCasCommit">
+  <span class="name "><a href="../cell_memory/MemoryCasCommit-class.html">MemoryCasCommit</a></span> 
+
+</dt>
+<dd>
+  Commit the draft as revision <a href="../cell_memory/MemoryCasCommit/nextRevision.html">nextRevision</a>.
+</dd>
+
+          <dt id="MemoryCasConflict">
+  <span class="name "><a href="../cell_memory/MemoryCasConflict-class.html">MemoryCasConflict</a></span> 
+
+</dt>
+<dd>
+  The write cannot proceed. <a href="../cell_memory/MemoryCasConflict/stored.html">stored</a> carries the row the store
+holds, when the backend has it in hand.
+</dd>
+
+          <dt id="MemoryCasResult">
+  <span class="name "><a href="../cell_memory/MemoryCasResult-class.html">MemoryCasResult</a></span> 
+
+</dt>
+<dd>
+  The result of one compare-and-swap decision.
+</dd>
+
+          <dt id="MemoryCell">
+  <span class="name "><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+    <span class="category getting-started cp-0 linked" title="This is part of the Getting Started topic."><a href="../topics/Getting Started-topic.html">Getting&nbsp;Started</a></span>
+    <span class="category features cp-1 linked" title="This is part of the Features topic."><a href="../topics/Features-topic.html">Features</a></span>
+    <span class="category architecture cp-2 linked" title="This is part of the Architecture topic."><a href="../topics/Architecture-topic.html">Architecture</a></span>
+
+</dt>
+<dd>
+  A durable <code>Cell</code> implementation that persists its state to a <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>.
+</dd>
+
+          <dt id="MemoryCellNucleus">
+  <span class="name "><a href="../cell_memory/MemoryCellNucleus-class.html">MemoryCellNucleus</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The <code>Nucleus</code> blueprint of a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>.
+</dd>
+
+          <dt id="MemoryClock">
+  <span class="name "><a href="../cell_memory/MemoryClock-class.html">MemoryClock</a></span> 
+
+</dt>
+<dd>
+  A wall-clock seam for memory writes.
+</dd>
+
+          <dt id="MemoryCodec">
+  <span class="name "><a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  A translation layer that converts application types to and from
+the JSON-compatible formats stored in a <a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>.
+</dd>
+
+          <dt id="MemoryConflictPolicy">
+  <span class="name "><a href="../cell_memory/MemoryConflictPolicy-class.html">MemoryConflictPolicy</a></span> 
+
+</dt>
+<dd>
+  How a memory cell reacts when its write loses the compare-and-swap
+race.
+</dd>
+
+          <dt id="MemoryDraft">
+  <span class="name "><a href="../cell_memory/MemoryDraft-class.html">MemoryDraft</a></span> 
+
+</dt>
+<dd>
+  The document a writer proposes before the store assigns the next
+revision.
+</dd>
+
+          <dt id="MemoryEnvelope">
+  <span class="name "><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span> 
+
+</dt>
+<dd>
+  The standardized data container for all <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a> persistence
+operations.
+</dd>
+
+          <dt id="MemoryFlushContext">
+  <span class="name "><a href="../cell_memory/MemoryFlushContext-class.html">MemoryFlushContext</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The durability context handed to a <a href="../cell_memory/SaveInstruction/writeTurn.html">SaveInstruction.writeTurn</a>
+override.
+</dd>
+
+          <dt id="MemoryGovernance">
+  <span class="name "><a href="../cell_memory/MemoryGovernance-class.html">MemoryGovernance</a></span> 
+
+</dt>
+<dd>
+  The governance surface of a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>: the quartet <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a>
+and <a href="../cell_memory/MemoryCell/deputy.html">MemoryCell.deputy</a> both declare.
+</dd>
+
+          <dt id="MemoryIdGrammar">
+  <span class="name "><a href="../cell_memory/MemoryIdGrammar-class.html">MemoryIdGrammar</a></span> 
+
+</dt>
+<dd>
+  A utility class for validating the structure of memory identifiers.
+</dd>
+
+          <dt id="MemoryInfrastructure">
+  <span class="name "><a href="../cell_memory/MemoryInfrastructure-class.html">MemoryInfrastructure</a></span> 
+
+</dt>
+<dd>
+  The system-level resources a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> runs on.
+</dd>
+
+          <dt id="MemoryInstructionBase">
+  <span class="name "><a href="../cell_memory/MemoryInstructionBase-class.html">MemoryInstructionBase</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The subclassable base of the nine durability instructions.
+</dd>
+
+          <dt id="MemoryLifecycle">
+  <span class="name "><a href="../cell_memory/MemoryLifecycle-class.html">MemoryLifecycle</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  How a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> couples to the live value and to the store at
+open time.
+</dd>
+
+          <dt id="MemoryPulse">
+  <span class="name "><a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The structural signal emitted by a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>.
+</dd>
+
+          <dt id="MemoryRecord">
+  <span class="name "><a href="../cell_memory/MemoryRecord-class.html">MemoryRecord</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The durable record a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> is opened around.
+</dd>
+
+          <dt id="MemoryResolution">
+  <span class="name "><a href="../cell_memory/MemoryResolution-class.html">MemoryResolution</a></span> 
+
+</dt>
+<dd>
+  A manual conflict resolution: the same actions the conflict rules
+take, performed by the caller through <code>resolve</code>.
+</dd>
+
+          <dt id="MemoryRetry">
+  <span class="name "><a href="../cell_memory/MemoryRetry-class.html">MemoryRetry</a></span> 
+
+</dt>
+<dd>
+  How a failed write is retried.
+</dd>
+
+          <dt id="MemoryRuntime">
+  <span class="name "><a href="../cell_memory/MemoryRuntime-class.html">MemoryRuntime</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The one mutable holder of a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>'s durability state.
+</dd>
+
+          <dt id="MemoryScheduler">
+  <span class="name "><a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a></span> 
+
+</dt>
+<dd>
+  A timer seam for memory writes.
+</dd>
+
+          <dt id="MemorySnapshot">
+  <span class="name "><a href="../cell_memory/MemorySnapshot-class.html">MemorySnapshot</a></span> 
+
+</dt>
+<dd>
+  A point-in-time view of the record a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> owns.
+</dd>
+
+          <dt id="MemoryStore">
+  <span class="name "><a href="../cell_memory/MemoryStore-class.html">MemoryStore</a></span> 
+
+</dt>
+<dd>
+  The durable backend contract for <code>cell_memory</code>.
+</dd>
+
+          <dt id="MemoryStoreCapabilities">
+  <span class="name "><a href="../cell_memory/MemoryStoreCapabilities-class.html">MemoryStoreCapabilities</a></span> 
+
+</dt>
+<dd>
+  What a store backend can actually guarantee.
+</dd>
+
+          <dt id="MemoryStrategy">
+  <span class="name "><a href="../cell_memory/MemoryStrategy-class.html">MemoryStrategy</a></span> 
+
+</dt>
+<dd>
+  The durability rules of a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>: when writes happen, how
+conflicts resolve, and how long a stored record lives.
+</dd>
+
+          <dt id="MemoryTimerHandle">
+  <span class="name "><a href="../cell_memory/MemoryTimerHandle-class.html">MemoryTimerHandle</a></span> 
+
+</dt>
+<dd>
+  A handle to one scheduled timer.
+</dd>
+
+          <dt id="MemoryWritePolicy">
+  <span class="name "><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a></span> 
+
+</dt>
+<dd>
+  The write-through configuration of a memory cell.
+</dd>
+
+          <dt id="RemoveInstruction">
+  <span class="name "><a href="../cell_memory/RemoveInstruction-class.html">RemoveInstruction</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The <a href="../cell_memory/MemoryAction.html">MemoryAction.remove</a> capability: delete the durable record.
+</dd>
+
+          <dt id="ResolveInstruction">
+  <span class="name "><a href="../cell_memory/ResolveInstruction-class.html">ResolveInstruction</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The <a href="../cell_memory/MemoryAction.html">MemoryAction.resolve</a> capability: conflict resolution.
+</dd>
+
+          <dt id="SaveInstruction">
+  <span class="name "><a href="../cell_memory/SaveInstruction-class.html">SaveInstruction</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The <a href="../cell_memory/MemoryAction.html">MemoryAction.save</a> capability: persistence and CAS logic.
+</dd>
+
+          <dt id="SystemMemoryClock">
+  <span class="name "><a href="../cell_memory/SystemMemoryClock-class.html">SystemMemoryClock</a></span> 
+
+</dt>
+<dd>
+  A clock backed by the system wall clock.
+</dd>
+
+          <dt id="TimerScheduler">
+  <span class="name "><a href="../cell_memory/TimerScheduler-class.html">TimerScheduler</a></span> 
+
+</dt>
+<dd>
+  A scheduler backed by real <a href="https://api.flutter.dev/flutter/dart-async/Timer-class.html">Timer</a>s.
+</dd>
+
+          <dt id="UnloadInstruction">
+  <span class="name "><a href="../cell_memory/UnloadInstruction-class.html">UnloadInstruction</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> 
+
+</dt>
+<dd>
+  The <a href="../cell_memory/MemoryAction.html">MemoryAction.unload</a> capability: flush, detach, stop emitting.
+</dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="enums">
+      <h2>Enums</h2>
+      <dl>
+          <dt id="MemoryAction">
+  <span class="name "><a href="../cell_memory/MemoryAction.html">MemoryAction</a></span> 
+
+</dt>
+<dd>
+  The durability actions a MemoryCell routes through its receptor chain.
+</dd>
+
+          <dt id="MemoryEvent">
+  <span class="name "><a href="../cell_memory/MemoryEvent.html">MemoryEvent</a></span> 
+
+</dt>
+<dd>
+  What a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> just did. One event per emitted pulse.
+</dd>
+
+          <dt id="MemoryOpenMode">
+  <span class="name "><a href="../cell_memory/MemoryOpenMode.html">MemoryOpenMode</a></span> 
+
+</dt>
+<dd>
+  What <a href="../cell_memory/MemoryCell/open.html">MemoryCell.open</a> does about the store before the returned
+future completes.
+</dd>
+
+          <dt id="MemoryStatus">
+  <span class="name "><a href="../cell_memory/MemoryStatus.html">MemoryStatus</a></span> 
+
+</dt>
+<dd>
+  The lifecycle state of a memory cell's record.
+</dd>
+
+          <dt id="MemoryWriteMode">
+  <span class="name "><a href="../cell_memory/MemoryWriteMode.html">MemoryWriteMode</a></span> 
+
+</dt>
+<dd>
+  When an accepted pulse schedules its store write.
+</dd>
+
+      </dl>
+    </section>
+
+
+
+
+
+
+    <section class="summary offset-anchor" id="functions">
+      <h2>Functions</h2>
+      <dl class="callables">
+          <dt id="memoryApplied" class="callable">
+  <span class="name"><a href="../cell_memory/memoryApplied.html">memoryApplied</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="memoryApplied-param-source"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">source</span>, </span><span class="parameter" id="memoryApplied-param-value"><span>required</span> <span class="type-annotation">T?</span> <span class="parameter-name">value</span>, </span><span class="parameter" id="memoryApplied-param-revision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">revision</span>, </span><span class="parameter" id="memoryApplied-param-timestamp"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">timestamp</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds a <a href="../cell_memory/MemoryEvent.html">MemoryEvent.applied</a> pulse for <code>source</code> carrying <code>value</code>.
+  
+
+</dd>
+
+          <dt id="memoryLoaded" class="callable">
+  <span class="name"><a href="../cell_memory/memoryLoaded.html">memoryLoaded</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="memoryLoaded-param-source"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">source</span>, </span><span class="parameter" id="memoryLoaded-param-value"><span>required</span> <span class="type-annotation">T?</span> <span class="parameter-name">value</span>, </span><span class="parameter" id="memoryLoaded-param-revision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">revision</span>, </span><span class="parameter" id="memoryLoaded-param-timestamp"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">timestamp</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds a <a href="../cell_memory/MemoryEvent.html">MemoryEvent.loaded</a> pulse for <code>source</code> carrying <code>value</code>.
+  
+
+</dd>
+
+          <dt id="memoryRemoved" class="callable">
+  <span class="name"><a href="../cell_memory/memoryRemoved.html">memoryRemoved</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="memoryRemoved-param-source"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">source</span>, </span><span class="parameter" id="memoryRemoved-param-value"><span>required</span> <span class="type-annotation">T?</span> <span class="parameter-name">value</span>, </span><span class="parameter" id="memoryRemoved-param-timestamp"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">timestamp</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds a <a href="../cell_memory/MemoryEvent.html">MemoryEvent.removed</a> pulse for <code>source</code> carrying <code>value</code>.
+  
+
+</dd>
+
+          <dt id="memoryStored" class="callable">
+  <span class="name"><a href="../cell_memory/memoryStored.html">memoryStored</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="memoryStored-param-source"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">source</span>, </span><span class="parameter" id="memoryStored-param-value"><span>required</span> <span class="type-annotation">T?</span> <span class="parameter-name">value</span>, </span><span class="parameter" id="memoryStored-param-revision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">revision</span>, </span><span class="parameter" id="memoryStored-param-timestamp"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">timestamp</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds a <a href="../cell_memory/MemoryEvent.html">MemoryEvent.stored</a> pulse for <code>source</code> carrying <code>value</code>.
+  
+
+</dd>
+
+          <dt id="memoryUnloaded" class="callable">
+  <span class="name"><a href="../cell_memory/memoryUnloaded.html">memoryUnloaded</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr>{<span class="parameter" id="memoryUnloaded-param-source"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">source</span>, </span><span class="parameter" id="memoryUnloaded-param-value"><span>required</span> <span class="type-annotation">T?</span> <span class="parameter-name">value</span>, </span><span class="parameter" id="memoryUnloaded-param-revision"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">revision</span>, </span><span class="parameter" id="memoryUnloaded-param-timestamp"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">timestamp</span></span>})
+    <span class="returntype parameter">&#8594; <a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Builds a <a href="../cell_memory/MemoryEvent.html">MemoryEvent.unloaded</a> pulse for <code>source</code> carrying <code>value</code>.
+  
+
+</dd>
+
+          <dt id="remember" class="callable">
+  <span class="name"><a href="../cell_memory/remember.html">remember</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="remember-param-domain"><span class="type-annotation">Cell</span> <span class="parameter-name">domain</span>, {</span><span class="parameter" id="remember-param-record"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryRecord-class.html">MemoryRecord</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">record</span>, </span><span class="parameter" id="remember-param-strategy"><span class="type-annotation"><a href="../cell_memory/MemoryStrategy-class.html">MemoryStrategy</a></span> <span class="parameter-name">strategy</span> = <span class="default-value">const MemoryStrategy()</span>, </span><span class="parameter" id="remember-param-lifecycle"><span class="type-annotation"><a href="../cell_memory/MemoryLifecycle-class.html">MemoryLifecycle</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">lifecycle</span> = <span class="default-value">const MemoryLifecycle&lt;Never&gt;()</span>, </span><span class="parameter" id="remember-param-infrastructure"><span class="type-annotation"><a href="../cell_memory/MemoryInfrastructure-class.html">MemoryInfrastructure</a></span> <span class="parameter-name">infrastructure</span> = <span class="default-value">const MemoryInfrastructure()</span>, </span><span class="parameter" id="remember-param-governance"><span class="type-annotation"><a href="../cell_memory/MemoryGovernance-class.html">MemoryGovernance</a></span> <span class="parameter-name">governance</span> = <span class="default-value">const MemoryGovernance()</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  A high-level utility that links a reactive <code>Cell</code> to a persistent <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a>.
+  
+
+</dd>
+
+          <dt id="rememberState" class="callable">
+  <span class="name"><a href="../cell_memory/rememberState.html">rememberState</a></span><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span><span class="signature">(<wbr><span class="parameter" id="rememberState-param-state"><span class="type-annotation">StateHandle<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">state</span>, {</span><span class="parameter" id="rememberState-param-record"><span>required</span> <span class="type-annotation"><a href="../cell_memory/MemoryRecord-class.html">MemoryRecord</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">record</span>, </span><span class="parameter" id="rememberState-param-project"><span class="type-annotation">T?</span> <span class="parameter-name">project</span>(<span class="parameter" id="param-pulse"><span class="type-annotation">Pulse</span> <span class="parameter-name">pulse</span></span>)?, </span><span class="parameter" id="rememberState-param-strategy"><span class="type-annotation"><a href="../cell_memory/MemoryStrategy-class.html">MemoryStrategy</a></span> <span class="parameter-name">strategy</span> = <span class="default-value">const MemoryStrategy()</span>, </span><span class="parameter" id="rememberState-param-infrastructure"><span class="type-annotation"><a href="../cell_memory/MemoryInfrastructure-class.html">MemoryInfrastructure</a></span> <span class="parameter-name">infrastructure</span> = <span class="default-value">const MemoryInfrastructure()</span>, </span><span class="parameter" id="rememberState-param-governance"><span class="type-annotation"><a href="../cell_memory/MemoryGovernance-class.html">MemoryGovernance</a></span> <span class="parameter-name">governance</span> = <span class="default-value">const MemoryGovernance()</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Opens a memory cell around a <code>Cell.state</code> and wires it in both
+directions.
+  
+
+</dd>
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="typedefs">
+      <h2>Typedefs</h2>
+      <dl>
+          
+  <dt id="MemoryCellSlots" class="">
+  <span class="name"><a href="../cell_memory/MemoryCellSlots.html">MemoryCellSlots</a></span>&lt;<wbr><span class="type-parameter">T</span>&gt;
+    = (<span class="field">{<span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Map-class.html">Map</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryAction.html">MemoryAction</a></span>, <span class="type-parameter">Instruction<span class="signature">&lt;<wbr><span class="type-parameter"><a href="../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>, <span class="type-parameter">Pulse</span>, <span class="type-parameter">Pulse</span>&gt;</span></span>&gt;</span></span> <span class="field-name">catalog</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_memory/MemoryClock-class.html">MemoryClock</a></span> <span class="field-name">clock</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="field-name">codec</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span></span>)</span>?</span> <span class="field-name">hydrate</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="field-name">memoryId</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_memory/MemoryConflictPolicy-class.html">MemoryConflictPolicy</a></span> <span class="field-name">onConflict</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="field-name">ownsStore</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a></span> <span class="field-name">policy</span>, </span><span class="field"><span class="type-annotation">T? Function<span class="signature">(<span class="parameter" id="param-pulse"><span class="type-annotation">Pulse</span> <span class="parameter-name">pulse</span></span>)</span>?</span> <span class="field-name">project</span>, </span><span class="field"><span class="type-annotation">T? Function<span class="signature">()</span>?</span> <span class="field-name">read</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_memory/MemoryRuntime-class.html">MemoryRuntime</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="field-name">runtime</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_memory/MemoryScheduler-class.html">MemoryScheduler</a></span> <span class="field-name">scheduler</span>, </span><span class="field"><span class="type-annotation">Cell</span> <span class="field-name">source</span>, </span><span class="field"><span class="type-annotation"><a href="../cell_memory/MemoryStore-class.html">MemoryStore</a></span> <span class="field-name">store</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span> <span class="field-name">ttl</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  The immutable per-open configuration of a <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a>, plus the single
+mutable holder.
+  
+
+</dd>
+
+
+          
+  <dt id="MemoryVersion" class="">
+  <span class="name"><a href="../cell_memory/MemoryVersion.html">MemoryVersion</a></span>
+    = (<span class="field">{<span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="field-name">generation</span>, </span><span class="field"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="field-name">revision</span>}</span>)
+  </span>
+  
+
+</dt>
+<dd>
+  A revision-generation pair naming the exact record a writer read.
+  
+
+</dd>
+
+
+      </dl>
+    </section>
+
+    <section class="summary offset-anchor" id="exceptions">
+      <h2>Exceptions / Errors</h2>
+      <dl>
+          <dt id="MemoryConflict">
+  <span class="name "><a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a></span> 
+
+</dt>
+<dd>
+  The store holds a different version than the writer expected.
+</dd>
+
+          <dt id="MemoryCorrupt">
+  <span class="name "><a href="../cell_memory/MemoryCorrupt-class.html">MemoryCorrupt</a></span> 
+
+</dt>
+<dd>
+  Stored data is unreadable: bad JSON, an unknown schema, a decode
+failure, or an envelope that fails strict validation.
+</dd>
+
+          <dt id="MemoryIoException">
+  <span class="name "><a href="../cell_memory/MemoryIoException-class.html">MemoryIoException</a></span> 
+
+</dt>
+<dd>
+  A file or backend IO failure, wrapped with the path when known.
+</dd>
+
+          <dt id="MemoryNotSerializable">
+  <span class="name "><a href="../cell_memory/MemoryNotSerializable-class.html">MemoryNotSerializable</a></span> 
+
+</dt>
+<dd>
+  An exception thrown when a value cannot be serialized into a
+JSON-compatible format.
+</dd>
+
+          <dt id="MemoryStoreException">
+  <span class="name "><a href="../cell_memory/MemoryStoreException-class.html">MemoryStoreException</a></span> 
+
+</dt>
+<dd>
+  Base type of the store exception hierarchy.
+</dd>
+
+      </dl>
+    </section>
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li class="self-crumb">cell_memory.dart</li>
+</ol>
+
+    <h5><span class="package-name">cell_memory</span> <span class="package-kind">package</span></h5>
+    <ol>
+      <li class="section-title">Topics</li>
+        <li><a href="../topics/Getting Started-topic.html">Getting&nbsp;Started</a></li>
+        <li><a href="../topics/Features-topic.html">Features</a></li>
+        <li><a href="../topics/Architecture-topic.html">Architecture</a></li>
+      <li class="section-title">Libraries</li>
+      <li><a href="../cell_memory/">cell_memory</a></li>
+      <li><a href="../cell_memory_io/">cell_memory_io</a></li>
+</ol>
+
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+    <h5>cell_memory library</h5>
+  </div><!--/sidebar-offcanvas-right-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.0.1
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

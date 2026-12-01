@@ -1,4 +1,49 @@
-# Changelog
+## Mitosis (3.4.0) - cell_flutter 2.0 family release
+
+The **widget layer ships 2.0.0** and the core moves to the **unified
+async error-pulse** generation:
+
+- **`cell` `3.1.0`** — `Cell.fromStream` and `Cell.asyncMap` now emit
+  `Pulse(type: 'error')` on their failure paths (retained for late
+  subscribers), completing the unified error taxonomy with
+  `Cell.fromFuture`. Behavior change only; no new public API.
+- **`cell_flutter` `2.0.0`** — unified async error propagation reaches
+  `CellAsyncBuilder` / `useCellAsync` (`hasError` for all three async
+  sources); the hooks layer's two cell-swap caveats are closed
+  (`useCellKey` remains the full-reset escape hatch);
+  `CellListView.diffed(keyOf:)`; `CellFormController` (multi-cell form
+  federation with sync/async validation, dirty tracking, and a
+  submission gate); `CellAnimatedBuilder` / `CellStreamBuilder`
+  adapters; new test helpers (`expectCellError`, `pumpCellAsync`,
+  `recordErrorPulses`, `CellTestHarness.disposeAsync`). The DevTools
+  symbols moved out of the main barrel into
+  `package:cell_flutter/devtools.dart`.
+- **Ecosystem**: `cell_flutter_router` `1.0.0`, `cell_flutter_persistence`
+  `1.0.0` (encryption adapter path documented), `cell_flutter_lints`
+  `1.2.0` (four new 2.0-pattern rules), `cell_flutter_devtools` `0.2.0`,
+  plus the migration pair — `cell_flutter_compat` `2.0.0` (1.x import
+  shape shim) and `cell_flutter_migration` `1.0.0` (codemods).
+- **Durable-state family joins the package set**: `cell_memory` `1.0.1`
+  (`MemoryCell` with in-memory and file `MemoryStore` backends) is
+  admitted to the published set together with `cell_memory_firebase`
+  `1.0.0` (Firestore-backed store), `cell_memory_sqlite` `0.1.0`
+  (SQLite-backed store for Flutter), and `cell_tissue_memory` `0.1.0`
+  (durable persistence for `TissueList` / `TissueSet` / `TissueQueue` /
+  `TissueValue` / `TissueMap` over a `MemoryStore`). Each ships the
+  four-artifact release set (test verification, Agent Skill, regression
+  benchmark, CHANGELOG).
+- **`cell_skin` `1.1.2`** — dependency floors only (`cell ^3.1.0`); the
+  Echo Home example imports the DevTools surface from the 2.0 import
+  site.
+- **Dependency-floor sweep** — `cell_flow` `1.3.1`, `cell_tissue`
+  `3.0.1`, `cell_memory` `1.0.1`, `cell_memory_live_demo` `0.1.1`, and
+  `cell_flutter_audit` `0.1.4` raise their `cell` floors to `^3.1.0`
+  (and the Flutter-facing floors to the 2.0.0 line); the repository-wide
+  version sweep (`tool/check_release_versions.py`) is green.
+
+The re-exported surface of `mitosis` is unchanged; the bump is **MINOR
+(3.3.0 → 3.4.0)** — driven by the package set, not by the Mitose
+pipeline.
 
 ## Mitosis (3.3.0) - cell_skin joins pub.dev
 

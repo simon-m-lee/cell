@@ -80,7 +80,7 @@
   <h2><span>Implementation</span></h2>
   <pre class="language-dart"><code class="language-dart">@override
 Iterable&lt;MapEntry&lt;K, V&gt;&gt; get entries =&gt; _nucleus.container.store.entries
-    .map((en) =&gt; MapEntry&lt;K, V&gt;(en.key as K, en.value as V))
+    .map((en) =&gt; MapEntry&lt;K, V&gt;(en.key as K, en.snapshot as V))
     .cast&lt;MapEntry&lt;K, V&gt;&gt;();</code></pre>
 </section>
 
@@ -111,7 +111,7 @@ Iterable&lt;MapEntry&lt;K, V&gt;&gt; get entries =&gt; _nucleus.container.store.
 <footer>
   <span class="no-break">
     mitosis
-      3.3.0
+      3.4.0
   </span>
   
 </footer>

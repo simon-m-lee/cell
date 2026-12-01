@@ -55,10 +55,12 @@
 
     
 <section class="desc markdown">
-  <p>The terminal event for a governed <a href="../mitosis/Pulse-class.html">Pulse</a> that finished successfully.</p>
-<p>The pulse argument delivered to <code>onObservation</code> carries everything
-else — payload, trace, source — so this event is deliberately empty
-and flyweight.</p>
+  <p>The terminal observation indicating that a signal finished successfully.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>This is a flyweight event emitted when a signal's execution path completes
+without throwing an exception or violating governance policies. Because
+the associated <a href="../mitosis/Pulse-class.html">Pulse</a> carries the full trace and payload, this class
+contains no additional data.</p>
 </section>
 
 
@@ -213,7 +215,7 @@ and flyweight.</p>
 <footer>
   <span class="no-break">
     mitosis
-      3.3.0
+      3.4.0
   </span>
   
 </footer>

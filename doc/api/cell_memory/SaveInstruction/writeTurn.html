@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the writeTurn method from the SaveInstruction class, for the Dart programming language.">
+  <title>writeTurn method - SaveInstruction class - cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../../static-assets/styles.css?v1">
+  <link rel="icon" href="../../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../../index.html">cell_memory</a></li>
+    <li><a href="../../cell_memory/">cell_memory.dart</a></li>
+    <li><a href="../../cell_memory/SaveInstruction-class.html">SaveInstruction<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">writeTurn method</li>
+  </ol>
+  <div class="self-name">writeTurn</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory&#47;SaveInstruction-class-sidebar.html"
+    data-below-sidebar="">
+    <div>
+<h1><span class="kind-method">writeTurn</span> method 
+</h1></div>
+
+    <section class="multi-line-signature">
+      
+<span class="returntype"><a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="../../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>?</span>&gt;</span></span>
+<span class="name ">writeTurn</span>(<wbr><ol class="parameter-list"> <li><span class="parameter" id="writeTurn-param-cell"><span class="type-annotation"><a href="../../cell_memory/MemoryCell-class.html">MemoryCell</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">cell</span>, </span></li>
+<li><span class="parameter" id="writeTurn-param-flush"><span class="type-annotation"><a href="../../cell_memory/MemoryFlushContext-class.html">MemoryFlushContext</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">flush</span>, {</span></li>
+<li><span class="parameter" id="writeTurn-param-allowCreate"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span> <span class="parameter-name">allowCreate</span> = <span class="default-value">false</span>, </span></li>
+</ol>})
+
+      
+
+    </section>
+    
+<section class="desc markdown">
+  <p>One flush: read the live source value, encode it, compare the
+canonical payload key against the baseline, and write when they
+differ.</p>
+<p><code>cell</code> is the host running the turn; <code>flush</code> is the per-turn
+durability context — the complete toolkit for a custom
+implementation. <code>allowCreate</code> permits a create on a cell with no
+baseline and no touched pulse — only the <a href="../../cell_memory/MemoryOpenMode.html">MemoryOpenMode.seed</a> and
+<a href="../../cell_memory/MemoryOpenMode.html">MemoryOpenMode.loadOrSeed</a> open modes use it. A plain <code>save()</code> on
+a fresh cell is a no-op.</p>
+</section>
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">Future&lt;MemoryEnvelope?&gt; writeTurn(
+  MemoryCell&lt;T&gt; cell,
+  MemoryFlushContext&lt;T&gt; flush, {
+  bool allowCreate = false,
+}) async {
+  final runtime = cell._nucleus.runtime;
+  if (runtime.closed) {
+    throw StateError(&#39;MemoryCell ${cell.memoryId} is closed&#39;);
+  }
+  if (runtime.saveSuspended) return null;
+  final before = runtime.pulseCounter;
+  final T? current;
+  try {
+    current = flush.read!();
+  } catch (e) {
+    flush.reportError(
+        MemoryCorrupt(&#39;source read failed for ${cell.memoryId}: $e&#39;));
+    return null;
+  }
+  if (current == null &amp;&amp; !flush.codec.acceptsNull) {
+    flush.reportError(MemoryNotSerializable(
+        &#39;null is not serializable by ${flush.codec.name}&#39;));
+    return null;
+  }
+  final Object? encoded;
+  try {
+    encoded = flush.encode(current);
+  } on MemoryNotSerializable catch (e) {
+    flush.reportError(e);
+    return null;
+  } catch (e) {
+    flush.reportError(MemoryCorrupt(&#39;value cannot be encoded as $T: $e&#39;));
+    return null;
+  }
+  final key = flush.payloadKey(encoded);
+  if (key == runtime.baselineKey) {
+    runtime.touched = false;
+    runtime.lastError = null;
+    return null;
+  }
+  if (runtime.baselineKey == null &amp;&amp; !runtime.touched &amp;&amp; !allowCreate) {
+    return null;
+  }
+  final generation = runtime.generation ??
+      (runtime.pendingGeneration ??= flush.mintGeneration());
+  final draft = MemoryDraft(
+    id: cell.memoryId,
+    payload: encoded,
+    codec: flush.codec.name,
+    codecVersion: flush.codec.version,
+    generation: generation,
+    expiresAt: flush.ttl == null
+        ? null
+        : flush.clock.now().add(flush.ttl!),
+  );
+  final expected = runtime.revision == 0
+      ? null
+      : (revision: runtime.revision, generation: runtime.generation!);
+  final epoch = runtime.writeEpoch;
+  var attempt = 0;
+  while (true) {
+    if (runtime.writeEpoch != epoch) return null;
+    try {
+      final committed = await flush.store.write(
+        draft,
+        expected: expected,
+      );
+      if (runtime.writeEpoch != epoch) return null;
+      flush.adoptCommitted(committed, key: key, before: before);
+      return committed;
+    } on MemoryConflict catch (conflict) {
+      if (runtime.writeEpoch != epoch) return null;
+      final handled = await _handleConflict(
+        cell,
+        flush,
+        conflict,
+        key: key,
+        before: before,
+        local: current,
+      );
+      if (handled == null) return null; &#47;&#47; policy suspended the save
+      if (handled is MemoryEnvelope) return handled;
+      &#47;&#47; The policy rebased and wants another attempt.
+      continue;
+    } on MemoryIoException catch (e) {
+      if (runtime.writeEpoch != epoch) return null;
+      if (e.retryable &amp;&amp;
+          flush.policy.retry.attempts &gt; 0 &amp;&amp;
+          attempt &lt; flush.policy.retry.attempts) {
+        attempt++;
+        await Future&lt;void&gt;.delayed(flush.policy.retry.interval);
+        continue;
+      }
+      flush.reportError(e);
+      flush.emit(memoryFailed&lt;T&gt;(
+        source: cell,
+        value: current,
+        revision: runtime.revision,
+      ));
+      Error.throwWithStackTrace(e, StackTrace.current);
+    }
+  }
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../../index.html">cell_memory</a></li>
+    <li><a href="../../cell_memory/">cell_memory</a></li>
+    <li><a href="../../cell_memory/SaveInstruction-class.html">SaveInstruction<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></a></li>
+    <li class="self-crumb">writeTurn method</li>
+</ol>
+
+    <h5>SaveInstruction class</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+</div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.0.1
+  </span>
+  
+</footer>
+
+
+<script src="../../static-assets/highlight.pack.js?v1"></script>
+<script src="../../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

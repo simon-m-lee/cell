@@ -12,10 +12,10 @@ step of every sweep is running the umbrella version checker.
 
 | Set | Packages | Treatment |
 |---|---|---|
-| **The package set** | `cell`, `cell_flow`, `cell_tissue`, `cell_skin`, `cell_memory`, `cell_memory_firebase`, `cell_flutter`, `cell_flutter_persistence`, `cell_flutter_router`, `cell_flutter_devtools`, `cell_flutter_lints` | Full release preparation: the four-artifact set below, a finalized CHANGELOG, and pub.dev readiness. |
+| **The package set** | `cell`, `cell_flow`, `cell_tissue`, `cell_tissue_memory`, `cell_skin`, `cell_memory`, `cell_memory_firebase`, `cell_memory_sqlite`, `cell_flutter`, `cell_flutter_persistence`, `cell_flutter_router`, `cell_flutter_devtools`, `cell_flutter_lints` | Full release preparation: the four-artifact set below, a finalized CHANGELOG, and pub.dev readiness. |
 | **Umbrella** | root `mitosis` package | Version cross-checks and its own CHANGELOG/README; no per-package test-verification generator, skill, or benchmark (the root `tool/` and `guide/` are the umbrella's tooling). |
 | **Live demos** | `cell_flutter_audit`, `cell_memory_live_demo` | Exempt from the four-artifact set (they demonstrate, they do not ship tooling); still checked by the version cross-check. |
-| **Skipped** | `cell_mind`, `cell_ontogeny`, `cell_organ`, `mitose_flutter`, `cell_memory_sqlite` | Never part of the sweep. Their directories are not modified, not checked, and not committed by release work. |
+| **Skipped** | `cell_mind`, `cell_ontogeny`, `cell_organ`, `mitose_flutter` | Never part of the sweep. Their directories are not modified, not checked, and not committed by release work. |
 | **Companions not published** | `cell_flutter_devtools_extension` (`publish_to: none`) | Version cross-checks only; no pub.dev release. |
 
 The skipped set is the default of the version checker (`DEFAULT_SKIP`). If

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the MemoryFlushContext class from the cell_memory library, for the Dart programming language.">
+  <title>MemoryFlushContext class - cell_memory library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory.dart</a></li>
+    <li class="self-crumb">MemoryFlushContext<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class</li>
+  </ol>
+  <div class="self-name">MemoryFlushContext</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div
+    id="dartdoc-main-content"
+    class="main-content"
+    data-above-sidebar="cell_memory&#47;cell_memory-library-sidebar.html"
+    data-below-sidebar="cell_memory&#47;MemoryFlushContext-class-sidebar.html">
+    <div>
+<h1><span class="kind-class">MemoryFlushContext&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class 
+    <a href="https://dart.dev/language/class-modifiers#final" class="feature feature-final" title="This class can neither be extended, implemented, nor mixed in.">final</a>
+ 
+</h1></div>
+
+    
+<section class="desc markdown">
+  <p>The durability context handed to a <a href="../cell_memory/SaveInstruction/writeTurn.html">SaveInstruction.writeTurn</a>
+override.</p>
+<p>This is the deep-replacement seam: everything one flush needs to own
+the persistence contract — the record identity, the backend, the
+codec, the durability rules, the live-source handles, the baseline
+state, and the commit/adopt/suspend toolkit — without exposing the
+cell's internals beyond this purpose-built façade.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>The context is a live view: its state getters and setters read and
+write the cell's <a href="../cell_memory/MemoryRuntime-class.html">MemoryRuntime</a> directly, <a href="../cell_memory/MemoryFlushContext/emit.html">emit</a>/<a href="../cell_memory/MemoryFlushContext/reportError.html">reportError</a>/
+<a href="../cell_memory/MemoryFlushContext/scheduleWrite.html">scheduleWrite</a> are the cell's egress and scheduling plumbing, and
+<a href="../cell_memory/MemoryFlushContext/adoptCommitted.html">adoptCommitted</a>/<a href="../cell_memory/MemoryFlushContext/adoptRemote.html">adoptRemote</a>/<a href="../cell_memory/MemoryFlushContext/suspendConflict.html">suspendConflict</a> are the standard
+commit behaviors a custom flush can reuse.</p>
+<h3 id="non-obvious">Non-obvious</h3>
+<ul>
+<li><strong>The context is per-turn and host-bound.</strong> It is created around
+the cell that runs the turn; on a deputy it still resolves the
+shared runtime through the principal chain.</li>
+<li><strong>A custom flush owns the baseline.</strong> If it does not call
+<a href="../cell_memory/MemoryFlushContext/adoptCommitted.html">adoptCommitted</a> (or set the state handles itself), the cell
+reports the record as unchanged.</li>
+<li><strong>The context stays behind the governance gate</strong> — it is only
+reachable from a <a href="../cell_memory/SaveInstruction-class.html">SaveInstruction</a> the catalog already vetted.</li>
+</ul>
+</section>
+
+
+
+    
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-properties">
+    <h2>Properties</h2>
+    <dl class="properties">
+        <dt id="baselineKey" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/baselineKey.html">baselineKey</a></span>
+  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  
+
+</dt>
+<dd>
+  The canonical payload key of the stored baseline.
+  <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+        <dt id="clock" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/clock.html">clock</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryClock-class.html">MemoryClock</a></span>
+  
+
+</dt>
+<dd>
+  The metadata and expiry clock.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="codec" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/codec.html">codec</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryCodec-class.html">MemoryCodec</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span>
+  
+
+</dt>
+<dd>
+  The value codec.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="conflict" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/conflict.html">conflict</a></span>
+  <span class="signature">&#8596; <a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a>?</span>
+  
+
+</dt>
+<dd>
+  The stored row held while conflicted, when known.
+  <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+        <dt id="generation" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/generation.html">generation</a></span>
+  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  
+
+</dt>
+<dd>
+  The stored baseline generation; null before the first create.
+  <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+        <dt id="hashCode" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/hashCode.html">hashCode</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  The hash code for this object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="hydrate" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/hydrate.html">hydrate</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-async/FutureOr-class.html">FutureOr</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>&gt;</span> Function<span class="signature">(<span class="parameter" id="param-value"><span class="type-annotation">T</span> <span class="parameter-name">value</span></span>)</span>?</span>
+  
+
+</dt>
+<dd>
+  The hydrate callback, when provided.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="lastError" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/lastError.html">lastError</a></span>
+  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>
+  
+
+</dt>
+<dd>
+  The last failed write or ingress encoding; null after a success.
+  <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+        <dt id="memoryId" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/memoryId.html">memoryId</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  
+
+</dt>
+<dd>
+  The stable storage identity of the record.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="onConflict" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/onConflict.html">onConflict</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryConflictPolicy-class.html">MemoryConflictPolicy</a></span>
+  
+
+</dt>
+<dd>
+  The conflict strategy.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="pendingGeneration" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/pendingGeneration.html">pendingGeneration</a></span>
+  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a>?</span>
+  
+
+</dt>
+<dd>
+  Minted for a create that has not landed yet.
+  <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+        <dt id="policy" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/policy.html">policy</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryWritePolicy-class.html">MemoryWritePolicy</a></span>
+  
+
+</dt>
+<dd>
+  The write-through configuration.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="pulseCounter" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/pulseCounter.html">pulseCounter</a></span>
+  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  Counts accepted pulses; captured around reads, compared after.
+  <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+        <dt id="read" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/read.html">read</a></span>
+  <span class="signature">&#8594; T? Function<span class="signature">()</span>?</span>
+  
+
+</dt>
+<dd>
+  The live source read, when provided.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="revision" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/revision.html">revision</a></span>
+  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span>
+  
+
+</dt>
+<dd>
+  The stored baseline revision; 0 before the first write.
+  <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+        <dt id="runtimeType" class="property inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/runtimeType.html">runtimeType</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Type-class.html">Type</a></span>
+  
+
+</dt>
+<dd class="inherited">
+  A representation of the runtime type of the object.
+  <div class="features"><span class="feature">no setter</span><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="saveSuspended" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/saveSuspended.html">saveSuspended</a></span>
+  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  The autosave latch: a fail conflict suspends scheduled writes.
+  <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+        <dt id="store" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/store.html">store</a></span>
+  <span class="signature">&#8594; <a href="../cell_memory/MemoryStore-class.html">MemoryStore</a></span>
+  
+
+</dt>
+<dd>
+  The persistence backend.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+        <dt id="touched" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/touched.html">touched</a></span>
+  <span class="signature">&#8596; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  
+
+</dt>
+<dd>
+  Whether a pulse arrived since the last flush decision.
+  <div class="features"><span class="feature">getter/setter pair</span></div>
+
+</dd>
+
+        <dt id="ttl" class="property">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/ttl.html">ttl</a></span>
+  <span class="signature">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Duration-class.html">Duration</a>?</span>
+  
+
+</dt>
+<dd>
+  The record's time-to-live, when set.
+  <div class="features"><span class="feature">no setter</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+
+    
+  <section
+      class="summary offset-anchor"
+      id="instance-methods">
+    <h2>Methods</h2>
+    <dl class="callables">
+        <dt id="adoptCommitted" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/adoptCommitted.html">adoptCommitted</a></span><span class="signature">(<wbr><span class="parameter" id="adoptCommitted-param-envelope"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span> <span class="parameter-name">envelope</span>, {</span><span class="parameter" id="adoptCommitted-param-key"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span> <span class="parameter-name">key</span>, </span><span class="parameter" id="adoptCommitted-param-before"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">before</span></span>})
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Commits <code>envelope</code> as the new baseline and emits <code>stored</code>.
+  
+
+</dd>
+
+        <dt id="adoptRemote" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/adoptRemote.html">adoptRemote</a></span><span class="signature">(<wbr><span class="parameter" id="adoptRemote-param-stored"><span class="type-annotation"><a href="../cell_memory/MemoryEnvelope-class.html">MemoryEnvelope</a></span> <span class="parameter-name">stored</span>, {</span><span class="parameter" id="adoptRemote-param-before"><span>required</span> <span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/int-class.html">int</a></span> <span class="parameter-name">before</span>, </span><span class="parameter" id="adoptRemote-param-local"><span>required</span> <span class="type-annotation">T?</span> <span class="parameter-name">local</span></span>})
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Decodes the stored row, hydrates the source with it, and adopts
+the stored baseline (the adopt conflict policy and
+<code>resolve(takeRemote:)</code>).
+  
+
+</dd>
+
+        <dt id="emit" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/emit.html">emit</a></span><span class="signature">(<wbr><span class="parameter" id="emit-param-pulse"><span class="type-annotation"><a href="../cell_memory/MemoryPulse-class.html">MemoryPulse</a><span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span></span> <span class="parameter-name">pulse</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Broadcasts <code>pulse</code> from the write engine.
+  
+
+</dd>
+
+        <dt id="encode" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/encode.html">encode</a></span><span class="signature">(<wbr><span class="parameter" id="encode-param-value"><span class="type-annotation">T?</span> <span class="parameter-name">value</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Encodes <code>value</code> with the record's codec.
+  
+
+</dd>
+
+        <dt id="mintGeneration" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/mintGeneration.html">mintGeneration</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Mints a fresh record generation.
+  
+
+</dd>
+
+        <dt id="noSuchMethod" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/noSuchMethod.html">noSuchMethod</a></span><span class="signature">(<wbr><span class="parameter" id="noSuchMethod-param-invocation"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Invocation-class.html">Invocation</a></span> <span class="parameter-name">invocation</span></span>)
+    <span class="returntype parameter">&#8594; dynamic</span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  Invoked when a nonexistent method or property is accessed.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+        <dt id="payloadKey" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/payloadKey.html">payloadKey</a></span><span class="signature">(<wbr><span class="parameter" id="payloadKey-param-encoded"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span> <span class="parameter-name">encoded</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd>
+  The canonical payload key of <code>encoded</code>.
+  
+
+</dd>
+
+        <dt id="reportError" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/reportError.html">reportError</a></span><span class="signature">(<wbr><span class="parameter" id="reportError-param-error"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">error</span></span>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Reports <code>error</code> on the cell's error stream.
+  
+
+</dd>
+
+        <dt id="scheduleWrite" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/scheduleWrite.html">scheduleWrite</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; void</span>
+  </span>
+  
+
+</dt>
+<dd>
+  Schedules a write per the write policy.
+  
+
+</dd>
+
+        <dt id="suspendConflict" class="callable">
+  <span class="name"><a href="../cell_memory/MemoryFlushContext/suspendConflict.html">suspendConflict</a></span><span class="signature">(<wbr><span class="parameter" id="suspendConflict-param-conflict"><span class="type-annotation"><a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a></span> <span class="parameter-name">conflict</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/Future-class.html">Future</a><span class="signature">&lt;<wbr><span class="type-parameter"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a>?</span>&gt;</span></span>
+  </span>
+  
+
+</dt>
+<dd>
+  Suspends autosave, reports the conflict, and completes the
+caller with the <a href="../cell_memory/MemoryConflict-class.html">MemoryConflict</a>.
+  
+
+</dd>
+
+        <dt id="toString" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/toString.html">toString</a></span><span class="signature">(<wbr>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/String-class.html">String</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  A string representation of this object.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+  <section
+      class="summary offset-anchor inherited"
+      id="operators">
+    <h2>Operators</h2>
+    <dl class="callables">
+        <dt id="operator ==" class="callable inherited">
+  <span class="name"><a href="https://api.flutter.dev/flutter/dart-core/Object/operator_equals.html">operator ==</a></span><span class="signature">(<wbr><span class="parameter" id="==-param-other"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/Object-class.html">Object</a></span> <span class="parameter-name">other</span></span>)
+    <span class="returntype parameter">&#8594; <a href="https://api.flutter.dev/flutter/dart-core/bool-class.html">bool</a></span>
+  </span>
+  
+
+</dt>
+<dd class="inherited">
+  The equality operator.
+  <div class="features"><span class="feature">inherited</span></div>
+
+</dd>
+
+    </dl>
+  </section>
+    
+    
+    
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell_memory</a></li>
+    <li><a href="../cell_memory/">cell_memory</a></li>
+    <li class="self-crumb">MemoryFlushContext<span class="signature">&lt;<wbr><span class="type-parameter">T</span>&gt;</span> class</li>
+</ol>
+
+    <h5>cell_memory library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div>
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    cell_memory
+      1.0.1
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

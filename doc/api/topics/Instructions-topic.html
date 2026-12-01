@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="Instructions topic docs, for the Dart programming language.">
+  <title>Instructions topic - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">cell</a></li>
+    <li class="self-crumb">Instructions topic</li>
+  </ol>
+  <div class="self-name">Instructions</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+<div id="dartdoc-main-content" class="main-content">
+  <h1><span class="kind-category">Instructions</span> topic</h1>
+  
+<section class="desc markdown">
+  <h1 id="howto-instructionmd">HowTo-Instruction.md</h1>
+<p><strong>Encapsulating Business Logic in Instructions and Receptors</strong>
+<em>A guide for human developers and AI prompt agents</em></p>
+<blockquote>
+<p>Verified against <code>cell 3.0.0</code> (the PulseObservation release). <code>cell_flow</code>
+is the Instruction-heavy package in this workspace — the operators you find
+there are assembled from exactly the factories described here.</p>
+</blockquote>
+<hr>
+<h2 id="abstract">Abstract</h2>
+<p>An <code>Instruction</code> is a <strong>discrete, stateless, composable unit of logic</strong> that
+defines how a <code>Receptor</code> reacts to a <code>Pulse</code>. In the framework's biological
+vocabulary, instructions are the DNA of the nucleus: small blueprints that
+can be chained, branched, and reused across cells.</p>
+<p>This guide covers the four factory constructors — <code>Instruction</code>,
+<code>Instruction.future</code>, <code>Instruction.chain</code> (with the <code>strategy</code> parameter),
+and the <code>+</code> operator — and shows how to mix them to <strong>customize a Receptor</strong>
+so that a Cell's functionality can be <strong>expanded</strong> (more steps) or
+<strong>reduced</strong> (skipped steps) without rewriting the cell.</p>
+<p>It is written in two parts:</p>
+<ul>
+<li><strong>Part I — Human Guide.</strong> Prose, tables, and a complete real-life worked
+example: an <strong>Order Processing Cell</strong> assembled from basic, future, chained,
+and strategy-driven instructions.</li>
+<li><strong>Part II — AI Coding Agent Decision Tree.</strong> Procedural rules and canonical
+templates for AI prompt agents. AI agents should jump directly to Part II.</li>
+</ul>
+<hr>
+<h2 id="table-of-contents">Table of Contents</h2>
+<p><strong>Part I — Human Guide</strong></p>
+<ol>
+<li><a href="#1-what-an-instruction-is">What an Instruction Is</a></li>
+<li><a href="#2-the-basic-instruction-factory">The Basic <code>Instruction</code> Factory</a></li>
+<li><a href="#3-instructionfuture--asynchronous-continuation"><code>Instruction.future</code> — Asynchronous Continuation</a></li>
+<li><a href="#4-instructionchain-and-the--operator"><code>Instruction.chain</code> and the <code>+</code> Operator</a></li>
+<li><a href="#5-the-strategy-parameter--custom-orchestration">The <code>strategy</code> Parameter — Custom Orchestration</a></li>
+<li><a href="#6-instructions-inside-a-receptor">Instructions Inside a Receptor</a></li>
+<li><a href="#7-errors-and-pulseobservation">Errors and <code>PulseObservation</code></a></li>
+<li><a href="#8-worked-example--the-order-processing-cell">Worked Example — The Order Processing Cell</a></li>
+<li><a href="#9-expanding-and-reducing-a-cells-functionality">Expanding and Reducing a Cell's Functionality</a></li>
+<li><a href="#10-common-patterns">Common Patterns</a></li>
+<li><a href="#11-anti-patterns">Anti-Patterns</a></li>
+</ol>
+<p><strong>Part II — AI Coding Agent Decision Tree</strong></p>
+<ol start="12">
+<li><a href="#12-how-to-use-this-section">How to Use This Section</a></li>
+<li><a href="#13-decision-tree">Decision Tree</a></li>
+<li><a href="#14-procedure-a-write-a-basic-instruction">Procedure A: Write a Basic Instruction</a></li>
+<li><a href="#15-procedure-b-write-a-future-instruction">Procedure B: Write a Future Instruction</a></li>
+<li><a href="#16-procedure-c-compose-a-chain">Procedure C: Compose a Chain</a></li>
+<li><a href="#17-procedure-d-orchestrate-with-a-strategy">Procedure D: Orchestrate with a Strategy</a></li>
+<li><a href="#18-procedure-e-wire-instructions-into-a-receptor">Procedure E: Wire Instructions into a Receptor</a></li>
+<li><a href="#19-procedure-f-subclass-instructionbase">Procedure F: Subclass <code>InstructionBase</code></a></li>
+<li><a href="#20-verification-checklist-for-ai-agents">Verification Checklist for AI Agents</a></li>
+<li><a href="#21-references">References</a></li>
+</ol>
+<hr>
+<h1 id="part-i--human-guide">Part I — Human Guide</h1>
+<h2 id="1-what-an-instruction-is">1. What an Instruction Is</h2>
+<p>An <code>Instruction&lt;C, I, O&gt;</code> is a callable object with three type parameters:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Bound</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C</code></td>
+<td><code>Cell</code></td>
+<td>The host cell that executes the instruction.</td>
+</tr>
+<tr>
+<td><code>I</code></td>
+<td><code>Pulse</code></td>
+<td>The input pulse type.</td>
+</tr>
+<tr>
+<td><code>O</code></td>
+<td><code>Pulse</code></td>
+<td>The output pulse type.</td>
+</tr>
+</tbody>
+</table>
+<p>Its whole contract is one method:</p>
+<pre class="language-dart"><code class="language-dart">O? call(I pulse, {
+  C? cell,
+  void Function({required Pulse? result, required dynamic token})? future,
+  dynamic token,
+});
+</code></pre>
+<ul>
+<li>Return a <code>Pulse</code> — the signal continues (transformed).</li>
+<li>Return <code>null</code> — the signal is dropped at this stage.</li>
+<li>Throw — the instruction's safety boundary catches it, routes it to the
+pulse's <code>PulseError</code> observation, and drops the pulse (see §7).</li>
+</ul>
+<p>Instructions are <strong>stateless by convention</strong>: configuration travels in the
+<code>user</code> metadata slot, never in mutable instance fields.</p>
+<h3 id="instruction-vs-closure-vs-cell_flow-operator">Instruction vs. closure vs. cell_flow operator</h3>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A bare closure passed to <code>Receptor(...)</code></td>
+<td>One-off logic that will never be reused or composed.</td>
+</tr>
+<tr>
+<td><code>Instruction</code> / <code>Instruction.future</code> / <code>Instruction.chain</code></td>
+<td>Reusable, testable, composable logic; the standard building block.</td>
+</tr>
+<tr>
+<td>A <code>cell_flow</code> operator (<code>Flow.map</code>, <code>Flow.debounce</code>, …)</td>
+<td>Declarative stream-style wiring over a source cell. Those operators are themselves built from these factories — when you need a custom operator, this is the layer you extend.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-three-stage-mental-model">The three-stage mental model</h3>
+<p>A receptor pipeline has three slots — <code>preProcess</code> → <code>instruction</code> →
+<code>postProcess</code> — and every one of them is just an <code>Instruction</code>. All the
+machinery in this guide composes into those slots.</p>
+<hr>
+<h2 id="2-the-basic-instruction-factory">2. The Basic <code>Instruction</code> Factory</h2>
+<pre class="language-dart"><code class="language-dart">const factory Instruction(
+  O? Function(I pulse, {C? cell, dynamic user}) instruction, {
+  dynamic user,
+});
+</code></pre>
+<h3 id="21-a-transformation">2.1 A transformation</h3>
+<pre class="language-dart"><code class="language-dart">final doubleValue = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final value = pulse.payload as int;
+  return Pulse&lt;int&gt;(value * 2);
+});
+</code></pre>
+<p><code>pulse.payload</code> is <code>dynamic</code>, so payload casts are part of the contract —
+keep them near the top of the function.</p>
+<h3 id="22-a-filter-return-null-to-drop">2.2 A filter (return <code>null</code> to drop)</h3>
+<pre class="language-dart"><code class="language-dart">final positiveOnly = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final value = pulse.payload as int;
+  return value &gt; 0 ? pulse : null; // null drops the pulse
+});
+</code></pre>
+<h3 id="23-using-the-host-cell">2.3 Using the host cell</h3>
+<pre class="language-dart"><code class="language-dart">final withCellInfo = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final host = cell;
+  if (host == null) return pulse;
+  print('processing on ${host.runtimeType}');
+  return pulse;
+});
+</code></pre>
+<p>The <code>cell</code> is nullable — the framework supplies it during receptor execution,
+but unit tests may call the instruction standalone.</p>
+<h3 id="24-configuration-through-user">2.4 Configuration through <code>user</code></h3>
+<p><code>user</code> is the instruction's configuration slot. Use it instead of closures
+over mutable state:</p>
+<pre class="language-dart"><code class="language-dart">final scaleBy = Instruction&lt;Cell, Pulse, Pulse&gt;(
+  (pulse, {cell, user}) {
+    final scale = user as int? ?? 1;
+    return Pulse&lt;int&gt;((pulse.payload as int) * scale);
+  },
+  user: 3,
+);
+
+final result = scaleBy.call(Pulse&lt;int&gt;(10));
+print((result as Pulse).payload); // 30
+</code></pre>
+<h3 id="25-using-the-pulse-extensions">2.5 Using the pulse extensions</h3>
+<p><code>Pulse</code> ships fluent helpers — <code>.tap</code>, <code>.attach</code>, <code>.cast</code> — that keep
+instructions terse and preserve lineage. Note that <code>pulse.map</code> is shadowed
+by the <code>Iterable</code> view on <code>Pulse</code>; build the transformed pulse explicitly
+and keep the causal link with <code>evolve(pulse:)</code>. <code>evolve</code> preserves the
+payload type — when the payload <strong>type changes</strong>, emit a fresh <code>Pulse</code>
+instead (a new root; see §8.1's <code>confirmOrder</code>):</p>
+<pre class="language-dart"><code class="language-dart">final increment = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final value = pulse.payload as int;
+  return pulse.evolve(pulse: Pulse&lt;int&gt;(value + 1));
+});
+
+final logged = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  return pulse.tap((v) =&gt; auditLog.add(v));
+});
+</code></pre>
+<h3 id="26-testing-an-instruction-in-isolation">2.6 Testing an instruction in isolation</h3>
+<p>Instructions are plain callables — no graph needed:</p>
+<pre class="language-dart"><code class="language-dart">final result = doubleValue.call(Pulse&lt;int&gt;(21));
+print(result?.payload); // 42
+</code></pre>
+<hr>
+<h2 id="3-instructionfuture--asynchronous-continuation">3. <code>Instruction.future</code> — Asynchronous Continuation</h2>
+<pre class="language-dart"><code class="language-dart">const factory Instruction.future(
+  O? Function(
+    I pulse, {
+    C? cell,
+    dynamic user,
+    void Function({required Pulse? result, required dynamic token})? future,
+    dynamic token,
+  }) instruction, {
+  dynamic user,
+});
+</code></pre>
+<h3 id="31-the-contract">3.1 The contract</h3>
+<ol>
+<li>The instruction is invoked synchronously and <strong>returns <code>null</code>
+immediately</strong> — the signal suspends.</li>
+<li>Later — after a timer, network call, or database write — call
+<code>future(result: …, token: token)</code> to resume propagation.</li>
+<li>Pass the <code>token</code> you received back through. In the current framework the
+built-in factory stages receive <code>token: null</code>; the receiver of the resume
+treats <code>null</code> as "propagate this result to the cell's downstream graph."</li>
+</ol>
+<h3 id="32-a-delay-stage">3.2 A delay stage</h3>
+<pre class="language-dart"><code class="language-dart">final delayOneSecond = Instruction&lt;Cell, Pulse, Pulse&gt;.future(
+  (pulse, {cell, future, token, user}) {
+    Timer(const Duration(seconds: 1), () {
+      future?.call(result: pulse, token: token);
+    });
+    return null; // nothing propagates until the timer fires
+  },
+);
+</code></pre>
+<h3 id="33-resuming-with-a-transformed-result">3.3 Resuming with a transformed result</h3>
+<p>You may transform before resuming — do the work <em>inside</em> the async block:</p>
+<pre class="language-dart"><code class="language-dart">final fetchStock = Instruction&lt;Cell, Pulse, Pulse&gt;.future(
+  (pulse, {cell, future, token, user}) {
+    api.lookup((pulse.payload as String)).then((quantity) {
+      final enriched = Pulse&lt;int&gt;(quantity, step: 'stock');
+      future?.call(result: enriched, token: token);
+    });
+    return null;
+  },
+);
+</code></pre>
+<h3 id="34-non-obvious-future-stages-and-chain-tails">3.4 Non-obvious: future stages and chain tails</h3>
+<p>When a future stage is in the <strong>middle</strong> of a chain, the resumed result is
+forwarded to the outer continuation — the receptor's downstream broadcast —
+and any <em>synchronous stages after it in the same chain do not run again on
+resume</em>. Two clean recipes:</p>
+<ol>
+<li><strong>Put the future stage last in the chain.</strong></li>
+<li><strong>Put post-async work in <code>postProcess</code></strong> — the receptor runs <code>postProcess</code>
+on the resumed result before broadcasting (verified in §8.5).</li>
+</ol>
+<p>If neither fits, fold the remaining work into the resume callback itself.</p>
+<h3 id="35-never-call-future-twice">3.5 Never call <code>future</code> twice</h3>
+<p>The resume callback is one-shot by contract. Guard against double completion:</p>
+<pre class="language-dart"><code class="language-dart">var resumed = false;
+final once = Instruction&lt;Cell, Pulse, Pulse&gt;.future(
+  (pulse, {cell, future, token, user}) {
+    void resume(Pulse? result) {
+      if (resumed) return;
+      resumed = true;
+      future?.call(result: result, token: token);
+    }
+
+    onTimeout(() =&gt; resume(null)); // null drops the pulse
+    onSuccess((value) =&gt; resume(Pulse&lt;int&gt;(value)));
+    return null;
+  },
+);
+</code></pre>
+<hr>
+<h2 id="4-instructionchain-and-the--operator">4. <code>Instruction.chain</code> and the <code>+</code> Operator</h2>
+<pre class="language-dart"><code class="language-dart">const factory Instruction.chain(
+  Iterable&lt;Instruction&gt; instructions, {
+  dynamic user,
+  O? Function(I pulse, {C? cell, dynamic user})? strategy,
+});
+</code></pre>
+<h3 id="41-sequential-composition-with-">4.1 Sequential composition with <code>+</code></h3>
+<pre class="language-dart"><code class="language-dart">final trim = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final value = pulse.payload as String;
+  return pulse.evolve(pulse: Pulse&lt;String&gt;(value.trim()));
+});
+final upper = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final value = pulse.payload as String;
+  return pulse.evolve(pulse: Pulse&lt;String&gt;(value.toUpperCase()));
+});
+final log = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  return pulse.tap((v) =&gt; print(v));
+});
+
+final pipeline = trim + upper + log;
+</code></pre>
+<p>The output of each stage is the input of the next.</p>
+<h3 id="42-short-circuit-on-null">4.2 Short-circuit on <code>null</code></h3>
+<p>If any stage returns <code>null</code>, the chain stops there and the pulse is dropped:</p>
+<pre class="language-dart"><code class="language-dart">final dropSmall = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  return (pulse.payload as int) &gt;= 5 ? pulse : null;
+});
+
+final pipeline = dropSmall + increment;
+print(pipeline.call(Pulse&lt;int&gt;(1))); // null — increment never ran
+print(pipeline.call(Pulse&lt;int&gt;(9))?.payload); // 10
+</code></pre>
+<h3 id="43-errors-are-contained-per-stage">4.3 Errors are contained per stage</h3>
+<p>A throwing stage fails the pulse (PulseError) and the chain stops — the
+remaining stages are <strong>not</strong> run:</p>
+<pre class="language-dart"><code class="language-dart">final boom = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  throw StateError('boom');
+});
+final after = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  calls.add('after'); // never reached when boom throws
+  return pulse;
+});
+
+final chain = boom + after;
+// The throw is contained; the pulse fails and the chain drops it.
+</code></pre>
+<h3 id="44-instructionchain-vs-">4.4 <code>Instruction.chain</code> vs. <code>+</code></h3>
+<p><code>Instruction.chain</code> is the explicit form — and the only form that accepts a
+<code>strategy</code>. <code>+</code> is sugar for a two-stage chain:</p>
+<pre class="language-dart"><code class="language-dart">final explicit = Instruction&lt;Cell, Pulse, Pulse&gt;.chain([trim, upper, log]);
+final fluent = trim + upper + log; // equivalent sequential behavior
+</code></pre>
+<hr>
+<h2 id="5-the-strategy-parameter--custom-orchestration">5. The <code>strategy</code> Parameter — Custom Orchestration</h2>
+<p>The <code>strategy</code> replaces the default sequential loop with <strong>your</strong>
+orchestration function. This is where business rules live: skip steps, add
+steps, reorder steps, or branch on the pulse.</p>
+<pre class="language-dart"><code class="language-dart">O? Function(I pulse, {C? cell, dynamic user})? strategy
+</code></pre>
+<h3 id="51-skipping-a-step-conditionally">5.1 Skipping a step conditionally</h3>
+<pre class="language-dart"><code class="language-dart">final skipValidationForAdmin = Instruction&lt;Cell, Pulse, Pulse&gt;.chain(
+  [trim, validate, log],
+  strategy: (pulse, {cell, user}) {
+    final actor = user as String?;
+    var current = trim.call(pulse, cell: cell);
+    if (actor != 'admin') {
+      current = validate.call(current!, cell: cell);
+    }
+    return current == null ? null : log.call(current, cell: cell);
+  },
+);
+</code></pre>
+<h3 id="52-adding-a-step-conditionally">5.2 Adding a step conditionally</h3>
+<pre class="language-dart"><code class="language-dart">final withOptionalAudit = Instruction&lt;Cell, Pulse, Pulse&gt;.chain(
+  [normalize, validate, log],
+  strategy: (pulse, {cell, user}) {
+    var current = normalize.call(pulse, cell: cell);
+    if (current == null) return null;
+    current = validate.call(current, cell: cell);
+    if (current == null) return null;
+
+    final audit = auditOnly; // another Instruction
+    current = audit.call(current, cell: cell);
+
+    return log.call(current, cell: cell);
+  },
+);
+</code></pre>
+<h3 id="53-encapsulating-business-policy-in-user">5.3 Encapsulating business policy in <code>user</code></h3>
+<p>Pass a typed policy object as the chain's <code>user</code> and read it in the
+strategy — this is the canonical way to encapsulate business logic:</p>
+<pre class="language-dart"><code class="language-dart">class OrderPolicy {
+  final bool express;
+  final bool premium;
+  const OrderPolicy({this.express = false, this.premium = false});
+}
+
+final orchestrated = Instruction&lt;Cell, Pulse, Pulse&gt;.chain(
+  [normalize, validate, tax, audit],
+  user: const OrderPolicy(express: true),
+  strategy: (pulse, {cell, user}) {
+    final policy = user as OrderPolicy? ?? const OrderPolicy();
+    var current = normalize.call(pulse, cell: cell);
+    if (current == null) return null;
+    current = validate.call(current, cell: cell);
+    if (current == null) return null;
+    current = tax.call(current, cell: cell);
+    if (current == null) return null;
+    if (!policy.express) {
+      current = audit.call(current, cell: cell); // express skips the audit
+    }
+    return current;
+  },
+);
+</code></pre>
+<h3 id="54-strategy-rules-non-obvious-load-bearing">5.4 Strategy rules (non-obvious, load-bearing)</h3>
+<ul>
+<li><strong>The strategy has no <code>future</code> parameter.</strong> It is a synchronous
+orchestrator. Keep async work inside the individual stages it calls.</li>
+<li><strong>The strategy runs exactly once per pulse.</strong> The framework contains a
+throwing strategy (pulse fails, chain returns <code>null</code>) and never re-runs it
+— side effects must not depend on retries.</li>
+<li><strong><code>null</code> discipline is yours.</strong> The default chain short-circuits for you;
+a custom strategy must check each stage's result itself.</li>
+<li><strong>You can skip the default loop entirely.</strong> A strategy may ignore the
+<code>instructions</code> list and run completely different logic — the list is only
+passed so the strategy can address its members.</li>
+</ul>
+<hr>
+<h2 id="6-instructions-inside-a-receptor">6. Instructions Inside a Receptor</h2>
+<h3 id="61-receptorinstruction--a-single-core-stage">6.1 <code>Receptor.instruction</code> — a single core stage</h3>
+<pre class="language-dart"><code class="language-dart">final receptor = Receptor.instruction(trim + validate);
+final host = Cell(receptor: receptor);
+</code></pre>
+<h3 id="62-receptorpipeline--the-three-stage-shape">6.2 <code>Receptor.pipeline</code> — the three-stage shape</h3>
+<pre class="language-dart"><code class="language-dart">final receptor = Receptor.pipeline(
+  preProcess: normalize,   // runs first
+  instruction: validate,   // the core stage
+  postProcess: audit,      // runs last
+);
+</code></pre>
+<p>Execution order is always <strong>preProcess → instruction → postProcess</strong>. The
+pipeline also accepts a raw <code>reaction</code> closure, an <code>init</code> hook, and a lazy
+<code>user</code> provider — use instructions for the stages, and keep <code>reaction</code> for
+legacy one-off receivers.</p>
+<h3 id="63-a-governed-cell-customised-by-its-receptor">6.3 A governed cell customised by its receptor</h3>
+<p>The same cell construction takes different receptors — this is how you
+expand or reduce a cell's functionality without touching the cell:</p>
+<pre class="language-dart"><code class="language-dart">Cell buildOrderCell({required bool express}) {
+  final pipeline = express ? expressPipeline : standardPipeline;
+  return Cell(
+    receptor: Receptor.pipeline(
+      preProcess: deserialize,
+      instruction: pipeline,
+      postProcess: persist,
+    ),
+  );
+}
+</code></pre>
+<h3 id="64-post-processing-the-resumed-async-result">6.4 Post-processing the resumed async result</h3>
+<p>When the <strong>core</strong> instruction is a future instruction, the receptor runs
+<code>postProcess</code> on the resumed result before broadcasting downstream (see the
+worked example §8.5). This is the intended home for post-async steps.</p>
+<hr>
+<h2 id="7-errors-and-pulseobservation">7. Errors and <code>PulseObservation</code></h2>
+<p>Instructions live inside the pulse-execution contract of <code>cell 3.0.0</code>.</p>
+<h3 id="71-a-throwing-instruction--exactly-one-pulseerror">7.1 A throwing instruction → exactly one <code>PulseError</code></h3>
+<pre class="language-dart"><code class="language-dart">final boom = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  throw StateError('boom');
+});
+
+final observations = &lt;PulseObservation&gt;[];
+final pulse = Pulse&lt;int&gt;.governed(
+  payload: 1,
+  onObservation: (p, o) =&gt; observations.add(o),
+);
+
+final host = Cell(receptor: Receptor.instruction(boom));
+Cell.observe(source: host, effect: (Pulse p) {});
+
+await host.async.apply&lt;dynamic&gt;((
+  function: (Pulse p) =&gt; p,
+  arguments: (
+    positionalArguments: [pulse],
+    namedArguments: &lt;Symbol, Object?&gt;{},
+  ),
+  compensation: null,
+));
+
+for (final o in observations) {
+  // PulseProgress (the host cell picked the pulse up),
+  // then PulseError — exactly one terminal, never a second.
+  print(o.runtimeType);
+}
+</code></pre>
+<p>The stage error is routed to the pulse's <code>PulseError</code>; the pulse is dropped.
+Because the settlement that follows races the error, the terminal latch drops
+the late <code>PulseComplete</code> to the ambient zone — exactly the
+PulseObservation contract from <code>HowTo-Pulse.md</code>.</p>
+<h3 id="72-returning-null-is-not-an-error">7.2 Returning <code>null</code> is not an error</h3>
+<p>A stage that returns <code>null</code> is a <strong>filter</strong>: the pulse is dropped and still
+settles normally (<code>PulseComplete</code> for an observed pulse). Use <code>null</code> for
+business rules, throw for unexpected failures.</p>
+<table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Mechanism</th>
+<th>Observation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transform</td>
+<td>return a <code>Pulse</code></td>
+<td><code>PulseComplete</code> at settlement</td>
+</tr>
+<tr>
+<td>Drop (business rule)</td>
+<td>return <code>null</code></td>
+<td><code>PulseComplete</code> (a normal drop)</td>
+</tr>
+<tr>
+<td>Failure</td>
+<td>throw</td>
+<td><code>PulseError</code>, pulse dropped</td>
+</tr>
+<tr>
+<td>Async suspend</td>
+<td>return <code>null</code> + later <code>future(...)</code></td>
+<td>terminal event after the resume</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="8-worked-example--the-order-processing-cell">8. Worked Example — The Order Processing Cell</h2>
+<p>A realistic end-to-end example: one domain, four instruction kinds, and
+three receptors that expand or reduce the same Cell.</p>
+<h3 id="81-the-domain-and-the-stages">8.1 The domain and the stages</h3>
+<pre class="language-dart"><code class="language-dart">class Order {
+  final String id;
+  final String country;
+  final int quantity;
+  final double unitPrice;
+  final String channel; // 'standard' | 'express'
+  final bool premium;
+
+  const Order(
+    this.id, {
+    required this.country,
+    required this.quantity,
+    required this.unitPrice,
+    this.channel = 'standard',
+    this.premium = false,
+  });
+}
+
+// 1. BASIC — normalise the input.
+final normalizeOrder = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final order = pulse.payload as Order;
+  final cleaned = Order(
+    order.id,
+    country: order.country.toUpperCase(),
+    quantity: order.quantity &lt; 0 ? 0 : order.quantity,
+    unitPrice: order.unitPrice,
+    channel: order.channel,
+    premium: order.premium,
+  );
+  return pulse.evolve(pulse: Pulse&lt;Order&gt;(cleaned));
+});
+
+// 2. BASIC — business rule as a filter (null drops the order).
+final validateOrder = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final order = pulse.payload as Order;
+  return order.quantity &gt; 0 ? pulse : null;
+});
+
+// 3. BASIC — configurable via user: a tax-rate table.
+final applyTax = Instruction&lt;Cell, Pulse, Pulse&gt;(
+  (pulse, {cell, user}) {
+    final order = pulse.payload as Order;
+    final rates = user as Map&lt;String, double&gt;;
+    final rate = rates[order.country] ?? 0.0;
+    final taxed = Order(
+      order.id,
+      country: order.country,
+      quantity: order.quantity,
+      unitPrice: order.unitPrice * (1 + rate),
+      channel: order.channel,
+      premium: order.premium,
+    );
+    return pulse.evolve(pulse: Pulse&lt;Order&gt;(taxed));
+  },
+  user: &lt;String, double&gt;{'DE': 0.19, 'US': 0.0},
+);
+
+// 4. BASIC — an audit side effect (a step the express lane skips).
+final auditOrder = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final order = pulse.payload as Order;
+  auditLog.add('audit:${order.id}');
+  return pulse;
+});
+
+// 5. BASIC — an extra step only the premium lane runs.
+final fraudScore = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final order = pulse.payload as Order;
+  final score = (order.unitPrice * order.quantity) &gt; 1000 ? 0.8 : 0.1;
+  print('fraud score for ${order.id}: $score');
+  return pulse;
+});
+
+// 6. FUTURE — async inventory reservation, resumed with the token.
+final reserveInventory = Instruction&lt;Cell, Pulse, Pulse&gt;.future(
+  (pulse, {cell, future, token, user}) {
+    final order = pulse.payload as Order;
+    inventoryApi.reserve(order.id, order.quantity).then((_) {
+      future?.call(result: pulse, token: token); // resume downstream
+    }).catchError((Object _) {
+      future?.call(result: null, token: token); // out of stock: drop
+    });
+    return null;
+  },
+);
+
+// 7. BASIC — the terminal receipt (runs as postProcess).
+// The payload type changes (Order -&gt; String), so this emits a FRESH pulse
+// (a new root) instead of evolving the Order lineage.
+final confirmOrder = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final order = pulse.payload as Order;
+  final total = order.unitPrice * order.quantity;
+  final receipt = 'confirmed:${order.id}:$total';
+  return Pulse&lt;String&gt;(receipt, step: 'confirmed');
+});
+</code></pre>
+<h3 id="82-the-standard-lane--a-default-sequential-chain">8.2 The standard lane — a default sequential chain</h3>
+<pre class="language-dart"><code class="language-dart">final standardPipeline = Instruction&lt;Cell, Pulse, Pulse&gt;.chain(
+  [normalizeOrder, validateOrder, applyTax, auditOrder],
+);
+
+final standardCell = Cell(
+  receptor: Receptor.pipeline(
+    preProcess: Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) =&gt; pulse),
+    instruction: standardPipeline,
+    postProcess: confirmOrder,
+  ),
+);
+</code></pre>
+<h3 id="83-the-express-lane--a-strategy-that-skips-steps">8.3 The express lane — a strategy that skips steps</h3>
+<p>The express lane drops the audit stage for speed:</p>
+<pre class="language-dart"><code class="language-dart">final expressPipeline = Instruction&lt;Cell, Pulse, Pulse&gt;.chain(
+  [normalizeOrder, validateOrder, applyTax, auditOrder],
+  user: const OrderPolicy(express: true),
+  strategy: (pulse, {cell, user}) {
+    final policy = user as OrderPolicy? ?? const OrderPolicy();
+    var current = normalizeOrder.call(pulse, cell: cell);
+    if (current == null) return null;
+    current = validateOrder.call(current, cell: cell);
+    if (current == null) return null;
+    current = applyTax.call(current, cell: cell);
+    if (current == null) return null;
+    if (!policy.express) {
+      current = auditOrder.call(current, cell: cell); // skipped for express
+    }
+    return current;
+  },
+);
+
+final expressCell = Cell(
+  receptor: Receptor.pipeline(
+    instruction: expressPipeline,
+    postProcess: confirmOrder,
+  ),
+);
+</code></pre>
+<h3 id="84-the-premium-lane--a-strategy-that-adds-steps">8.4 The premium lane — a strategy that adds steps</h3>
+<p>Premium orders run an extra fraud-scoring stage before tax:</p>
+<pre class="language-dart"><code class="language-dart">final premiumPipeline = Instruction&lt;Cell, Pulse, Pulse&gt;.chain(
+  [normalizeOrder, validateOrder, fraudScore, applyTax, auditOrder],
+  user: const OrderPolicy(premium: true),
+  strategy: (pulse, {cell, user}) {
+    final policy = user as OrderPolicy? ?? const OrderPolicy();
+    var current = normalizeOrder.call(pulse, cell: cell);
+    if (current == null) return null;
+    current = validateOrder.call(current, cell: cell);
+    if (current == null) return null;
+    if (policy.premium) {
+      current = fraudScore.call(current, cell: cell); // added for premium
+      if (current == null) return null;
+    }
+    current = applyTax.call(current, cell: cell);
+    if (current == null) return null;
+    return auditOrder.call(current, cell: cell);
+  },
+);
+</code></pre>
+<h3 id="85-the-async-lane--instructionfuture--postprocess">8.5 The async lane — <code>Instruction.future</code> + <code>postProcess</code></h3>
+<p>The reservation is asynchronous. The future stage is the last core stage;
+<code>postProcess</code> turns the resumed pulse into the receipt <strong>after</strong> the
+reservation completes:</p>
+<pre class="language-dart"><code class="language-dart">final asyncPipeline = Instruction&lt;Cell, Pulse, Pulse&gt;.chain(
+  [normalizeOrder, validateOrder, applyTax, reserveInventory],
+);
+
+final asyncCell = Cell(
+  receptor: Receptor.pipeline(
+    instruction: asyncPipeline,   // suspends at reserveInventory
+    postProcess: confirmOrder,    // runs on the resumed result
+  ),
+);
+</code></pre>
+<h3 id="86-one-factory-three-cells--expanding-and-reducing">8.6 One factory, three cells — expanding and reducing</h3>
+<p>All lanes come from one constructor — swapping the pipeline is the whole
+customisation:</p>
+<pre class="language-dart"><code class="language-dart">Cell buildOrderCell({
+  required OrderPolicy policy,
+  bool asyncReserve = false,
+}) {
+  final pipeline = policy.premium
+      ? premiumPipeline
+      : policy.express
+          ? expressPipeline
+          : standardPipeline;
+
+  return Cell(
+    receptor: Receptor.pipeline(
+      preProcess: deserializeOrder,
+      instruction: asyncReserve ? asyncPipeline : pipeline,
+      postProcess: confirmOrder,
+    ),
+  );
+}
+
+final light = buildOrderCell(policy: const OrderPolicy(express: true));
+final full = buildOrderCell(policy: const OrderPolicy(premium: true));
+</code></pre>
+<h3 id="87-driving-the-cells-and-observing-execution">8.7 Driving the cells and observing execution</h3>
+<pre class="language-dart"><code class="language-dart">final cell = buildOrderCell(policy: const OrderPolicy(express: true));
+
+final receipts = &lt;Object?&gt;[];
+final sub = Cell.observe(source: cell, effect: (Pulse p) {
+  receipts.add(p.payload);
+});
+
+final observations = &lt;PulseObservation&gt;[];
+final order = Pulse&lt;Order&gt;.governed(
+  payload: Order('o-1', country: 'de', quantity: 2, unitPrice: 25,
+      channel: 'express'),
+  onObservation: (p, o) =&gt; observations.add(o),
+);
+
+await cell.async.apply&lt;dynamic&gt;((
+  function: (Pulse p) =&gt; p,
+  arguments: (
+    positionalArguments: [order],
+    namedArguments: &lt;Symbol, Object?&gt;{},
+  ),
+  compensation: null,
+));
+
+print(receipts);      // ['confirmed:o-1:59.5']  (2 × 25, taxed 1.19 = 59.5 total)
+print(observations.last is PulseComplete); // true
+
+sub.stop();
+</code></pre>
+<hr>
+<h2 id="9-expanding-and-reducing-a-cells-functionality">9. Expanding and Reducing a Cell's Functionality</h2>
+<p>The recipes from the worked example, generalised:</p>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Recipe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reduce: skip a step for a lane</td>
+<td>Chain + <code>strategy</code> that conditionally omits the stage (§8.3).</td>
+</tr>
+<tr>
+<td>Expand: add a step for a lane</td>
+<td>Chain + <code>strategy</code> that conditionally inserts the stage (§8.4).</td>
+</tr>
+<tr>
+<td>Reduce: drop a whole post-stage</td>
+<td>Swap <code>postProcess</code> for <code>null</code> on the receptor.</td>
+</tr>
+<tr>
+<td>Expand: add an async step</td>
+<td>Append an <code>Instruction.future</code> stage (§8.5) or resume into <code>postProcess</code>.</td>
+</tr>
+<tr>
+<td>Reorder a pipeline</td>
+<td>A <code>strategy</code> invoking the stages in any order you choose.</td>
+</tr>
+<tr>
+<td>Branch on payload</td>
+<td>A <code>strategy</code> that routes to different stage subsets by <code>pulse.type</code> or payload.</td>
+</tr>
+<tr>
+<td>Configure without code changes</td>
+<td>Carry a policy object (or map) in the chain's <code>user</code> slot and read it in the strategy (§5.3).</td>
+</tr>
+<tr>
+<td>Reuse one stage everywhere</td>
+<td>Extract it once as an <code>Instruction</code> and reference it from multiple chains.</td>
+</tr>
+</tbody>
+</table>
+<p>The Cell itself never changes. <strong>Receptors are pluggable; instructions are
+the plugs.</strong></p>
+<hr>
+<h2 id="10-common-patterns">10. Common Patterns</h2>
+<h3 id="101-validation-gate-filter">10.1 Validation gate (filter)</h3>
+<pre class="language-dart"><code class="language-dart">final nonEmpty = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  final text = pulse.payload as String;
+  return text.trim().isEmpty ? null : pulse;
+});
+</code></pre>
+<h3 id="102-enrichment-with-lineage">10.2 Enrichment with lineage</h3>
+<pre class="language-dart"><code class="language-dart">final enrich = Instruction&lt;Cell, Pulse, Pulse&gt;((pulse, {cell, user}) {
+  return pulse.evolve(step: 'enriched');
+});
+</code></pre>
+<h3 id="103-rate-limited-async-fetch">10.3 Rate-limited async fetch</h3>
+<pre class="language-dart"><code class="language-dart">final fetch = Instruction&lt;Cell, Pulse, Pulse&gt;.future(
+  (pulse, {cell, future, token, user}) {
+    scheduleFetch(() {
+      future?.call(result: pulse, token: token);
+    });
+    return null;
+  },
+);
+</code></pre>
+<h3 id="104-middleware-chain-with-">10.4 Middleware chain with <code>+</code></h3>
+<pre class="language-dart"><code class="language-dart">final middleware = authenticate + authorize + measure + persist;
+</code></pre>
+<h3 id="105-unit-testing-a-strategy">10.5 Unit-testing a strategy</h3>
+<pre class="language-dart"><code class="language-dart">final result = expressPipeline.call(
+  Pulse&lt;Order&gt;(Order('o-2', country: 'US', quantity: 1, unitPrice: 10)),
+);
+print(result?.payload); // Order without the audit side effect
+</code></pre>
+<h3 id="106-debugging-a-chain">10.6 Debugging a chain</h3>
+<p>Add a <code>tap</code> stage between any two stages:</p>
+<pre class="language-dart"><code class="language-dart">final debug = Instruction&lt;Cell, Pulse, Pulse&gt;((p, {cell, user}) {
+  print('after step: ${p.payload}');
+  return p;
+});
+final traced = stageA + debug + stageB;
+</code></pre>
+<hr>
+<h2 id="11-anti-patterns">11. Anti-Patterns</h2>
+<p>❌ <strong>Mutating captured state inside an instruction.</strong> Instructions are
+stateless by convention; carry configuration in <code>user</code>, write side effects
+through pulses.</p>
+<p>❌ <strong>Awaiting inside a basic instruction.</strong> A basic instruction must return
+synchronously. Use <code>Instruction.future</code>.</p>
+<p>❌ <strong>Calling <code>future(...)</code> more than once.</strong> The resume is one-shot; guard it.</p>
+<p>❌ <strong>Assuming sync stages after a future stage re-run on resume.</strong> Put the
+future stage last, or move post-async work to <code>postProcess</code> / the resume
+callback.</p>
+<p>❌ <strong>Giving a <code>strategy</code> a <code>future:</code> parameter.</strong> Strategies are synchronous
+orchestrators — the signature has no continuation.</p>
+<p>❌ <strong>Re-running a throwing stage from a strategy's catch.</strong> The framework
+already contains the failure; re-running would double side effects.</p>
+<p>❌ <strong>Forgetting the <code>null</code> checks inside a custom strategy.</strong> The default
+chain short-circuits for you; a strategy must check every stage result.</p>
+<p>❌ <strong>Casting <code>pulse.payload</code> blindly.</strong> <code>payload</code> is <code>dynamic</code>; a wrong cast
+fails the pulse. Narrow early and deliberately.</p>
+<p>❌ <strong>Passing a raw closure where reuse matters.</strong> If the logic appears in
+two receptors, it belongs in an <code>Instruction</code>.</p>
+<p>❌ <strong>Expecting <code>PulseError</code> for a <code>null</code>-returning filter.</strong> A dropped pulse
+is a normal settlement; only a throw produces <code>PulseError</code>.</p>
+<hr>
+<h1 id="part-ii--ai-coding-agent-decision-tree">Part II — AI Coding Agent Decision Tree</h1>
+<h2 id="12-how-to-use-this-section">12. How to Use This Section</h2>
+<p>Procedural specification for AI prompt agents generating instruction code.</p>
+<p><strong>Rules:</strong> follow the decision tree first; do not read Part I first; follow
+numbered steps in order. ✅ = post-condition, ⚠️ = failure mode, ❌ =
+prohibition, 📋 = canonical template.</p>
+<p><strong>Live signatures (pinned at <code>cell 3.0.0</code>):</strong></p>
+<pre class="language-dart"><code class="language-dart">Instruction&lt;C, I, O&gt;(
+  O? Function(I pulse, {C? cell, dynamic user}) instruction, {
+  dynamic user,
+});
+
+Instruction&lt;C, I, O&gt;.future(
+  O? Function(
+    I pulse, {
+    C? cell,
+    dynamic user,
+    void Function({required Pulse? result, required dynamic token})? future,
+    dynamic token,
+  }) instruction, {
+  dynamic user,
+});
+
+Instruction&lt;C, I, O&gt;.chain(
+  Iterable&lt;Instruction&gt; instructions, {
+  dynamic user,
+  O? Function(I pulse, {C? cell, dynamic user})? strategy,
+});
+
+// Composition and invocation
+Instruction&lt;C, I, O&gt; operator +(covariant Instruction other);
+O? call(I pulse, {C? cell, future, dynamic token});
+
+// Receptor integration
+Receptor.instruction(Instruction&lt;C, Pulse, Pulse&gt; instruction, {dynamic user});
+Receptor.pipeline({
+  Instruction? instruction,
+  Instruction? preProcess,
+  Instruction? postProcess,
+  Pulse? Function(Pulse pulse, C host, {dynamic user})? reaction,
+  void Function()? init,
+  dynamic Function()? user,
+});
+</code></pre>
+<hr>
+<h2 id="13-decision-tree">13. Decision Tree</h2>
+<h3 id="step-1--is-the-logic-synchronous">Step 1 — Is the logic synchronous?</h3>
+<ul>
+<li><strong>Yes</strong> → <strong>Procedure A</strong> (§14).</li>
+<li><strong>No — needs a timer/network/database continuation</strong> → <strong>Procedure B</strong>
+(§15).</li>
+</ul>
+<h3 id="step-2--is-there-more-than-one-step">Step 2 — Is there more than one step?</h3>
+<ul>
+<li><strong>Yes, fixed order</strong> → <strong>Procedure C</strong> (§16).</li>
+<li><strong>Yes, and steps must be skipped/added/reordered by business rules</strong> →
+<strong>Procedure D</strong> (§17).</li>
+</ul>
+<h3 id="step-3--where-does-the-logic-live">Step 3 — Where does the logic live?</h3>
+<ul>
+<li><strong>Inside a Cell's receptor</strong> → <strong>Procedure E</strong> (§18).</li>
+<li><strong>As a reusable custom instruction class</strong> → <strong>Procedure F</strong> (§19).</li>
+</ul>
+<h3 id="step-4--verify">Step 4 — Verify</h3>
+<p>Run the checklist (§20) before returning code.</p>
+<hr>
+<h2 id="14-procedure-a-write-a-basic-instruction">14. Procedure A: Write a Basic Instruction</h2>
+<p><strong>Purpose.</strong> Encapsulate one synchronous transformation or filter.</p>
+<h3 id="steps">Steps</h3>
+<ol>
+<li>Choose the host cell type <code>C</code> (usually <code>Cell</code>).</li>
+<li>Choose the input pulse type <code>I</code> and output pulse type <code>O</code> (usually
+<code>Pulse</code>; narrow them when payload types are fixed).</li>
+<li>Extract the payload with an explicit cast; keep casts at the top.</li>
+<li>Return a new <code>Pulse</code> (continue), the same <code>pulse</code> (pass-through), or
+<code>null</code> (drop).</li>
+<li>Put configuration in <code>user:</code> — never in captured mutable state.</li>
+</ol>
+<p>📋 Canonical template:</p>
+<pre class="language-dart"><code class="language-dart">final myStep = Instruction&lt;Cell, Pulse, Pulse&gt;(
+  (pulse, {cell, user}) {
+    final config = user as MyConfig? ?? MyConfig.defaults;
+    final value = pulse.payload as int;
+    if (!config.enabled) return null; // filter
+    return pulse.evolve(pulse: Pulse&lt;int&gt;(value * config.factor));
+  },
+  user: MyConfig.defaults,
+);
+</code></pre>
+<p>✅ Post-conditions: returns <code>Pulse?</code>; reads configuration from <code>user</code>;
+contains no <code>await</code>.</p>
+<p>⚠️ Failure mode: an <code>async</code> closure does not fit this factory — the analyzer
+rejects it; use Procedure B.</p>
+<p>❌ Prohibitions: no awaiting, no calling <code>future(...)</code>, no mutable captured
+state.</p>
+<hr>
+<h2 id="15-procedure-b-write-a-future-instruction">15. Procedure B: Write a Future Instruction</h2>
+<p><strong>Purpose.</strong> Encapsulate one asynchronous step with explicit resumption.</p>
+<h3 id="steps-2">Steps</h3>
+<ol>
+<li>Return <code>null</code> synchronously from the instruction body.</li>
+<li>When the async work completes, call
+<code>future?.call(result: …, token: token)</code> exactly once.</li>
+<li>Pass the <code>token</code> you received through unchanged.</li>
+<li>Resume with <code>null</code> to drop the pulse (timeout, out-of-stock).</li>
+<li>Put any post-async transformation either inside the resume callback, in
+the pipeline's <code>postProcess</code>, or in a future stage placed <strong>last</strong>.</li>
+</ol>
+<p>📋 Canonical template:</p>
+<pre class="language-dart"><code class="language-dart">final myAsyncStep = Instruction&lt;Cell, Pulse, Pulse&gt;.future(
+  (pulse, {cell, future, token, user}) {
+    service.call(pulse.payload).then((value) {
+      future?.call(result: Pulse&lt;int&gt;(value), token: token);
+    }).catchError((Object error) {
+      future?.call(result: null, token: token); // drop on failure
+    });
+    return null; // the signal suspends here
+  },
+);
+</code></pre>
+<p>✅ Post-conditions: exactly one <code>future(...)</code> call per execution; the
+received <code>token</code> is passed back; the body returns <code>null</code>.</p>
+<p>⚠️ Failure modes: double-resume corrupts the latch; a resume that never
+fires strands the pulse; sync tail stages in the same chain do not re-run on
+resume.</p>
+<p>❌ Prohibitions: no synchronous return of a pulse from a future stage; no
+fire-and-forget resume without error handling.</p>
+<hr>
+<h2 id="16-procedure-c-compose-a-chain">16. Procedure C: Compose a Chain</h2>
+<p><strong>Purpose.</strong> Run several instructions in a fixed order.</p>
+<h3 id="steps-3">Steps</h3>
+<ol>
+<li>Build each stage with Procedure A/B.</li>
+<li>Compose with <code>+</code> or <code>Instruction.chain([…])</code>.</li>
+<li>Remember: <code>null</code> short-circuits; a throw fails the pulse and stops the
+chain.</li>
+</ol>
+<p>📋 Canonical templates:</p>
+<pre class="language-dart"><code class="language-dart">final fluent = stageA + stageB + stageC;
+
+final explicit = Instruction&lt;Cell, Pulse, Pulse&gt;.chain([stageA, stageB, stageC]);
+</code></pre>
+<p>✅ Post-conditions: output of stage N is the input of stage N+1; a <code>null</code>
+from any stage ends the chain.</p>
+<p>⚠️ Failure mode: future stages in the middle of a chain resume to the outer
+continuation — sync tails won't re-run; place future stages last or use
+<code>postProcess</code>.</p>
+<p>❌ Prohibitions: do not assume the chain catches your cast errors for
+business logic — a throw is a pulse failure, not a filter.</p>
+<hr>
+<h2 id="17-procedure-d-orchestrate-with-a-strategy">17. Procedure D: Orchestrate with a Strategy</h2>
+<p><strong>Purpose.</strong> Encapsulate business rules that skip, add, reorder, or branch
+stages.</p>
+<h3 id="steps-4">Steps</h3>
+<ol>
+<li>List every stage the chain may run.</li>
+<li>Define a policy type (or reuse <code>user</code>) carrying the business knobs.</li>
+<li>Write the strategy with the signature
+<code>O? Function(I pulse, {C? cell, dynamic user})</code>.</li>
+<li>Invoke stages explicitly with <code>stage.call(current, cell: cell)</code> and
+check every result for <code>null</code>.</li>
+<li>Never declare a <code>future:</code> parameter on the strategy.</li>
+</ol>
+<p>📋 Canonical template:</p>
+<pre class="language-dart"><code class="language-dart">final pipeline = Instruction&lt;Cell, Pulse, Pulse&gt;.chain(
+  [stepA, stepB, stepC],
+  user: policy,
+  strategy: (pulse, {cell, user}) {
+    final config = user as MyPolicy;
+    var current = stepA.call(pulse, cell: cell);
+    if (current == null) return null;
+    if (config.runB) {
+      current = stepB.call(current, cell: cell); // added by policy
+      if (current == null) return null;
+    }
+    return stepC.call(current, cell: cell);
+  },
+);
+</code></pre>
+<p>✅ Post-conditions: every invoked stage's result is null-checked; the
+strategy is synchronous; it runs exactly once per pulse.</p>
+<p>⚠️ Failure modes: a throwing strategy is contained and never re-run; a
+strategy that ignores <code>user</code> cannot be configured; async orchestration does
+not belong here.</p>
+<p>❌ Prohibitions: no <code>future</code> parameter, no double-invoking a stage, no
+swallowing <code>null</code> from a stage you meant to run.</p>
+<hr>
+<h2 id="18-procedure-e-wire-instructions-into-a-receptor">18. Procedure E: Wire Instructions into a Receptor</h2>
+<p><strong>Purpose.</strong> Install instruction logic as a Cell's reaction surface.</p>
+<h3 id="steps-5">Steps</h3>
+<ol>
+<li>Choose <code>Receptor.instruction(pipeline)</code> for a single core stage, or
+<code>Receptor.pipeline(preProcess:, instruction:, postProcess:)</code> for the
+three-stage shape.</li>
+<li>Order the stages: normalise → decide → react.</li>
+<li>Use <code>postProcess</code> for steps that must also run on the <strong>resumed</strong> result
+of an async core instruction.</li>
+<li>Construct the <code>Cell(receptor: …)</code> and observe it with <code>Cell.observe</code>.</li>
+</ol>
+<p>📋 Canonical template:</p>
+<pre class="language-dart"><code class="language-dart">final receptor = Receptor.pipeline(
+  preProcess: deserialize,
+  instruction: businessPipeline,
+  postProcess: confirm,
+);
+final cell = Cell(receptor: receptor);
+</code></pre>
+<p>✅ Post-conditions: execution order is preProcess → instruction →
+postProcess; the receptor returns <code>Pulse?</code>.</p>
+<p>⚠️ Failure mode: <code>preProcess</code> runs even when the core drops the pulse — keep
+it side-effect-light.</p>
+<p>❌ Prohibitions: do not mix a <code>reaction</code> closure with instruction stages
+unless the reaction is the explicit fallback contract.</p>
+<hr>
+<h2 id="19-procedure-f-subclass-instructionbase">19. Procedure F: Subclass <code>InstructionBase</code></h2>
+<p><strong>Purpose.</strong> Ship a reusable, named instruction class (framework extension
+style).</p>
+<h3 id="steps-6">Steps</h3>
+<ol>
+<li>Extend <code>InstructionBase&lt;C, I, O&gt;</code>.</li>
+<li>Pass your function (and optional <code>user</code>) to the super constructor.</li>
+<li>For async classes, use the <code>InstructionBase.future</code> constructor.</li>
+<li>Implement <code>operator +</code> by delegating to <code>Instruction.chain</code>.</li>
+</ol>
+<p>📋 Canonical template:</p>
+<pre class="language-dart"><code class="language-dart">final class MultiplyBy extends InstructionBase&lt;Cell, Pulse, Pulse&gt; {
+  MultiplyBy(int factor)
+      : super(
+          (pulse, {cell, user}) {
+            final value = pulse.payload as int;
+            return pulse.evolve(pulse: Pulse&lt;int&gt;(value * factor));
+          },
+          user: factor,
+        );
+}
+</code></pre>
+<p><em>Simpler and preferred:</em> a typed factory function returning
+<code>Instruction.chain([...], strategy: …)</code> — reserve <code>InstructionBase</code> for
+classes that must override internal behaviour.</p>
+<p>✅ Post-condition: <code>is Instruction&lt;C, I, O&gt;</code> is <code>true</code>; the class is usable
+in chains and receptors.</p>
+<p>⚠️ Failure mode: overriding <code>call</code> without the safety boundary loses error
+containment — the base implementation routes throws to <code>PulseError</code>.</p>
+<p>❌ Prohibition: do not subclass just to hold mutable state — use <code>user</code>.</p>
+<hr>
+<h2 id="20-verification-checklist-for-ai-agents">20. Verification Checklist for AI Agents</h2>
+<h3 id="factories">Factories</h3>
+<p>✅ The correct factory is used: basic for sync, <code>future</code> for async, <code>chain</code>
+for sequences, <code>chain(strategy:)</code> for orchestration.
+✅ <code>user:</code> carries configuration; no captured mutable state.</p>
+<h3 id="futures">Futures</h3>
+<p>✅ The stage returns <code>null</code> synchronously.
+✅ Exactly one <code>future(...)</code> call per execution, with the received <code>token</code>
+passed back.
+✅ Failure paths resume with <code>null</code> (drop) rather than never resuming.
+✅ Future stages sit at the end of chains, or post-async work lives in
+<code>postProcess</code> / the resume callback.</p>
+<h3 id="chains-and-strategies">Chains and strategies</h3>
+<p>✅ <code>null</code> short-circuits; every custom strategy null-checks each stage.
+✅ A strategy has no <code>future:</code> parameter and runs once per pulse.
+✅ Throws are left to the framework's containment — no manual re-runs.</p>
+<h3 id="receptors">Receptors</h3>
+<p>✅ Stage order is preProcess → instruction → postProcess.
+✅ The cell is observed via <code>Cell.observe</code>, and pulse execution is observed
+via <code>onObservation</code> when terminal events matter.
+✅ A <code>null</code>-returning filter is not confused with a failure (PulseError).</p>
+<h3 id="correctness">Correctness</h3>
+<p>✅ The generated code compiles under <code>dart analyze</code>.
+✅ Snippets were validated against the live signatures above.
+✅ Any ambiguity was resolved with the user.</p>
+<hr>
+<h2 id="21-references">21. References</h2>
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="README.md"><code>README.md</code></a></td>
+<td>Package overview.</td>
+</tr>
+<tr>
+<td><a href="HowTo-Receptor.md"><code>HowTo-Receptor.md</code></a></td>
+<td>The receptor side of the pipeline.</td>
+</tr>
+<tr>
+<td><a href="HowTo-Pulse.md"><code>HowTo-Pulse.md</code></a></td>
+<td>The signal instructions transform, including <code>PulseObservation</code>.</td>
+</tr>
+<tr>
+<td><a href="HowTo-Synapses.md"><code>HowTo-Synapses.md</code></a></td>
+<td>The egress half — what happens to instruction output.</td>
+</tr>
+<tr>
+<td><a href="HowTo-Cell.apply.md"><code>HowTo-Cell.apply.md</code></a></td>
+<td>Driving cells with commands.</td>
+</tr>
+<tr>
+<td><a href="../lib/src/instruction.dart"><code>lib/src/instruction.dart</code></a></td>
+<td>The <code>Instruction</code> interface and <code>InstructionChain</code>.</td>
+</tr>
+<tr>
+<td><a href="../lib/src/internal/instruction.dart"><code>lib/src/internal/instruction.dart</code></a></td>
+<td><code>InstructionBase</code> and the execution engine.</td>
+</tr>
+<tr>
+<td><a href="../example/instruction_pipeline_walkthrough.dart"><code>example/instruction_pipeline_walkthrough.dart</code></a></td>
+<td>Executable pipeline walkthrough.</td>
+</tr>
+<tr>
+<td><a href="../../cell_flow/guide"><code>packages/cell_flow/guide</code></a></td>
+<td>The operator package built on these factories.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>If a guide and the source disagree, the source is current.</em></p>
+</section>
+
+
+
+  <section class="summary offset-anchor" id="classes">
+    <h2>Classes</h2>
+    <dl>
+      <dt id="Instruction">
+  <span class="name "><a href="../cell/Instruction-class.html">Instruction</a><span class="signature">&lt;<wbr><span class="type-parameter">C extends <a href="../cell/Cell-class.html">Cell</a></span>, <span class="type-parameter">I extends <a href="../cell/Pulse-class.html">Pulse</a></span>, <span class="type-parameter">O extends <a href="../cell/Pulse-class.html">Pulse</a></span>&gt;</span></span> 
+    <span class="category instructions cp-11 linked" title="This is part of the Instructions topic."><a href="../topics/Instructions-topic.html">Instructions</a></span>
+    <span class="category pipelines-&-receptors cp-12 linked" title="This is part of the Pipelines & Receptors topic."><a href="../topics/Pipelines & Internal-topic.html">Pipelines&nbsp;&&nbsp;Receptors</a></span>
+
+</dt>
+<dd>
+  A discrete logic unit that defines how a <a href="../cell/Receptor-class.html">Receptor</a> reacts to a <a href="../cell/Pulse-class.html">Pulse</a>.
+</dd>
+
+    </dl>
+  </section>
+
+
+
+
+
+
+
+
+</div> <!-- /.main-content -->
+<div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+  <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">cell</a></li>
+    <li class="self-crumb">Instructions topic</li>
+</ol>
+
+  <h5><span class="package-name">cell</span> <span class="package-kind">package</span></h5>
+  <ol>
+      <li class="section-title">Topics</li>
+        <li><a href="../topics/Features-topic.html">Features</a></li>
+        <li><a href="../topics/Getting Started-topic.html">Getting&nbsp;Started</a></li>
+        <li><a href="../topics/Core 16 Operators-topic.html">Core&nbsp;16&nbsp;Operators</a></li>
+        <li><a href="../topics/Memory-topic.html">Memory</a></li>
+        <li><a href="../topics/Transactions-topic.html">Transactions</a></li>
+        <li><a href="../topics/Apply + Transactions-topic.html">Apply&nbsp;+&nbsp;Transactions</a></li>
+        <li><a href="../topics/Causal Replay-topic.html">Causal&nbsp;Replay</a></li>
+        <li><a href="../topics/Pulse-topic.html">Pulse</a></li>
+        <li><a href="../topics/Signals & Synapses-topic.html">Signals&nbsp;&&nbsp;Synapses</a></li>
+        <li><a href="../topics/Testing & Validation-topic.html">Testing&nbsp;&&nbsp;Validation</a></li>
+        <li><a href="../topics/Instructions-topic.html">Instructions</a></li>
+        <li><a href="../topics/Advanced-topic.html">Advanced</a></li>
+        <li><a href="../topics/Demo: aircraft-topic.html">Demo:aircraft</a></li>
+        <li><a href="../topics/Pipelines & Internal-topic.html">Pipelines&nbsp;&&nbsp;Receptors</a></li>
+        <li><a href="../topics/Pulse Context-topic.html">Advanced&nbsp;·&nbsp;Pulse&nbsp;Context</a></li>
+        <li><a href="../topics/Pulse Ephemeral Policy-topic.html">Advanced&nbsp;·&nbsp;Pulse&nbsp;Ephemeral&nbsp;Policy</a></li>
+        <li><a href="../topics/Context-topic.html">Advanced&nbsp;·&nbsp;Context</a></li>
+        <li><a href="../topics/Nucleus-topic.html">Advanced&nbsp;·&nbsp;Nucleus</a></li>
+        <li><a href="../topics/CellBase Extension-topic.html">Advanced&nbsp;·&nbsp;CellBase&nbsp;Extension</a></li>
+        <li><a href="../topics/Ephemeral Policy-topic.html">Advanced&nbsp;·&nbsp;Ephemeral&nbsp;Policy</a></li>
+      <li class="section-title">Libraries</li>
+      <li><a href="../cell_ai_anti_patterns/">doc\ai_anti_patterns</a></li>
+      <li><a href="../cell_api_chooser/">doc\api_chooser</a></li>
+      <li><a href="../replay_cli_cli/">replay\cli\cli</a></li>
+      <li><a href="../replay_codec_canonical_json/">replay\codec\canonical_json</a></li>
+      <li><a href="../replay_codec_fingerprint/">replay\codec\fingerprint</a></li>
+      <li><a href="../replay_ledger_file_store/">replay\ledger\file_store</a></li>
+      <li class="section-subtitle">Features</li>
+        <li class="section-subitem"><a href="../cell/">cell</a></li>
+      <li class="section-subtitle">Replay</li>
+        <li class="section-subitem"><a href="../replay/">replay</a></li>
+        <li class="section-subitem"><a href="../replay_replay/">replay\replay</a></li>
+</ol>
+
+</div>
+<div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  <h5>Instructions topic</h5>
+  <ol>
+
+    <li class="section-title"><a href="../topics/Instructions-topic.html#classes">Classes</a></li>
+      <li><a href="../cell/Instruction-class.html">Instruction</a></li>
+
+
+
+
+
+
+
+
+
+</ol>
+
+</div>
+<!--/sidebar-offcanvas-right-->
+</main>
+<footer>
+  <span class="no-break">
+    cell
+      3.1.0
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

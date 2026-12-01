@@ -106,19 +106,19 @@
 <tr>
 <td><strong>Core</strong></td>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell"><strong>cell</strong></a></td>
-<td><code>2.2.0</code></td>
-<td>Reactive primitives (<code>Cell</code>, <code>Pulse</code>, <code>Receptor</code>, <code>Nucleus</code>, <code>Synapses</code>), validation gates (<code>TestCell</code>), authority context (<code>Context</code>), deputies, transactions, the causal integrity engine, <strong>Causal Replay</strong> (effect journals, hash-chained ledgers, replay engine, what-if forks, governance replay, <code>cell-replay</code> CLI), and <strong>Pulse serialization</strong> (<code>encodePulse</code> / <code>decodePulse</code>, strict &amp; lenient modes).</td>
+<td><code>3.1.0</code></td>
+<td>Reactive primitives (<code>Cell</code>, <code>Pulse</code>, <code>Receptor</code>, <code>Nucleus</code>, <code>Synapses</code>), validation gates (<code>TestCell</code>), authority context (<code>Context</code>), deputies, transactions, the causal integrity engine, <strong>Causal Replay</strong> (effect journals, hash-chained ledgers, replay engine, what-if forks, governance replay, <code>cell-replay</code> CLI), <strong>Pulse serialization</strong> (<code>encodePulse</code> / <code>decodePulse</code>, strict &amp; lenient modes), and the <strong>unified async error pulses</strong> (<code>fromFuture</code> / <code>fromStream</code> / <code>asyncMap</code> failures emit <code>type: 'error'</code>).</td>
 </tr>
 <tr>
 <td><strong>Orchestration</strong></td>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flow"><strong>cell_flow</strong></a></td>
-<td><code>1.2.0</code></td>
+<td><code>1.3.1</code></td>
 <td>100+ Rx-shaped operators (<code>map</code>, <code>filter</code>, <code>debounce</code>, <code>throttle</code>, <code>switchMap</code>, <code>mergeMap</code>, <code>zip</code>, <code>retry</code>, <code>bufferCount</code>, …) as <code>FlowInstruction</code>s compiled into the <em>same</em> Cell graph — no translation layer; ships an official <strong>Agent Skill</strong> (<code>skills/cell-flow-operators/</code>).</td>
 </tr>
 <tr>
 <td><strong>Application</strong></td>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_tissue"><strong>cell_tissue</strong></a></td>
-<td><code>1.2.0</code></td>
+<td><code>3.0.1</code></td>
 <td>Governed reactive collections (<code>TissueList</code>, <code>TissueSet</code>, <code>TissueMap</code>, <code>TissueQueue</code>, <code>TissueValue</code>) with validation, read-only views, deputies, capacity/backpressure, async mutations, and <strong>Tissue serialization</strong> (<code>encodeTissue</code> / <code>decodeTissue</code>, per-shape <code>fromJson</code> factories).</td>
 </tr>
 </tbody>
@@ -139,18 +139,33 @@
 <tbody>
 <tr>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_skin"><strong>cell_skin</strong></a></td>
-<td><code>1.1.0</code></td>
+<td><code>1.1.2</code></td>
 <td>The <strong>network boundary</strong> between a Cell graph and remote consumers. The wire protocol is a <code>Pulse&lt;WireMessage&gt;</code> stream; the boundary itself is four Cells composed from framework primitives (ingress → router → target → egress/outbound). Ships a binding table (<code>(cellId, functionName)</code> → live Dart closure), exposure control, cursor and idempotency semantics, receipt-preserving routing, <code>RestAdapter</code> (REST + SSE) and <code>McpAdapter</code> (MCP tools), ledger/egress streams, and the cell-shaped client surface (<code>SkinClient</code>, <code>RemoteClient</code>, plus the <code>ManifestCell</code> / <code>LedgerCell</code> / <code>EgressCell</code> compositions).</td>
 </tr>
 <tr>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_memory"><strong>cell_memory</strong></a></td>
-<td><code>1.1.0</code></td>
+<td><code>1.0.1</code></td>
 <td><strong>Durable state</strong> for the Cell graph. <code>MemoryCell</code> is a <code>Cell</code> that keeps the latest accepted value under a stable id and writes it through to a <code>MemoryStore</code> backend (in-memory or file, with compare-and-swap revisions, generation guards, immediate/debounced/explicit write-through, and replay without write-back). Pure Dart and web-safe core; the <code>dart:io</code> file store lives in a separate <code>cell_memory_io.dart</code> library.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_memory_firebase"><strong>cell_memory_firebase</strong></a></td>
+<td><code>1.0.0</code></td>
+<td>Firestore-backed <code>MemoryStore</code>: the same <code>MemoryCell</code> runtime with the envelope and revisions persisted to Cloud Firestore.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_memory_sqlite"><strong>cell_memory_sqlite</strong></a></td>
+<td><code>0.1.0</code></td>
+<td>SQLite-backed <code>MemoryStore</code> for Flutter apps, with cross-process compare-and-swap and native TTL via <code>sqflite</code>.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_tissue_memory"><strong>cell_tissue_memory</strong></a></td>
+<td><code>0.1.0</code></td>
+<td><strong>Durable Tissue persistence</strong>: <code>MemoryTissue</code> links a governed collection (<code>TissueList</code>, <code>TissueSet</code>, <code>TissueQueue</code>) or scalar (<code>TissueValue</code>, <code>TissueMap</code>) to a <code>MemoryStore</code> with entity-aware hydration and optimistic concurrency.</td>
 </tr>
 </tbody>
 </table>
-<p>Together with the core layers they cover the full application shape: state and events (<code>cell</code>), orchestration (<code>cell_flow</code>), collections (<code>cell_tissue</code>), the wire (<code>cell_skin</code>), and restart-safe values (<code>cell_memory</code>).</p>
-<p>Companion packages in the workspace: <code>cell_memory_firebase</code> (Firestore-backed store) extends the <code>MemoryStore</code> interface; <code>cell_memory_live_demo</code> is a repository-private Flutter demo that exercises cell, cell_flow, cell_tissue, cell_skin, and cell_memory together.</p>
+<p>Together with the core layers they cover the full application shape: state and events (<code>cell</code>), orchestration (<code>cell_flow</code>), collections (<code>cell_tissue</code>), durable tissue snapshots (<code>cell_tissue_memory</code>), the wire (<code>cell_skin</code>), and restart-safe values (<code>cell_memory</code> with in-memory, file, Firestore, and SQLite stores).</p>
+<p>Companion packages in the workspace: <code>cell_memory_live_demo</code> is a repository-private Flutter demo (Kiosk Twins) that exercises cell, cell_flow, cell_tissue, cell_skin, and cell_memory together.</p>
 <hr>
 <h2 id="-flutter-bindings">📱 Flutter bindings</h2>
 <p>The umbrella ships Flutter packages alongside the framework layers:</p>
@@ -165,33 +180,43 @@
 <tbody>
 <tr>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter"><strong>cell_flutter</strong></a></td>
-<td><code>1.0.0</code></td>
-<td>Flutter widget bindings (<code>CellBuilder</code>, <code>CellSelector</code>, <code>CellValueBuilder</code>, <code>CellListener</code>, error boundary, hooks layer, and a full test surface in <code>package:cell_flutter/testing.dart</code>).</td>
+<td><code>2.0.0</code></td>
+<td>Flutter widget bindings (<code>CellBuilder</code>, <code>CellSelector</code>, <code>CellValueBuilder</code>, <code>CellAsyncBuilder</code>, <code>CellListener</code>, error boundary, <code>CellListView</code>, <code>CellFormController</code>, the <code>CellAnimatedBuilder</code> / <code>CellStreamBuilder</code> adapters, the hooks layer, and a full test surface in <code>package:cell_flutter/testing.dart</code>). 2.0 adds the unified async error propagation and the stabilized hooks layer.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_persistence"><strong>cell_flutter_persistence</strong></a></td>
-<td><code>0.1.0</code></td>
-<td>Durable state for <code>cell_flutter</code>: <code>CellPersistenceAdapter</code>, SharedPreferences/in-memory adapters, <code>PersistedCell</code>.</td>
+<td><code>1.0.0</code></td>
+<td>Durable state for <code>cell_flutter</code>: <code>CellPersistenceAdapter</code>, SharedPreferences/in-memory adapters, <code>PersistedCell</code> (encryption adapter path documented).</td>
 </tr>
 <tr>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_router"><strong>cell_flutter_router</strong></a></td>
-<td><code>0.1.0</code></td>
+<td><code>1.0.0</code></td>
 <td><code>go_router</code> bridge: route state as a reactive cell (<code>CellRouterState</code>, <code>CellRouterStateMirror</code>, <code>CellRouterScope</code>, <code>useCellRouter</code>).</td>
 </tr>
 <tr>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_audit"><strong>cell_flutter_audit</strong></a></td>
-<td><code>0.1.0</code></td>
+<td><code>0.1.4</code></td>
 <td>Audit trail UI for the <code>ApplyReceipt</code> ledger: <code>AuditTrailView</code>, <code>AuditTrailController</code>, <code>AuditTrailExporter</code>, <code>AuditEntryTile</code>.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_devtools"><strong>cell_flutter_devtools</strong></a></td>
-<td><code>0.1.0</code></td>
-<td>DevTools extension: the live <code>ApplyReceipt</code> ledger as a filterable timeline inside Flutter DevTools.</td>
+<td><code>0.2.0</code></td>
+<td>DevTools extension: the live <code>ApplyReceipt</code> ledger as a filterable timeline inside Flutter DevTools (<code>registerCellDevTools</code>).</td>
 </tr>
 <tr>
 <td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_lints"><strong>cell_flutter_lints</strong></a></td>
-<td><code>0.1.0</code></td>
-<td>Custom lint rules guarding the <code>cell_flutter</code> anti-patterns.</td>
+<td><code>1.2.0</code></td>
+<td>Custom lint rules guarding the <code>cell_flutter</code> anti-patterns — eight rules including the 2.0-pattern guards (<code>cell_prefer_form_controller</code>, <code>cell_prefer_pump_cell_async</code>, <code>cell_keyed_diffing_list</code>, <code>cell_compat_dual_import</code>).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_compat"><strong>cell_flutter_compat</strong></a></td>
+<td><code>2.0.0</code></td>
+<td>Temporary bridge restoring the 1.x import shape (main barrel + DevTools symbols) for the 1.2.0 → 2.0.0 migration window.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/simon-m-lee/cell/tree/master/packages/cell_flutter_migration"><strong>cell_flutter_migration</strong></a></td>
+<td><code>1.0.0</code></td>
+<td>Migration codemods for 1.2.0 → 2.0.0 (devtools import split, <code>recordErrorPulses</code>) with a review-first diff CLI and fixture suite.</td>
 </tr>
 </tbody>
 </table>
@@ -506,6 +531,8 @@ Use example/BRD/airport_baggage_handling-BRD.md as the BRD.
 │   │   ├── guide/
 │   │   └── test/
 │   ├── cell_memory_firebase/  # Firestore-backed MemoryStore
+│   ├── cell_memory_sqlite/    # SQLite-backed MemoryStore (Flutter)
+│   ├── cell_tissue_memory/    # Durable Tissue persistence — MemoryTissue over MemoryStore
 │   ├── cell_memory_live_demo/ # Repository-private Flutter demo (Kiosk Twins) — publish_to: none
 │   ├── cell_flutter/          # Flutter bindings — widgets, hooks, testing surface
 │   │   ├── lib/               #   cell_flutter.dart, hooks.dart, testing.dart
@@ -597,26 +624,29 @@ Use example/BRD/airport_baggage_handling-BRD.md as the BRD.
 <h3 id="using-from-pubdev">Using from pub.dev</h3>
 <p>The umbrella package re-exports the three core layers in one import:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
-  mitosis: ^3.3.0
+  mitosis: ^3.4.0
 </code></pre>
 <pre class="language-dart"><code class="language-dart">import 'package:mitosis/mitosis.dart';
 </code></pre>
 <p>Prefer the individual packages when you want fine-grained dependencies:</p>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
-  cell: ^3.0.0
-  cell_flow: ^1.3.0
-  cell_tissue: ^3.0.0
-  cell_skin: ^1.1.0          # network boundary: REST + MCP over the graph
-  cell_memory: ^1.1.0        # durable values across restarts
-  cell_flutter: ^1.1.0       # Flutter apps
+  cell: ^3.1.0
+  cell_flow: ^1.3.1
+  cell_tissue: ^3.0.1
+  cell_skin: ^1.1.2          # network boundary: REST + MCP over the graph
+  cell_memory: ^1.0.1        # durable values across restarts
+  cell_flutter: ^2.0.0       # Flutter apps
 </code></pre>
 <blockquote>
-<p>ℹ️ These are the stable versions on pub.dev — <code>mitosis</code> <code>3.3.0</code> together with <code>cell</code> <code>3.0.0</code>, <code>cell_flow</code> <code>1.3.0</code>, <code>cell_tissue</code> <code>3.0.0</code>, <code>cell_skin</code> <code>1.1.0</code> (the network boundary), and the <code>cell_flutter</code> family (<code>cell_flutter</code> <code>1.1.0</code>; <code>cell_flutter_persistence</code> <code>0.1.1</code>, <code>cell_flutter_router</code> <code>0.1.1</code>, <code>cell_flutter_lints</code> <code>0.1.1</code>, <code>cell_flutter_audit</code> <code>0.1.3</code>, <code>cell_flutter_devtools</code> <code>0.1.0</code>). <code>cell_memory</code> is repository-private for now and joins the published set when it ships.</p>
+<p>ℹ️ These are the stable versions on pub.dev — <code>mitosis</code> <code>3.4.0</code> together with <code>cell</code> <code>3.1.0</code>, <code>cell_flow</code> <code>1.3.1</code>, <code>cell_tissue</code> <code>3.0.1</code>, <code>cell_skin</code> <code>1.1.2</code> (the network boundary), the durable-state family (<code>cell_memory</code> <code>1.0.1</code>; <code>cell_memory_firebase</code> <code>1.0.0</code>, <code>cell_memory_sqlite</code> <code>0.1.0</code>, <code>cell_tissue_memory</code> <code>0.1.0</code>), and the <code>cell_flutter</code> family (<code>cell_flutter</code> <code>2.0.0</code>; <code>cell_flutter_persistence</code> <code>1.0.0</code>, <code>cell_flutter_router</code> <code>1.0.0</code>, <code>cell_flutter_lints</code> <code>1.2.0</code>, <code>cell_flutter_audit</code> <code>0.1.4</code>, <code>cell_flutter_devtools</code> <code>0.2.0</code>, plus the <code>cell_flutter_compat</code> <code>2.0.0</code> shim and <code>cell_flutter_migration</code> <code>1.0.0</code> codemods).</p>
 </blockquote>
 <p>Each framework package ships an official <strong>Agent Skill</strong> for AI coding
 agents — install them with <code>dart run skills@ get cell</code>,
 <code>dart run skills@ get cell_flow</code>, <code>dart run skills@ get cell_tissue</code>,
-<code>dart run skills@ get cell_skin</code>, or <code>dart run skills@ get cell_memory</code>.
+<code>dart run skills@ get cell_skin</code>, <code>dart run skills@ get cell_memory</code>,
+<code>dart run skills@ get cell_memory_firebase</code>,
+<code>dart run skills@ get cell_memory_sqlite</code>, or
+<code>dart run skills@ get cell_tissue_memory</code>.
 The skill carries the factory/operator/book-picking rules and the
 generated API-chooser matrix, versioned with the package.</p>
 <p>The workspace setup below is only needed for contributors working on the framework itself.</p>
@@ -795,32 +825,32 @@ dart run example/stability_search_demo.dart
 <tbody>
 <tr>
 <td><code>mitosis</code></td>
-<td><code>3.3.0</code></td>
+<td><code>3.4.0</code></td>
 <td>Stable — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell</code></td>
-<td><code>3.0.0</code></td>
-<td>Stable — on pub.dev (Causal Replay + Pulse serialization)</td>
+<td><code>3.1.0</code></td>
+<td>Stable — on pub.dev (Causal Replay + Pulse serialization + unified async error pulses)</td>
 </tr>
 <tr>
 <td><code>cell_flow</code></td>
-<td><code>1.3.0</code></td>
+<td><code>1.3.1</code></td>
 <td>Stable — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_tissue</code></td>
-<td><code>3.0.0</code></td>
+<td><code>3.0.1</code></td>
 <td>Stable — on pub.dev (Tissue serialization)</td>
 </tr>
 <tr>
 <td><code>cell_skin</code></td>
-<td><code>1.1.0</code></td>
+<td><code>1.1.2</code></td>
 <td>Stable — network boundary (REST + MCP adapters, cell-shaped client)</td>
 </tr>
 <tr>
 <td><code>cell_memory</code></td>
-<td><code>1.1.0</code></td>
+<td><code>1.0.1</code></td>
 <td>Stable — durable state (<code>MemoryCell</code>, in-memory and file stores)</td>
 </tr>
 <tr>
@@ -829,47 +859,58 @@ dart run example/stability_search_demo.dart
 <td>Firestore-backed <code>MemoryStore</code></td>
 </tr>
 <tr>
+<td><code>cell_memory_sqlite</code></td>
+<td><code>0.1.0</code></td>
+<td>New — SQLite-backed <code>MemoryStore</code> (Flutter)</td>
+</tr>
+<tr>
+<td><code>cell_tissue_memory</code></td>
+<td><code>0.1.0</code></td>
+<td>New — durable Tissue persistence (<code>MemoryTissue</code> over <code>MemoryStore</code>)</td>
+</tr>
+<tr>
 <td><code>cell_flutter</code></td>
-<td><code>1.1.0</code></td>
+<td><code>2.0.0</code></td>
 <td>Stable — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_flutter_persistence</code></td>
-<td><code>0.1.1</code></td>
-<td>New — on pub.dev</td>
+<td><code>1.0.0</code></td>
+<td>Stable — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_flutter_router</code></td>
-<td><code>0.1.1</code></td>
-<td>New — on pub.dev</td>
+<td><code>1.0.0</code></td>
+<td>Stable — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_flutter_lints</code></td>
-<td><code>0.1.1</code></td>
-<td>New — on pub.dev</td>
+<td><code>1.2.0</code></td>
+<td>Stable — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_flutter_audit</code></td>
-<td><code>0.1.3</code></td>
+<td><code>0.1.4</code></td>
 <td>New — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_flutter_devtools</code></td>
-<td><code>0.1.0</code></td>
+<td><code>0.2.0</code></td>
 <td>New — on pub.dev</td>
 </tr>
 <tr>
 <td><code>cell_memory_live_demo</code></td>
-<td><code>0.1.0</code></td>
+<td><code>0.1.1</code></td>
 <td>Repository-private Flutter demo (publish_to: none)</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Mitosis</strong> is the umbrella codename for the release line. It is <em>not</em> part of any package's SemVer string. The <strong>stable release line on pub.dev</strong> is <code>cell</code> <code>2.2.0</code>, <code>cell_flow</code> <code>1.2.0</code>, <code>cell_tissue</code> <code>2.0.0</code>, the <code>cell_flutter</code> family (<code>1.1.0</code> / <code>0.1.0</code>), and <code>mitosis</code> <code>3.2.0</code>. <code>cell_skin</code> and <code>cell_memory</code> join the framework package set at <code>1.1.0</code>; check their pub.dev pages for the current published version.</p>
+<p><strong>Mitosis</strong> is the umbrella codename for the release line. It is <em>not</em> part of any package's SemVer string. The <strong>stable release line on pub.dev</strong> is <code>mitosis</code> <code>3.4.0</code>, <code>cell</code> <code>3.1.0</code>, <code>cell_flow</code> <code>1.3.1</code>, <code>cell_tissue</code> <code>3.0.1</code>, <code>cell_skin</code> <code>1.1.2</code>, the durable-state family (<code>cell_memory</code> <code>1.0.1</code>; <code>cell_memory_firebase</code> <code>1.0.0</code>, <code>cell_memory_sqlite</code> <code>0.1.0</code>, <code>cell_tissue_memory</code> <code>0.1.0</code>), and the <code>cell_flutter</code> family (<code>cell_flutter</code> <code>2.0.0</code>; <code>cell_flutter_persistence</code> <code>1.0.0</code>, <code>cell_flutter_router</code> <code>1.0.0</code>, <code>cell_flutter_lints</code> <code>1.2.0</code>, <code>cell_flutter_audit</code> <code>0.1.4</code>, <code>cell_flutter_devtools</code> <code>0.2.0</code>), plus the migration pair (<code>cell_flutter_compat</code> <code>2.0.0</code>, <code>cell_flutter_migration</code> <code>1.0.0</code>). Check the package pages for the current published versions.</p>
 <p><strong>The umbrella version is independent of the Mitose pipeline version.</strong> The Mitose pipeline (<a href="guide/mitose/HowTo-Mitose.md"><code>guide/mitose/HowTo-Mitose.md</code></a>, currently v2.2) and the <code>mitosis</code> package each carry their own SemVer. The umbrella version changes when the umbrella's own contents change — packages added to or removed from the set, re-export changes, or umbrella-level documentation — and the pipeline version changes when the pipeline changes. The two do not track each other: pipeline releases can happen without an umbrella release, and umbrella releases can carry package additions (such as the <code>cell_flutter</code> family, <code>cell_skin</code>, or <code>cell_memory</code>) that are unrelated to the pipeline.</p>
 <p><strong>Umbrella <code>3.0.0</code> (MAJOR).</strong> This release bumps the umbrella's dependency floor to <code>cell</code> <code>2.0.0</code>. The umbrella's own source is unchanged, but the bump is MAJOR because <code>mitosis</code> re-exports <code>package:cell/cell.dart</code>: the breaking change in <code>cell</code> <code>2.0.0</code> — <code>Cell.asyncMap</code>, <code>Cell.fromFuture</code>, <code>Cell.fromStream</code>, <code>Cell.debounce</code>, and <code>Cell.throttle</code> now require an <code>EffectJournal</code> — is therefore a breaking change for <code>mitosis</code> consumers who use those re-exported symbols. Code that compiled against <code>mitosis</code> <code>2.2.1</code> (which resolved <code>cell</code> <code>1.1.x</code>) will not compile against <code>3.0.0</code>. A dependency-floor change that exposes breaking changes through the package's own public surface is a MAJOR bump even when the package itself carries no code changes. This bump is driven by the package set, <strong>not</strong> by the Mitose pipeline.</p>
 <p><strong>Umbrella <code>3.1.0</code> (MINOR).</strong> This release bumps the dependency floors to <code>cell</code> <code>2.1.0</code>, <code>cell_flow</code> <code>1.2.0</code>, and <code>cell_tissue</code> <code>1.2.0</code>, and publishes the umbrella against the new package set (including the <code>cell_flutter</code> <code>1.1.0</code> line and the new audit/devtools companions). The bump is MINOR because everything added since <code>3.0.0</code> — pulse serialization, tissue serialization, and the layer packages' Agent Skills — is additive through the umbrella's re-exported surface; no symbol that worked under <code>3.0.0</code> changes meaning or disappears. This bump is driven by the package set, <strong>not</strong> by the Mitose pipeline.</p>
 <p><strong>Umbrella <code>3.2.0</code> (MINOR).</strong> This release adds <code>cell_skin</code> <code>1.1.0</code> (the network boundary) and <code>cell_memory</code> <code>1.1.0</code> (durable state) to the framework package set, documents them across the umbrella README, and ships the release cross-check tooling (<code>tool/check_release_versions.py</code>) with the official sweep procedure (<code>guide/HowTo-Release.md</code>). The <code>mitosis</code> re-exported surface is unchanged, so the bump is MINOR — driven by the package set, <strong>not</strong> by the Mitose pipeline.</p>
+<p><strong>Umbrella <code>3.4.0</code> (MINOR).</strong> This release raises the dependency floor to <code>cell</code> <code>3.1.0</code> (unified async error pulses) and documents the <code>cell_flutter</code> <code>2.0.0</code> family release: the stable widget layer, the 1.0 ecosystem packages (<code>cell_flutter_router</code>, <code>cell_flutter_persistence</code>), <code>cell_flutter_lints</code> <code>1.2.0</code>, <code>cell_flutter_devtools</code> <code>0.2.0</code>, and the migration pair (<code>cell_flutter_compat</code> <code>2.0.0</code>, <code>cell_flutter_migration</code> <code>1.0.0</code>). The <code>mitosis</code> re-exported surface is unchanged, so the bump is MINOR — driven by the package set, <strong>not</strong> by the Mitose pipeline.</p>
 <hr>
 <h2 id="-vision--roadmap">🔭 Vision &amp; Roadmap</h2>
 <p>Mitosis is not aiming to be "another state-management library". The ambition is a <strong>layered platform for causally intelligible reactive systems</strong> — where application behavior is composable, traceable, governable, and explainable from the same graph.</p>
@@ -886,7 +927,7 @@ dart run example/stability_search_demo.dart
 </ul>
 <hr>
 <h2 id="-honest-caveats">🧾 Honest Caveats</h2>
-<p>The stable release line on pub.dev is <code>mitosis</code> <code>3.2.0</code> with <code>cell</code> <code>2.2.0</code>, <code>cell_flow</code> <code>1.2.0</code>, and <code>cell_tissue</code> <code>2.0.0</code>, plus the Flutter family (<code>cell_flutter</code> <code>1.1.0</code>; <code>cell_flutter_persistence</code>, <code>cell_flutter_router</code>, <code>cell_flutter_lints</code>, <code>cell_flutter_audit</code>, and <code>cell_flutter_devtools</code> <code>0.1.0</code>); <code>cell_skin</code> and <code>cell_memory</code> join the package set at <code>1.1.0</code>. Some things to know before you bet production on it:</p>
+<p>The stable release line on pub.dev is <code>mitosis</code> <code>3.4.0</code> with <code>cell</code> <code>3.1.0</code>, <code>cell_flow</code> <code>1.3.1</code>, and <code>cell_tissue</code> <code>3.0.1</code>, plus <code>cell_skin</code> <code>1.1.2</code> and the Flutter family (<code>cell_flutter</code> <code>2.0.0</code>; <code>cell_flutter_persistence</code> <code>1.0.0</code>, <code>cell_flutter_router</code> <code>1.0.0</code>, <code>cell_flutter_lints</code> <code>1.2.0</code>, <code>cell_flutter_audit</code> <code>0.1.4</code>, <code>cell_flutter_devtools</code> <code>0.2.0</code>, plus the <code>cell_flutter_compat</code> <code>2.0.0</code> shim and <code>cell_flutter_migration</code> <code>1.0.0</code> codemods); <code>cell_memory</code> is repository-private for now. Some things to know before you bet production on it:</p>
 <ul>
 <li><strong>The Mitose pipeline is agentic tooling, not a validated code-generation service</strong> — see <a href="#-the-mitose-pipeline">The Mitose Pipeline</a>. Output quality depends on the model (best to select a model which is built for agentic coding), the uploaded guide files, and the quality of the BRD. Treat every generated BRD, WalkThrough, Demo, ARCHITECTURE, and FEATURES as a first draft, and review it against the layer HowTos and live pub.dev APIs before relying on it.</li>
 <li><strong>New packages may still appear.</strong> The umbrella keeps growing: the <code>cell_flutter</code> family shipped in the <code>2.0.0</code> line, <code>cell_skin</code> and <code>cell_memory</code> join the framework package set, and repository-private members carry their own pre-release or unpublished status. The umbrella version moves with the package set, not with the Mitose pipeline.</li>
@@ -977,7 +1018,7 @@ dart run example/stability_search_demo.dart
 <footer>
   <span class="no-break">
     mitosis
-      3.3.0
+      3.4.0
   </span>
   
 </footer>
