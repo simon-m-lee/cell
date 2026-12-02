@@ -1,10 +1,8 @@
 name: cell_tissue_memory
 description: >-
-  Durable Tissue persistence for the Cell framework. MemoryTissue links a
-  governed reactive collection (TissueList, TissueSet, TissueQueue) or scalar
-  (TissueValue, TissueMap) to a MemoryStore with entity-aware hydration and
-  optimistic concurrency.
-version: 0.1.1
+  Durable Tissue persistence: links TissueList, TissueSet, TissueQueue,
+  TissueValue, and TissueMap to a MemoryStore with hydration.
+version: 0.1.2
 resolution: workspace
 repository: https://github.com/simon-m-lee/cell
 issue_tracker: https://github.com/simon-m-lee/cell/issues

@@ -9,7 +9,7 @@
 ///
 /// Run from `packages/cell_tissue_memory`:
 ///
-///   dart run example/memory_tissue_example.dart
+///   dart run example/cell_tissue_memory.dart
 library;
 
 import 'package:cell_tissue_memory/cell_tissue_memory.dart';
