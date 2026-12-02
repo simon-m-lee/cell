@@ -563,7 +563,7 @@ dart run example/stability_search_demo.dart
 | `cell_tissue` | `3.0.1` | Stable — on pub.dev (Tissue serialization) |
 | `cell_skin` | `1.1.2` | Stable — network boundary (REST + MCP adapters, cell-shaped client) |
 | `cell_memory` | `1.0.3` | Stable — durable state (`MemoryCell`, in-memory and file stores) |
-| `cell_memory_firebase` | `1.0.1` | Firestore-backed `MemoryStore` |
+| `cell_memory_firebase` | `1.0.2` | Firestore-backed `MemoryStore` |
 | `cell_memory_sqlite` | `0.1.1` | New — SQLite-backed `MemoryStore` (Flutter) |
 | `cell_tissue_memory` | `0.1.2` | New — durable Tissue persistence (`MemoryTissue` over `MemoryStore`) |
 | `cell_flutter` | `2.0.0` | Stable — on pub.dev |

@@ -1,3 +1,10 @@
+## 1.0.2
+
+- Raise the Firebase floor to the latest majors (cloud_firestore
+  ^7.0.0, firebase_core ^5.0.0, firebase_auth ^7.0.0)
+  so every dependency constraint supports the newest stable release for
+  the full 160-point pub.dev score.
+
 ## 1.0.1
 
 - Raise the Firebase floor to the supported majors (cloud_firestore

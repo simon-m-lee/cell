@@ -67,7 +67,7 @@
 <p><code>payload</code> is <strong>always</strong> a JSON string on the wire — including <code>null</code>,
 <code>[]</code>, and <code>{}</code> — so one rule covers every payload shape and a string
 payload whose characters are <code>[1, 2]</code> cannot be confused with a list.
-<code>updatedAt</code> is <a href="https://pub.dev/documentation/cloud_firestore/6.10.2/cloud_firestore/FieldValue/serverTimestamp.html">FieldValue.serverTimestamp</a> on write: the envelope's
+<code>updatedAt</code> is <a href="https://pub.dev/documentation/cloud_firestore/7.1.0/cloud_firestore/FieldValue/serverTimestamp.html">FieldValue.serverTimestamp</a> on write: the envelope's
 client-side <code>updatedAt</code> is discarded in favour of the server timestamp
 (the file store keeps the client value; this backend does not). Null
 <code>expiresAt</code>, <code>sourceCellId</code>, and <code>meta</code> are omitted.</p>
@@ -115,7 +115,7 @@ client-side <code>updatedAt</code> is discarded in favour of the server timestam
 <footer>
   <span class="no-break">
     cell_memory_firebase
-      1.0.1
+      1.0.2
   </span>
   
 </footer>
