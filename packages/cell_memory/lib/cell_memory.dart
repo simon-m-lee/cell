@@ -108,7 +108,7 @@
 /// `cell_tissue` (collection history, not single-value durability).
 /// **Guide:** see the memory HowTo for "choosing a store backend" and
 /// "when to use `remember` vs. `MemoryCell.open` + `attach`".
-/// **Example:** `example/memory_example.dart`.
+/// **Example:** `example/cell_memory.dart`.
 /// **Cross-layer:** a `Cell.observe` side effect that writes into a
 /// [MemoryCell] is the Flow → Memory glue for persistence; the *decision*
 /// about what to persist stays in a `cell_flow` instruction.

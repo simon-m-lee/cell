@@ -1,3 +1,9 @@
+## 1.0.3
+
+- Rename the walk-through example to the canonical
+  example/cell_memory.dart path that the pub.dev analyzer detects,
+  completing the 160-point score.
+
 ## 1.0.2
 
 - Add the walk-through  (state + save +

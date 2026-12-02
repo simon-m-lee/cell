@@ -9,7 +9,7 @@
 ///
 /// Run from `packages/cell_memory`:
 ///
-///   dart run example/memory_example.dart
+///   dart run example/cell_memory.dart
 library;
 
 import 'package:cell/cell.dart';

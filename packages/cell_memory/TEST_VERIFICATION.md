@@ -1,7 +1,7 @@
 # cell_memory package - Test Verification Report
 
 **Generated:** 2026-12-02
-**Package:** cell_memory (v1.0.2)
+**Package:** cell_memory (v1.0.3)
 **Test Files Analyzed:** 17
 **Total Tests:** 146 (0 skipped)
 
@@ -512,8 +512,7 @@ Status: **green**.
 <details><summary>tail of test log</summary>
 
 ```
-:03 +168 ~1: test/fuzz_test.dart: runtime fuzz seed 991 satisfies the invariants                                                                                                                     
-00:03 +168 ~1: test/fuzz_test.dart: runtime fuzz seed 424242 satisfies the invariants                                                                                                                  
+:04 +168 ~1: test/fuzz_test.dart: runtime fuzz seed 991 satisfies the invariants                                                                                                                     
 00:04 +168 ~1: test/fuzz_test.dart: runtime fuzz seed 424242 satisfies the invariants                                                                                                                  
 00:05 +168 ~1: test/fuzz_test.dart: runtime fuzz seed 424242 satisfies the invariants                                                                                                                  
 00:05 +169 ~1: test/fuzz_test.dart: runtime fuzz seed 424242 satisfies the invariants                                                                                                                  
@@ -522,17 +521,18 @@ Status: **green**.
 00:06 +170 ~1: test/fuzz_test.dart: runtime fuzz seed 20261130 satisfies the invariants                                                                                                                
 00:06 +170 ~1: test/fuzz_test.dart: runtime fuzz seed 24301 satisfies the invariants                                                                                                                   
 00:07 +170 ~1: test/fuzz_test.dart: runtime fuzz seed 24301 satisfies the invariants                                                                                                                   
-00:07 +171 ~1: test/fuzz_test.dart: runtime fuzz seed 24301 satisfies the invariants                                                                                                                   
-00:07 +171 ~1: test/fuzz_test.dart: runtime fuzz seed 1234567 satisfies the invariants                                                                                                                 
+00:08 +170 ~1: test/fuzz_test.dart: runtime fuzz seed 24301 satisfies the invariants                                                                                                                   
+00:08 +171 ~1: test/fuzz_test.dart: runtime fuzz seed 24301 satisfies the invariants                                                                                                                   
 00:08 +171 ~1: test/fuzz_test.dart: runtime fuzz seed 1234567 satisfies the invariants                                                                                                                 
-00:08 +172 ~1: test/fuzz_test.dart: runtime fuzz seed 1234567 satisfies the invariants                                                                                                                 
-00:08 +172 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
+00:09 +171 ~1: test/fuzz_test.dart: runtime fuzz seed 1234567 satisfies the invariants                                                                                                                 
+00:09 +172 ~1: test/fuzz_test.dart: runtime fuzz seed 1234567 satisfies the invariants                                                                                                                 
 00:09 +172 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
 00:10 +172 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
-00:10 +173 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
-00:10 +173 ~1: 1 skipped test.                                                                                                                                                                         
+00:11 +172 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
+00:11 +173 ~1: test/fuzz_test.dart: runtime fuzz seed 89 satisfies the invariants                                                                                                                      
+00:11 +173 ~1: 1 skipped test.                                                                                                                                                                         
 
-00:10 +173 ~1: All other tests passed!
+00:11 +173 ~1: All other tests passed!
 ```
 
 </details>

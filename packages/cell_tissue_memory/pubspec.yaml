@@ -14,7 +14,7 @@ environment:
 
 dependencies:
   cell: ^3.1.1
-  cell_memory: ^1.0.2
+  cell_memory: ^1.0.3
   cell_tissue: ^3.0.1
 
 dev_dependencies:

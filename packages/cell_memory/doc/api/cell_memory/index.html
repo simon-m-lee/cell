@@ -162,7 +162,7 @@ persistence), <code>cell_memory_io</code> (the <code>dart:io</code> backend spli
 <code>cell_tissue</code> (collection history, not single-value durability).
 <strong>Guide:</strong> see the memory HowTo for "choosing a store backend" and
 "when to use <code>remember</code> vs. <code>MemoryCell.open</code> + <code>attach</code>".
-<strong>Example:</strong> <code>example/memory_example.dart</code>.
+<strong>Example:</strong> <code>example/cell_memory.dart</code>.
 <strong>Cross-layer:</strong> a <code>Cell.observe</code> side effect that writes into a
 <a href="../cell_memory/MemoryCell-class.html">MemoryCell</a> is the Flow → Memory glue for persistence; the <em>decision</em>
 about what to persist stays in a <code>cell_flow</code> instruction.
@@ -874,7 +874,7 @@ JSON-compatible format.
 <footer>
   <span class="no-break">
     cell_memory
-      1.0.1
+      1.0.3
   </span>
   
 </footer>
